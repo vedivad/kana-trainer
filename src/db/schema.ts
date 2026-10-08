@@ -1,0 +1,68 @@
+import { Dexie, type EntityTable } from 'dexie';
+import type {
+  CardRecord,
+  ConfusionRecord,
+  IntroducedRecord,
+  ReviewLogRecord,
+  SetUnlockRecord,
+  Settings,
+  WordAttemptRecord,
+} from '../types.ts';
+
+export const SETTINGS_ID = 'settings';
+
+/** Settings are stored as a single row. */
+export interface SettingsRecord extends Settings {
+  id: typeof SETTINGS_ID;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+export type KanaDb = Dexie & {
+  cards: EntityTable<CardRecord, 'id'>;
+  reviewLogs: EntityTable<ReviewLogRecord, 'id'>;
+  confusions: EntityTable<ConfusionRecord, 'id'>;
+  introduced: EntityTable<IntroducedRecord, 'kanaId'>;
+  setUnlocks: EntityTable<SetUnlockRecord, 'setId'>;
+  wordAttempts: EntityTable<WordAttemptRecord, 'id'>;
+  settings: EntityTable<SettingsRecord, 'id'>;
+};
+
+export const TABLE_NAMES = [
+  'cards',
+  'reviewLogs',
+  'confusions',
+  'introduced',
+  'setUnlocks',
+  'wordAttempts',
+  'settings',
+] as const;
+
+export type TableName = (typeof TABLE_NAMES)[number];
+
+/** Opens (creating if needed) the app database. Tests pass a unique name per test. */
+export function openDb(name = 'kana-trainer'): KanaDb {
+  const db = new Dexie(name) as KanaDb;
+  db.version(1).stores({
+    cards: 'id, kanaId, updatedAt',
+    reviewLogs: 'id, cardId, reviewedAt, updatedAt',
+    confusions: 'id, targetKanaId, chosenKanaId, at, updatedAt',
+    introduced: 'kanaId, at, updatedAt',
+    setUnlocks: 'setId, updatedAt',
+    wordAttempts: 'id, wordId, at, updatedAt',
+    settings: 'id',
+  });
+
+  // Safety net for the "updatedAt on every write" rule: repo functions stamp
+  // records with their `now`; any write that doesn't still gets a fresh one.
+  for (const name of TABLE_NAMES) {
+    const table = db.table(name);
+    table.hook('creating', (_key, obj: { updatedAt?: string }) => {
+      if (!obj.updatedAt) obj.updatedAt = new Date().toISOString();
+    });
+    table.hook('updating', (mods: object) =>
+      'updatedAt' in mods ? undefined : { updatedAt: new Date().toISOString() },
+    );
+  }
+  return db;
+}

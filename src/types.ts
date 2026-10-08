@@ -34,7 +34,9 @@ export interface Word {
 }
 
 // ---- Persisted records (CLAUDE.md §4). Defined here so the pure engine can
-// use them without importing src/db. ----
+// use them without importing src/db. Every record carries updatedAt and an
+// optional deletedAt (soft delete) for future sync. IntroducedRecord and
+// SetUnlockRecord are keyed by kanaId / setId. ----
 
 export type Rating = 1 | 2 | 3 | 4; // Again | Hard | Good | Easy
 
@@ -73,6 +75,7 @@ export interface ReviewLogRecord {
   answer: string; // what the user chose/typed
   reviewedAt: string;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 export interface ConfusionRecord {
@@ -82,12 +85,14 @@ export interface ConfusionRecord {
   mode: Mode;
   at: string;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 export interface IntroducedRecord {
   kanaId: string;
   at: string;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 export interface SetUnlockRecord {
@@ -95,6 +100,7 @@ export interface SetUnlockRecord {
   at: string;
   manual: boolean;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 export interface WordAttemptRecord {
@@ -104,6 +110,7 @@ export interface WordAttemptRecord {
   answer: string;
   at: string;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 export type Theme = 'system' | 'light' | 'dark';

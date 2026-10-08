@@ -1,0 +1,128 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createCardRecord } from '../engine/cards.ts';
+import { RATING, reviewFsrsCard } from '../engine/scheduler.ts';
+import { NOW } from '../engine/testing.ts';
+import {
+  EXPORT_FORMAT,
+  EXPORT_VERSION,
+  type ExportFile,
+  ImportError,
+  exportAll,
+  exportToJson,
+  importAll,
+  parseExport,
+} from './exportImport.ts';
+import {
+  addWordAttempt,
+  getCards,
+  getSettings,
+  introduceKana,
+  recordReview,
+  saveCards,
+  saveSettings,
+  softDelete,
+  unlockSets,
+} from './repo.ts';
+import { type KanaDb, TABLE_NAMES, openDb } from './schema.ts';
+
+let source: KanaDb;
+let target: KanaDb;
+beforeEach(() => {
+  source = openDb(`src-${crypto.randomUUID()}`);
+  target = openDb(`dst-${crypto.randomUUID()}`);
+});
+afterEach(async () => {
+  await source.delete();
+  await target.delete();
+});
+
+const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+async function populate(db: KanaDb) {
+  const cards = [createCardRecord('h-a', 'recognition', at(0)), createCardRecord('h-a', 'listening', at(0))];
+  await introduceKana(db, 'h-a', cards, at(0));
+  await unlockSets(db, ['h-a-row'], false, at(1));
+  const reviewed = { ...cards[0]!, fsrs: reviewFsrsCard(cards[0]!.fsrs, RATING.Again, at(2)) };
+  await recordReview(db, { card: reviewed, rating: RATING.Again, correct: false, responseMs: 900, answer: 'o', chosenKanaId: 'h-o' }, at(2));
+  await addWordAttempt(db, { wordId: 'w-ai', correct: true, answer: 'ai' }, at(3));
+  await saveSettings(db, { newSetsPerDay: 2, theme: 'dark' }, at(4));
+  await softDelete(db, 'cards', 'h-a:listening', at(5));
+}
+
+const sortTables = (file: ExportFile) =>
+  Object.fromEntries(
+    TABLE_NAMES.map((t) => [t, [...file.tables[t]].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))]),
+  );
+
+describe('export/import', () => {
+  it('round-trips every table, including soft-deleted records', async () => {
+    await populate(source);
+    const exported = await exportAll(source, at(10));
+    expect(exported).toMatchObject({ format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: at(10).toISOString() });
+    for (const t of TABLE_NAMES) expect(exported.tables[t].length, t).toBeGreaterThan(0);
+
+    await importAll(target, parseExport(exportToJson(exported)));
+    const reExported = await exportAll(target, at(20));
+    expect(sortTables(reExported)).toEqual(sortTables(exported));
+
+    // Soft-deleted records survive the trip but stay hidden.
+    expect((await getCards(target)).map((c) => c.id)).toEqual(['h-a:recognition']);
+    expect((await getSettings(target)).theme).toBe('dark');
+  });
+
+  it('preserves updatedAt from the export instead of re-stamping', async () => {
+    await populate(source);
+    const exported = await exportAll(source, at(10));
+    await importAll(target, exported);
+    const card = await target.cards.get('h-a:recognition');
+    expect(card!.updatedAt).toBe(at(2).toISOString());
+  });
+
+  it('replaces all existing data', async () => {
+    await saveCards(target, [createCardRecord('k-ka', 'recognition', NOW)], NOW);
+    await saveSettings(target, { newSetsPerDay: 3 }, NOW);
+    await populate(source);
+    await importAll(target, await exportAll(source, NOW));
+    expect((await target.cards.toArray()).map((c) => c.id).sort()).toEqual(['h-a:listening', 'h-a:recognition']);
+    expect((await getSettings(target)).newSetsPerDay).toBe(2);
+  });
+
+  it('imports an empty export as a full reset', async () => {
+    await populate(target);
+    await importAll(target, await exportAll(source, NOW));
+    for (const t of TABLE_NAMES) expect(await target.table(t).count(), t).toBe(0);
+  });
+});
+
+describe('parseExport validation', () => {
+  const valid = (): ExportFile => ({
+    format: EXPORT_FORMAT,
+    version: EXPORT_VERSION,
+    exportedAt: NOW.toISOString(),
+    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], settings: [] },
+  });
+  const rejects = (data: unknown, message: RegExp) => {
+    const json = typeof data === 'string' ? data : JSON.stringify(data);
+    expect(() => parseExport(json)).toThrow(ImportError);
+    expect(() => parseExport(json)).toThrow(message);
+  };
+
+  it('accepts a valid export', () => {
+    expect(parseExport(JSON.stringify(valid()))).toEqual(valid());
+  });
+
+  it('rejects malformed files with readable messages', () => {
+    rejects('{nope', /not valid JSON/);
+    rejects({ ...valid(), format: 'other' }, /not a Kana Trainer export/);
+    rejects([], /not a Kana Trainer export/);
+    rejects({ ...valid(), version: EXPORT_VERSION + 1 }, /newer version/);
+    rejects({ ...valid(), tables: null }, /no tables/);
+    const { introduced: _omit, ...missing } = valid().tables;
+    rejects({ ...valid(), tables: missing }, /missing the "introduced" table/);
+    rejects({ ...valid(), tables: { ...valid().tables, introduced: [{ at: 'x' }] } }, /introduced\[0\] has no kanaId/);
+    rejects({ ...valid(), tables: { ...valid().tables, setUnlocks: [{ setId: 'h-a-row', updatedAt: 5 }] } }, /invalid updatedAt/);
+    const card = { ...createCardRecord('h-a', 'recognition', NOW) };
+    rejects({ ...valid(), tables: { ...valid().tables, cards: [{ ...card, fsrs: { ...card.fsrs, state: 'Bogus' } }] } }, /cards\[0\] has invalid scheduling data/);
+  });
+});

@@ -1,0 +1,157 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createCardRecord } from '../engine/cards.ts';
+import { DEFAULT_SETTINGS } from '../engine/config.ts';
+import { RATING, reviewFsrsCard } from '../engine/scheduler.ts';
+import { NOW, daysFrom } from '../engine/testing.ts';
+import {
+  addWordAttempt,
+  countReviewsToday,
+  getCards,
+  getConfusions,
+  getIntroduced,
+  getReviewLogs,
+  getSetUnlocks,
+  getSettings,
+  getWordAttempts,
+  introduceKana,
+  recordReview,
+  saveCards,
+  saveSettings,
+  softDelete,
+  unlockSets,
+} from './repo.ts';
+import { type KanaDb, TABLE_NAMES, openDb } from './schema.ts';
+
+let db: KanaDb;
+beforeEach(() => {
+  db = openDb(`test-${crypto.randomUUID()}`);
+});
+afterEach(async () => {
+  await db.delete();
+});
+
+const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+async function allRecords(): Promise<{ table: string; record: Record<string, unknown> }[]> {
+  const out = [];
+  for (const table of TABLE_NAMES) {
+    for (const record of await db.table(table).toArray()) out.push({ table, record });
+  }
+  return out;
+}
+
+/** Introduces あ and reviews its recognition card wrongly (picking お), then correctly. */
+async function populate() {
+  const cards = [createCardRecord('h-a', 'recognition', at(0)), createCardRecord('h-a', 'listening', at(0))];
+  await introduceKana(db, 'h-a', cards, at(0));
+  await unlockSets(db, ['h-a-row'], false, at(1));
+  const reviewed = { ...cards[0]!, fsrs: reviewFsrsCard(cards[0]!.fsrs, RATING.Again, at(2)) };
+  await recordReview(db, { card: reviewed, rating: RATING.Again, correct: false, responseMs: 2000, answer: 'o', chosenKanaId: 'h-o' }, at(2));
+  const again = { ...reviewed, fsrs: reviewFsrsCard(reviewed.fsrs, RATING.Good, at(3)) };
+  await recordReview(db, { card: again, rating: RATING.Good, correct: true, responseMs: 1500, answer: 'a' }, at(3));
+  await addWordAttempt(db, { wordId: 'w-ai', correct: true, answer: 'ai' }, at(4));
+  await saveSettings(db, { newSetsPerDay: 2 }, at(5));
+}
+
+describe('settings', () => {
+  it('returns defaults until saved, then merges saved values over defaults', async () => {
+    expect(await getSettings(db)).toEqual(DEFAULT_SETTINGS);
+    await saveSettings(db, { newSetsPerDay: 2, theme: 'dark' }, NOW);
+    await saveSettings(db, { audioEnabled: false }, NOW);
+    expect(await getSettings(db)).toEqual({ ...DEFAULT_SETTINGS, newSetsPerDay: 2, theme: 'dark', audioEnabled: false });
+  });
+});
+
+describe('repository writes', () => {
+  it('introduces a character together with its cards', async () => {
+    await introduceKana(db, 'h-a', [createCardRecord('h-a', 'recognition', NOW)], NOW);
+    expect(await getIntroduced(db)).toEqual([{ kanaId: 'h-a', at: NOW.toISOString(), updatedAt: NOW.toISOString() }]);
+    expect((await getCards(db)).map((c) => c.id)).toEqual(['h-a:recognition']);
+  });
+
+  it('records a review with its log, and a confusion only for a wrong MC answer', async () => {
+    await populate();
+    const [card] = (await getCards(db)).filter((c) => c.id === 'h-a:recognition');
+    expect(card!.fsrs.reps).toBe(2);
+    expect(card!.updatedAt).toBe(at(3).toISOString());
+    const logs = await getReviewLogs(db);
+    expect(logs.map((l) => [l.cardId, l.rating, l.correct, l.answer])).toEqual(
+      expect.arrayContaining([
+        ['h-a:recognition', RATING.Again, false, 'o'],
+        ['h-a:recognition', RATING.Good, true, 'a'],
+      ]),
+    );
+    const confusions = await getConfusions(db);
+    expect(confusions).toHaveLength(1);
+    expect(confusions[0]).toMatchObject({ targetKanaId: 'h-a', chosenKanaId: 'h-o', mode: 'recognition' });
+  });
+
+  it('keeps the original record when a set is unlocked again', async () => {
+    await unlockSets(db, ['h-a-row'], false, at(0));
+    await unlockSets(db, ['h-a-row', 'h-ka-row'], true, at(10));
+    const records = await getSetUnlocks(db);
+    expect(records.find((r) => r.setId === 'h-a-row')).toMatchObject({ manual: false, at: at(0).toISOString() });
+    expect(records.find((r) => r.setId === 'h-ka-row')).toMatchObject({ manual: true, at: at(10).toISOString() });
+  });
+
+  it("counts only today's reviews", async () => {
+    const card = createCardRecord('h-a', 'recognition', NOW);
+    const review = (when: Date) =>
+      recordReview(db, { card, rating: RATING.Good, correct: true, responseMs: 1000, answer: 'a' }, when);
+    await review(new Date('2026-10-07T23:59:59Z'));
+    await review(new Date('2026-10-08T00:00:00Z'));
+    await review(new Date('2026-10-08T23:59:59Z'));
+    await review(new Date('2026-10-09T00:00:00Z'));
+    expect(await countReviewsToday(db, NOW)).toBe(2);
+  });
+
+  it('soft-deletes records, hiding them from reads', async () => {
+    await saveCards(db, [createCardRecord('h-a', 'recognition', NOW), createCardRecord('h-i', 'recognition', NOW)], NOW);
+    await softDelete(db, 'cards', 'h-a:recognition', at(1));
+    expect((await getCards(db)).map((c) => c.id)).toEqual(['h-i:recognition']);
+    const deleted = await db.cards.get('h-a:recognition');
+    expect(deleted).toMatchObject({ deletedAt: at(1).toISOString(), updatedAt: at(1).toISOString() });
+  });
+});
+
+describe('updatedAt on every write', () => {
+  it('is stamped with the write time by every repository write', async () => {
+    await populate();
+    const records = await allRecords();
+    // Every table was written to.
+    expect(new Set(records.map((r) => r.table))).toEqual(new Set(TABLE_NAMES));
+    for (const { table, record } of records) {
+      expect(typeof record.updatedAt, `${table} ${JSON.stringify(record)}`).toBe('string');
+    }
+    const byTable = (t: string) => records.filter((r) => r.table === t).map((r) => r.record.updatedAt);
+    expect(byTable('introduced')).toEqual([at(0).toISOString()]);
+    expect(byTable('setUnlocks')).toEqual([at(1).toISOString()]);
+    expect(byTable('confusions')).toEqual([at(2).toISOString()]);
+    expect(byTable('reviewLogs').sort()).toEqual([at(2).toISOString(), at(3).toISOString()]);
+    expect(byTable('cards').sort()).toEqual([at(0).toISOString(), at(3).toISOString()]);
+    expect(byTable('wordAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('settings')).toEqual([at(5).toISOString()]);
+  });
+
+  it('is filled in by the schema hooks for writes that bypass the repository', async () => {
+    const card = createCardRecord('h-a', 'recognition', daysFrom(NOW, -10));
+    const { updatedAt: _omit, ...withoutStamp } = card;
+    await db.cards.add(withoutStamp as typeof card);
+    const added = (await db.cards.get(card.id))!.updatedAt;
+    expect(added).toMatch(/^\d{4}-\d\d-\d\dT/);
+
+    await db.cards.update(card.id, { 'fsrs.reps': 5 });
+    const updated = (await db.cards.get(card.id))!.updatedAt;
+    expect(updated >= added).toBe(true);
+    expect(updated).not.toBe(card.updatedAt);
+  });
+});
+
+describe('word attempts', () => {
+  it('logs attempts with ids and timestamps', async () => {
+    const a = await addWordAttempt(db, { wordId: 'w-1', correct: false, answer: 'x' }, NOW);
+    expect(a.id).toBeTruthy();
+    expect(await getWordAttempts(db)).toEqual([a]);
+  });
+});

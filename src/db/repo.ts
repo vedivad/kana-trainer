@@ -1,0 +1,157 @@
+import { DEFAULT_SETTINGS } from '../engine/config.ts';
+import { startOfLocalDay } from '../engine/time.ts';
+import type {
+  CardRecord,
+  ConfusionRecord,
+  IntroducedRecord,
+  Rating,
+  ReviewLogRecord,
+  SetUnlockRecord,
+  Settings,
+  WordAttemptRecord,
+} from '../types.ts';
+import { type KanaDb, SETTINGS_ID, type SettingsRecord, type TableName } from './schema.ts';
+
+// The only module (with exportImport.ts) that touches IndexedDB. Every write
+// stamps updatedAt with the caller's `now`; reads skip soft-deleted records.
+
+const iso = (d: Date) => d.toISOString();
+
+function stamp<T extends object>(record: T, now: Date): T & { updatedAt: string } {
+  return { ...record, updatedAt: iso(now) };
+}
+
+const live = <T extends { deletedAt?: string }>(records: T[]) => records.filter((r) => !r.deletedAt);
+
+// ---- Settings ----
+
+/** Stored settings over the defaults, so fields added later get their default. */
+export async function getSettings(db: KanaDb): Promise<Settings> {
+  const stored = await db.settings.get(SETTINGS_ID);
+  if (!stored) return { ...DEFAULT_SETTINGS };
+  const { id: _id, updatedAt: _u, deletedAt: _d, ...settings } = stored;
+  return { ...DEFAULT_SETTINGS, ...settings };
+}
+
+export async function saveSettings(db: KanaDb, patch: Partial<Settings>, now: Date): Promise<Settings> {
+  return db.transaction('rw', db.settings, async () => {
+    const settings = { ...(await getSettings(db)), ...patch };
+    const record: SettingsRecord = stamp({ ...settings, id: SETTINGS_ID }, now);
+    await db.settings.put(record);
+    return settings;
+  });
+}
+
+// ---- Cards and introductions ----
+
+export async function getCards(db: KanaDb): Promise<CardRecord[]> {
+  return live(await db.cards.toArray());
+}
+
+/** Inserts or replaces cards (new cards from mode unlocks, or updated FSRS state). */
+export async function saveCards(db: KanaDb, cards: readonly CardRecord[], now: Date): Promise<void> {
+  await db.cards.bulkPut(cards.map((c) => stamp(c, now)));
+}
+
+export async function getIntroduced(db: KanaDb): Promise<IntroducedRecord[]> {
+  return live(await db.introduced.toArray());
+}
+
+/** Marks a character introduced and creates its initial cards, atomically. */
+export async function introduceKana(db: KanaDb, kanaId: string, cards: readonly CardRecord[], now: Date): Promise<void> {
+  await db.transaction('rw', db.introduced, db.cards, async () => {
+    await db.introduced.put(stamp({ kanaId, at: iso(now) }, now));
+    await saveCards(db, cards, now);
+  });
+}
+
+// ---- Set unlocks ----
+
+export async function getSetUnlocks(db: KanaDb): Promise<SetUnlockRecord[]> {
+  return live(await db.setUnlocks.toArray());
+}
+
+/** Records set unlocks. Sets already unlocked keep their original record. */
+export async function unlockSets(db: KanaDb, setIds: readonly string[], manual: boolean, now: Date): Promise<void> {
+  await db.transaction('rw', db.setUnlocks, async () => {
+    const existing = await db.setUnlocks.bulkGet([...setIds]);
+    const fresh = setIds.filter((_, i) => !existing[i] || existing[i]!.deletedAt);
+    await db.setUnlocks.bulkPut(fresh.map((setId) => stamp({ setId, at: iso(now), manual }, now)));
+  });
+}
+
+// ---- Reviews and confusions ----
+
+export interface ReviewInput {
+  /** The card with its FSRS state already updated by the scheduler. */
+  card: CardRecord;
+  rating: Rating;
+  correct: boolean;
+  responseMs: number;
+  answer: string;
+  /** For a wrong multiple-choice answer: the kana whose option was chosen. */
+  chosenKanaId?: string;
+}
+
+/** Saves a review atomically: the updated card, its log, and a confusion for a wrong MC answer. */
+export async function recordReview(db: KanaDb, input: ReviewInput, now: Date): Promise<ReviewLogRecord> {
+  const { card, rating, correct, responseMs, answer, chosenKanaId } = input;
+  const log: ReviewLogRecord = stamp(
+    { id: crypto.randomUUID(), cardId: card.id, rating, correct, responseMs, answer, reviewedAt: iso(now) },
+    now,
+  );
+  await db.transaction('rw', db.cards, db.reviewLogs, db.confusions, async () => {
+    await db.cards.put(stamp(card, now));
+    await db.reviewLogs.add(log);
+    if (chosenKanaId !== undefined && !correct) {
+      const confusion: ConfusionRecord = stamp(
+        { id: crypto.randomUUID(), targetKanaId: card.kanaId, chosenKanaId, mode: card.mode, at: iso(now) },
+        now,
+      );
+      await db.confusions.add(confusion);
+    }
+  });
+  return log;
+}
+
+export async function getReviewLogs(db: KanaDb): Promise<ReviewLogRecord[]> {
+  return live(await db.reviewLogs.toArray());
+}
+
+/** Reviews logged on `now`'s local calendar day (for the daily review cap). */
+export async function countReviewsToday(db: KanaDb, now: Date): Promise<number> {
+  const start = startOfLocalDay(now);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+  return db.reviewLogs
+    .where('reviewedAt')
+    .between(iso(start), iso(end), true, false)
+    .filter((r) => !r.deletedAt)
+    .count();
+}
+
+export async function getConfusions(db: KanaDb): Promise<ConfusionRecord[]> {
+  return live(await db.confusions.toArray());
+}
+
+// ---- Word practice ----
+
+export async function addWordAttempt(
+  db: KanaDb,
+  attempt: Pick<WordAttemptRecord, 'wordId' | 'correct' | 'answer'>,
+  now: Date,
+): Promise<WordAttemptRecord> {
+  const record: WordAttemptRecord = stamp({ id: crypto.randomUUID(), ...attempt, at: iso(now) }, now);
+  await db.wordAttempts.add(record);
+  return record;
+}
+
+export async function getWordAttempts(db: KanaDb): Promise<WordAttemptRecord[]> {
+  return live(await db.wordAttempts.toArray());
+}
+
+// ---- Soft delete ----
+
+/** Soft-deletes a record so the deletion can sync later. */
+export async function softDelete(db: KanaDb, table: TableName, key: string, now: Date): Promise<void> {
+  await db.table(table).update(key, { deletedAt: iso(now), updatedAt: iso(now) });
+}
