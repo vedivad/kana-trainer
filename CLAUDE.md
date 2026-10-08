@@ -48,6 +48,7 @@ public/       audio/, strokes/
 
 - English UI, clean and minimal. Kana are displayed very large (they are the content).
 - Light and dark themes.
+- **Script modes:** hiragana and katakana are separate courses, switched with a ひらがな | カタカナ toggle on Home. Each has its own look, applied app-wide via `data-script` on `<html>`: hiragana is rounded with a warm rose accent, katakana has sharp corners and a cool indigo accent. Components use the `accent-*` colours, never a fixed hue.
 - Mobile-first layout; must be usable one-handed on a phone and comfortable on desktop.
 - Keyboard support on desktop: number keys 1–4 select multiple-choice options, Enter submits/continues.
 
@@ -190,6 +191,7 @@ interface Settings {
   audioEnabled: boolean;         // default true
   autoplayAudio: boolean;        // default true (plays after answering)
   katakanaUnlockedManually: boolean;
+  activeScript: Script;          // default 'hiragana'; the Home mode (§2)
 }
 ```
 
@@ -238,8 +240,8 @@ All values are derived from card state; never stored. Thresholds are constants i
 - **Character learned:** its recognition and recall cards are learned.
 - **Character mastered:** recognition and recall stability ≥ 14 days.
 - **Character score (0–100):** mean current retrievability of its existing cards. Used for the heatmap; gray if not introduced.
-- **Next set unlocks** when every character in the current set is learned, or on manual unlock (always available, with a short confirmation).
-- **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override in Settings.
+- **Next set unlocks** when every character in the current set is learned. Unlocks are advice, not barriers: Learn may start the next set early (with an info line, §5.5), which records a manual unlock.
+- **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override: switching to katakana mode before then asks for confirmation ("Katakana is easier once the basic hiragana are solid… Start katakana anyway?") and sets `katakanaUnlockedManually`.
 
 ### 5.5 Sessions (`engine/session.ts`)
 There are three kinds of session. Each produces an ordered queue.
@@ -249,7 +251,7 @@ There are three kinds of session. Each produces an ordered queue.
 2. Nothing new is taught in a test.
 
 **Learn** (introduce one set; counts toward progress), implemented in `engine/learn.ts`:
-1. Which set: a set left partly introduced (e.g. an abandoned session) first; otherwise the one the learner picked in the Home progress strip (`chosenSetId`); otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`). New material is always introduced a **whole set at a time**.
+1. Which set (`nextLearnSet`): in the active script, a set left partly introduced (e.g. an abandoned session) first; otherwise the first set in course order with nothing introduced, unlocked or not. There is no picker. New material is always introduced a **whole set at a time**.
 2. **Quick check** (always on, with an "I'm new to these, skip the check" button), in two passes so the reverse question never directly follows its forward one:
    - **Pass 1, type it:** every not-yet-introduced character of the set in shuffled order; the learner types the romaji. Only an exact match counts (after lowercasing and trimming), so guessing doesn't work.
    - **Pass 2, pick it:** romaji → kana multiple choice (options from the set itself), only for characters typed right, in a different shuffled order.
@@ -259,13 +261,18 @@ There are three kinds of session. Each produces an ordered queue.
 5. **Teaching**: new characters in balanced groups of at most 3 (5 → 3 + 2, 12 → 3 × 4). Per group: an intro screen per character (char, romaji, a mnemonic hint from `data/mnemonics.ts`, "Don't confuse with" visual look-alikes that are already introduced or in the set; audio and stroke animation from Phases 6 and 8), then one graded kana → romaji question per character, then ungraded romaji → kana questions mixed with up to 2 questions on earlier groups.
 6. **Final round**: every character of the set once, ungraded, alternating directions.
 7. Grading: each character's first graded answer updates its card (as in a test). All other Learn questions are ungraded: they only log confusions. Misses come back 2–3 questions later within their own group; graded misses are graded again (FSRS learning steps).
-8. There is no hard daily limit. `newSetsPerDay` is a suggested pace: once that many sets were started today (a set is *started* on the day its first character is introduced), Home shows a note that more sets mean more tests in the coming days.
+8. There are no hard limits, only info lines above the Learn button:
+   - **Readiness** (`setReadiness`): when the set isn't unlocked yet, "Best once you're comfortable with <previous set>: n of m characters learned so far."
+   - **Pace:** `newSetsPerDay` is a suggested pace per script. Once that many sets were started today (a set is *started* on the day its first character is introduced), "You've already started n new sets today. More sets mean more tests over the next days."
+   - Learning a set that isn't unlocked records a manual `SetUnlockRecord`.
 
 **Practice** (free training; never touches scheduling):
 1. Up to 20 multiple-choice cards from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
 2. Answers update no card and write no review log. Wrong answers still write a `ConfusionRecord` and come back later in the session.
 
-**Gates (Home):** while a test is due (anything due within today's review cap), Learn and Practice are disabled ("Finish your test first"). Practising or learning right before a test would inflate the test's results, and doing reviews before new material keeps backlogs from building up.
+**Script modes:** every session covers only the active script (`settings.activeScript`). The review cap is shared.
+
+**Gates (Home):** while a test is due in the active script (anything due within today's review cap), that script's Learn and Practice are disabled ("Finish your test first"). Practising or learning right before a test would inflate the test's results, and doing reviews before new material keeps backlogs from building up.
 
 **Ordering and requeue (tests and practice):**
 - No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
@@ -391,11 +398,12 @@ Groups are symmetric: every member confuses with every other member in the group
 ## 7. Screens
 
 1. **Home:**
+   - the ひらがな | カタカナ mode toggle (§2), with a badge for the other mode's due count; everything below follows the active mode
    - **Test** card: the due count and "Start test"; when nothing is due, when the next test will be ("next test in 9 min", "tomorrow")
-   - **Learn** card: the next set and "Learn <set>"; the suggested-pace note when applicable
+   - **Learn** card: the next set and "Learn <set>"; the readiness and pace info lines when applicable
    - **Practice** card
    - Learn and Practice are disabled while a test is due (§5.5)
-   - a progress strip of sets (locked / not started / in progress / learned / mastered) that doubles as the set picker: tap a not-started set to make it the next set to learn, or a locked set to unlock it (with a short confirmation; it then becomes the next set)
+   - a display-only progress strip of the active script's sets (locked / not started / in progress / learned / mastered), with the next set to learn marked
    - a "Word practice" entry button
 2. **Session (test / learn / practice):**
    - question cards with a progress bar; Learn adds the quick check, the overview and intro steps (§5.5)

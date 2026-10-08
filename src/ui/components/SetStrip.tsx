@@ -18,48 +18,34 @@ const STATUS_LABELS: Record<SetStatus, string> = {
   mastered: 'Mastered',
 };
 
-/**
- * The progress strip doubles as the set picker: tap a set you haven't
- * started to make it your next set, or a locked one to unlock it.
- */
+/** The course at a glance: every set's status, with the next set to learn marked. */
 export function SetStrip({
   sets,
   statuses,
-  selectedSetId,
-  onSelect,
-  onLockedClick,
+  nextSetId,
 }: {
   sets: readonly KanaSet[];
   statuses: ReadonlyMap<string, SetStatus>;
-  selectedSetId: string | undefined;
-  onSelect: (set: KanaSet) => void;
-  onLockedClick: (set: KanaSet) => void;
+  nextSetId: string | undefined;
 }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {sets.map((set) => {
         const status = statuses.get(set.id) ?? 'locked';
-        const selected = set.id === selectedSetId;
-        const action = status === 'locked' ? 'unlock' : status === 'new' && !selected ? 'select' : null;
+        const next = set.id === nextSetId;
         return (
-          <li key={set.id}>
-            <button
-              type="button"
-              disabled={action === null}
-              onClick={() => (status === 'locked' ? onLockedClick(set) : onSelect(set))}
-              aria-pressed={selected}
-              aria-label={`${set.name}, ${STATUS_LABELS[status]}${selected ? ', next set' : ''}${action ? `, tap to ${action}` : ''}`}
-              title={`${set.name}: ${STATUS_LABELS[status]}${action ? ` (tap to ${action})` : ''}`}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm ring-1 disabled:cursor-default ${STATUS_STYLES[status]} ${
-                selected ? 'ring-2 ring-rose-600 dark:ring-rose-500' : action ? 'hover:ring-stone-500' : ''
-              }`}
-            >
-              <span className="font-kana text-base" lang="ja">
-                {getKana(set.kanaIds[0]!).char}
-              </span>
-              <span>{set.name}</span>
-              {selected && <span className="text-xs font-semibold text-rose-700 dark:text-rose-400">Next</span>}
-            </button>
+          <li
+            key={set.id}
+            aria-label={`${set.name}, ${STATUS_LABELS[status]}${next ? ', next to learn' : ''}`}
+            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm ring-1 ${STATUS_STYLES[status]} ${
+              next ? 'ring-2 ring-accent-600 dark:ring-accent-500' : ''
+            }`}
+          >
+            <span className="font-kana text-base" lang="ja">
+              {getKana(set.kanaIds[0]!).char}
+            </span>
+            <span>{set.name}</span>
+            {next && <span className="text-xs font-semibold text-accent-700 dark:text-accent-400">Next</span>}
           </li>
         );
       })}

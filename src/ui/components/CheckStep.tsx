@@ -59,7 +59,7 @@ export function CheckStep({
               enterKeyHint="next"
               lang="en"
               placeholder="romaji"
-              className="min-h-14 w-full rounded-2xl bg-white px-4 text-center text-3xl ring-1 ring-stone-300 placeholder:text-stone-300 focus:ring-2 focus:ring-rose-600 focus:outline-none dark:bg-stone-800 dark:ring-stone-600 dark:placeholder:text-stone-600"
+              className="min-h-14 w-full rounded-2xl bg-white px-4 text-center text-3xl ring-1 ring-stone-300 placeholder:text-stone-300 focus:ring-2 focus:ring-accent-600 focus:outline-none dark:bg-stone-800 dark:ring-stone-600 dark:placeholder:text-stone-600"
             />
           </label>
           <div className="grid w-full grid-cols-2 gap-3">
@@ -83,7 +83,7 @@ export function CheckStep({
                 key={option.kanaId}
                 type="button"
                 onClick={() => onPick(i)}
-                className="relative flex min-h-20 items-center justify-center rounded-2xl bg-white px-3 ring-1 ring-stone-300 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 active:bg-stone-200 dark:bg-stone-800 dark:ring-stone-600 dark:hover:bg-stone-700"
+                className="relative flex min-h-20 items-center justify-center rounded-2xl bg-white px-3 ring-1 ring-stone-300 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 active:bg-stone-200 dark:bg-stone-800 dark:ring-stone-600 dark:hover:bg-stone-700"
               >
                 <span className="absolute top-2 left-3 hidden text-xs text-stone-400 [@media(hover:hover)]:inline">{i + 1}</span>
                 <span className="font-kana text-5xl" lang="ja">

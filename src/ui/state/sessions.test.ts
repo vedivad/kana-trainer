@@ -11,7 +11,7 @@ import {
   getReviewLogs,
   getSetUnlocks,
   introduceKana,
-  unlockSets,
+  saveSettings,
 } from '../../db/repo.ts';
 import { type KanaDb, openDb } from '../../db/schema.ts';
 import { loadHomeState } from './appState.ts';
@@ -37,10 +37,9 @@ function steppingClock(start = NOW) {
   return () => new Date((t += 5000));
 }
 
-function start(kind: SessionKind, opts: { at?: Date; seed?: number; chosenSetId?: string } = {}) {
+function start(kind: SessionKind, opts: { at?: Date; seed?: number } = {}) {
   return startSession(db, {
     kind,
-    chosenSetId: opts.chosenSetId,
     clock: steppingClock(opts.at ?? NOW),
     rng: mulberry32(opts.seed ?? 1),
     enabledModes: MODES,
@@ -224,13 +223,49 @@ describe('learn', () => {
     expect(await getReviewLogs(db)).toHaveLength(5);
   });
 
-  it('teaches the chosen set, even when a set was already started today', async () => {
-    for (const id of A_ROW) await introduceKana(db, id, [], minutes(-60));
-    await unlockSets(db, ['h-a-row', 'h-ka-row', 'h-sa-row'], true, minutes(-30));
-    const controller = await start('learn', { chosenSetId: 'h-sa-row' });
-    expect(controller.getView().title).toBe('Learn · sa-row');
+  it('moves on to the next set in course order even before it unlocks, recording a manual unlock', async () => {
+    await play(await start('learn'));
+    const home = await loadHomeState(db, minutes(5), MODES);
+    expect(home.learnSet?.id).toBe('h-ka-row');
+    expect(home.readiness).toMatchObject({ previousSet: { id: 'h-a-row' }, learned: 0, total: 5 });
+    expect(home.setsStartedToday).toBe(1);
+
+    const controller = await start('learn', { at: minutes(6) });
+    expect(controller.getView().title).toBe('Learn · ka-row');
     const log = await play(controller);
-    expect(sorted(log.intros)).toEqual(sorted(SETS_BY_ID.get('h-sa-row')!.kanaIds));
+    expect(sorted(log.intros)).toEqual(sorted(SETS_BY_ID.get('h-ka-row')!.kanaIds));
+    expect((await getSetUnlocks(db)).find((r) => r.setId === 'h-ka-row')).toMatchObject({ manual: true });
+  });
+});
+
+describe('katakana mode', () => {
+  it('stays in hiragana until katakana is unlocked', async () => {
+    await saveSettings(db, { activeScript: 'katakana' }, NOW);
+    const home = await loadHomeState(db, NOW, MODES);
+    expect(home.script).toBe('hiragana');
+    expect(home.learnSet?.id).toBe('h-a-row');
+  });
+
+  it('is a separate course: its own Learn, Test and Practice, with the other mode’s due count', async () => {
+    await play(await start('learn'));
+    await saveSettings(db, { activeScript: 'katakana', katakanaUnlockedManually: true }, NOW);
+
+    const fresh = await loadHomeState(db, minutes(1), MODES);
+    expect(fresh).toMatchObject({ script: 'katakana', learnSet: { id: 'k-a-row' }, readiness: null, hasLearned: false, setsStartedToday: 0 });
+
+    const controller = await start('learn', { at: minutes(2) });
+    expect(controller.getView().title).toBe('Learn · a-row');
+    const log = await play(controller);
+    expect(log.intros.every((id) => id.startsWith('k-'))).toBe(true);
+
+    // 30 minutes later both scripts have a test due; each mode only tests its own.
+    const later = minutes(30);
+    const home = await loadHomeState(db, later, MODES);
+    expect(home).toMatchObject({ script: 'katakana', dueCount: 5, otherDueCount: 5 });
+    const test = await play(await start('test', { at: later }));
+    expect(test.questions.every((q) => q.key.startsWith('k-'))).toBe(true);
+    const practice = await play(await start('practice', { at: minutes(40) }));
+    expect(practice.questions.every((q) => q.key.startsWith('k-'))).toBe(true);
   });
 });
 
@@ -285,17 +320,15 @@ describe('loadHomeState', () => {
     expect(sorted((await getCards(db)).map((c) => c.id))).toEqual(['h-a:recall', 'h-a:recognition']);
     expect(home.dueCount).toBe(1);
     expect(home.cards.find((c) => c.id === 'h-a:recall')!.fsrs.due).toBe('2026-10-09T00:00:00.000Z');
-    expect(home.partlySets.map((s) => s.id)).toEqual(['h-a-row']);
+    expect(home).toMatchObject({ learnSet: { id: 'h-a-row' }, finishing: true });
     expect(home.setStatuses.get('h-a-row')).toBe('in-progress');
     expect(home.setStatuses.get('h-ka-row')).toBe('locked');
   });
 
-  it('offers every unlocked, unstarted set to learn regardless of the suggested pace', async () => {
+  it('suggests the next set regardless of the suggested pace', async () => {
     for (const id of A_ROW) await introduceKana(db, id, [], minutes(-30));
-    await unlockSets(db, ['h-a-row', 'h-ka-row', 'h-sa-row'], true, minutes(-10));
     const home = await loadHomeState(db, NOW, MODES);
-    expect(home.setsStartedToday).toBe(1);
+    expect(home).toMatchObject({ setsStartedToday: 1, learnSet: { id: 'h-ka-row' }, finishing: false });
     expect(home.settings.newSetsPerDay).toBe(1);
-    expect(home.availableSets.map((s) => s.id)).toEqual(['h-ka-row', 'h-sa-row']);
   });
 });

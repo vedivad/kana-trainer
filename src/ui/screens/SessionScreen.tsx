@@ -12,13 +12,13 @@ import { startSession } from '../state/startSession.ts';
 
 const AUTO_ADVANCE_MS = 700;
 
-export function SessionScreen({ kind, setId }: { kind: SessionKind; setId?: string }) {
+export function SessionScreen({ kind }: { kind: SessionKind }) {
   const [controller, setController] = useState<SessionController | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    startSession(db, { kind, chosenSetId: setId }).then(
+    startSession(db, { kind }).then(
       (c) => !cancelled && setController(c),
       (e: unknown) => {
         console.error(e);
@@ -28,7 +28,7 @@ export function SessionScreen({ kind, setId }: { kind: SessionKind; setId?: stri
     return () => {
       cancelled = true;
     };
-  }, [kind, setId]);
+  }, [kind]);
 
   if (!controller) {
     return (

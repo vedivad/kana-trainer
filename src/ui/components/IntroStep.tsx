@@ -7,7 +7,7 @@ function Hint({ text }: { text: string }) {
     <>
       {text.split(/\*\*(.+?)\*\*/).map((part, i) =>
         i % 2 === 1 ? (
-          <strong key={i} className="font-semibold text-rose-700 dark:text-rose-400">
+          <strong key={i} className="font-semibold text-accent-700 dark:text-accent-400">
             {part}
           </strong>
         ) : (
@@ -34,7 +34,7 @@ export function IntroStep({
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <p className="text-sm font-medium uppercase tracking-wider text-rose-700 dark:text-rose-400">
+        <p className="text-sm font-medium uppercase tracking-wider text-accent-700 dark:text-accent-400">
           New · {kana.script} · {setName}
         </p>
         <p className="font-kana text-[8rem] leading-none sm:text-[10rem]" lang="ja">

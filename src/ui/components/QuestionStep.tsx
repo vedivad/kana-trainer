@@ -62,7 +62,7 @@ export function QuestionStep({ step, revealed, onAnswer, onReveal, onSelfRate, o
                 type="button"
                 disabled={feedback !== null}
                 onClick={() => onAnswer(i)}
-                className={`relative flex min-h-24 items-center justify-center rounded-2xl px-3 ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 ${OPTION_STYLES[state]}`}
+                className={`relative flex min-h-24 items-center justify-center rounded-2xl px-3 ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${OPTION_STYLES[state]}`}
               >
                 <span className="absolute top-2 left-3 hidden text-xs text-stone-400 [@media(hover:hover)]:inline">{i + 1}</span>
                 <span className={mode === 'recognition' ? 'text-3xl font-medium' : 'font-kana text-5xl'} lang={mode === 'recognition' ? undefined : 'ja'}>

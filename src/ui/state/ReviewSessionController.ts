@@ -49,6 +49,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
             settings: state.settings,
             reviewsDoneToday: state.reviewsToday,
             enabledModes: core.enabledModes,
+            script: state.script,
             now,
             rng: core.rng,
           })
@@ -56,6 +57,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
             cards: state.cards,
             confusions,
             enabledModes: new Set([...core.enabledModes].filter((m) => MC_MODES.has(m))),
+            script: state.script,
             now,
             rng: core.rng,
           });

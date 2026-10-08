@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SETS_BY_ID } from '../data/sets.ts';
+import { SETS, SETS_BY_ID } from '../data/sets.ts';
 import type { CardRecord, ConfusionRecord, Mode } from '../types.ts';
 import { PRACTICE, SESSION } from './config.ts';
 import { mulberry32 } from './rng.ts';
@@ -8,12 +8,11 @@ import {
   type SessionItem,
   type TestInput,
   arrangeQueue,
-  availableNewSets,
   buildPracticeSession,
   buildTestSession,
   dueTestCount,
-  learnTarget,
   nextDueAt,
+  nextLearnSet,
   partlyIntroducedSets,
   requeue,
   setsStartedToday,
@@ -22,7 +21,6 @@ import {
 import { NOW, daysFrom, fakeCard, fakeFsrs, introducedAt } from './testing.ts';
 
 const setKana = (setId: string) => SETS_BY_ID.get(setId)!.kanaIds;
-const unlocked = (...ids: string[]) => new Set(ids);
 const introducedSet = (setId: string, daysAgo: number) =>
   setKana(setId).map((id) => introducedAt(id, daysFrom(NOW, -daysAgo)));
 
@@ -88,34 +86,54 @@ describe('test sessions', () => {
   });
 });
 
-describe('learn targets', () => {
-  it('is the earliest unlocked, unstarted set by default', () => {
-    expect(learnTarget([], unlocked('h-a-row', 'h-ka-row'))?.id).toBe('h-a-row');
+describe('next learn set', () => {
+  it('is the first set of the script in course order', () => {
+    expect(nextLearnSet([], 'hiragana')?.id).toBe('h-a-row');
+    expect(nextLearnSet([], 'katakana')?.id).toBe('k-a-row');
   });
 
-  it("is the learner's chosen set, falling back to the earliest if it is unavailable", () => {
-    const introduced = introducedSet('h-a-row', 3);
-    const sets = unlocked('h-a-row', 'h-ka-row', 'h-sa-row');
-    expect(learnTarget(introduced, sets, 'h-sa-row')?.id).toBe('h-sa-row');
-    expect(learnTarget(introduced, sets, 'h-ta-row')?.id).toBe('h-ka-row'); // locked
-    expect(learnTarget(introduced, sets, 'h-a-row')?.id).toBe('h-ka-row'); // already learned
-    expect(availableNewSets(introduced, sets).map((s) => s.id)).toEqual(['h-ka-row', 'h-sa-row']);
+  it('advances past started sets, unlocked or not (locks are advice)', () => {
+    const introduced = [...introducedSet('h-a-row', 3), ...introducedSet('h-ka-row', 1)];
+    expect(nextLearnSet(introduced, 'hiragana')?.id).toBe('h-sa-row');
+    // The scripts are separate courses.
+    expect(nextLearnSet(introduced, 'katakana')?.id).toBe('k-a-row');
   });
 
   it('has no daily limit: another set can be learned on the same day', () => {
     const introduced = introducedSet('h-a-row', 0.1);
     expect(setsStartedToday(introduced, NOW)).toBe(1);
-    expect(learnTarget(introduced, unlocked('h-a-row', 'h-ka-row'))?.id).toBe('h-ka-row');
+    expect(setsStartedToday(introduced, NOW, 'hiragana')).toBe(1);
+    expect(setsStartedToday(introduced, NOW, 'katakana')).toBe(0);
+    expect(nextLearnSet(introduced, 'hiragana')?.id).toBe('h-ka-row');
   });
 
-  it('is a partly introduced set first, whatever was chosen', () => {
-    const introduced = ['h-a', 'h-i'].map((id) => introducedAt(id, daysFrom(NOW, -1)));
-    expect(partlyIntroducedSets(introduced).map((s) => s.id)).toEqual(['h-a-row']);
-    expect(learnTarget(introduced, unlocked('h-a-row', 'h-ka-row'), 'h-ka-row')?.id).toBe('h-a-row');
+  it('finishes a partly introduced set of the script first', () => {
+    const introduced = [...introducedSet('h-a-row', 3), ...['h-ka', 'h-ki'].map((id) => introducedAt(id, daysFrom(NOW, -1)))];
+    expect(partlyIntroducedSets(introduced).map((s) => s.id)).toEqual(['h-ka-row']);
+    expect(partlyIntroducedSets(introduced, 'katakana')).toEqual([]);
+    expect(nextLearnSet(introduced, 'hiragana')?.id).toBe('h-ka-row');
   });
 
-  it('is null when no set is available', () => {
-    expect(learnTarget(introducedSet('h-a-row', 2), unlocked('h-a-row'))).toBeNull();
+  it('is null when every set of the script has been started', () => {
+    const all = SETS.filter((s) => s.script === 'hiragana').flatMap((s) => introducedSet(s.id, 5));
+    expect(nextLearnSet(all, 'hiragana')).toBeNull();
+    expect(nextLearnSet(all, 'katakana')?.id).toBe('k-a-row');
+  });
+});
+
+describe('script filters', () => {
+  const cards = [
+    fakeCard('h-a', 'recognition', { dueInDays: -1 }),
+    fakeCard('k-a', 'recognition', { dueInDays: -1 }),
+    fakeCard('k-i', 'recognition', { dueInDays: 2 }),
+  ];
+
+  it('limits tests, due counts, next-due times and practice to one script', () => {
+    expect(buildTestSession(testInput({ cards, script: 'katakana' })).map((i) => i.kanaId)).toEqual(['k-a']);
+    expect(dueTestCount({ cards, settings: { maxReviewsPerDay: 200 }, reviewsDoneToday: 0, script: 'hiragana', now: NOW })).toBe(1);
+    expect(nextDueAt(cards, undefined, 'katakana')).toEqual(new Date(cards[1]!.fsrs.due));
+    const practice = buildPracticeSession({ cards, confusions: [], script: 'katakana', now: NOW, rng: mulberry32(1) });
+    expect(practice.map((i) => i.kanaId).sort()).toEqual(['k-a', 'k-i']);
   });
 });
 

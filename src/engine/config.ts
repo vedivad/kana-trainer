@@ -94,4 +94,5 @@ export const DEFAULT_SETTINGS: Settings = {
   audioEnabled: true,
   autoplayAudio: true,
   katakanaUnlockedManually: false,
+  activeScript: 'hiragana',
 };

@@ -1,5 +1,5 @@
 import { KANA_BY_ID } from '../data/kana.ts';
-import { SETS } from '../data/sets.ts';
+import { SETS, SETS_BY_ID } from '../data/sets.ts';
 import type {
   CardRecord,
   ConfusionRecord,
@@ -7,6 +7,7 @@ import type {
   KanaSet,
   Mode,
   Rating,
+  Script,
   SerializedFsrsCard,
   Settings,
 } from '../types.ts';
@@ -23,8 +24,11 @@ export type SessionItem =
 
 const MC_MODES: ReadonlySet<Mode> = new Set<Mode>(['recognition', 'recall', 'listening']);
 
-const live = (c: CardRecord, enabledModes: ReadonlySet<Mode> | undefined) =>
-  !c.deletedAt && KANA_BY_ID.has(c.kanaId) && (enabledModes?.has(c.mode) ?? true);
+/** Live cards of an enabled mode, optionally only for one script. */
+const live = (c: CardRecord, enabledModes: ReadonlySet<Mode> | undefined, script: Script | undefined) => {
+  const kana = KANA_BY_ID.get(c.kanaId);
+  return !c.deletedAt && !!kana && (enabledModes?.has(c.mode) ?? true) && (!script || kana.script === script);
+};
 
 const cardItem = (c: CardRecord): SessionItem => ({
   kind: 'card',
@@ -42,19 +46,21 @@ export interface TestInput {
   reviewsDoneToday: number;
   /** Modes the app can present; cards of other modes are left alone. Default: all. */
   enabledModes?: ReadonlySet<Mode>;
+  /** Only this script's cards (the active Home mode). Default: both. */
+  script?: Script;
   now: Date;
   rng: Rng;
 }
 
 /**
- * A test (CLAUDE.md §5.5): every due card across all sets, lowest
- * retrievability first (random tie-break), capped by the daily review limit,
- * spaced so the same character doesn't repeat back to back.
+ * A test (CLAUDE.md §5.5): every due card across all sets of the script,
+ * lowest retrievability first (random tie-break), capped by the daily review
+ * limit, spaced so the same character doesn't repeat back to back.
  */
-export function buildTestSession({ cards, settings, reviewsDoneToday, enabledModes, now, rng }: TestInput): SessionItem[] {
+export function buildTestSession({ cards, settings, reviewsDoneToday, enabledModes, script, now, rng }: TestInput): SessionItem[] {
   const cap = Math.max(0, settings.maxReviewsPerDay - reviewsDoneToday);
   const due = cards
-    .filter((c) => live(c, enabledModes) && isDue(c.fsrs, now))
+    .filter((c) => live(c, enabledModes, script) && isDue(c.fsrs, now))
     .map((card) => ({ card, r: retrievability(card.fsrs, now), tie: rng() }))
     .sort((a, b) => a.r - b.r || a.tie - b.tie)
     .slice(0, cap)
@@ -64,15 +70,15 @@ export function buildTestSession({ cards, settings, reviewsDoneToday, enabledMod
 
 /** Due cards a test would contain right now (Home's count), respecting the daily cap. */
 export function dueTestCount(input: Omit<TestInput, 'rng'>): number {
-  const due = input.cards.filter((c) => live(c, input.enabledModes) && isDue(c.fsrs, input.now)).length;
+  const due = input.cards.filter((c) => live(c, input.enabledModes, input.script) && isDue(c.fsrs, input.now)).length;
   return Math.min(due, Math.max(0, input.settings.maxReviewsPerDay - input.reviewsDoneToday));
 }
 
 /** When the next card becomes due, or null if there are no cards. */
-export function nextDueAt(cards: readonly CardRecord[], enabledModes?: ReadonlySet<Mode>): Date | null {
+export function nextDueAt(cards: readonly CardRecord[], enabledModes?: ReadonlySet<Mode>, script?: Script): Date | null {
   let next: number | null = null;
   for (const c of cards) {
-    if (!live(c, enabledModes)) continue;
+    if (!live(c, enabledModes, script)) continue;
     const t = new Date(c.fsrs.due).getTime();
     if (next === null || t < next) next = t;
   }
@@ -80,15 +86,6 @@ export function nextDueAt(cards: readonly CardRecord[], enabledModes?: ReadonlyS
 }
 
 // ---- Learn: introduce one set ----
-
-/** Unlocked sets none of whose kana have been introduced yet, in course order. */
-export function availableNewSets(
-  introduced: readonly IntroducedRecord[],
-  unlockedSetIds: ReadonlySet<string>,
-): KanaSet[] {
-  const introducedIds = new Set(introduced.map((r) => r.kanaId));
-  return SETS.filter((s) => unlockedSetIds.has(s.id) && s.kanaIds.every((id) => !introducedIds.has(id)));
-}
 
 function firstIntroBySet(introduced: readonly IntroducedRecord[]): Map<string, number> {
   const firstIntro = new Map<string, number>();
@@ -101,33 +98,33 @@ function firstIntroBySet(introduced: readonly IntroducedRecord[]): Map<string, n
   return firstIntro;
 }
 
+const inScript = (setId: string, script: Script | undefined) => !script || SETS_BY_ID.get(setId)?.script === script;
+
 /** Sets started today (a set is started on the day its first character is introduced). */
-export function setsStartedToday(introduced: readonly IntroducedRecord[], now: Date): number {
-  return [...firstIntroBySet(introduced).values()].filter((at) => isSameLocalDay(new Date(at).toISOString(), now))
-    .length;
+export function setsStartedToday(introduced: readonly IntroducedRecord[], now: Date, script?: Script): number {
+  return [...firstIntroBySet(introduced)].filter(
+    ([setId, at]) => inScript(setId, script) && isSameLocalDay(new Date(at).toISOString(), now),
+  ).length;
 }
 
 /** Sets with some but not all characters introduced (e.g. after an abandoned session). */
-export function partlyIntroducedSets(introduced: readonly IntroducedRecord[]): KanaSet[] {
+export function partlyIntroducedSets(introduced: readonly IntroducedRecord[], script?: Script): KanaSet[] {
   const introducedIds = new Set(introduced.map((r) => r.kanaId));
   const started = firstIntroBySet(introduced);
-  return SETS.filter((s) => started.has(s.id) && s.kanaIds.some((id) => !introducedIds.has(id)));
+  return SETS.filter((s) => started.has(s.id) && inScript(s.id, script) && s.kanaIds.some((id) => !introducedIds.has(id)));
 }
 
 /**
- * The set a Learn session teaches: a partly introduced set first (it must be
- * finished), otherwise the learner's chosen set if it is available, otherwise
- * the earliest available set. Null when there is nothing to learn.
+ * The set Learn teaches next in a script: a partly introduced set first (it
+ * must be finished), otherwise the first set in course order with nothing
+ * introduced yet, unlocked or not (locks are advice; see setReadiness). Null
+ * when every set of the script has been started.
  */
-export function learnTarget(
-  introduced: readonly IntroducedRecord[],
-  unlockedSetIds: ReadonlySet<string>,
-  chosenSetId?: string,
-): KanaSet | null {
-  const partial = partlyIntroducedSets(introduced)[0];
+export function nextLearnSet(introduced: readonly IntroducedRecord[], script: Script): KanaSet | null {
+  const partial = partlyIntroducedSets(introduced, script)[0];
   if (partial) return partial;
-  const available = availableNewSets(introduced, unlockedSetIds);
-  return available.find((s) => s.id === chosenSetId) ?? available[0] ?? null;
+  const introducedIds = new Set(introduced.map((r) => r.kanaId));
+  return SETS.find((s) => s.script === script && s.kanaIds.every((id) => !introducedIds.has(id))) ?? null;
 }
 
 // ---- Practice: free training that doesn't touch the schedule ----
@@ -136,6 +133,8 @@ export interface PracticeInput {
   cards: readonly CardRecord[];
   confusions: readonly ConfusionRecord[];
   enabledModes?: ReadonlySet<Mode>;
+  /** Only this script's cards (the active Home mode). Default: both. */
+  script?: Script;
   now: Date;
   rng: Rng;
   size?: number;
@@ -152,6 +151,7 @@ export function buildPracticeSession({
   cards,
   confusions,
   enabledModes,
+  script,
   now,
   rng,
   size = PRACTICE.size,
@@ -161,7 +161,7 @@ export function buildPracticeSession({
     for (const kanaId of key.split('|')) confusionByKana.set(kanaId, (confusionByKana.get(kanaId) ?? 0) + w);
   }
   const pool = cards
-    .filter((c) => live(c, enabledModes) && MC_MODES.has(c.mode))
+    .filter((c) => live(c, enabledModes, script) && MC_MODES.has(c.mode))
     .map((card) => ({
       card,
       weight:

@@ -10,6 +10,7 @@ import {
   isCharLearned,
   isCharMastered,
   isKatakanaUnlocked,
+  setReadiness,
   setStatus,
 } from './mastery.ts';
 import { NOW, type FakeCardOptions, daysFrom, fakeCard, unlockRecord } from './testing.ts';
@@ -141,5 +142,25 @@ describe('set status', () => {
   it('is learned or mastered when every character is', () => {
     expect(status(['h-a-row'], [...set.kanaIds], charCards(set.kanaIds, LEARNED))).toBe('learned');
     expect(status(['h-a-row'], [...set.kanaIds], charCards(set.kanaIds, MASTERED))).toBe('mastered');
+  });
+});
+
+describe('set readiness', () => {
+  const kaRow = SETS_BY_ID.get('h-ka-row')!;
+
+  it('is null for unlocked sets and for the first set of a script', () => {
+    expect(setReadiness(kaRow, new Set(['h-ka-row']), new Map())).toBeNull();
+    expect(setReadiness(SETS_BY_ID.get('h-a-row')!, new Set(), new Map())).toBeNull();
+    expect(setReadiness(SETS_BY_ID.get('k-a-row')!, new Set(), new Map())).toBeNull();
+  });
+
+  it('reports how much of the previous set is learned when a set is still locked', () => {
+    const [a, i] = setKana('h-a-row');
+    const cards = indexCardsByKana(charCards([a!, i!], LEARNED));
+    expect(setReadiness(kaRow, new Set(['h-a-row']), cards)).toMatchObject({
+      previousSet: { id: 'h-a-row' },
+      learned: 2,
+      total: 5,
+    });
   });
 });

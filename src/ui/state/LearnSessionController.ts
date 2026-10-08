@@ -5,7 +5,8 @@ import { normalizeTypedAnswer, rateMultipleChoice, rateTyped } from '../../engin
 import { lookAlikes } from '../../engine/relations.ts';
 import { shuffle } from '../../engine/rng.ts';
 import { RATING } from '../../engine/scheduler.ts';
-import { learnTarget } from '../../engine/session.ts';
+import { nextLearnSet } from '../../engine/session.ts';
+import { unlockSets } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { KanaSet, Rating } from '../../types.ts';
 import { type CoreOptions, Observable, SessionCore } from './sessionCore.ts';
@@ -45,6 +46,8 @@ export class LearnSessionController extends Observable<SessionView> implements S
   private readonly core: SessionCore;
   private readonly set: KanaSet | null;
   private readonly introducedBefore: ReadonlySet<string>;
+  /** Learning a set that isn't unlocked yet counts as unlocking it manually. */
+  private readonly unlockOnStart: boolean;
   // Quick check: pass 1 types the romaji for every character, pass 2 picks
   // the kana for each one typed right, in a fresh order.
   private checkPass: 'type' | 'pick' = 'type';
@@ -59,10 +62,11 @@ export class LearnSessionController extends Observable<SessionView> implements S
   private pendingRequeue = false;
   private groupCount = 0;
 
-  private constructor(core: SessionCore, set: KanaSet | null) {
+  private constructor(core: SessionCore, set: KanaSet | null, unlocked: boolean) {
     super();
     this.core = core;
     this.set = set;
+    this.unlockOnStart = set !== null && !unlocked;
     this.introducedBefore = new Set(core.introducedIds);
     this.typeIds = set ? shuffle(core.rng, set.kanaIds.filter((id) => !core.introducedIds.has(id))) : [];
     this.phase = !set ? 'done' : this.typeIds.length > 0 ? 'check' : 'overview';
@@ -71,10 +75,10 @@ export class LearnSessionController extends Observable<SessionView> implements S
     this.render();
   }
 
-  static async start(db: KanaDb, options: CoreOptions & { chosenSetId?: string }): Promise<LearnSessionController> {
+  static async start(db: KanaDb, options: CoreOptions = {}): Promise<LearnSessionController> {
     const { core, state } = await SessionCore.load(db, options);
-    const set = learnTarget(state.introduced, state.unlockedSetIds, options.chosenSetId);
-    return new LearnSessionController(core, set);
+    const set = nextLearnSet(state.introduced, state.script);
+    return new LearnSessionController(core, set, set !== null && state.unlockedSetIds.has(set.id));
   }
 
   flush(): Promise<void> {
@@ -141,6 +145,11 @@ export class LearnSessionController extends Observable<SessionView> implements S
   /** Leave the overview: known characters are introduced and graded by their check answer; teaching starts. */
   continueOverview(): void {
     if (this.phase !== 'overview' || !this.set) return;
+    if (this.unlockOnStart) {
+      const setId = this.set.id;
+      const at = this.core.clock();
+      this.core.persist(() => unlockSets(this.core.db, [setId], true, at));
+    }
     for (const [kanaId, pass] of this.known) {
       const kana = getKana(kanaId);
       this.core.introduce(kana, pass.at);

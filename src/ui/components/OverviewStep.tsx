@@ -6,7 +6,7 @@ type Overview = Extract<Step, { kind: 'overview' }>;
 const BADGE: Record<OverviewStatus, { label: string; className: string }> = {
   known: { label: 'Known ✓', className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100' },
   earlier: { label: 'Started', className: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100' },
-  new: { label: 'New', className: 'bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100' },
+  new: { label: 'New', className: 'bg-accent-100 text-accent-900 dark:bg-accent-900/40 dark:text-accent-100' },
 };
 
 export function OverviewStep({ step, onContinue }: { step: Overview; onContinue: () => void }) {
@@ -22,7 +22,7 @@ export function OverviewStep({ step, onContinue }: { step: Overview; onContinue:
     <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
         <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-rose-700 dark:text-rose-400">Overview · {setName}</p>
+          <p className="text-sm font-medium uppercase tracking-wider text-accent-700 dark:text-accent-400">Overview · {setName}</p>
           <p className="mt-2 text-lg">{message}</p>
         </div>
         <ul className="grid w-full grid-cols-3 gap-3 sm:grid-cols-4">

@@ -122,4 +122,6 @@ export interface Settings {
   audioEnabled: boolean;
   autoplayAudio: boolean;
   katakanaUnlockedManually: boolean;
+  /** The Home mode: each script is its own course with its own Test, Learn and Practice. */
+  activeScript: Script;
 }

@@ -7,6 +7,43 @@
 @theme {
   --font-kana: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo',
     sans-serif;
+
+  /* The accent follows the active script: warm rose for hiragana, cool indigo
+     for katakana (see the [data-script] overrides below). */
+  --color-accent-100: var(--color-rose-100);
+  --color-accent-400: var(--color-rose-400);
+  --color-accent-500: var(--color-rose-500);
+  --color-accent-600: var(--color-rose-600);
+  --color-accent-700: var(--color-rose-700);
+  --color-accent-800: var(--color-rose-800);
+  --color-accent-900: var(--color-rose-900);
+}
+
+/* Katakana mode: sharp corners and an indigo accent, set by ui/theme.ts. */
+@theme static {
+  --color-indigo-100: oklch(93% 0.034 272.788);
+  --color-indigo-400: oklch(67.3% 0.182 276.935);
+  --color-indigo-500: oklch(58.5% 0.233 277.117);
+  --color-indigo-600: oklch(51.1% 0.262 276.966);
+  --color-indigo-700: oklch(45.7% 0.24 277.023);
+  --color-indigo-800: oklch(39.8% 0.195 277.366);
+  --color-indigo-900: oklch(35.9% 0.144 278.697);
+}
+
+[data-script='katakana'] {
+  --color-accent-100: var(--color-indigo-100);
+  --color-accent-400: var(--color-indigo-400);
+  --color-accent-500: var(--color-indigo-500);
+  --color-accent-600: var(--color-indigo-600);
+  --color-accent-700: var(--color-indigo-700);
+  --color-accent-800: var(--color-indigo-800);
+  --color-accent-900: var(--color-indigo-900);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 1px;
+  --radius-3xl: 2px;
 }
 
 @layer base {

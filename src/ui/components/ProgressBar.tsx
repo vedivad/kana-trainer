@@ -8,7 +8,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
       aria-valuemax={max}
       aria-valuenow={value}
     >
-      <div className="h-full rounded-full bg-rose-600 transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-accent-600 transition-[width] duration-300" style={{ width: `${pct}%` }} />
     </div>
   );
 }
