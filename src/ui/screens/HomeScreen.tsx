@@ -83,7 +83,7 @@ export function HomeScreen() {
       <EnterShortcut action={confirmKatakana ? null : primary} />
       <header className="mb-1 flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">Kana Trainer</h1>
-        <ScriptToggle script={script} otherDueCount={home.otherDueCount} onSelect={(s) => void switchTo(s)} />
+        <ScriptToggle script={script} onSelect={(s) => void switchTo(s)} />
       </header>
 
       {confirmKatakana && (
@@ -191,15 +191,7 @@ export function HomeScreen() {
   );
 }
 
-function ScriptToggle({
-  script,
-  otherDueCount,
-  onSelect,
-}: {
-  script: Script;
-  otherDueCount: number;
-  onSelect: (script: Script) => void;
-}) {
+function ScriptToggle({ script, onSelect }: { script: Script; onSelect: (script: Script) => void }) {
   return (
     <div role="radiogroup" aria-label="Script" className="flex rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
       {(['hiragana', 'katakana'] as const).map((s) => {
@@ -210,9 +202,9 @@ function ScriptToggle({
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={`${SCRIPT_NAMES[s].english}${!active && otherDueCount > 0 ? `, ${otherDueCount} due` : ''}`}
+            aria-label={SCRIPT_NAMES[s].english}
             onClick={() => onSelect(s)}
-            className={`relative min-h-10 rounded-lg px-3 font-kana text-sm transition-colors ${
+            className={`min-h-10 rounded-lg px-3 font-kana text-sm transition-colors ${
               active
                 ? 'bg-accent-700 text-white shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
@@ -220,11 +212,6 @@ function ScriptToggle({
             lang="ja"
           >
             {SCRIPT_NAMES[s].native}
-            {!active && otherDueCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-amber-500 px-1 font-sans text-[0.65rem] leading-5 font-semibold text-white">
-                {otherDueCount}
-              </span>
-            )}
           </button>
         );
       })}

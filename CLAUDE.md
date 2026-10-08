@@ -48,7 +48,7 @@ public/       audio/, strokes/
 
 - English UI, clean and minimal. Kana are displayed very large (they are the content).
 - Light and dark themes.
-- **Script modes:** hiragana and katakana are separate courses, switched with a ひらがな | カタカナ toggle on Home. Each has its own look, applied app-wide via `data-script` on `<html>`: hiragana is rounded with a warm rose accent, katakana has sharp corners and a cool indigo accent. Components use the `accent-*` colours, never a fixed hue.
+- **Script modes:** hiragana and katakana are separate courses, switched with a ひらがな | カタカナ toggle on Home. Each has its own accent colour, applied app-wide via `data-script` on `<html>`: warm rose for hiragana, cool indigo for katakana. Components use the `accent-*` colours, never a fixed hue.
 - Mobile-first layout; must be usable one-handed on a phone and comfortable on desktop.
 - Keyboard support on desktop: number keys 1–4 select multiple-choice options, Enter submits/continues.
 
@@ -398,7 +398,7 @@ Groups are symmetric: every member confuses with every other member in the group
 ## 7. Screens
 
 1. **Home:**
-   - the ひらがな | カタカナ mode toggle (§2), with a badge for the other mode's due count; everything below follows the active mode
+   - the ひらがな | カタカナ mode toggle (§2); everything below follows the active mode
    - **Test** card: the due count and "Start test"; when nothing is due, when the next test will be ("next test in 9 min", "tomorrow")
    - **Learn** card: the next set and "Learn <set>"; the readiness and pace info lines when applicable
    - **Practice** card

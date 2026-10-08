@@ -16,7 +16,7 @@ export function applyTheme(theme: Theme) {
   render();
 }
 
-/** Each script has its own look: rounded and rose for hiragana, sharp and indigo for katakana (see index.css). */
+/** Each script has its own accent: rose for hiragana, indigo for katakana (see index.css). */
 export function applyScript(script: Script) {
   document.documentElement.dataset.script = script;
 }

@@ -246,7 +246,7 @@ describe('katakana mode', () => {
     expect(home.learnSet?.id).toBe('h-a-row');
   });
 
-  it('is a separate course: its own Learn, Test and Practice, with the other mode’s due count', async () => {
+  it('is a separate course: its own Learn, Test and Practice', async () => {
     await play(await start('learn'));
     await saveSettings(db, { activeScript: 'katakana', katakanaUnlockedManually: true }, NOW);
 
@@ -261,7 +261,7 @@ describe('katakana mode', () => {
     // 30 minutes later both scripts have a test due; each mode only tests its own.
     const later = minutes(30);
     const home = await loadHomeState(db, later, MODES);
-    expect(home).toMatchObject({ script: 'katakana', dueCount: 5, otherDueCount: 5 });
+    expect(home).toMatchObject({ script: 'katakana', dueCount: 5 });
     const test = await play(await start('test', { at: later }));
     expect(test.questions.every((q) => q.key.startsWith('k-'))).toBe(true);
     const practice = await play(await start('practice', { at: minutes(40) }));
