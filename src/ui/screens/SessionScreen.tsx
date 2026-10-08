@@ -5,17 +5,17 @@ import { ProgressBar } from '../components/ProgressBar.tsx';
 import { QuestionStep } from '../components/QuestionStep.tsx';
 import { SessionSummary } from '../components/SessionSummary.tsx';
 import { navigate } from '../router.ts';
-import { ReviewSessionController, type SessionView } from '../state/ReviewSessionController.ts';
+import { ReviewSessionController, type SessionKind, type SessionView } from '../state/ReviewSessionController.ts';
 
 const AUTO_ADVANCE_MS = 700;
 
-export function ReviewScreen({ setId }: { setId?: string }) {
+export function SessionScreen({ kind, setId }: { kind: SessionKind; setId?: string }) {
   const [controller, setController] = useState<ReviewSessionController | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    ReviewSessionController.start(db, { chosenSetId: setId }).then(
+    ReviewSessionController.start(db, { kind, chosenSetId: setId }).then(
       (c) => !cancelled && setController(c),
       (e: unknown) => {
         console.error(e);
@@ -25,7 +25,7 @@ export function ReviewScreen({ setId }: { setId?: string }) {
     return () => {
       cancelled = true;
     };
-  }, [setId]);
+  }, [kind, setId]);
 
   if (!controller) {
     return (
@@ -42,10 +42,10 @@ function Session({ controller }: { controller: ReviewSessionController }) {
   const exit = () => void controller.flush().then(() => navigate('#/'));
 
   return (
-    <Shell onExit={exit} progress={view.status === 'active' ? view : undefined}>
+    <Shell onExit={exit} title={view.title} progress={view.status === 'active' ? view : undefined}>
       {view.error && <p className="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">{view.error}</p>}
       {view.status === 'done' ? (
-        <SessionSummary summary={view.summary} onDone={exit} />
+        <SessionSummary kind={view.kind} title={view.title} summary={view.summary} onDone={exit} />
       ) : (
         // Keyed by position so per-step state (timer, reveal) resets for every step.
         <ActiveStep key={view.position} view={view} controller={controller} onExit={exit} />
@@ -122,10 +122,12 @@ function ActiveStep({
 function Shell({
   children,
   onExit,
+  title,
   progress,
 }: {
   children: ReactNode;
   onExit: () => void;
+  title?: string;
   progress?: { position: number; total: number };
 }) {
   return (
@@ -139,7 +141,10 @@ function Shell({
         >
           ×
         </button>
-        <div className="flex-1">{progress && <ProgressBar value={progress.position} max={progress.total} />}</div>
+        <div className="flex flex-1 flex-col gap-1">
+          {title && <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{title}</p>}
+          {progress && <ProgressBar value={progress.position} max={progress.total} />}
+        </div>
       </header>
       {children}
     </main>

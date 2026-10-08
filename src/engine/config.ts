@@ -68,6 +68,18 @@ export const SESSION = {
   requeueUnderMinutes: 10,
 } as const;
 
+/** Practice sessions (don't affect scheduling). */
+export const PRACTICE = {
+  size: 20,
+  /** Every card keeps some chance of coming up. */
+  baseWeight: 0.2,
+  /** Weight per unit of forgetting (1 − retrievability). */
+  weaknessFactor: 3,
+  /** Extra weight per (decayed) personal confusion involving the character, capped. */
+  confusionFactor: 0.5,
+  confusionCap: 5,
+} as const;
+
 export const DEFAULT_SETTINGS: Settings = {
   newSetsPerDay: 1,
   maxReviewsPerDay: 200,

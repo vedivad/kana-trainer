@@ -1,42 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { SETS_BY_ID } from '../data/sets.ts';
-import type { CardRecord, Mode } from '../types.ts';
-import { SESSION } from './config.ts';
+import type { CardRecord, ConfusionRecord, Mode } from '../types.ts';
+import { PRACTICE, SESSION } from './config.ts';
 import { mulberry32 } from './rng.ts';
 import { RATING, newFsrsCard, reviewFsrsCard } from './scheduler.ts';
 import {
-  type SessionInput,
   type SessionItem,
+  type TestInput,
   arrangeQueue,
   availableNewSets,
-  buildSession,
+  buildLearnSession,
+  buildPracticeSession,
+  buildTestSession,
+  dueTestCount,
+  learnTarget,
+  nextDueAt,
+  partlyIntroducedSets,
   requeue,
+  setsStartedToday,
   shouldRequeue,
 } from './session.ts';
 import { NOW, daysFrom, fakeCard, fakeFsrs, introducedAt } from './testing.ts';
 
 const setKana = (setId: string) => SETS_BY_ID.get(setId)!.kanaIds;
+const unlocked = (...ids: string[]) => new Set(ids);
+const introducedSet = (setId: string, daysAgo: number) =>
+  setKana(setId).map((id) => introducedAt(id, daysFrom(NOW, -daysAgo)));
 
-function input(overrides: Partial<SessionInput> = {}): SessionInput {
-  return {
-    cards: [],
-    introduced: [],
-    unlockedSetIds: new Set(['h-a-row']),
-    settings: { newSetsPerDay: 1, maxReviewsPerDay: 200 },
-    reviewsDoneToday: 0,
-    now: NOW,
-    rng: mulberry32(1),
-    ...overrides,
-  };
+function testInput(overrides: Partial<TestInput> = {}): TestInput {
+  return { cards: [], settings: { maxReviewsPerDay: 200 }, reviewsDoneToday: 0, now: NOW, rng: mulberry32(1), ...overrides };
 }
 
-/** Due cards for each kana in each mode, plus their intro records from a week ago. */
-function dueSetup(kanaIds: readonly string[], modes: Mode[] = ['recognition', 'listening', 'recall']) {
-  const cards = kanaIds.flatMap((id) =>
+/** Due cards for each kana in each mode. */
+function dueCards(kanaIds: readonly string[], modes: Mode[] = ['recognition', 'listening', 'recall']) {
+  return kanaIds.flatMap((id) =>
     modes.map((m, i) => fakeCard(id, m, { dueInDays: -1, lastReviewDaysAgo: 3 + i, stability: 2 })),
   );
-  const introduced = kanaIds.map((id) => introducedAt(id, daysFrom(NOW, -7)));
-  return { cards, introduced };
 }
 
 const intros = (q: SessionItem[]) => q.filter((i) => i.kind === 'intro').map((i) => i.kanaId);
@@ -55,149 +54,173 @@ function minSameCharDistance(q: SessionItem[]): number {
   return min;
 }
 
-describe('new characters (whole sets)', () => {
-  const unlocked = (...ids: string[]) => new Set(ids);
-  const introducedSet = (setId: string, daysAgo: number) =>
-    setKana(setId).map((id) => introducedAt(id, daysFrom(NOW, -daysAgo)));
-
-  it('introduces the whole earliest unlocked set', () => {
-    expect(intros(buildSession(input()))).toEqual(setKana('h-a-row'));
-    const q = buildSession(input({ unlockedSetIds: unlocked('h-a-row', 'h-ka-row') }));
-    expect(intros(q)).toEqual(setKana('h-a-row'));
-  });
-
-  it('introduces large sets whole', () => {
-    const q = buildSession(input({ unlockedSetIds: unlocked('h-combos-1') }));
-    expect(intros(q)).toEqual(setKana('h-combos-1'));
-    expect(intros(q)).toHaveLength(12);
-  });
-
-  it("introduces the learner's chosen set instead of the earliest", () => {
-    const q = buildSession(input({ unlockedSetIds: unlocked('h-a-row', 'h-ka-row', 'h-sa-row'), chosenSetId: 'h-sa-row' }));
-    expect(intros(q)).toEqual(setKana('h-sa-row'));
-  });
-
-  it('falls back to the earliest set if the chosen one is locked or already introduced', () => {
-    const introduced = introducedSet('h-a-row', 3);
-    const sets = unlocked('h-a-row', 'h-ka-row', 'h-sa-row');
-    expect(intros(buildSession(input({ introduced, unlockedSetIds: sets, chosenSetId: 'h-ta-row' })))).toEqual(
-      setKana('h-ka-row'),
-    );
-    expect(intros(buildSession(input({ introduced, unlockedSetIds: sets, chosenSetId: 'h-a-row' })))).toEqual(
-      setKana('h-ka-row'),
-    );
-  });
-
-  it('starts at most newSetsPerDay sets per day, counting sets started today', () => {
-    const sets = unlocked('h-a-row', 'h-ka-row', 'h-sa-row');
-    expect(intros(buildSession(input({ introduced: introducedSet('h-a-row', 0.1), unlockedSetIds: sets })))).toEqual([]);
-    expect(intros(buildSession(input({ introduced: introducedSet('h-a-row', 1), unlockedSetIds: sets })))).toEqual(
-      setKana('h-ka-row'),
-    );
-    const two = buildSession(input({ unlockedSetIds: sets, settings: { newSetsPerDay: 2, maxReviewsPerDay: 200 } }));
-    expect(intros(two)).toEqual([...setKana('h-a-row'), ...setKana('h-ka-row')]);
-  });
-
-  it('finishes a partly introduced set first, without using the daily quota', () => {
-    const sets = unlocked('h-a-row', 'h-ka-row');
-    // Started yesterday: finish it, and today's set is still available.
-    const yesterday = ['h-a', 'h-i'].map((id) => introducedAt(id, daysFrom(NOW, -1)));
-    expect(intros(buildSession(input({ introduced: yesterday, unlockedSetIds: sets })))).toEqual([
-      'h-u', 'h-e', 'h-o', ...setKana('h-ka-row'),
-    ]);
-    // Started today: finish it, and that was today's set.
-    const today = ['h-a', 'h-i'].map((id) => introducedAt(id, daysFrom(NOW, -0.1)));
-    expect(intros(buildSession(input({ introduced: today, unlockedSetIds: sets })))).toEqual(['h-u', 'h-e', 'h-o']);
-  });
-
-  it('never introduces locked sets', () => {
-    const q = buildSession(input({ introduced: introducedSet('h-a-row', 2), unlockedSetIds: unlocked('h-a-row') }));
-    expect(intros(q)).toEqual([]);
-  });
-
-  it('introduces nothing when the cap is 0', () => {
-    expect(buildSession(input({ settings: { newSetsPerDay: 0, maxReviewsPerDay: 200 } }))).toEqual([]);
-  });
-
-  it('lists unlocked, not-yet-introduced sets for the Home picker', () => {
-    const sets = unlocked('h-a-row', 'h-ka-row', 'h-sa-row');
-    expect(availableNewSets([], sets).map((s) => s.id)).toEqual(['h-a-row', 'h-ka-row', 'h-sa-row']);
-    const partly = [introducedAt('h-ka', NOW)];
-    expect(availableNewSets([...introducedSet('h-a-row', 2), ...partly], sets).map((s) => s.id)).toEqual(['h-sa-row']);
-  });
-
-  it('follows each intro with its new cards, never before it', () => {
-    const q = buildSession(input());
-    for (const kanaId of setKana('h-a-row')) {
-      const introIdx = q.findIndex((i) => i.kind === 'intro' && i.kanaId === kanaId);
-      const cardIdx = q.flatMap((i, idx) => (i.kind === 'card' && i.kanaId === kanaId ? [idx] : []));
-      expect(cardIdx).toHaveLength(2);
-      for (const idx of cardIdx) expect(idx).toBeGreaterThan(introIdx);
-    }
-    expect(cardsOf(q).every((c) => c.isNew)).toBe(true);
-  });
-
-  it('only reviews and creates cards for enabled modes', () => {
-    const cards = [fakeCard('h-ka', 'recognition', { dueInDays: -1 }), fakeCard('h-ki', 'listening', { dueInDays: -1 })];
-    const introduced = setKana('h-ka-row').map((id) => introducedAt(id, daysFrom(NOW, -3)));
-    const q = buildSession(input({ cards, introduced, enabledModes: new Set(['recognition', 'recall']) }));
-    expect(cardsOf(q).every((c) => c.mode === 'recognition')).toBe(true);
-    expect(cardsOf(q).map((c) => c.cardId)).toContain('h-ka:recognition');
-    expect(cardsOf(q).filter((c) => c.isNew)).toHaveLength(5);
-  });
-
-  it('creates no listening card for を', () => {
-    const q = buildSession(input({ unlockedSetIds: unlocked('h-wa-row') }));
-    expect(cardsOf(q).filter((c) => c.kanaId === 'h-wo').map((c) => c.mode)).toEqual(['recognition']);
-  });
-});
-
-describe('due reviews', () => {
-  it('includes only live, due cards', () => {
+describe('test sessions', () => {
+  it('includes only live, due cards of enabled modes, across all sets', () => {
     const cards = [
       fakeCard('h-a', 'recognition', { dueInDays: -1 }),
+      fakeCard('h-ka', 'recall', { dueInDays: -2 }),
       fakeCard('h-i', 'recognition', { dueInDays: 1 }),
       fakeCard('h-u', 'recognition', { dueInDays: -1, deleted: true }),
+      fakeCard('h-e', 'listening', { dueInDays: -1 }),
     ];
-    const q = buildSession(input({ cards, settings: { newSetsPerDay: 0, maxReviewsPerDay: 200 } }));
-    expect(q.map((i) => i.kind === 'card' && i.cardId)).toEqual(['h-a:recognition']);
+    const q = buildTestSession(testInput({ cards, enabledModes: new Set(['recognition', 'recall']) }));
+    expect(q.map((i) => i.kind === 'card' && i.cardId).sort()).toEqual(['h-a:recognition', 'h-ka:recall']);
+    expect(intros(q)).toEqual([]);
   });
 
   it('caps reviews at maxReviewsPerDay minus reviews done today, keeping the lowest retrievability', () => {
     const ids = [...setKana('h-a-row'), ...setKana('h-ka-row')];
     const cards = ids.map((id, i) => fakeCard(id, 'recognition', { dueInDays: -1, stability: 5, lastReviewDaysAgo: 1 + i }));
-    const q = buildSession(
-      input({ cards, reviewsDoneToday: 195, settings: { newSetsPerDay: 0, maxReviewsPerDay: 200 } }),
-    );
+    const q = buildTestSession(testInput({ cards, reviewsDoneToday: 195 }));
     // Longest since review → lowest retrievability.
     expect(new Set(q.map((i) => i.kanaId))).toEqual(new Set(ids.slice(-5)));
-    expect(buildSession(input({ cards, reviewsDoneToday: 250 })).filter((i) => i.kind === 'card' && !i.isNew)).toEqual([]);
+    expect(buildTestSession(testInput({ cards, reviewsDoneToday: 250 }))).toEqual([]);
+    expect(dueTestCount({ cards, settings: { maxReviewsPerDay: 200 }, reviewsDoneToday: 195, now: NOW })).toBe(5);
+    expect(dueTestCount({ cards, settings: { maxReviewsPerDay: 200 }, reviewsDoneToday: 0, now: NOW })).toBe(10);
   });
 
-  it('interleaves new material through reviews instead of front-loading it', () => {
-    const ids = [...setKana('h-ka-row'), ...setKana('h-sa-row'), ...setKana('h-ta-row'), ...setKana('h-na-row')];
-    const { cards, introduced } = dueSetup(ids, ['recognition']);
-    // 20 reviews + the a-row (5 intros, 10 new cards).
-    const q = buildSession(input({ cards, introduced }));
-    const introIdx = q.flatMap((i, idx) => (i.kind === 'intro' ? [idx] : []));
-    expect(introIdx).toHaveLength(5);
-    expect(introIdx[0]).toBeGreaterThanOrEqual(1);
-    expect(introIdx[4]! - introIdx[0]!).toBeGreaterThanOrEqual(8);
-    expect(introIdx[4]).toBeLessThan(q.length - 8);
+  it('reports when the next card becomes due', () => {
+    const cards = [
+      fakeCard('h-a', 'recognition', { dueInDays: 2 }),
+      fakeCard('h-i', 'recognition', { dueInDays: 0.5 }),
+      fakeCard('h-u', 'recognition', { dueInDays: 0.1, deleted: true }),
+    ];
+    expect(nextDueAt(cards)).toEqual(daysFrom(NOW, 0.5));
+    expect(nextDueAt([])).toBeNull();
+  });
+});
+
+describe('learn sessions', () => {
+  it('teaches the earliest unlocked set by default', () => {
+    const { set, queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-a-row', 'h-ka-row') });
+    expect(set?.id).toBe('h-a-row');
+    expect(intros(queue)).toEqual(setKana('h-a-row'));
+  });
+
+  it("teaches the learner's chosen set, falling back to the earliest if it is unavailable", () => {
+    const introduced = introducedSet('h-a-row', 3);
+    const sets = unlocked('h-a-row', 'h-ka-row', 'h-sa-row');
+    expect(learnTarget(introduced, sets, 'h-sa-row')?.id).toBe('h-sa-row');
+    expect(learnTarget(introduced, sets, 'h-ta-row')?.id).toBe('h-ka-row'); // locked
+    expect(learnTarget(introduced, sets, 'h-a-row')?.id).toBe('h-ka-row'); // already learned
+    expect(availableNewSets(introduced, sets).map((s) => s.id)).toEqual(['h-ka-row', 'h-sa-row']);
+  });
+
+  it('has no daily limit: another set can be learned on the same day', () => {
+    const introduced = introducedSet('h-a-row', 0.1);
+    expect(setsStartedToday(introduced, NOW)).toBe(1);
+    const { set } = buildLearnSession({ introduced, unlockedSetIds: unlocked('h-a-row', 'h-ka-row') });
+    expect(set?.id).toBe('h-ka-row');
+  });
+
+  it('finishes a partly introduced set first, whatever was chosen', () => {
+    const introduced = ['h-a', 'h-i'].map((id) => introducedAt(id, daysFrom(NOW, -1)));
+    expect(partlyIntroducedSets(introduced).map((s) => s.id)).toEqual(['h-a-row']);
+    const { set, queue } = buildLearnSession({
+      introduced,
+      unlockedSetIds: unlocked('h-a-row', 'h-ka-row'),
+      chosenSetId: 'h-ka-row',
+    });
+    expect(set?.id).toBe('h-a-row');
+    expect(intros(queue)).toEqual(['h-u', 'h-e', 'h-o']);
+  });
+
+  it('returns nothing when no set is available', () => {
+    expect(buildLearnSession({ introduced: introducedSet('h-a-row', 2), unlockedSetIds: unlocked('h-a-row') })).toEqual({
+      set: null,
+      queue: [],
+    });
+  });
+
+  it('introduces large sets whole', () => {
+    const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-combos-1') });
+    expect(intros(queue)).toHaveLength(12);
+  });
+
+  it('follows each intro with its new cards of enabled modes, never before it', () => {
+    const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-a-row'), enabledModes: new Set(['recognition']) });
+    for (const kanaId of setKana('h-a-row')) {
+      const introIdx = queue.findIndex((i) => i.kind === 'intro' && i.kanaId === kanaId);
+      const cardIdx = queue.flatMap((i, idx) => (i.kind === 'card' && i.kanaId === kanaId ? [idx] : []));
+      expect(cardIdx).toHaveLength(1);
+      expect(cardIdx[0]).toBeGreaterThan(introIdx);
+    }
+    expect(cardsOf(queue).every((c) => c.isNew && c.mode === 'recognition')).toBe(true);
+  });
+
+  it('creates no listening card for を', () => {
+    const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-wa-row') });
+    expect(cardsOf(queue).filter((c) => c.kanaId === 'h-wo').map((c) => c.mode)).toEqual(['recognition']);
+  });
+});
+
+describe('practice sessions', () => {
+  const ids = [...setKana('h-a-row'), ...setKana('h-ka-row'), ...setKana('h-sa-row'), ...setKana('h-ta-row')];
+  const strong = (id: string, mode: Mode = 'recognition') =>
+    fakeCard(id, mode, { stability: 30, lastReviewDaysAgo: 1, dueInDays: 20 });
+
+  it('draws up to PRACTICE.size MC cards from every set, whether due or not', () => {
+    const cards = ids.flatMap((id) => [strong(id), strong(id, 'recall')]);
+    const q = buildPracticeSession({ cards, confusions: [], now: NOW, rng: mulberry32(1) });
+    expect(q).toHaveLength(PRACTICE.size);
+    expect(new Set(q.map((i) => i.kind === 'card' && i.cardId)).size).toBe(PRACTICE.size);
+    expect(intros(q)).toEqual([]);
+    expect(minSameCharDistance(q)).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
+  });
+
+  it('uses fewer questions when fewer cards exist, and skips deleted, disabled and non-MC cards', () => {
+    const cards = [
+      strong('h-a'),
+      strong('h-i'),
+      { ...strong('h-u'), deletedAt: NOW.toISOString() },
+      strong('h-e', 'typed'),
+      strong('h-o', 'listening'),
+    ];
+    const q = buildPracticeSession({ cards, confusions: [], enabledModes: new Set(['recognition', 'recall', 'typed']), now: NOW, rng: mulberry32(1) });
+    expect(q.map((i) => i.kanaId).sort()).toEqual(['h-a', 'h-i']);
+  });
+
+  it('favours weak and often-confused characters (statistical)', () => {
+    const weak = fakeCard('h-ka', 'recognition', { stability: 1, lastReviewDaysAgo: 10 });
+    const confusedAt = NOW.toISOString();
+    const confusions: ConfusionRecord[] = [1, 2, 3].map((n) => ({
+      id: `c${n}`, targetKanaId: 'h-sa', chosenKanaId: 'h-ki', mode: 'recognition', at: confusedAt, updatedAt: confusedAt,
+    }));
+    const cards = [weak, ...ids.filter((id) => id !== 'h-ka').map((id) => strong(id))];
+    let weakHits = 0;
+    let confusedHits = 0;
+    let baseline = 0;
+    const runs = 1000;
+    for (let seed = 1; seed <= runs; seed++) {
+      const q = buildPracticeSession({ cards, confusions, now: NOW, rng: mulberry32(seed), size: 5 });
+      const kana = new Set(q.map((i) => i.kanaId));
+      if (kana.has('h-ka')) weakHits++;
+      if (kana.has('h-sa')) confusedHits++;
+      if (kana.has('h-to')) baseline++;
+    }
+    // 5 of 20 cards: an average card appears ~25% of the time; a strong one less.
+    expect(baseline / runs).toBeLessThan(0.25);
+    expect(weakHits / runs).toBeGreaterThan(0.55);
+    expect(confusedHits / runs).toBeGreaterThan(0.55);
+  });
+
+  it('is deterministic for a fixed seed', () => {
+    const cards = ids.map((id) => strong(id));
+    const build = (seed: number) => buildPracticeSession({ cards, confusions: [], now: NOW, rng: mulberry32(seed) });
+    expect(build(4)).toEqual(build(4));
+    expect(build(4)).not.toEqual(build(5));
   });
 });
 
 describe('ordering', () => {
-  it('never puts the same character back to back, and keeps them ≥ 4 apart when avoidable', () => {
+  it('keeps the same character ≥ 4 apart in a test when avoidable', () => {
     const ids = [...setKana('h-a-row'), ...setKana('h-ka-row'), ...setKana('h-sa-row')];
-    const { cards, introduced } = dueSetup(ids);
-    const q = buildSession(input({ cards, introduced, unlockedSetIds: new Set(['h-a-row', 'h-ta-row']) }));
-    expect(intros(q)).toHaveLength(5);
-    expect(q).toHaveLength(15 * 3 + 5 * 3);
+    const q = buildTestSession(testInput({ cards: dueCards(ids) }));
+    expect(q).toHaveLength(45);
     expect(minSameCharDistance(q)).toBeGreaterThanOrEqual(SESSION.softSameCharDistance);
   });
 
-  it('never puts the same character back to back across many random sessions', () => {
+  it('never puts the same character back to back across many random tests and learn sessions', () => {
     const pool = ['h-a-row', 'h-ka-row', 'h-sa-row', 'h-ta-row'].flatMap(setKana);
     const allModes: Mode[] = ['recognition', 'listening', 'recall', 'typed', 'writing'];
     for (let seed = 1; seed <= 200; seed++) {
@@ -209,17 +232,12 @@ describe('ordering', () => {
           .slice(0, 1 + Math.floor(rng() * 5))
           .map((m) => fakeCard(id, m, { dueInDays: -rng() * 5, lastReviewDaysAgo: 1 + rng() * 9, stability: 1 + rng() * 9 })),
       );
-      const introduced = ids.map((id) => introducedAt(id, daysFrom(NOW, -7)));
-      const q = buildSession(
-        input({
-          cards,
-          introduced,
-          unlockedSetIds: new Set(['h-a-row', 'h-ka-row', 'h-sa-row', 'h-ta-row', 'h-na-row']),
-          settings: { newSetsPerDay: Math.floor(rng() * 3), maxReviewsPerDay: 200 },
-          rng,
-        }),
-      );
-      expect(minSameCharDistance(q), `seed ${seed}`).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
+      const q = buildTestSession(testInput({ cards, rng }));
+      expect(minSameCharDistance(q), `test, seed ${seed}`).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
+    }
+    for (const set of ['h-a-row', 'h-ya-row', 'h-wa-row', 'h-combos-1', 'k-extended']) {
+      const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked(set) });
+      expect(minSameCharDistance(queue), set).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
     }
   });
 
@@ -237,9 +255,7 @@ describe('ordering', () => {
   it('is deterministic for a fixed now and seed', () => {
     const ids = [...setKana('h-a-row'), ...setKana('h-ka-row')];
     const cards = ids.map((id) => ({ ...fakeCard(id, 'recall'), fsrs: newFsrsCard(daysFrom(NOW, -1)) }));
-    const introduced = ids.map((id) => introducedAt(id, daysFrom(NOW, -1)));
-    const build = (seed: number) =>
-      buildSession(input({ cards, introduced, unlockedSetIds: new Set(['h-a-row', 'h-ka-row', 'h-sa-row']), rng: mulberry32(seed) }));
+    const build = (seed: number) => buildTestSession(testInput({ cards, rng: mulberry32(seed) }));
     expect(build(42)).toEqual(build(42));
     // Equal-retrievability (new) cards are tie-broken by the rng.
     expect(build(42)).not.toEqual(build(7));
@@ -259,8 +275,7 @@ describe('in-session requeue', () => {
 
   it('re-inserts an Again card 3–5 items later', () => {
     const ids = [...setKana('h-a-row'), ...setKana('h-ka-row'), ...setKana('h-sa-row')];
-    const { cards, introduced } = dueSetup(ids);
-    const queue = buildSession(input({ cards, introduced, settings: { newSetsPerDay: 0, maxReviewsPerDay: 200 } }));
+    const queue = buildTestSession(testInput({ cards: dueCards(ids) }));
     const rng = mulberry32(3);
     for (const current of [0, 5, 10, 20]) {
       const item = queue[current]! as Extract<SessionItem, { kind: 'card' }>;
@@ -284,11 +299,11 @@ describe('in-session requeue', () => {
     expect(next[2]).toMatchObject({ isNew: false });
   });
 
-  it('a card answered Again during a session comes back within the session', () => {
-    const { cards, introduced } = dueSetup([...setKana('h-a-row'), ...setKana('h-ka-row')], ['recognition']);
+  it('a card answered Again during a test comes back within the test', () => {
+    const cards = dueCards([...setKana('h-a-row'), ...setKana('h-ka-row')], ['recognition']);
     const byId = new Map<string, CardRecord>(cards.map((c) => [c.id, c]));
     const rng = mulberry32(9);
-    let queue = buildSession(input({ cards, introduced, settings: { newSetsPerDay: 0, maxReviewsPerDay: 200 } }));
+    let queue = buildTestSession(testInput({ cards }));
     const first = queue[0]! as Extract<SessionItem, { kind: 'card' }>;
     const seen: string[] = [];
     for (let i = 0; i < queue.length; i++) {

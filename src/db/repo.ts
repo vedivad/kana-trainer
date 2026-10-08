@@ -104,14 +104,21 @@ export async function recordReview(db: KanaDb, input: ReviewInput, now: Date): P
     await db.cards.put(stamp(card, now));
     await db.reviewLogs.add(log);
     if (chosenKanaId !== undefined && !correct) {
-      const confusion: ConfusionRecord = stamp(
-        { id: crypto.randomUUID(), targetKanaId: card.kanaId, chosenKanaId, mode: card.mode, at: iso(now) },
-        now,
-      );
-      await db.confusions.add(confusion);
+      await addConfusion(db, { targetKanaId: card.kanaId, chosenKanaId, mode: card.mode }, now);
     }
   });
   return log;
+}
+
+/** Logs a wrong multiple-choice pick (also used by practice, which doesn't touch scheduling). */
+export async function addConfusion(
+  db: KanaDb,
+  confusion: Pick<ConfusionRecord, 'targetKanaId' | 'chosenKanaId' | 'mode'>,
+  now: Date,
+): Promise<ConfusionRecord> {
+  const record: ConfusionRecord = stamp({ id: crypto.randomUUID(), ...confusion, at: iso(now) }, now);
+  await db.confusions.add(record);
+  return record;
 }
 
 export async function getReviewLogs(db: KanaDb): Promise<ReviewLogRecord[]> {

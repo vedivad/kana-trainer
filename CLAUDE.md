@@ -27,6 +27,9 @@ Do not add dependencies beyond these without a clear reason noted in the commit 
 - UI components call engine functions and the db repository; they contain no scheduling or distractor logic.
 - All persisted records carry `id`, `updatedAt` and optional `deletedAt` (soft delete), so sync can be added later without migrations.
 
+### Dev servers
+Port 5173 is reserved for the user’s own dev server. When you start a dev or preview server for checks, use `--port 5180 --strictPort`, and always stop it when the check is done; never leave servers running at the end of a turn.
+
 ### Suggested layout
 ```
 src/
@@ -181,7 +184,7 @@ interface SetUnlockRecord { setId: string; at: string; manual: boolean; updatedA
 interface WordAttemptRecord { id: string; wordId: string; correct: boolean; answer: string; at: string; updatedAt: string }
 
 interface Settings {
-  newSetsPerDay: number;         // default 1 (new material is introduced a whole set at a time)
+  newSetsPerDay: number;         // default 1; a suggested pace, not a limit (see §5.5)
   maxReviewsPerDay: number;      // default 200
   theme: 'system' | 'light' | 'dark';
   audioEnabled: boolean;         // default true
@@ -238,18 +241,27 @@ All values are derived from card state; never stored. Thresholds are constants i
 - **Next set unlocks** when every character in the current set is learned, or on manual unlock (always available, with a short confirmation).
 - **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override in Settings.
 
-### 5.5 Session builder (`engine/session.ts`)
-Input: all cards, introduced chars, unlocked sets, settings, `now`, `rng`. Output: an ordered queue.
+### 5.5 Sessions (`engine/session.ts`)
+There are three kinds of session. Each produces an ordered queue.
 
-1. Collect due cards (due ≤ now), sorted by lowest retrievability first, capped at `maxReviewsPerDay` minus reviews already done today.
-2. Add new characters, a **whole set at a time**:
-   - A set is *started* on the day its first character is introduced. Up to `newSetsPerDay` sets may be started per day.
-   - Which set: the one the learner picked on Home (`chosenSetId`), otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`).
-   - A set left partly introduced (e.g. an abandoned session) is always finished first and costs no quota.
-   - Each new character contributes an intro step followed by its newly created cards.
-3. Interleave new material through the due reviews rather than front-loading it.
-4. No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
-5. In-session requeue: an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later.
+**Test** (the scheduled review; counts toward progress):
+1. Every due card (due ≤ now) across all sets, sorted by lowest retrievability first, capped at `maxReviewsPerDay` minus reviews already done today.
+2. Nothing new is taught in a test.
+
+**Learn** (introduce one set; counts toward progress):
+1. New material is introduced a **whole set at a time**. Which set: a set left partly introduced (e.g. an abandoned session) first; otherwise the one the learner picked in the Home progress strip (`chosenSetId`); otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`).
+2. Each new character contributes an intro step followed by its newly created cards.
+3. There is no hard daily limit. `newSetsPerDay` is a suggested pace: once that many sets were started today (a set is *started* on the day its first character is introduced), Home shows a note that more sets mean more tests in the coming days.
+
+**Practice** (free training; never touches scheduling):
+1. Up to 20 multiple-choice cards from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
+2. Answers update no card and write no review log. Wrong answers still write a `ConfusionRecord` and come back later in the session.
+
+**Gates (Home):** while a test is due (anything due within today's review cap), Learn and Practice are disabled ("Finish your test first"). Practising or learning right before a test would inflate the test's results, and doing reviews before new material keeps backlogs from building up.
+
+**Ordering and requeue (all kinds):**
+- No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
+- In-session requeue: in tests and learn sessions, an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later; in practice, a wrong answer does.
 
 ---
 
@@ -370,10 +382,13 @@ Groups are symmetric: every member confuses with every other member in the group
 ## 7. Screens
 
 1. **Home:**
-   - due count and the next new set (a picker over unlocked, not-yet-introduced sets, earliest preselected), plus a "Start review" button
-   - a progress strip of sets (locked / in progress / learned / mastered)
+   - **Test** card: the due count and "Start test"; when nothing is due, when the next test will be ("next test in 9 min", "tomorrow")
+   - **Learn** card: the next set and "Learn <set>"; the suggested-pace note when applicable
+   - **Practice** card
+   - Learn and Practice are disabled while a test is due (§5.5)
+   - a progress strip of sets (locked / not started / in progress / learned / mastered) that doubles as the set picker: tap a not-started set to make it the next set to learn, or a locked set to unlock it (with a short confirmation; it then becomes the next set)
    - a "Word practice" entry button
-2. **Review session:**
+2. **Session (test / learn / practice):**
    - intro steps and question cards, with a progress bar
    - instant feedback: a wrong answer highlights the correct option and plays the audio
    - a failed writing card plays the stroke-order animation
@@ -393,7 +408,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - reviews per day and accuracy over time
    - per-mode accuracy
 6. **Settings:**
-   - daily new sets and review cap
+   - suggested new sets per day and review cap
    - theme, audio toggles
    - manual katakana unlock
    - export/import

@@ -3,7 +3,7 @@ import { db } from '../db/instance.ts';
 import { getSettings } from '../db/repo.ts';
 import { useRoute } from './router.ts';
 import { HomeScreen } from './screens/HomeScreen.tsx';
-import { ReviewScreen } from './screens/ReviewScreen.tsx';
+import { SessionScreen } from './screens/SessionScreen.tsx';
 import { applyTheme } from './theme.ts';
 
 export function App() {
@@ -14,8 +14,9 @@ export function App() {
   }, []);
 
   switch (route.name) {
-    case 'review':
-      return <ReviewScreen setId={route.setId} />;
+    case 'session':
+      // Keyed so starting another session of the same kind remounts cleanly.
+      return <SessionScreen key={`${route.kind}:${route.setId ?? ''}`} kind={route.kind} setId={route.setId} />;
     case 'home':
       return <HomeScreen />;
   }

@@ -11,8 +11,15 @@ import { type Option, buildOptions, personalConfusionWeights, promptNamesScript 
 import { type McMode, rateMultipleChoice } from '../../engine/rating.ts';
 import { type Rng, rngFromTime } from '../../engine/rng.ts';
 import { RATING, reviewFsrsCard } from '../../engine/scheduler.ts';
-import { type SessionItem, buildSession, requeue, shouldRequeue } from '../../engine/session.ts';
-import { getConfusions, introduceKana, recordReview, saveCards } from '../../db/repo.ts';
+import {
+  type SessionItem,
+  buildLearnSession,
+  buildPracticeSession,
+  buildTestSession,
+  requeue,
+  shouldRequeue,
+} from '../../engine/session.ts';
+import { addConfusion, getConfusions, introduceKana, recordReview, saveCards } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { CardRecord, ConfusionRecord, Kana, Mode, Rating, Script } from '../../types.ts';
 import { ENABLED_MODES } from '../config.ts';
@@ -49,21 +56,53 @@ export interface SessionSummary {
   introducedKanaIds: string[];
 }
 
+/**
+ * test: the scheduled review of everything due. learn: introduce one set.
+ * practice: free training on everything learned; doesn't touch scheduling.
+ */
+export type SessionKind = 'test' | 'learn' | 'practice';
+
+interface ViewBase {
+  kind: SessionKind;
+  /** e.g. "Test", "Learn · ka-row", "Practice". */
+  title: string;
+  summary: SessionSummary;
+  error: string | null;
+}
+
 export type SessionView =
-  | { status: 'active'; position: number; total: number; step: Step; summary: SessionSummary; error: string | null }
-  | { status: 'done'; summary: SessionSummary; error: string | null };
+  | (ViewBase & { status: 'active'; position: number; total: number; step: Step })
+  | (ViewBase & { status: 'done' });
 
 export interface StartOptions {
+  kind: SessionKind;
+  /** Learn: the set picked on Home. */
   chosenSetId?: string;
   clock?: () => Date;
   rng?: Rng;
   enabledModes?: ReadonlySet<Mode>;
 }
 
+interface Init {
+  db: KanaDb;
+  kind: SessionKind;
+  title: string;
+  queue: SessionItem[];
+  cards: Map<string, CardRecord>;
+  introducedIds: Set<string>;
+  confusions: ConfusionRecord[];
+  clock: () => Date;
+  rng: Rng;
+  enabledModes: ReadonlySet<Mode>;
+}
+
+const MC_ENABLED = (enabled: ReadonlySet<Mode>) => new Set([...enabled].filter((m) => MC_MODES.has(m)));
+
 /**
- * Runs one review session: builds the queue, presents intro and question
- * steps, saves every answer and requeues as the engine says. Holds no
- * scheduling or distractor logic of its own; React subscribes to its view.
+ * Runs one session (test, learn or practice): builds the queue, presents
+ * intro and question steps, saves every answer and requeues as the engine
+ * says. Holds no scheduling or distractor logic of its own; React subscribes
+ * to its view.
  */
 export class ReviewSessionController {
   private index = 0;
@@ -76,6 +115,8 @@ export class ReviewSessionController {
   private writes: Promise<void> = Promise.resolve();
   private confusionWeights: Map<string, number>;
   private readonly db: KanaDb;
+  private readonly kind: SessionKind;
+  private readonly title: string;
   private queue: SessionItem[];
   private readonly cards: Map<string, CardRecord>;
   private readonly introducedIds: Set<string>;
@@ -84,57 +125,69 @@ export class ReviewSessionController {
   private readonly rng: Rng;
   private readonly enabledModes: ReadonlySet<Mode>;
 
-  private constructor(
-    db: KanaDb,
-    queue: SessionItem[],
-    cards: Map<string, CardRecord>,
-    introducedIds: Set<string>,
-    confusions: ConfusionRecord[],
-    clock: () => Date,
-    rng: Rng,
-    enabledModes: ReadonlySet<Mode>,
-  ) {
-    this.db = db;
-    this.queue = queue;
-    this.cards = cards;
-    this.introducedIds = introducedIds;
-    this.confusions = confusions;
-    this.clock = clock;
-    this.rng = rng;
-    this.enabledModes = enabledModes;
-    this.confusionWeights = personalConfusionWeights(confusions, clock());
+  private constructor(init: Init) {
+    this.db = init.db;
+    this.kind = init.kind;
+    this.title = init.title;
+    this.queue = init.queue;
+    this.cards = init.cards;
+    this.introducedIds = init.introducedIds;
+    this.confusions = init.confusions;
+    this.clock = init.clock;
+    this.rng = init.rng;
+    this.enabledModes = init.enabledModes;
+    this.confusionWeights = personalConfusionWeights(init.confusions, init.clock());
     this.prepareStep();
     this.render();
   }
 
-  static async start(db: KanaDb, options: StartOptions = {}): Promise<ReviewSessionController> {
+  static async start(db: KanaDb, options: StartOptions): Promise<ReviewSessionController> {
+    const { kind } = options;
     const clock = options.clock ?? (() => new Date());
     const enabledModes = options.enabledModes ?? ENABLED_MODES;
     const now = clock();
     const rng = options.rng ?? rngFromTime(now);
     const state = await syncDerivedState(db, now, enabledModes);
     const confusions = await getConfusions(db);
-    const queue = buildSession({
-      cards: state.cards,
-      introduced: state.introduced,
-      unlockedSetIds: state.unlockedSetIds,
-      settings: state.settings,
-      chosenSetId: options.chosenSetId,
-      reviewsDoneToday: state.reviewsToday,
-      enabledModes,
-      now,
-      rng,
-    });
-    return new ReviewSessionController(
+
+    let queue: SessionItem[];
+    let title: string;
+    if (kind === 'test') {
+      title = 'Test';
+      queue = buildTestSession({
+        cards: state.cards,
+        settings: state.settings,
+        reviewsDoneToday: state.reviewsToday,
+        enabledModes,
+        now,
+        rng,
+      });
+    } else if (kind === 'learn') {
+      const learn = buildLearnSession({
+        introduced: state.introduced,
+        unlockedSetIds: state.unlockedSetIds,
+        chosenSetId: options.chosenSetId,
+        enabledModes,
+      });
+      title = learn.set ? `Learn · ${learn.set.name}` : 'Learn';
+      queue = learn.queue;
+    } else {
+      title = 'Practice';
+      queue = buildPracticeSession({ cards: state.cards, confusions, enabledModes: MC_ENABLED(enabledModes), now, rng });
+    }
+
+    return new ReviewSessionController({
       db,
+      kind,
+      title,
       queue,
-      new Map(state.cards.map((c) => [c.id, c])),
-      new Set(state.introduced.map((r) => r.kanaId)),
+      cards: new Map(state.cards.map((c) => [c.id, c])),
+      introducedIds: new Set(state.introduced.map((r) => r.kanaId)),
       confusions,
       clock,
       rng,
       enabledModes,
-    );
+    });
   }
 
   // ---- React binding ----
@@ -211,25 +264,34 @@ export class ReviewSessionController {
   ): void {
     const now = this.clock();
     const item = this.queue[this.index] as Extract<SessionItem, { kind: 'card' }>;
-    const card = this.cards.get(item.cardId)!;
-    const updated: CardRecord = { ...card, fsrs: reviewFsrsCard(card.fsrs, rating, now) };
-    this.cards.set(updated.id, updated);
 
     if (chosenKanaId) {
       const at = now.toISOString();
       this.confusions.push({ id: '', targetKanaId: step.kana.id, chosenKanaId, mode: step.mode, at, updatedAt: at });
       this.confusionWeights = personalConfusionWeights(this.confusions, now);
     }
+    this.summary.reviewed++;
+    if (correct) this.summary.correct++;
+    this.step = { ...step, feedback: { chosenIndex, correct, rating } };
 
+    if (this.kind === 'practice') {
+      // Practice never touches scheduling: only confusions are kept, and misses come back.
+      this.pendingRequeue = !correct;
+      if (chosenKanaId) {
+        this.persist(() => addConfusion(this.db, { targetKanaId: step.kana.id, chosenKanaId, mode: step.mode }, now));
+      }
+      this.render();
+      return;
+    }
+
+    const card = this.cards.get(item.cardId)!;
+    const updated: CardRecord = { ...card, fsrs: reviewFsrsCard(card.fsrs, rating, now) };
+    this.cards.set(updated.id, updated);
     const unlocked = modesToCreate(step.kana, this.cardsByMode(step.kana.id))
       .filter((m) => this.enabledModes.has(m))
       .map((m) => createUnlockedCardRecord(step.kana.id, m, now));
     for (const c of unlocked) this.cards.set(c.id, c);
-
-    this.summary.reviewed++;
-    if (correct) this.summary.correct++;
     this.pendingRequeue = shouldRequeue(rating, updated.fsrs, now);
-    this.step = { ...step, feedback: { chosenIndex, correct, rating } };
 
     this.persist(async () => {
       await recordReview(this.db, { card: updated, rating, correct, responseMs, answer, chosenKanaId }, now);
@@ -304,10 +366,15 @@ export class ReviewSessionController {
   }
 
   private render(): void {
-    const summary = { ...this.summary, introducedKanaIds: [...this.summary.introducedKanaIds] };
+    const base: ViewBase = {
+      kind: this.kind,
+      title: this.title,
+      summary: { ...this.summary, introducedKanaIds: [...this.summary.introducedKanaIds] },
+      error: this.error,
+    };
     this.view = this.step
-      ? { status: 'active', position: this.index, total: this.queue.length, step: this.step, summary, error: this.error }
-      : { status: 'done', summary, error: this.error };
+      ? { ...base, status: 'active', position: this.index, total: this.queue.length, step: this.step }
+      : { ...base, status: 'done' };
     for (const listener of this.listeners) listener();
   }
 }

@@ -2,8 +2,13 @@ import { KANA_BY_ID } from '../../data/kana.ts';
 import { SETS } from '../../data/sets.ts';
 import { type CardsByMode, createUnlockedCardRecord, indexCardsByKana, modesToCreate } from '../../engine/cards.ts';
 import { type SetStatus, computeSetUnlocks, isKatakanaUnlocked, setStatus } from '../../engine/mastery.ts';
-import { isDue } from '../../engine/scheduler.ts';
-import { availableNewSets, newSetsRemainingToday, partlyIntroducedSets } from '../../engine/session.ts';
+import {
+  availableNewSets,
+  dueTestCount,
+  nextDueAt,
+  partlyIntroducedSets,
+  setsStartedToday,
+} from '../../engine/session.ts';
 import {
   countReviewsToday,
   getCards,
@@ -60,28 +65,29 @@ export async function syncDerivedState(db: KanaDb, now: Date, enabledModes: Read
 }
 
 export interface HomeState extends SyncedState {
+  /** Cards a test would contain now; while > 0, Learn and Practice wait. */
   dueCount: number;
-  /** Sets the learner can pick to start next; empty when today's new-set quota is used up. */
+  /** When the next card becomes due (for "next test in …"), or null with no cards. */
+  nextDueAt: Date | null;
+  /** Unlocked sets with nothing introduced yet: the choices for Learn. */
   availableSets: KanaSet[];
-  newSetsLeftToday: number;
-  /** Sets the next session will finish first. */
+  /** A set left partly introduced; Learn finishes it first. */
   partlySets: KanaSet[];
+  /** Sets started today, compared with the suggested pace (settings.newSetsPerDay). */
+  setsStartedToday: number;
   setStatuses: Map<string, SetStatus>;
 }
 
 export async function loadHomeState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<HomeState> {
   const s = await syncDerivedState(db, now, enabledModes);
-  const due = s.cards.filter((c) => enabledModes.has(c.mode) && isDue(c.fsrs, now)).length;
-  const dueCount = Math.min(due, Math.max(0, s.settings.maxReviewsPerDay - s.reviewsToday));
-  const newSetsLeftToday = newSetsRemainingToday(s.introduced, s.settings, now);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
-  const setStatuses = new Map(SETS.map((set) => [set.id, setStatus(set, s.unlockedSetIds, introducedIds, s.cardsByKana)]));
   return {
     ...s,
-    dueCount,
-    availableSets: newSetsLeftToday > 0 ? availableNewSets(s.introduced, s.unlockedSetIds) : [],
-    newSetsLeftToday,
+    dueCount: dueTestCount({ cards: s.cards, settings: s.settings, reviewsDoneToday: s.reviewsToday, enabledModes, now }),
+    nextDueAt: nextDueAt(s.cards, enabledModes),
+    availableSets: availableNewSets(s.introduced, s.unlockedSetIds),
     partlySets: partlyIntroducedSets(s.introduced),
-    setStatuses,
+    setsStartedToday: setsStartedToday(s.introduced, now),
+    setStatuses: new Map(SETS.map((set) => [set.id, setStatus(set, s.unlockedSetIds, introducedIds, s.cardsByKana)])),
   };
 }
