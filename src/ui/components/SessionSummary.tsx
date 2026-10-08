@@ -1,5 +1,5 @@
 import { getKana } from '../../data/kana.ts';
-import type { SessionKind, SessionSummary as Summary } from '../state/ReviewSessionController.ts';
+import type { SessionKind, SessionSummary as Summary } from '../state/sessionTypes.ts';
 import { Button, KeyHint } from './Button.tsx';
 
 const EMPTY: Record<SessionKind, string> = {
@@ -16,7 +16,7 @@ const DONE: Record<SessionKind, string> = {
 
 const NOTE: Record<SessionKind, string> = {
   test: 'Your schedule is updated. Characters you missed come back sooner.',
-  learn: 'A short test of these characters will be due in about 10 minutes.',
+  learn: 'A short test of this set will be due in about 10 minutes.',
   practice: "Practice doesn't change your schedule. Practice again any time.",
 };
 
@@ -31,7 +31,9 @@ export function SessionSummary({
   summary: Summary;
   onDone: () => void;
 }) {
-  const { reviewed, correct, introducedKanaIds } = summary;
+  const { reviewed, correct, introducedKanaIds, knownKanaIds } = summary;
+  const known = new Set(knownKanaIds);
+  const taught = introducedKanaIds.filter((id) => !known.has(id));
   if (reviewed === 0 && introducedKanaIds.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
@@ -54,11 +56,19 @@ export function SessionSummary({
           <Stat label="Questions" value={String(reviewed)} />
           <Stat label="Accuracy" value={`${accuracy}%`} />
         </dl>
-        {introducedKanaIds.length > 0 && (
+        {taught.length > 0 && (
           <div>
             <p className="mb-2 text-sm text-stone-500 dark:text-stone-400">New characters</p>
             <p className="font-kana text-4xl tracking-wide" lang="ja">
-              {introducedKanaIds.map((id) => getKana(id).char).join(' ')}
+              {taught.map((id) => getKana(id).char).join(' ')}
+            </p>
+          </div>
+        )}
+        {knownKanaIds.length > 0 && (
+          <div>
+            <p className="mb-2 text-sm text-stone-500 dark:text-stone-400">Already knew</p>
+            <p className="font-kana text-2xl tracking-wide text-emerald-700 dark:text-emerald-400" lang="ja">
+              {knownKanaIds.map((id) => getKana(id).char).join(' ')}
             </p>
           </div>
         )}

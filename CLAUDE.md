@@ -248,10 +248,15 @@ There are three kinds of session. Each produces an ordered queue.
 1. Every due card (due ≤ now) across all sets, sorted by lowest retrievability first, capped at `maxReviewsPerDay` minus reviews already done today.
 2. Nothing new is taught in a test.
 
-**Learn** (introduce one set; counts toward progress):
-1. New material is introduced a **whole set at a time**. Which set: a set left partly introduced (e.g. an abandoned session) first; otherwise the one the learner picked in the Home progress strip (`chosenSetId`); otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`).
-2. Each new character contributes an intro step followed by its newly created cards.
-3. There is no hard daily limit. `newSetsPerDay` is a suggested pace: once that many sets were started today (a set is *started* on the day its first character is introduced), Home shows a note that more sets mean more tests in the coming days.
+**Learn** (introduce one set; counts toward progress), implemented in `engine/learn.ts`:
+1. Which set: a set left partly introduced (e.g. an abandoned session) first; otherwise the one the learner picked in the Home progress strip (`chosenSetId`); otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`). New material is always introduced a **whole set at a time**.
+2. **Quick check** (always on, with an "I'm new to these, skip the check" button): for each not-yet-introduced character in the set, kana → romaji with the set's own characters as options plus "I don't know". If right, romaji → kana. Both right = **known**. No feedback is shown and nothing is logged for wrong check answers (the characters haven't been taught).
+3. **Overview**: the whole set with romaji, each marked known / new (or "started" for characters introduced in an earlier session).
+4. Known characters are introduced when the overview is left; their quick-check kana → romaji answer is their first graded answer.
+5. **Teaching**: new characters in balanced groups of at most 3 (5 → 3 + 2, 12 → 3 × 4). Per group: an intro screen per character (char, romaji, a mnemonic hint from `data/mnemonics.ts`, "Don't confuse with" visual look-alikes that are already introduced or in the set; audio and stroke animation from Phases 6 and 8), then one graded kana → romaji question per character, then ungraded romaji → kana questions mixed with up to 2 questions on earlier groups.
+6. **Final round**: every character of the set once, ungraded, alternating directions.
+7. Grading: each character's first graded answer updates its card (as in a test). All other Learn questions are ungraded: they only log confusions. Misses come back 2–3 questions later within their own group; graded misses are graded again (FSRS learning steps).
+8. There is no hard daily limit. `newSetsPerDay` is a suggested pace: once that many sets were started today (a set is *started* on the day its first character is introduced), Home shows a note that more sets mean more tests in the coming days.
 
 **Practice** (free training; never touches scheduling):
 1. Up to 20 multiple-choice cards from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
@@ -259,9 +264,10 @@ There are three kinds of session. Each produces an ordered queue.
 
 **Gates (Home):** while a test is due (anything due within today's review cap), Learn and Practice are disabled ("Finish your test first"). Practising or learning right before a test would inflate the test's results, and doing reviews before new material keeps backlogs from building up.
 
-**Ordering and requeue (all kinds):**
+**Ordering and requeue (tests and practice):**
 - No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
-- In-session requeue: in tests and learn sessions, an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later; in practice, a wrong answer does.
+- In-session requeue: in tests, an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later; in practice, a wrong answer does.
+- Learn sessions follow the fixed group structure above instead; they only avoid asking the same character twice in a row.
 
 ---
 
@@ -389,7 +395,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - a progress strip of sets (locked / not started / in progress / learned / mastered) that doubles as the set picker: tap a not-started set to make it the next set to learn, or a locked set to unlock it (with a short confirmation; it then becomes the next set)
    - a "Word practice" entry button
 2. **Session (test / learn / practice):**
-   - intro steps and question cards, with a progress bar
+   - question cards with a progress bar; Learn adds the quick check, the overview and intro steps (§5.5)
    - instant feedback: a wrong answer highlights the correct option and plays the audio
    - a failed writing card plays the stroke-order animation
    - an end-of-session summary

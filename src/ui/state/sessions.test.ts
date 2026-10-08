@@ -1,0 +1,267 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { SETS_BY_ID } from '../../data/sets.ts';
+import { createCardRecord } from '../../engine/cards.ts';
+import { mulberry32 } from '../../engine/rng.ts';
+import { NOW, daysFrom, fakeFsrs } from '../../engine/testing.ts';
+import {
+  getCards,
+  getConfusions,
+  getIntroduced,
+  getReviewLogs,
+  getSetUnlocks,
+  introduceKana,
+  unlockSets,
+} from '../../db/repo.ts';
+import { type KanaDb, openDb } from '../../db/schema.ts';
+import { loadHomeState } from './appState.ts';
+import type { SessionController, SessionKind, SessionView } from './sessionTypes.ts';
+import { startSession } from './startSession.ts';
+
+let db: KanaDb;
+beforeEach(() => {
+  db = openDb(`test-${crypto.randomUUID()}`);
+});
+afterEach(async () => {
+  await db.delete();
+});
+
+const A_ROW = SETS_BY_ID.get('h-a-row')!.kanaIds;
+const MODES = new Set(['recognition', 'recall'] as const);
+const minutes = (m: number) => new Date(NOW.getTime() + m * 60_000);
+const sorted = (xs: readonly string[]) => [...xs].sort();
+
+/** A clock that advances 5 seconds per call. */
+function steppingClock(start = NOW) {
+  let t = start.getTime();
+  return () => new Date((t += 5000));
+}
+
+function start(kind: SessionKind, opts: { at?: Date; seed?: number; chosenSetId?: string } = {}) {
+  return startSession(db, {
+    kind,
+    chosenSetId: opts.chosenSetId,
+    clock: steppingClock(opts.at ?? NOW),
+    rng: mulberry32(opts.seed ?? 1),
+    enabledModes: MODES,
+  });
+}
+
+type Active = Extract<SessionView, { status: 'active' }>;
+type CheckChoice = 'skip' | 'dontknow' | 'right' | 'wrong';
+interface Policies {
+  /** Quick check, per character and direction. Default: skip the check. */
+  check?: (kanaId: string, mode: string) => CheckChoice;
+  /** Questions, given how often this question was answered before. Default: right. */
+  answer?: (view: Active, answeredBefore: number) => 'right' | 'wrong';
+}
+
+interface PlayLog {
+  intros: string[];
+  /** `${kanaId}:${mode}` per question asked, with its label. */
+  questions: { key: string; label?: string }[];
+}
+
+/** Plays a session to the end. */
+async function play(controller: SessionController, { check = () => 'skip', answer = () => 'right' }: Policies = {}) {
+  const log: PlayLog = { intros: [], questions: [] };
+  for (let guard = 0; guard < 2000; guard++) {
+    const view = controller.getView();
+    if (view.status === 'done') {
+      await controller.flush();
+      return log;
+    }
+    const { step } = view;
+    if (step.kind === 'check') {
+      const choice = check(step.kana.id, step.mode);
+      if (choice === 'skip') controller.skipCheck();
+      else if (choice === 'dontknow') controller.dontKnow();
+      else {
+        const right = step.options.findIndex((o) => o.correct);
+        controller.answer(choice === 'right' ? right : (right + 1) % step.options.length, 1200);
+      }
+    } else if (step.kind === 'overview') controller.continueOverview();
+    else if (step.kind === 'intro') {
+      log.intros.push(step.kana.id);
+      controller.continueIntro();
+    } else if (step.feedback) controller.next();
+    else {
+      const key = `${step.kana.id}:${step.mode}`;
+      const before = log.questions.filter((q) => q.key === key).length;
+      log.questions.push({ key, label: step.label });
+      const right = step.options.findIndex((o) => o.correct);
+      controller.answer(answer(view, before) === 'right' ? right : (right + 1) % step.options.length, 1200);
+    }
+  }
+  throw new Error('session did not finish');
+}
+
+/** Wrong once on the first graded-looking question matching `pred`, right otherwise. */
+function wrongOnceOn(pred: (view: Active) => boolean) {
+  let done = false;
+  return (view: Active) => {
+    if (!done && pred(view)) {
+      done = true;
+      return 'wrong' as const;
+    }
+    return 'right' as const;
+  };
+}
+
+describe('learn', () => {
+  it('teaches a new learner the whole a-row in groups, then a final round', async () => {
+    const controller = await start('learn');
+    const first = controller.getView();
+    expect(first).toMatchObject({ kind: 'learn', title: 'Learn · a-row' });
+    expect(first.status === 'active' && first.step.kind).toBe('check');
+
+    const log = await play(controller);
+    expect(sorted(log.intros)).toEqual(sorted(A_ROW));
+    const labels = new Set(log.questions.map((q) => q.label));
+    expect(labels).toEqual(new Set(['Group 1 of 2', 'Group 2 of 2', 'Final round']));
+    expect(controller.getView()).toMatchObject({ status: 'done', summary: { introduced: 5, knownKanaIds: [] } });
+
+    // Exactly one graded answer per character: the first kana → romaji question.
+    const logs = await getReviewLogs(db);
+    expect(sorted(logs.map((l) => l.cardId))).toEqual(sorted(A_ROW.map((id) => `${id}:recognition`)));
+    const cards = await getCards(db);
+    expect(cards.filter((c) => c.mode === 'recognition').every((c) => c.fsrs.reps === 1)).toBe(true);
+    // A first Good gives stability ≈ 2.3 days ≥ 1, so recall unlocks, due from tomorrow.
+    expect(cards.filter((c) => c.mode === 'recall').every((c) => c.fsrs.due === '2026-10-09T00:00:00.000Z')).toBe(true);
+    expect((await getSetUnlocks(db)).map((r) => r.setId)).toEqual(['h-a-row']);
+
+    const home = await loadHomeState(db, minutes(5), MODES);
+    expect(home.dueCount).toBe(0);
+    expect(home.nextDueAt!.getTime()).toBeLessThan(minutes(20).getTime());
+  });
+
+  it('skips teaching characters the quick check shows are known, and grades them by the check', async () => {
+    const knows = new Set(['h-a', 'h-i']);
+    const controller = await start('learn', { seed: 2 });
+    let overview: Active['step'] | null = null;
+    controller.subscribe(() => {
+      const v = controller.getView();
+      if (v.status === 'active' && v.step.kind === 'overview') overview = v.step;
+    });
+    const log = await play(controller, { check: (id) => (knows.has(id) ? 'right' : 'dontknow') });
+
+    expect(overview).toMatchObject({ kind: 'overview', newCount: 3 });
+    expect(sorted(log.intros)).toEqual(['h-e', 'h-o', 'h-u']);
+    expect(controller.getView().summary).toMatchObject({ introduced: 5, knownKanaIds: expect.arrayContaining(['h-a', 'h-i']) });
+    expect(sorted((await getIntroduced(db)).map((r) => r.kanaId))).toEqual(sorted(A_ROW));
+    // Known characters are graded once, from the check; the rest once, from their first question.
+    expect(sorted((await getReviewLogs(db)).map((l) => l.cardId))).toEqual(sorted(A_ROW.map((id) => `${id}:recognition`)));
+    // Known characters still appear in the final round.
+    const final = log.questions.filter((q) => q.label === 'Final round').map((q) => q.key.split(':')[0]!);
+    expect(sorted(final)).toEqual(sorted(A_ROW));
+  });
+
+  it('needs both directions right to count a character as known', async () => {
+    const controller = await start('learn', { seed: 3 });
+    const log = await play(controller, { check: (id, mode) => (id === 'h-a' && mode === 'recall' ? 'wrong' : id === 'h-a' ? 'right' : 'dontknow') });
+    expect(log.intros).toContain('h-a');
+    expect(controller.getView().summary.knownKanaIds).toEqual([]);
+  });
+
+  it('ends after the overview when every character is known', async () => {
+    const controller = await start('learn', { seed: 4 });
+    const log = await play(controller, { check: () => 'right' });
+    expect(log.intros).toEqual([]);
+    expect(log.questions).toEqual([]);
+    expect(controller.getView()).toMatchObject({ status: 'done', summary: { introduced: 5, reviewed: 0 } });
+    expect(await getReviewLogs(db)).toHaveLength(5);
+  });
+
+  it('repeats a missed graded question within its group and grades it again', async () => {
+    const controller = await start('learn', { seed: 5 });
+    const isGradedFirst = (v: Active) => v.step.kind === 'question' && v.step.mode === 'recognition' && v.step.label === 'Group 1 of 2';
+    const log = await play(controller, { answer: wrongOnceOn(isGradedFirst) });
+    const missed = log.questions.find((q) => q.label === 'Group 1 of 2')!.key;
+    expect(log.questions.filter((q) => q.key === missed && q.label === 'Group 1 of 2')).toHaveLength(2);
+    expect(await getConfusions(db)).toHaveLength(1);
+    expect((await getReviewLogs(db)).filter((l) => l.cardId === missed)).toHaveLength(2);
+  });
+
+  it('only logs a confusion for a missed ungraded question', async () => {
+    const controller = await start('learn', { seed: 6 });
+    const isFinal = (v: Active) => v.step.kind === 'question' && v.step.label === 'Final round';
+    await play(controller, { answer: wrongOnceOn(isFinal) });
+    expect(await getConfusions(db)).toHaveLength(1);
+    expect(await getReviewLogs(db)).toHaveLength(5);
+  });
+
+  it('teaches the chosen set, even when a set was already started today', async () => {
+    for (const id of A_ROW) await introduceKana(db, id, [], minutes(-60));
+    await unlockSets(db, ['h-a-row', 'h-ka-row', 'h-sa-row'], true, minutes(-30));
+    const controller = await start('learn', { chosenSetId: 'h-sa-row' });
+    expect(controller.getView().title).toBe('Learn · sa-row');
+    const log = await play(controller);
+    expect(sorted(log.intros)).toEqual(sorted(SETS_BY_ID.get('h-sa-row')!.kanaIds));
+  });
+});
+
+describe('test', () => {
+  it('checks the cards learned earlier once their 10-minute step is due', async () => {
+    await play(await start('learn'));
+    const later = minutes(30);
+    expect((await loadHomeState(db, later, MODES)).dueCount).toBe(5);
+
+    const controller = await start('test', { at: later });
+    expect(controller.getView()).toMatchObject({ kind: 'test', title: 'Test' });
+    const log = await play(controller);
+    expect(sorted(log.questions.map((q) => q.key))).toEqual(sorted(A_ROW.map((id) => `${id}:recognition`)));
+    expect(await getReviewLogs(db)).toHaveLength(10);
+    expect((await getCards(db)).filter((c) => c.mode === 'recognition').every((c) => c.fsrs.state === 'Review')).toBe(true);
+  });
+
+  it('is empty when nothing is due', async () => {
+    await play(await start('learn'));
+    const controller = await start('test', { at: minutes(5) });
+    expect(controller.getView()).toMatchObject({ status: 'done', summary: { reviewed: 0 } });
+  });
+});
+
+describe('practice', () => {
+  it("doesn't change any card or write review logs, but logs confusions and repeats misses", async () => {
+    await play(await start('learn'));
+    const cardsBefore = await getCards(db);
+    const logsBefore = (await getReviewLogs(db)).length;
+    const confusionsBefore = (await getConfusions(db)).length;
+
+    const controller = await start('practice', { at: minutes(5), seed: 7 });
+    expect(controller.getView()).toMatchObject({ kind: 'practice', title: 'Practice' });
+    const log = await play(controller, { answer: wrongOnceOn(() => true) });
+
+    const keys = log.questions.map((q) => q.key);
+    expect(new Set(keys).size).toBe(10); // a-row recognition + recall cards
+    expect(keys).toHaveLength(11); // the miss came back
+    expect(await getCards(db)).toEqual(cardsBefore);
+    expect(await getReviewLogs(db)).toHaveLength(logsBefore);
+    expect(await getConfusions(db)).toHaveLength(confusionsBefore + 1);
+  });
+});
+
+describe('loadHomeState', () => {
+  it('creates unlocked cards for enabled modes only (due tomorrow), and reports the due count', async () => {
+    const strong = { ...createCardRecord('h-a', 'recognition', daysFrom(NOW, -5)), fsrs: fakeFsrs({ stability: 5, dueInDays: -1 }) };
+    await introduceKana(db, 'h-a', [strong], daysFrom(NOW, -5));
+    const home = await loadHomeState(db, NOW, MODES);
+    // Recognition stability 5 unlocks recall and typed; typed and listening are not enabled.
+    expect(sorted(home.cards.map((c) => c.id))).toEqual(['h-a:recall', 'h-a:recognition']);
+    expect(sorted((await getCards(db)).map((c) => c.id))).toEqual(['h-a:recall', 'h-a:recognition']);
+    expect(home.dueCount).toBe(1);
+    expect(home.cards.find((c) => c.id === 'h-a:recall')!.fsrs.due).toBe('2026-10-09T00:00:00.000Z');
+    expect(home.partlySets.map((s) => s.id)).toEqual(['h-a-row']);
+    expect(home.setStatuses.get('h-a-row')).toBe('in-progress');
+    expect(home.setStatuses.get('h-ka-row')).toBe('locked');
+  });
+
+  it('offers every unlocked, unstarted set to learn regardless of the suggested pace', async () => {
+    for (const id of A_ROW) await introduceKana(db, id, [], minutes(-30));
+    await unlockSets(db, ['h-a-row', 'h-ka-row', 'h-sa-row'], true, minutes(-10));
+    const home = await loadHomeState(db, NOW, MODES);
+    expect(home.setsStartedToday).toBe(1);
+    expect(home.settings.newSetsPerDay).toBe(1);
+    expect(home.availableSets.map((s) => s.id)).toEqual(['h-ka-row', 'h-sa-row']);
+  });
+});

@@ -14,8 +14,8 @@ import { hiraganaToKatakana, katakanaToHiragana } from './script.ts';
 /** Static ways two kana can be confused (CLAUDE.md §6.3). */
 export type Relation = 'visual1' | 'visual2' | 'sound' | 'dakuten' | 'cross';
 
-const DAKUTEN = '゙';
-const HANDAKUTEN = '゚';
+const DAKUTEN = '\u3099';
+const HANDAKUTEN = '\u309a';
 const SCRIPTS: Script[] = ['hiragana', 'katakana'];
 
 const index = new Map<string, Map<string, Set<Relation>>>();
@@ -84,7 +84,7 @@ for (const combo of KANA.filter((k) => k.kind === 'combo')) {
 // Dakuten/handakuten siblings: same character once the marks are stripped (か が, は ば ぱ, しゃ じゃ).
 const byStripped = new Map<string, Kana[]>();
 for (const k of KANA) {
-  const key = k.char.normalize('NFD').replace(/[゙゚]/g, '').normalize('NFC');
+  const key = k.char.normalize('NFD').replace(/[\u3099\u309a]/g, '').normalize('NFC');
   byStripped.set(key, [...(byStripped.get(key) ?? []), k]);
 }
 for (const group of byStripped.values()) if (group.length > 1) linkAll(group, 'dakuten');
@@ -97,4 +97,25 @@ export function relationsBetween(aId: string, bId: string): ReadonlySet<Relation
 /** Ids of every kana related to `kanaId` by `relation`. */
 export function relatedKanaIds(kanaId: string, relation: Relation): string[] {
   return [...(index.get(kanaId) ?? [])].filter(([, rels]) => rels.has(relation)).map(([id]) => id);
+}
+
+const LOOK_ALIKE_ORDER: Relation[] = ['visual1', 'cross', 'visual2'];
+
+/**
+ * Visual look-alikes of a kana for the intro screen's "Don't confuse with",
+ * strongest first, limited to kana in `visible` (already introduced or in the
+ * set being learned), at most `max`.
+ */
+export function lookAlikes(kanaId: string, visible: ReadonlySet<string>, max = 3): string[] {
+  const row = index.get(kanaId);
+  if (!row) return [];
+  const rank = (rels: ReadonlySet<Relation>) => {
+    const i = LOOK_ALIKE_ORDER.findIndex((r) => rels.has(r));
+    return i < 0 ? Infinity : i;
+  };
+  return [...row]
+    .filter(([id, rels]) => visible.has(id) && rank(rels) < Infinity)
+    .sort((a, b) => rank(a[1]) - rank(b[1]))
+    .slice(0, max)
+    .map(([id]) => id);
 }

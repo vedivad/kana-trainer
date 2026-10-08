@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { SessionKind } from './state/ReviewSessionController.ts';
+import type { SessionKind } from './state/sessionTypes.ts';
 
 export type Route = { name: 'home' } | { name: 'session'; kind: SessionKind; setId?: string };
 

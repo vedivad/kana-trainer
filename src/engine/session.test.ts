@@ -9,7 +9,6 @@ import {
   type TestInput,
   arrangeQueue,
   availableNewSets,
-  buildLearnSession,
   buildPracticeSession,
   buildTestSession,
   dueTestCount,
@@ -39,7 +38,6 @@ function dueCards(kanaIds: readonly string[], modes: Mode[] = ['recognition', 'l
 }
 
 const intros = (q: SessionItem[]) => q.filter((i) => i.kind === 'intro').map((i) => i.kanaId);
-const cardsOf = (q: SessionItem[]) => q.filter((i) => i.kind === 'card');
 
 function minSameCharDistance(q: SessionItem[]): number {
   let min = Infinity;
@@ -90,14 +88,12 @@ describe('test sessions', () => {
   });
 });
 
-describe('learn sessions', () => {
-  it('teaches the earliest unlocked set by default', () => {
-    const { set, queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-a-row', 'h-ka-row') });
-    expect(set?.id).toBe('h-a-row');
-    expect(intros(queue)).toEqual(setKana('h-a-row'));
+describe('learn targets', () => {
+  it('is the earliest unlocked, unstarted set by default', () => {
+    expect(learnTarget([], unlocked('h-a-row', 'h-ka-row'))?.id).toBe('h-a-row');
   });
 
-  it("teaches the learner's chosen set, falling back to the earliest if it is unavailable", () => {
+  it("is the learner's chosen set, falling back to the earliest if it is unavailable", () => {
     const introduced = introducedSet('h-a-row', 3);
     const sets = unlocked('h-a-row', 'h-ka-row', 'h-sa-row');
     expect(learnTarget(introduced, sets, 'h-sa-row')?.id).toBe('h-sa-row');
@@ -109,48 +105,17 @@ describe('learn sessions', () => {
   it('has no daily limit: another set can be learned on the same day', () => {
     const introduced = introducedSet('h-a-row', 0.1);
     expect(setsStartedToday(introduced, NOW)).toBe(1);
-    const { set } = buildLearnSession({ introduced, unlockedSetIds: unlocked('h-a-row', 'h-ka-row') });
-    expect(set?.id).toBe('h-ka-row');
+    expect(learnTarget(introduced, unlocked('h-a-row', 'h-ka-row'))?.id).toBe('h-ka-row');
   });
 
-  it('finishes a partly introduced set first, whatever was chosen', () => {
+  it('is a partly introduced set first, whatever was chosen', () => {
     const introduced = ['h-a', 'h-i'].map((id) => introducedAt(id, daysFrom(NOW, -1)));
     expect(partlyIntroducedSets(introduced).map((s) => s.id)).toEqual(['h-a-row']);
-    const { set, queue } = buildLearnSession({
-      introduced,
-      unlockedSetIds: unlocked('h-a-row', 'h-ka-row'),
-      chosenSetId: 'h-ka-row',
-    });
-    expect(set?.id).toBe('h-a-row');
-    expect(intros(queue)).toEqual(['h-u', 'h-e', 'h-o']);
+    expect(learnTarget(introduced, unlocked('h-a-row', 'h-ka-row'), 'h-ka-row')?.id).toBe('h-a-row');
   });
 
-  it('returns nothing when no set is available', () => {
-    expect(buildLearnSession({ introduced: introducedSet('h-a-row', 2), unlockedSetIds: unlocked('h-a-row') })).toEqual({
-      set: null,
-      queue: [],
-    });
-  });
-
-  it('introduces large sets whole', () => {
-    const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-combos-1') });
-    expect(intros(queue)).toHaveLength(12);
-  });
-
-  it('follows each intro with its new cards of enabled modes, never before it', () => {
-    const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-a-row'), enabledModes: new Set(['recognition']) });
-    for (const kanaId of setKana('h-a-row')) {
-      const introIdx = queue.findIndex((i) => i.kind === 'intro' && i.kanaId === kanaId);
-      const cardIdx = queue.flatMap((i, idx) => (i.kind === 'card' && i.kanaId === kanaId ? [idx] : []));
-      expect(cardIdx).toHaveLength(1);
-      expect(cardIdx[0]).toBeGreaterThan(introIdx);
-    }
-    expect(cardsOf(queue).every((c) => c.isNew && c.mode === 'recognition')).toBe(true);
-  });
-
-  it('creates no listening card for を', () => {
-    const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked('h-wa-row') });
-    expect(cardsOf(queue).filter((c) => c.kanaId === 'h-wo').map((c) => c.mode)).toEqual(['recognition']);
+  it('is null when no set is available', () => {
+    expect(learnTarget(introducedSet('h-a-row', 2), unlocked('h-a-row'))).toBeNull();
   });
 });
 
@@ -220,7 +185,7 @@ describe('ordering', () => {
     expect(minSameCharDistance(q)).toBeGreaterThanOrEqual(SESSION.softSameCharDistance);
   });
 
-  it('never puts the same character back to back across many random tests and learn sessions', () => {
+  it('never puts the same character back to back across many random tests', () => {
     const pool = ['h-a-row', 'h-ka-row', 'h-sa-row', 'h-ta-row'].flatMap(setKana);
     const allModes: Mode[] = ['recognition', 'listening', 'recall', 'typed', 'writing'];
     for (let seed = 1; seed <= 200; seed++) {
@@ -234,10 +199,6 @@ describe('ordering', () => {
       );
       const q = buildTestSession(testInput({ cards, rng }));
       expect(minSameCharDistance(q), `test, seed ${seed}`).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
-    }
-    for (const set of ['h-a-row', 'h-ya-row', 'h-wa-row', 'h-combos-1', 'k-extended']) {
-      const { queue } = buildLearnSession({ introduced: [], unlockedSetIds: unlocked(set) });
-      expect(minSameCharDistance(queue), set).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
     }
   });
 

@@ -1,21 +1,24 @@
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
+import { CheckStep } from '../components/CheckStep.tsx';
 import { IntroStep } from '../components/IntroStep.tsx';
+import { OverviewStep } from '../components/OverviewStep.tsx';
 import { ProgressBar } from '../components/ProgressBar.tsx';
 import { QuestionStep } from '../components/QuestionStep.tsx';
 import { SessionSummary } from '../components/SessionSummary.tsx';
 import { navigate } from '../router.ts';
-import { ReviewSessionController, type SessionKind, type SessionView } from '../state/ReviewSessionController.ts';
+import type { SessionController, SessionKind, SessionView } from '../state/sessionTypes.ts';
+import { startSession } from '../state/startSession.ts';
 
 const AUTO_ADVANCE_MS = 700;
 
 export function SessionScreen({ kind, setId }: { kind: SessionKind; setId?: string }) {
-  const [controller, setController] = useState<ReviewSessionController | null>(null);
+  const [controller, setController] = useState<SessionController | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    ReviewSessionController.start(db, { kind, chosenSetId: setId }).then(
+    startSession(db, { kind, chosenSetId: setId }).then(
       (c) => !cancelled && setController(c),
       (e: unknown) => {
         console.error(e);
@@ -37,7 +40,7 @@ export function SessionScreen({ kind, setId }: { kind: SessionKind; setId?: stri
   return <Session controller={controller} />;
 }
 
-function Session({ controller }: { controller: ReviewSessionController }) {
+function Session({ controller }: { controller: SessionController }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   const exit = () => void controller.flush().then(() => navigate('#/'));
 
@@ -47,11 +50,17 @@ function Session({ controller }: { controller: ReviewSessionController }) {
       {view.status === 'done' ? (
         <SessionSummary kind={view.kind} title={view.title} summary={view.summary} onDone={exit} />
       ) : (
-        // Keyed by position so per-step state (timer, reveal) resets for every step.
-        <ActiveStep key={view.position} view={view} controller={controller} onExit={exit} />
+        // Keyed per step so per-step state (timer, reveal) resets every time.
+        <ActiveStep key={stepKey(view)} view={view} controller={controller} onExit={exit} />
       )}
     </Shell>
   );
+}
+
+function stepKey(view: Extract<SessionView, { status: 'active' }>): string {
+  const { step } = view;
+  if (step.kind === 'check') return `check:${step.kana.id}:${step.mode}`;
+  return `${step.kind}:${view.position}`;
 }
 
 function ActiveStep({
@@ -60,7 +69,7 @@ function ActiveStep({
   onExit,
 }: {
   view: Extract<SessionView, { status: 'active' }>;
-  controller: ReviewSessionController;
+  controller: SessionController;
   onExit: () => void;
 }) {
   const { step } = view;
@@ -83,17 +92,24 @@ function ActiveStep({
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Escape') return onExit();
+      const onControl = (e.target as HTMLElement | null)?.closest('button, input, select, textarea, a');
       if (e.key === 'Enter') {
         // A focused button already handles Enter itself.
-        if ((e.target as HTMLElement | null)?.closest('button, input, select, textarea, a')) return;
+        if (onControl) return;
         if (step.kind === 'intro') controller.continueIntro();
-        else if (step.feedback) controller.next();
-        else if (step.selfCheck && !revealed) setRevealed(true);
+        else if (step.kind === 'overview') controller.continueOverview();
+        else if (step.kind === 'question' && step.feedback) controller.next();
+        else if (step.kind === 'question' && step.selfCheck && !revealed) setRevealed(true);
         return;
       }
-      if (step.kind !== 'question' || step.feedback) return;
       const n = Number(e.key);
-      if (!Number.isInteger(n) || n < 1) return;
+      if (!Number.isInteger(n)) return;
+      if (step.kind === 'check') {
+        if (n === 0) controller.dontKnow();
+        else if (n >= 1 && n <= step.options.length) controller.answer(n - 1, elapsed());
+        return;
+      }
+      if (step.kind !== 'question' || step.feedback || n < 1) return;
       if (step.selfCheck) {
         if (revealed && (n === 1 || n === 2)) selfRate(n === 2);
       } else if (n <= step.options.length) {
@@ -104,19 +120,40 @@ function ActiveStep({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (step.kind === 'intro') {
-    return <IntroStep kana={step.kana} setName={step.setName} onContinue={() => controller.continueIntro()} />;
+  switch (step.kind) {
+    case 'check':
+      return (
+        <CheckStep
+          step={step}
+          onAnswer={(i) => controller.answer(i, elapsed())}
+          onDontKnow={() => controller.dontKnow()}
+          onSkip={() => controller.skipCheck()}
+        />
+      );
+    case 'overview':
+      return <OverviewStep step={step} onContinue={() => controller.continueOverview()} />;
+    case 'intro':
+      return (
+        <IntroStep
+          kana={step.kana}
+          setName={step.setName}
+          mnemonic={step.mnemonic}
+          lookAlikes={step.lookAlikes}
+          onContinue={() => controller.continueIntro()}
+        />
+      );
+    case 'question':
+      return (
+        <QuestionStep
+          step={step}
+          revealed={revealed}
+          onAnswer={(i) => controller.answer(i, elapsed())}
+          onReveal={() => setRevealed(true)}
+          onSelfRate={selfRate}
+          onContinue={() => controller.next()}
+        />
+      );
   }
-  return (
-    <QuestionStep
-      step={step}
-      revealed={revealed}
-      onAnswer={(i) => controller.answer(i, elapsed())}
-      onReveal={() => setRevealed(true)}
-      onSelfRate={selfRate}
-      onContinue={() => controller.next()}
-    />
-  );
 }
 
 function Shell({

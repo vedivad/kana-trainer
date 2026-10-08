@@ -1,0 +1,86 @@
+import type { Option } from '../../engine/distractors.ts';
+import type { McMode } from '../../engine/rating.ts';
+import type { Kana, Rating } from '../../types.ts';
+
+/**
+ * test: the scheduled review of everything due. learn: check, overview and
+ * teach one set. practice: free training on everything learned; doesn't
+ * touch scheduling.
+ */
+export type SessionKind = 'test' | 'learn' | 'practice';
+
+export interface Feedback {
+  /** Index of the chosen option; null for a self-rated question. */
+  chosenIndex: number | null;
+  correct: boolean;
+  rating: Rating;
+}
+
+export interface QuestionStep {
+  kind: 'question';
+  kana: Kana;
+  mode: McMode;
+  /** Name the target script in the prompt ("hiragana for 'he'"). */
+  namesScript: boolean;
+  options: Option[];
+  /** No distractors exist: reveal the answer and let the learner rate themselves. */
+  selfCheck: boolean;
+  feedback: Feedback | null;
+  /** Shown above the prompt, e.g. "Group 1 of 2" or "Final round". */
+  label?: string;
+}
+
+export type OverviewStatus = 'known' | 'new' | 'earlier';
+
+export type Step =
+  | QuestionStep
+  /** Learn's quick check: no feedback, and "I don't know" is always available. */
+  | { kind: 'check'; kana: Kana; mode: McMode; options: Option[]; position: number; total: number }
+  | { kind: 'overview'; setName: string; entries: { kana: Kana; status: OverviewStatus }[]; newCount: number }
+  | { kind: 'intro'; kana: Kana; setName: string; mnemonic: string; lookAlikes: Kana[] };
+
+export interface SessionSummary {
+  /** Questions answered (the quick check excluded). */
+  reviewed: number;
+  correct: number;
+  introduced: number;
+  /** Characters introduced in this session, in order. */
+  introducedKanaIds: string[];
+  /** Learn: characters the quick check showed were already known. */
+  knownKanaIds: string[];
+}
+
+interface ViewBase {
+  kind: SessionKind;
+  /** e.g. "Test", "Learn · ka-row", "Practice". */
+  title: string;
+  summary: SessionSummary;
+  error: string | null;
+}
+
+export type SessionView =
+  | (ViewBase & { status: 'active'; position: number; total: number; step: Step })
+  | (ViewBase & { status: 'done' });
+
+/** What the session screen drives. Actions that don't apply to the current step are ignored. */
+export interface SessionController {
+  subscribe(listener: () => void): () => void;
+  getView(): SessionView;
+  /** Resolves once every answer so far is saved. */
+  flush(): Promise<void>;
+  answer(optionIndex: number, responseMs: number): void;
+  selfRate(knewIt: boolean, responseMs: number): void;
+  next(): void;
+  continueIntro(): void;
+  dontKnow(): void;
+  skipCheck(): void;
+  continueOverview(): void;
+}
+
+export const emptySummary = (): SessionSummary => ({
+  reviewed: 0,
+  correct: 0,
+  introduced: 0,
+  introducedKanaIds: [],
+  knownKanaIds: [],
+});

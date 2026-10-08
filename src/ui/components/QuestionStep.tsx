@@ -1,7 +1,5 @@
-import type { Step } from '../state/ReviewSessionController.ts';
+import type { QuestionStep as Question } from '../state/sessionTypes.ts';
 import { Button, KeyHint } from './Button.tsx';
-
-type Question = Extract<Step, { kind: 'question' }>;
 
 interface Props {
   step: Question;
@@ -24,6 +22,11 @@ export function QuestionStep({ step, revealed, onAnswer, onReveal, onSelfRate, o
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+        {step.label && (
+          <p className="rounded-full bg-stone-200/70 px-3 py-0.5 text-xs font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+            {step.label}
+          </p>
+        )}
         <p className="text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">{promptLabel(step)}</p>
         {mode === 'recognition' ? (
           <p className="font-kana text-[8rem] leading-none sm:text-[10rem]" lang="ja">

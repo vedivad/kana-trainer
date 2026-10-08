@@ -10,7 +10,6 @@ import type {
   SerializedFsrsCard,
   Settings,
 } from '../types.ts';
-import { cardId, introModes } from './cards.ts';
 import { PRACTICE, SESSION } from './config.ts';
 import { personalConfusionWeights } from './distractors.ts';
 import { type Rng, randInt } from './rng.ts';
@@ -129,36 +128,6 @@ export function learnTarget(
   if (partial) return partial;
   const available = availableNewSets(introduced, unlockedSetIds);
   return available.find((s) => s.id === chosenSetId) ?? available[0] ?? null;
-}
-
-export interface LearnInput {
-  introduced: readonly IntroducedRecord[];
-  unlockedSetIds: ReadonlySet<string>;
-  chosenSetId?: string;
-  enabledModes?: ReadonlySet<Mode>;
-}
-
-/**
- * A Learn session: [intro, ...its new cards] for every not-yet-introduced
- * character of the learnTarget() set, spaced so each character's first
- * question comes a few steps after its intro.
- */
-export function buildLearnSession({ introduced, unlockedSetIds, chosenSetId, enabledModes }: LearnInput): {
-  set: KanaSet | null;
-  queue: SessionItem[];
-} {
-  const set = learnTarget(introduced, unlockedSetIds, chosenSetId);
-  if (!set) return { set: null, queue: [] };
-  const introducedIds = new Set(introduced.map((r) => r.kanaId));
-  const items = set.kanaIds
-    .filter((kanaId) => !introducedIds.has(kanaId))
-    .flatMap((kanaId): SessionItem[] => [
-      { kind: 'intro', kanaId },
-      ...introModes(KANA_BY_ID.get(kanaId)!)
-        .filter((mode) => enabledModes?.has(mode) ?? true)
-        .map((mode): SessionItem => ({ kind: 'card', cardId: cardId(kanaId, mode), kanaId, mode, isNew: true })),
-    ]);
-  return { set, queue: arrangeQueue(items) };
 }
 
 // ---- Practice: free training that doesn't touch the schedule ----

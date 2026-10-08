@@ -80,6 +80,13 @@ export const PRACTICE = {
   confusionCap: 5,
 } as const;
 
+/** Learn sessions: new characters are taught in groups, each followed by a short quiz. */
+export const LEARN = {
+  maxGroupSize: 3,
+  /** Ungraded questions on earlier groups mixed into each later group's quiz. */
+  reviewPerGroup: 2,
+} as const;
+
 export const DEFAULT_SETTINGS: Settings = {
   newSetsPerDay: 1,
   maxReviewsPerDay: 200,
