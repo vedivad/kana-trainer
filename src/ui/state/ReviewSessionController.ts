@@ -93,6 +93,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
   }
 
   // Learn-only actions.
+  submitTyped(): void {}
   continueIntro(): void {}
   dontKnow(): void {}
   skipCheck(): void {}

@@ -34,8 +34,13 @@ export type OverviewStatus = 'known' | 'new' | 'earlier';
 
 export type Step =
   | QuestionStep
-  /** Learn's quick check: no feedback, and "I don't know" is always available. */
-  | { kind: 'check'; kana: Kana; mode: McMode; options: Option[]; position: number; total: number }
+  /**
+   * Learn's quick check, in two passes: first type the romaji for each kana,
+   * then pick the kana for each romaji typed correctly. No feedback, and
+   * "I don't know" is always available.
+   */
+  | { kind: 'check'; pass: 'type'; kana: Kana; position: number; total: number }
+  | { kind: 'check'; pass: 'pick'; kana: Kana; options: Option[]; position: number; total: number }
   | { kind: 'overview'; setName: string; entries: { kana: Kana; status: OverviewStatus }[]; newCount: number }
   | { kind: 'intro'; kana: Kana; setName: string; mnemonic: string; lookAlikes: Kana[] };
 
@@ -69,6 +74,8 @@ export interface SessionController {
   /** Resolves once every answer so far is saved. */
   flush(): Promise<void>;
   answer(optionIndex: number, responseMs: number): void;
+  /** A typed answer (Learn's quick check). */
+  submitTyped(answer: string, responseMs: number): void;
   selfRate(knewIt: boolean, responseMs: number): void;
   next(): void;
   continueIntro(): void;

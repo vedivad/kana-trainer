@@ -50,21 +50,28 @@ function start(kind: SessionKind, opts: { at?: Date; seed?: number; chosenSetId?
 type Active = Extract<SessionView, { status: 'active' }>;
 type CheckChoice = 'skip' | 'dontknow' | 'right' | 'wrong';
 interface Policies {
-  /** Quick check, per character and direction. Default: skip the check. */
-  check?: (kanaId: string, mode: string) => CheckChoice;
+  /** Quick check, per character and pass. Default: skip the check. */
+  check?: (kanaId: string, pass: 'type' | 'pick') => CheckChoice;
+  /** What to type for a right answer in pass 1 (default: the romaji). */
+  typeRight?: (romaji: string) => string;
   /** Questions, given how often this question was answered before. Default: right. */
   answer?: (view: Active, answeredBefore: number) => 'right' | 'wrong';
 }
 
 interface PlayLog {
+  /** `${pass}:${kanaId}` for each quick-check step, in order. */
+  checks: string[];
   intros: string[];
   /** `${kanaId}:${mode}` per question asked, with its label. */
   questions: { key: string; label?: string }[];
 }
 
 /** Plays a session to the end. */
-async function play(controller: SessionController, { check = () => 'skip', answer = () => 'right' }: Policies = {}) {
-  const log: PlayLog = { intros: [], questions: [] };
+async function play(
+  controller: SessionController,
+  { check = () => 'skip', answer = () => 'right', typeRight = (r) => r }: Policies = {},
+) {
+  const log: PlayLog = { checks: [], intros: [], questions: [] };
   for (let guard = 0; guard < 2000; guard++) {
     const view = controller.getView();
     if (view.status === 'done') {
@@ -73,9 +80,11 @@ async function play(controller: SessionController, { check = () => 'skip', answe
     }
     const { step } = view;
     if (step.kind === 'check') {
-      const choice = check(step.kana.id, step.mode);
+      log.checks.push(`${step.pass}:${step.kana.id}`);
+      const choice = check(step.kana.id, step.pass);
       if (choice === 'skip') controller.skipCheck();
       else if (choice === 'dontknow') controller.dontKnow();
+      else if (step.pass === 'type') controller.submitTyped(choice === 'right' ? typeRight(step.kana.romaji) : 'xyz', 1500);
       else {
         const right = step.options.findIndex((o) => o.correct);
         controller.answer(choice === 'right' ? right : (right + 1) % step.options.length, 1200);
@@ -158,9 +167,34 @@ describe('learn', () => {
 
   it('needs both directions right to count a character as known', async () => {
     const controller = await start('learn', { seed: 3 });
-    const log = await play(controller, { check: (id, mode) => (id === 'h-a' && mode === 'recall' ? 'wrong' : id === 'h-a' ? 'right' : 'dontknow') });
+    const log = await play(controller, { check: (id, pass) => (id === 'h-a' && pass === 'pick' ? 'wrong' : id === 'h-a' ? 'right' : 'dontknow') });
     expect(log.intros).toContain('h-a');
     expect(controller.getView().summary.knownKanaIds).toEqual([]);
+  });
+
+  it('types every character first, then picks only those typed right, in a different order', async () => {
+    const knows = new Set(['h-a', 'h-u', 'h-o']);
+    for (let seed = 1; seed <= 10; seed++) {
+      await db.delete();
+      db = openDb(`test-${crypto.randomUUID()}`);
+      const controller = await start('learn', { seed });
+      const log = await play(controller, { check: (id) => (knows.has(id) ? 'right' : 'wrong') });
+      const typed = log.checks.filter((c) => c.startsWith('type:')).map((c) => c.slice(5));
+      const picked = log.checks.filter((c) => c.startsWith('pick:')).map((c) => c.slice(5));
+      expect(log.checks.slice(0, 5).every((c) => c.startsWith('type:'))).toBe(true);
+      expect(sorted(typed)).toEqual(sorted(A_ROW));
+      expect(sorted(picked)).toEqual(sorted([...knows]));
+      expect(picked).not.toEqual(typed.filter((id) => knows.has(id)));
+      expect(sorted(controller.getView().summary.knownKanaIds)).toEqual(sorted([...knows]));
+    }
+  });
+
+  it('accepts typed answers regardless of case and surrounding spaces, and grades with them', async () => {
+    const controller = await start('learn', { seed: 8 });
+    await play(controller, { check: (id) => (id === 'h-e' ? 'right' : 'dontknow'), typeRight: (r) => `  ${r.toUpperCase()} ` });
+    expect(controller.getView().summary.knownKanaIds).toEqual(['h-e']);
+    const log = (await getReviewLogs(db)).find((l) => l.cardId === 'h-e:recognition')!;
+    expect(log).toMatchObject({ answer: 'e', correct: true, rating: 3 });
   });
 
   it('ends after the overview when every character is known', async () => {

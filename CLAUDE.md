@@ -250,9 +250,12 @@ There are three kinds of session. Each produces an ordered queue.
 
 **Learn** (introduce one set; counts toward progress), implemented in `engine/learn.ts`:
 1. Which set: a set left partly introduced (e.g. an abandoned session) first; otherwise the one the learner picked in the Home progress strip (`chosenSetId`); otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`). New material is always introduced a **whole set at a time**.
-2. **Quick check** (always on, with an "I'm new to these, skip the check" button): for each not-yet-introduced character in the set, kana → romaji with the set's own characters as options plus "I don't know". If right, romaji → kana. Both right = **known**. No feedback is shown and nothing is logged for wrong check answers (the characters haven't been taught).
+2. **Quick check** (always on, with an "I'm new to these, skip the check" button), in two passes so the reverse question never directly follows its forward one:
+   - **Pass 1, type it:** every not-yet-introduced character of the set in shuffled order; the learner types the romaji. Only an exact match counts (after lowercasing and trimming), so guessing doesn't work.
+   - **Pass 2, pick it:** romaji → kana multiple choice (options from the set itself), only for characters typed right, in a different shuffled order.
+   - Right in both passes = **known**. "I don't know" is always available. No feedback is shown and nothing is logged for wrong check answers (the characters haven't been taught).
 3. **Overview**: the whole set with romaji, each marked known / new (or "started" for characters introduced in an earlier session).
-4. Known characters are introduced when the overview is left; their quick-check kana → romaji answer is their first graded answer.
+4. Known characters are introduced when the overview is left; their typed quick-check answer is their first graded answer (Good).
 5. **Teaching**: new characters in balanced groups of at most 3 (5 → 3 + 2, 12 → 3 × 4). Per group: an intro screen per character (char, romaji, a mnemonic hint from `data/mnemonics.ts`, "Don't confuse with" visual look-alikes that are already introduced or in the set; audio and stroke animation from Phases 6 and 8), then one graded kana → romaji question per character, then ungraded romaji → kana questions mixed with up to 2 questions on earlier groups.
 6. **Final round**: every character of the set once, ungraded, alternating directions.
 7. Grading: each character's first graded answer updates its card (as in a test). All other Learn questions are ungraded: they only log confusions. Misses come back 2–3 questions later within their own group; graded misses are graded again (FSRS learning steps).

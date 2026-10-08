@@ -59,7 +59,7 @@ function Session({ controller }: { controller: SessionController }) {
 
 function stepKey(view: Extract<SessionView, { status: 'active' }>): string {
   const { step } = view;
-  if (step.kind === 'check') return `check:${step.kana.id}:${step.mode}`;
+  if (step.kind === 'check') return `check:${step.pass}:${step.kana.id}`;
   return `${step.kind}:${view.position}`;
 }
 
@@ -91,8 +91,11 @@ function ActiveStep({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      // Typing into a field (the quick check) is handled by the field's own form.
+      if (target?.closest('input, textarea, select')) return;
       if (e.key === 'Escape') return onExit();
-      const onControl = (e.target as HTMLElement | null)?.closest('button, input, select, textarea, a');
+      const onControl = target?.closest('button, a');
       if (e.key === 'Enter') {
         // A focused button already handles Enter itself.
         if (onControl) return;
@@ -105,6 +108,7 @@ function ActiveStep({
       const n = Number(e.key);
       if (!Number.isInteger(n)) return;
       if (step.kind === 'check') {
+        if (step.pass !== 'pick') return;
         if (n === 0) controller.dontKnow();
         else if (n >= 1 && n <= step.options.length) controller.answer(n - 1, elapsed());
         return;
@@ -125,7 +129,8 @@ function ActiveStep({
       return (
         <CheckStep
           step={step}
-          onAnswer={(i) => controller.answer(i, elapsed())}
+          onType={(answer) => controller.submitTyped(answer, elapsed())}
+          onPick={(i) => controller.answer(i, elapsed())}
           onDontKnow={() => controller.dontKnow()}
           onSkip={() => controller.skipCheck()}
         />

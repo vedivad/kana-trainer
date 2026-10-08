@@ -1,7 +1,7 @@
 import { KANA_BY_ID, getKana } from '../../data/kana.ts';
 import { mnemonicFor } from '../../data/mnemonics.ts';
 import { type LearnItem, buildCheckOptions, buildLearnPlan, requeueInGroup } from '../../engine/learn.ts';
-import { type McMode, rateMultipleChoice } from '../../engine/rating.ts';
+import { normalizeTypedAnswer, rateMultipleChoice, rateTyped } from '../../engine/rating.ts';
 import { lookAlikes } from '../../engine/relations.ts';
 import { shuffle } from '../../engine/rng.ts';
 import { RATING } from '../../engine/scheduler.ts';
@@ -30,8 +30,9 @@ type Phase = 'check' | 'overview' | 'learn' | 'done';
 
 /**
  * Runs a Learn session (CLAUDE.md §5.5): a quick check of which characters in
- * the set the learner already knows, an overview, the new characters taught
- * in groups, and a final mixed round.
+ * the set the learner already knows (type every romaji, then pick the kana
+ * for those typed right), an overview, the new characters taught in groups,
+ * and a final mixed round.
  *
  * Grading: a known character's first graded answer is its quick-check answer;
  * a new character's is its first kana → romaji question after its intro.
@@ -44,11 +45,13 @@ export class LearnSessionController extends Observable<SessionView> implements S
   private readonly core: SessionCore;
   private readonly set: KanaSet | null;
   private readonly introducedBefore: ReadonlySet<string>;
-  // Quick check
-  private readonly checkIds: string[];
+  // Quick check: pass 1 types the romaji for every character, pass 2 picks
+  // the kana for each one typed right, in a fresh order.
+  private checkPass: 'type' | 'pick' = 'type';
+  private readonly typeIds: string[];
+  private pickIds: string[] = [];
   private checkIndex = 0;
-  private checkMode: McMode = 'recognition';
-  private pendingPass: CheckPass | null = null;
+  private readonly typedRight = new Map<string, CheckPass>();
   private readonly known = new Map<string, CheckPass>();
   // Teaching
   private items: LearnItem[] = [];
@@ -61,8 +64,8 @@ export class LearnSessionController extends Observable<SessionView> implements S
     this.core = core;
     this.set = set;
     this.introducedBefore = new Set(core.introducedIds);
-    this.checkIds = set ? shuffle(core.rng, set.kanaIds.filter((id) => !core.introducedIds.has(id))) : [];
-    this.phase = !set ? 'done' : this.checkIds.length > 0 ? 'check' : 'overview';
+    this.typeIds = set ? shuffle(core.rng, set.kanaIds.filter((id) => !core.introducedIds.has(id))) : [];
+    this.phase = !set ? 'done' : this.typeIds.length > 0 ? 'check' : 'overview';
     core.onError = () => this.render();
     this.prepareStep();
     this.render();
@@ -80,9 +83,25 @@ export class LearnSessionController extends Observable<SessionView> implements S
 
   // ---- Quick check ----
 
+  /** Pass 1: the typed romaji must match exactly (ignoring case and surrounding spaces). */
+  submitTyped(answer: string, responseMs: number): void {
+    const step = this.step;
+    if (step?.kind !== 'check' || step.pass !== 'type') return;
+    if (rateTyped(answer, step.kana.romaji).exact) {
+      const typed = normalizeTypedAnswer(answer);
+      this.typedRight.set(step.kana.id, { rating: RATING.Good, at: this.core.clock(), responseMs, answer: typed });
+    }
+    this.nextCheck();
+  }
+
   answer(optionIndex: number, responseMs: number): void {
     const step = this.step;
-    if (step?.kind === 'check') return this.answerCheck(step.options[optionIndex], responseMs);
+    if (step?.kind === 'check') {
+      // Pass 2: picking the right kana too makes the character known.
+      if (step.pass !== 'pick' || !step.options[optionIndex]) return;
+      if (step.options[optionIndex].correct) this.known.set(step.kana.id, this.typedRight.get(step.kana.id)!);
+      return this.nextCheck();
+    }
     if (step?.kind !== 'question' || step.feedback || step.selfCheck) return;
     const option = step.options[optionIndex];
     if (!option) return;
@@ -91,7 +110,7 @@ export class LearnSessionController extends Observable<SessionView> implements S
   }
 
   dontKnow(): void {
-    if (this.step?.kind === 'check') this.nextCheckCharacter();
+    if (this.step?.kind === 'check') this.nextCheck();
   }
 
   skipCheck(): void {
@@ -101,31 +120,18 @@ export class LearnSessionController extends Observable<SessionView> implements S
     this.render();
   }
 
-  private answerCheck(option: { correct: boolean; label: string } | undefined, responseMs: number): void {
-    if (!option) return;
-    if (!option.correct) return this.nextCheckCharacter();
-    if (this.checkMode === 'recognition') {
-      this.pendingPass = {
-        rating: rateMultipleChoice('recognition', true, responseMs),
-        at: this.core.clock(),
-        responseMs,
-        answer: option.label,
-      };
-      this.checkMode = 'recall';
-      this.prepareStep();
-      this.render();
-      return;
-    }
-    // Both directions right: known.
-    this.known.set(this.checkIds[this.checkIndex]!, this.pendingPass!);
-    this.nextCheckCharacter();
-  }
-
-  private nextCheckCharacter(): void {
+  private nextCheck(): void {
     this.checkIndex++;
-    this.checkMode = 'recognition';
-    this.pendingPass = null;
-    if (this.checkIndex >= this.checkIds.length) this.phase = 'overview';
+    if (this.checkPass === 'type' && this.checkIndex >= this.typeIds.length) {
+      // Pick in a different order from the typing pass, so position gives nothing away.
+      const typedOrder = this.typeIds.filter((id) => this.typedRight.has(id));
+      let order = shuffle(this.core.rng, typedOrder);
+      if (order.length > 1 && order.every((id, i) => id === typedOrder[i])) order = [...order.slice(1), order[0]!];
+      this.pickIds = order;
+      this.checkPass = 'pick';
+      this.checkIndex = 0;
+    }
+    if (this.checkPass === 'pick' && this.checkIndex >= this.pickIds.length) this.phase = 'overview';
     this.prepareStep();
     this.render();
   }
@@ -219,15 +225,15 @@ export class LearnSessionController extends Observable<SessionView> implements S
     this.step = null;
     if (!set) return;
     if (this.phase === 'check') {
-      const kana = getKana(this.checkIds[this.checkIndex]!);
-      this.step = {
-        kind: 'check',
-        kana,
-        mode: this.checkMode,
-        options: buildCheckOptions(kana, this.checkMode, set, this.core.rng),
-        position: this.checkIndex + 1,
-        total: this.checkIds.length,
-      };
+      const position = this.checkIndex + 1;
+      if (this.checkPass === 'type') {
+        const kana = getKana(this.typeIds[this.checkIndex]!);
+        this.step = { kind: 'check', pass: 'type', kana, position, total: this.typeIds.length };
+      } else {
+        const kana = getKana(this.pickIds[this.checkIndex]!);
+        const options = buildCheckOptions(kana, 'recall', set, this.core.rng);
+        this.step = { kind: 'check', pass: 'pick', kana, options, position, total: this.pickIds.length };
+      }
     } else if (this.phase === 'overview') {
       const entries = set.kanaIds.map((id) => ({
         kana: getKana(id),
@@ -267,7 +273,7 @@ export class LearnSessionController extends Observable<SessionView> implements S
     if (!this.step) return this.publish({ ...base, status: 'done' });
     const [position, total] =
       this.phase === 'check'
-        ? [this.checkIndex, this.checkIds.length]
+        ? [this.checkIndex, this.checkPass === 'type' ? this.typeIds.length : this.pickIds.length]
         : this.phase === 'overview'
           ? [0, 1]
           : [this.index, this.items.length];
