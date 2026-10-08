@@ -142,7 +142,6 @@ function ActiveStep({
         <IntroStep
           kana={step.kana}
           setName={step.setName}
-          mnemonic={step.mnemonic}
           lookAlikes={step.lookAlikes}
           onContinue={() => controller.continueIntro()}
         />

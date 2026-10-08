@@ -42,7 +42,7 @@ export type Step =
   | { kind: 'check'; pass: 'type'; kana: Kana; position: number; total: number }
   | { kind: 'check'; pass: 'pick'; kana: Kana; options: Option[]; position: number; total: number }
   | { kind: 'overview'; setName: string; entries: { kana: Kana; status: OverviewStatus }[]; newCount: number }
-  | { kind: 'intro'; kana: Kana; setName: string; mnemonic: string; lookAlikes: Kana[] };
+  | { kind: 'intro'; kana: Kana; setName: string; lookAlikes: Kana[] };
 
 export interface SessionSummary {
   /** Questions answered (the quick check excluded). */

@@ -1,33 +1,14 @@
 import type { Kana } from '../../types.ts';
 import { Button, KeyHint } from './Button.tsx';
 
-/** Renders **bold** markers from hint text. */
-function Hint({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/\*\*(.+?)\*\*/).map((part, i) =>
-        i % 2 === 1 ? (
-          <strong key={i} className="font-semibold text-accent-700 dark:text-accent-400">
-            {part}
-          </strong>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
-
 export function IntroStep({
   kana,
   setName,
-  mnemonic,
   lookAlikes,
   onContinue,
 }: {
   kana: Kana;
   setName: string;
-  mnemonic: string;
   lookAlikes: Kana[];
   onContinue: () => void;
 }) {
@@ -41,9 +22,6 @@ export function IntroStep({
           {kana.char}
         </p>
         <p className="text-4xl font-semibold tracking-wide">{kana.romaji}</p>
-        <p className="max-w-sm text-base text-stone-700 dark:text-stone-300">
-          <Hint text={mnemonic} />
-        </p>
         {lookAlikes.length > 0 && (
           <div className="flex flex-col items-center gap-2">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">

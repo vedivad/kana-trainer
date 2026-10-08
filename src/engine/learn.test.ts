@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { KANA, getKana } from '../data/kana.ts';
-import { BASE_MNEMONICS, mnemonicFor } from '../data/mnemonics.ts';
 import { SETS, SETS_BY_ID } from '../data/sets.ts';
 import { LEARN } from './config.ts';
 import { type LearnItem, buildCheckOptions, buildLearnPlan, requeueInGroup, splitIntoGroups } from './learn.ts';
@@ -148,27 +147,5 @@ describe('look-alikes', () => {
     expect(lookAlikes(id('ぬ'), visible).map((x) => getKana(x).char)).toEqual(['め', 'ね']);
     expect(lookAlikes(id('ぬ'), new Set())).toEqual([]);
     expect(lookAlikes(id('へ'), new Set([id('ヘ'), id('く')])).map((x) => getKana(x).char).sort()).toEqual(['く', 'ヘ'].sort());
-  });
-});
-
-describe('mnemonics', () => {
-  it('has a written hint for every base character in both scripts', () => {
-    const base = KANA.filter((k) => k.kind === 'base');
-    expect(base).toHaveLength(92);
-    for (const k of base) expect(BASE_MNEMONICS[k.char], k.id).toBeTruthy();
-  });
-
-  it('gives every kana a hint with a bold sound cue', () => {
-    for (const k of KANA) expect(mnemonicFor(k), k.id).toMatch(/\*\*[^*]+\*\*/);
-    // Composed hints (voiced, combos, extended) name the exact romaji.
-    for (const k of KANA.filter((x) => x.kind !== 'base')) expect(mnemonicFor(k), k.id).toContain(`**${k.romaji}**`);
-  });
-
-  it('builds voiced, combo and extended hints from their parts', () => {
-    expect(mnemonicFor(getKana('h-ga'))).toBe('か with the two marks (dakuten): ka becomes **ga**.');
-    expect(mnemonicFor(getKana('h-pa'))).toBe('は with the small circle (handakuten): ha becomes **pa**.');
-    expect(mnemonicFor(getKana('h-kya'))).toBe('き (ki) + small ゃ (ya) blend into one sound: **kya**.');
-    expect(mnemonicFor(getKana('k-fa'))).toBe('フ (fu) + small ァ (a) blend into one sound: **fa**.');
-    expect(mnemonicFor(getKana('k-vu'))).toBe('ウ with the two marks (dakuten): u becomes **vu**.');
   });
 });

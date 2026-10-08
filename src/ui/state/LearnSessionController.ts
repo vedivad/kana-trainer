@@ -1,5 +1,4 @@
 import { KANA_BY_ID, getKana } from '../../data/kana.ts';
-import { mnemonicFor } from '../../data/mnemonics.ts';
 import { type LearnItem, buildCheckOptions, buildLearnPlan, requeueInGroup } from '../../engine/learn.ts';
 import { normalizeTypedAnswer, rateMultipleChoice, rateTyped } from '../../engine/rating.ts';
 import { lookAlikes } from '../../engine/relations.ts';
@@ -258,7 +257,6 @@ export class LearnSessionController extends Observable<SessionView> implements S
           kind: 'intro',
           kana,
           setName: set.name,
-          mnemonic: mnemonicFor(kana),
           lookAlikes: lookAlikes(kana.id, visible).map(getKana),
         };
       } else {
