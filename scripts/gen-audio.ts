@@ -15,7 +15,16 @@ import { dirname, join } from 'node:path';
 import { KANA } from '../src/data/kana.ts';
 import { toRomaji } from '../src/engine/romaji.ts';
 import type { Word } from '../src/types.ts';
-import { type ClipEntry, PROCESSING, VOICE, buildChecklist, clipHash, clipTextForKana } from './audio/lib.ts';
+import {
+  type ClipEntry,
+  PROCESSING,
+  VOICE,
+  buildChecklist,
+  clipHash,
+  clipTextForKana,
+  readingMatches,
+  wordReadingMatches,
+} from './audio/lib.ts';
 import { Engine, ROOT, encode, isCached } from './audio/render.ts';
 
 const OVERRIDES_DIR = join(ROOT, 'public/audio/overrides');
@@ -46,7 +55,9 @@ interface Job {
   id: string;
   display: string;
   romaji: string;
-  text: string;
+  /** Texts to try, in order; the first the engine reads as the romaji wins. */
+  candidates: string[];
+  matches: (reading: string, romaji: string) => boolean;
   group: string;
 }
 
@@ -56,14 +67,26 @@ function jobs(): Job[] {
       id: k.id,
       display: k.char,
       romaji: k.romaji,
-      text: clipTextForKana(k),
+      candidates: [clipTextForKana(k)],
+      matches: readingMatches,
       group: k.script === 'hiragana' ? 'Hiragana' : 'Katakana',
     }),
   );
   const words: Word[] = existsSync(WORDS) ? JSON.parse(readFileSync(WORDS, 'utf8')) : [];
   return [
     ...kana,
-    ...words.map((w): Job => ({ id: w.id, display: w.kana, romaji: toRomaji(w.kana), text: w.kana, group: 'Words' })),
+    // Words are synthesized from their kanji when they have one, so the engine
+    // knows which word is meant (橋 vs 箸 have different pitch accents).
+    ...words.map(
+      (w): Job => ({
+        id: w.id,
+        display: w.kanji ? `${w.kana} (${w.kanji})` : w.kana,
+        romaji: toRomaji(w.kana),
+        candidates: w.kanji ? [w.kanji, w.kana] : [w.kana],
+        matches: wordReadingMatches,
+        group: w.script === 'hiragana' ? 'Hiragana words' : 'Katakana words',
+      }),
+    ),
   ];
 }
 
@@ -74,7 +97,7 @@ async function main() {
   const all = jobs();
 
   // The engine is only needed for raw audio that isn't cached yet.
-  const needsEngine = !manifestOnly && all.some((j) => !isCached(j.text));
+  const needsEngine = !manifestOnly && all.some((j) => j.candidates.some((t) => !isCached(t)));
   const engine = new Engine(engineArg?.slice('--engine='.length));
   const engineVersion = needsEngine ? await engine.version() : (previous?.engine ?? 'unknown');
 
@@ -84,17 +107,25 @@ async function main() {
   let upToDate = 0;
 
   for (const job of all) {
-    const hash = clipHash(job.text);
     const file = `audio/${job.id}.mp3`;
     const out = join(ROOT, 'public', file);
     const override = existsSync(join(OVERRIDES_DIR, `${job.id}.mp3`));
-    let reading: string | null = previous?.clips[job.id]?.reading ?? null;
+    const old = previous?.clips[job.id];
+    let text = old && job.candidates.includes(old.text) ? old.text : job.candidates[0]!;
+    let reading: string | null = old?.reading ?? null;
 
     if (!override && !manifestOnly) {
-      if (!force && previous?.clips[job.id]?.hash === hash && existsSync(out)) {
+      if (!force && old && old.text === text && old.hash === clipHash(text) && existsSync(out)) {
         upToDate++;
       } else {
-        const raw = await engine.wav(job.text);
+        // Pick the first candidate the engine reads as the expected romaji (else the last one, flagged).
+        let raw = await engine.wav(job.candidates[0]!);
+        text = job.candidates[0]!;
+        for (const candidate of job.candidates) {
+          raw = await engine.wav(candidate);
+          text = candidate;
+          if (job.matches(raw.reading, job.romaji)) break;
+        }
         encode(raw.wav, out, PROCESSING);
         reading = raw.reading;
         encoded++;
@@ -102,14 +133,15 @@ async function main() {
       }
     }
 
+    const readingOk = override || reading === null ? null : job.matches(reading, job.romaji);
     clips[job.id] = {
       file: override ? `audio/overrides/${job.id}.mp3` : file,
-      text: job.text,
-      hash,
+      text,
+      hash: clipHash(text),
       reading: override ? null : reading,
       override,
     };
-    entries.push({ ...job, reading: override ? null : reading, file: clips[job.id]!.file, override });
+    entries.push({ ...job, text, reading: override ? null : reading, readingOk, file: clips[job.id]!.file, override });
   }
 
   const manifest: Manifest = { engine: engineVersion, voice: VOICE.name, credit: VOICE.credit, clips };

@@ -1,13 +1,14 @@
 import { KANA_BY_ID } from '../../data/kana.ts';
-import { type McMode, rateMultipleChoice } from '../../engine/rating.ts';
+import { type McMode, normalizeTypedAnswer, rateMultipleChoice, rateTyped, typedConfusion } from '../../engine/rating.ts';
 import { RATING } from '../../engine/scheduler.ts';
 import { type SessionItem, buildPracticeSession, buildTestSession, requeue, shouldRequeue } from '../../engine/session.ts';
 import type { KanaDb } from '../../db/schema.ts';
-import type { Mode, Rating } from '../../types.ts';
+import type { Kana, Mode, Rating } from '../../types.ts';
 import { type CoreOptions, Observable, SessionCore } from './sessionCore.ts';
 import {
   type QuestionStep,
   type SessionController,
+  type TypedStep,
   type SessionSummary,
   type SessionView,
   emptySummary,
@@ -22,7 +23,7 @@ const MC_MODES: ReadonlySet<Mode> = new Set<Mode>(['recognition', 'recall', 'lis
  */
 export class ReviewSessionController extends Observable<SessionView> implements SessionController {
   private index = 0;
-  private step: QuestionStep | null = null;
+  private step: QuestionStep | TypedStep | null = null;
   private pendingRequeue = false;
   /** How often each card already came back this session. */
   private readonly requeues = new Map<string, number>();
@@ -72,7 +73,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
 
   answer(optionIndex: number, responseMs: number): void {
     const step = this.step;
-    if (!step || step.feedback || step.selfCheck) return;
+    if (step?.kind !== 'question' || step.feedback || step.selfCheck) return;
     const option = step.options[optionIndex];
     if (!option) return;
     const rating = rateMultipleChoice(step.mode, option.correct, responseMs);
@@ -81,7 +82,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
 
   selfRate(knewIt: boolean, responseMs: number): void {
     const step = this.step;
-    if (!step || step.feedback || !step.selfCheck) return;
+    if (step?.kind !== 'question' || step.feedback || !step.selfCheck) return;
     const answer = knewIt ? 'self: knew it' : 'self: did not know';
     this.apply(step, knewIt ? RATING.Good : RATING.Again, knewIt, answer, responseMs, null);
   }
@@ -102,8 +103,19 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     this.render();
   }
 
+  /** A typed card's answer (typo leniency per rateTyped; kana cards get none). */
+  submitTyped(typed: string, responseMs: number): void {
+    const step = this.step;
+    if (step?.kind !== 'typed' || step.feedback) return;
+    const answer = normalizeTypedAnswer(typed);
+    const { rating, correct, exact } = rateTyped(answer, step.kana.romaji);
+    const chosenKanaId = correct ? undefined : typedConfusion(answer, step.kana);
+    this.record(step.kana, 'typed', rating, correct, answer, responseMs, chosenKanaId);
+    this.step = { ...step, feedback: { answer, correct, exact, rating } };
+    this.render();
+  }
+
   // Learn-only actions.
-  submitTyped(): void {}
   continueIntro(): void {}
   dontKnow(): void {}
   skipCheck(): void {}
@@ -118,18 +130,31 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     chosenIndex: number | null,
     chosenKanaId?: string,
   ): void {
+    this.record(step.kana, step.mode, rating, correct, answer, responseMs, chosenKanaId);
+    this.step = { ...step, feedback: { chosenIndex, correct, rating } };
+    this.render();
+  }
+
+  /** Grades (test) or logs the confusion (practice), and decides whether the card comes back. */
+  private record(
+    kana: Kana,
+    mode: Mode,
+    rating: Rating,
+    correct: boolean,
+    answer: string,
+    responseMs: number,
+    chosenKanaId: string | undefined,
+  ): void {
     this.summary.reviewed++;
     if (correct) this.summary.correct++;
     if (this.kind === 'test') {
-      this.core.grade(step.kana, step.mode, { rating, correct, answer, responseMs, chosenKanaId });
+      this.core.grade(kana, mode, { rating, correct, answer, responseMs, chosenKanaId });
     } else if (chosenKanaId) {
       // Practice never touches scheduling: only confusions are kept.
-      this.core.logConfusion(step.kana, chosenKanaId, step.mode);
+      this.core.logConfusion(kana, chosenKanaId, mode);
     }
     const item = this.queue[this.index];
     this.pendingRequeue = item?.kind === 'card' && shouldRequeue(correct, this.requeues.get(item.cardId) ?? 0);
-    this.step = { ...step, feedback: { chosenIndex, correct, rating } };
-    this.render();
   }
 
   /** Finds the next presentable item at or after `index`. */
@@ -138,7 +163,12 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     for (; this.index < this.queue.length; this.index++) {
       const item = this.queue[this.index]!;
       const kana = KANA_BY_ID.get(item.kanaId);
-      if (!kana || item.kind !== 'card' || !MC_MODES.has(item.mode)) continue;
+      if (!kana || item.kind !== 'card') continue;
+      if (item.mode === 'typed') {
+        this.step = { kind: 'typed', kana, feedback: null };
+        return;
+      }
+      if (!MC_MODES.has(item.mode)) continue;
       this.step = this.core.question(kana, item.mode as McMode);
       return;
     }

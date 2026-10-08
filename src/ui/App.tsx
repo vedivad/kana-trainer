@@ -4,6 +4,7 @@ import { getSettings } from '../db/repo.ts';
 import { useRoute } from './router.ts';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
+import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
 import { applyScript, applyTheme } from './theme.ts';
 
 export function App() {
@@ -19,6 +20,8 @@ export function App() {
   switch (route.name) {
     case 'session':
       return <SessionScreen key={route.kind} kind={route.kind} />;
+    case 'words':
+      return <WordPracticeScreen />;
     case 'home':
       return <HomeScreen />;
   }

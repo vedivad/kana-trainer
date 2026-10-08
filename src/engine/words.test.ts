@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { SETS_BY_ID } from '../data/sets.ts';
+import wordsJson from '../data/words.json';
 import type { Word } from '../types.ts';
-import { isWordEligible, requiredKanaIds, validateWords } from './words.ts';
+import { indexCardsByKana } from './cards.ts';
+import { learnedKanaIds } from './mastery.ts';
+import { mulberry32 } from './rng.ts';
+import { NOW, daysFrom, fakeCard, introducedAt } from './testing.ts';
+import { eligibleWords, isWordEligible, pickWordRound, requiredKanaIds, validateWords } from './words.ts';
 
 function word(kana: string, romaji: string, script: Word['script'] = 'katakana', id = kana): Word {
   return { id, kana, romaji, meaning: '', script, category: 'test' };
@@ -78,5 +84,59 @@ describe('validateWords', () => {
     expect(errors[2]).toMatch(/^b: .*unsupported character/);
     expect(errors[3]).toMatch(/^c: .*outside katakana/);
     expect(errors[4]).toMatch(/^d: .*outside hiragana/);
+  });
+});
+
+describe('word eligibility (real word list)', () => {
+  const all = wordsJson as Word[];
+  const learned = new Set([...SETS_BY_ID.get('h-a-row')!.kanaIds, ...SETS_BY_ID.get('h-ka-row')!.kanaIds]);
+
+  it('returns only words made entirely of learned characters, in the asked script', () => {
+    const eligible = eligibleWords(all, learned, 'hiragana');
+    expect(eligible.length).toBeGreaterThan(0);
+    for (const w of eligible) {
+      expect(w.script).toBe('hiragana');
+      expect(requiredKanaIds(w.kana).every((id) => learned.has(id)), w.kana).toBe(true);
+    }
+    // And nothing is missed: every hiragana word made of these characters is returned.
+    const expected = all.filter((w) => w.script === 'hiragana' && requiredKanaIds(w.kana).every((id) => learned.has(id)));
+    expect(eligible).toEqual(expected);
+    expect(eligibleWords(all, learned, 'katakana')).toEqual([]);
+  });
+
+  it('counts a character as learned only when its recognition and recall are learned', () => {
+    const solid = { stability: 5 } as const;
+    const cards = indexCardsByKana([
+      fakeCard('h-a', 'recognition', solid),
+      fakeCard('h-a', 'recall', solid),
+      fakeCard('h-i', 'recognition', solid), // no recall yet
+      fakeCard('h-u', 'recognition', { state: 'Learning', stability: 5 }),
+      fakeCard('h-u', 'recall', solid),
+    ]);
+    expect([...learnedKanaIds(cards)]).toEqual(['h-a']);
+  });
+});
+
+describe('pickWordRound', () => {
+  const all = (wordsJson as Word[]).filter((w) => w.script === 'hiragana');
+
+  it('picks distinct words, up to the round size', () => {
+    const round = pickWordRound({ words: all, introduced: [], now: NOW, rng: mulberry32(1) });
+    expect(round).toHaveLength(10);
+    expect(new Set(round.map((w) => w.id)).size).toBe(10);
+    expect(pickWordRound({ words: all.slice(0, 3), introduced: [], now: NOW, rng: mulberry32(1) })).toHaveLength(3);
+  });
+
+  it('prefers words with recently learned characters (statistical)', () => {
+    const recent = [introducedAt('h-ne', daysFrom(NOW, -1)), introducedAt('h-ko', daysFrom(NOW, -1))];
+    const old = [introducedAt('h-ne', daysFrom(NOW, -30)), introducedAt('h-ko', daysFrom(NOW, -30))];
+    const hits = (introduced: typeof recent) => {
+      let n = 0;
+      for (let seed = 1; seed <= 300; seed++) {
+        if (pickWordRound({ words: all, introduced, now: NOW, rng: mulberry32(seed) }).some((w) => w.kana === 'ねこ')) n++;
+      }
+      return n / 300;
+    };
+    expect(hits(recent)).toBeGreaterThan(hits(old) * 2);
   });
 });

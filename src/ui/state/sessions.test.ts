@@ -10,10 +10,13 @@ import {
   getIntroduced,
   getReviewLogs,
   getSetUnlocks,
+  getWordAttempts,
   introduceKana,
   saveSettings,
 } from '../../db/repo.ts';
 import { type KanaDb, openDb } from '../../db/schema.ts';
+import { requiredKanaIds } from '../../engine/words.ts';
+import { WordPracticeController } from './WordPracticeController.ts';
 import { loadHomeState } from './appState.ts';
 import type { SessionController, SessionKind, SessionView } from './sessionTypes.ts';
 import { startSession } from './startSession.ts';
@@ -93,7 +96,12 @@ async function play(
       log.intros.push(step.kana.id);
       controller.continueIntro();
     } else if (step.feedback) controller.next();
-    else {
+    else if (step.kind === 'typed') {
+      const key = `${step.kana.id}:typed`;
+      const before = log.questions.filter((q) => q.key === key).length;
+      log.questions.push({ key });
+      controller.submitTyped(answer(view, before) === 'wrong' ? 'xyz' : step.kana.romaji, 2000);
+    } else {
       const key = `${step.kana.id}:${step.mode}`;
       const before = log.questions.filter((q) => q.key === key).length;
       log.questions.push({ key, label: step.label });
@@ -286,6 +294,130 @@ describe('listening', () => {
     await play(controller);
     const wa = (await getCards(db)).filter((c) => SETS_BY_ID.get('h-wa-row')!.kanaIds.includes(c.kanaId) && c.mode === 'listening');
     expect(sorted(wa.map((c) => c.kanaId))).toEqual(['h-n', 'h-wa']);
+  });
+});
+
+describe('typed cards', () => {
+  const WITH_TYPED = new Set(['recognition', 'recall', 'typed'] as const);
+  /** あ and い introduced long ago; their typed cards are due, nothing else is. */
+  async function setup() {
+    for (const id of ['h-a', 'h-i', 'h-u']) {
+      const solid = (mode: 'recognition' | 'recall') => ({ ...createCardRecord(id, mode, daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 8, dueInDays: 5 }) });
+      const typed = { ...createCardRecord(id, 'typed', daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 4, dueInDays: -1 }) };
+      await introduceKana(db, id, [solid('recognition'), solid('recall'), typed], daysFrom(NOW, -20));
+    }
+  }
+  const startT = (seed = 1) => startSession(db, { kind: 'test', clock: steppingClock(), rng: mulberry32(seed), enabledModes: WITH_TYPED });
+
+  it('asks typed cards in tests and grades the typed answer', async () => {
+    await setup();
+    const log = await play(await startT());
+    expect(sorted(log.questions.map((q) => q.key))).toEqual(['h-a:typed', 'h-i:typed', 'h-u:typed']);
+    const logs = await getReviewLogs(db);
+    expect(logs.map((l) => [l.cardId, l.answer, l.correct, l.rating]).sort()).toEqual([
+      ['h-a:typed', 'a', true, 3],
+      ['h-i:typed', 'i', true, 3],
+      ['h-u:typed', 'u', true, 3],
+    ]);
+  });
+
+  it('logs typing another kana’s romaji as a confusion and brings the card back', async () => {
+    await setup();
+    const controller = await startT(2);
+    let first: string | null = null;
+    const typedAnswers: string[] = [];
+    for (let guard = 0; guard < 50; guard++) {
+      const v = controller.getView();
+      if (v.status === 'done') break;
+      if (v.step.kind !== 'typed') throw new Error('expected typed steps only');
+      if (v.step.feedback) {
+        controller.next();
+        continue;
+      }
+      first ??= v.step.kana.id;
+      // The first card: answer with a different vowel the first time.
+      const wrong = v.step.kana.id === first && !typedAnswers.includes(`${first}:wrong`);
+      const other = v.step.kana.romaji === 'a' ? 'i' : 'a';
+      controller.submitTyped(wrong ? other : v.step.kana.romaji.toUpperCase(), 1500);
+      typedAnswers.push(`${v.step.kana.id}:${wrong ? 'wrong' : 'right'}`);
+    }
+    await controller.flush();
+    expect(typedAnswers.filter((a) => a.startsWith(`${first}:`))).toEqual([`${first}:wrong`, `${first}:right`]);
+    const confusions = await getConfusions(db);
+    expect(confusions).toHaveLength(1);
+    expect(confusions[0]).toMatchObject({ targetKanaId: first, mode: 'typed' });
+  });
+
+  it('gives kana no typo leniency', async () => {
+    await setup();
+    const controller = await startT(3);
+    const v = controller.getView();
+    if (v.status !== 'active' || v.step.kind !== 'typed') throw new Error('expected a typed step');
+    controller.submitTyped(`${v.step.kana.romaji}x`, 1500); // one letter off
+    const after = controller.getView();
+    expect(after.status === 'active' && after.step.kind === 'typed' && after.step.feedback).toMatchObject({ correct: false, rating: 1 });
+  });
+});
+
+describe('word practice', () => {
+  /** The a-row and ka-row learned (recognition and recall solid). */
+  async function learnRows() {
+    for (const id of [...A_ROW, ...SETS_BY_ID.get('h-ka-row')!.kanaIds]) {
+      const solid = (mode: 'recognition' | 'recall') => ({ ...createCardRecord(id, mode, daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 8, dueInDays: 5 }) });
+      await introduceKana(db, id, [solid('recognition'), solid('recall')], daysFrom(NOW, -20));
+    }
+  }
+  const startW = (seed = 1) => WordPracticeController.start(db, { clock: steppingClock(), rng: mulberry32(seed), enabledModes: MODES });
+
+  it('is empty until characters are learned', async () => {
+    expect((await startW()).getView().status).toBe('empty');
+    expect((await loadHomeState(db, NOW, MODES)).wordCount).toBe(0);
+  });
+
+  it('offers only words made of learned characters, logs every attempt, and changes no card', async () => {
+    await learnRows();
+    expect((await loadHomeState(db, NOW, MODES)).wordCount).toBe(19);
+    const cardsBefore = await getCards(db);
+    const controller = await startW();
+    const allowed = new Set([...A_ROW, ...SETS_BY_ID.get('h-ka-row')!.kanaIds]);
+    let i = 0;
+    for (let guard = 0; guard < 50; guard++) {
+      const v = controller.getView();
+      if (v.status !== 'active') break;
+      if (v.feedback) {
+        controller.next();
+        continue;
+      }
+      expect(requiredKanaIds(v.word.kana).every((id) => allowed.has(id)), v.word.kana).toBe(true);
+      if (i++ === 0) controller.dontKnow();
+      else controller.submit(` ${v.word.romaji.toUpperCase()} `);
+    }
+    await controller.flush();
+    const view = controller.getView();
+    expect(view.status).toBe('done');
+    if (view.status !== 'done') return;
+    expect(view.results).toHaveLength(10);
+    expect(view.results.filter((r) => r.correct)).toHaveLength(9);
+    const attempts = await getWordAttempts(db);
+    expect(attempts).toHaveLength(10);
+    expect(attempts.filter((a) => !a.correct).map((a) => a.answer)).toEqual(['']);
+    expect(await getCards(db)).toEqual(cardsBefore);
+  });
+
+  it('accepts a one-letter typo only in words of 4+ letters', async () => {
+    await learnRows();
+    const controller = await startW(5);
+    for (let guard = 0; guard < 50; guard++) {
+      const v = controller.getView();
+      if (v.status !== 'active') break;
+      if (v.feedback) {
+        const expectTypo = v.word.romaji.length >= 4;
+        expect(v.feedback, v.word.romaji).toMatchObject({ correct: expectTypo, exact: false });
+        controller.next();
+        continue;
+      }
+      controller.submit(`${v.word.romaji}x`); // one letter off
+    }
   });
 });
 

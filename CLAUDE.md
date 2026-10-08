@@ -133,6 +133,8 @@ Rules:
 - Loanword digraphs are single units for romaji but count as their two components for eligibility: a word containing シェ is eligible only when both シ and エ are learned.
 - `scripts/validate-content.ts` and a Vitest test assert: every `romaji === toRomaji(kana)`, no duplicate ids, every unit is valid as above, and a word's kana all belong to its `script`. Validation and eligibility both go through `requiredKanaIds` (`engine/words.ts`), so they cannot drift apart.
 
+As built (Phase 7): 553 words (376 hiragana, 177 katakana); `npm run validate:content` prints problems and how many words each set unlocks. Ids are `wh-<romaji>` / `wk-<romaji>` (apostrophes dropped), with a meaning suffix for homographs (`wh-hashi-bridge`, `wh-hashi-chopsticks`); they double as audio file names. Regular long vowels (おう, えい) are allowed: Hepburn writes them literally (`gakkou`, `tokei`), only irregular readings are avoided.
+
 ---
 
 ## 4. Data model (Dexie)
@@ -412,11 +414,12 @@ Groups are symmetric: every member confuses with every other member in the group
    - a failed writing card plays the stroke-order animation
    - an end-of-session summary
 3. **Word practice:**
-   - shows a word built only from **learned** characters
+   - shows a word built only from **learned** characters, in the active script
    - you type the strict-Hepburn romaji
    - then it shows correct/incorrect, meaning, kanji (if any) and plays audio
-   - prefers words containing recently learned characters
+   - prefers words containing recently learned characters (`pickWordRound`: weight 1 + 2 × characters introduced in the last 7 days)
    - not FSRS-scheduled; attempts are logged
+   - as built: rounds of 10 words with an "I don't know" button and a summary; typo leniency as for typed answers (4+ letters); like Practice, disabled while a test is due; an explanation instead when no word is eligible yet
 4. **Character browser:**
    - grid per script and set, shaded by character score
    - tapping a character shows the large char, romaji, audio, stroke animation and a "Practice writing" button (free practice; doesn't affect FSRS)
@@ -452,6 +455,7 @@ As built (Phase 6):
 - **Manifest:** `src/data/audioManifest.json` maps ids to files (overrides included) and is what the app resolves clips through. After adding an override, run `npm run gen:audio -- --manifest-only` (no engine needed).
 - **Running it:** `docker run --rm -d --name kana-voicevox -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-0.25.2`, then `npm run gen:audio`, then `docker stop kana-voicevox`. Never leave the container running at the end of a turn.
 - **Playback:** intro screens play the character's clip (with a replay button); listening questions play it as the prompt; after answering, a wrong answer always plays the correct clip and a correct one does too when `autoplayAudio` is on (not for listening, which was just heard). `R` replays. Overview cards play their clip when tapped. Nothing plays during the quick check.
+- **Words:** synthesized from the word's kanji when it has one, so the engine knows which word is meant (橋 and 箸 have different pitch accents); if the engine reads the kanji differently from the word's kana (家 as "ie" for うち), the kana is used instead. The word reading check treats lengthened vowels as their literal spelling (the engine reads がっこう as "gakkoo").
 - **Audio off:** with `audioEnabled` off, nothing plays and listening cards are skipped (not reviewed, not counted as due) but still created, so they're ready when audio is switched back on.
 
 ---

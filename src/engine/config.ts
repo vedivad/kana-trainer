@@ -89,6 +89,15 @@ export const LEARN = {
   slipWindowDays: 3,
 } as const;
 
+/** Word practice (§7.3): not scheduled; rounds of a few words. */
+export const WORDS = {
+  roundSize: 10,
+  /** Characters introduced within this many days count as recently learned. */
+  recentDays: 7,
+  /** Extra weight per recently learned character in a word. */
+  recentBonus: 2,
+} as const;
+
 export const DEFAULT_SETTINGS: Settings = {
   newSetsPerDay: 1,
   maxReviewsPerDay: 200,

@@ -47,19 +47,36 @@ interface Mora {
   vowel: string;
 }
 
-/** The engine's reading of an audio query, as romaji-like text ("ha", "sha", "n"). */
+/** The engine's reading of an audio query, as romaji-like text ("ha", "sha", "n", "kitte"). */
 export function readingOf(query: { accent_phrases: { moras: Mora[]; pause_mora?: Mora | null }[] }): string {
-  return query.accent_phrases
-    .flatMap((ap) => ap.moras)
-    .map((m) => `${m.consonant ?? ''}${m.vowel}`)
+  const moras = query.accent_phrases.flatMap((ap) => ap.moras);
+  return moras
+    .map((m, i) => {
+      // っ is a "cl" mora: double the next consonant (t before ch), as in Hepburn.
+      if (m.vowel === 'cl') {
+        const next = moras[i + 1]?.consonant ?? '';
+        return next.startsWith('ch') ? 't' : next.slice(0, 1);
+      }
+      return `${m.consonant ?? ''}${m.vowel}`;
+    })
     .join('')
     .replace(/N/g, 'n') // ん
     .toLowerCase(); // devoiced vowels are upper-case (e.g. "tsU")
 }
 
-/** Whether the engine read the text as the expected romaji. */
+/** Whether the engine read the text as the expected romaji (strict; used for kana). */
 export function readingMatches(reading: string, romaji: string): boolean {
   return reading === romaji.replace(/'/g, '');
+}
+
+/**
+ * Word readings: like readingMatches, but a lengthened vowel counts as its
+ * literal spelling. The engine reads がっこう as "gakkoo" and may read
+ * とけい as "tokee", which is the correct pronunciation of "gakkou"/"tokei".
+ */
+export function wordReadingMatches(reading: string, romaji: string): boolean {
+  const norm = (s: string) => s.replace(/'/g, '').replace(/ou/g, 'oo').replace(/ei/g, 'ee');
+  return norm(reading) === norm(romaji);
 }
 
 const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
@@ -83,6 +100,8 @@ export interface ClipEntry {
   text: string;
   /** Engine reading, or null for overrides. */
   reading: string | null;
+  /** Whether the reading matched the romaji (null for overrides). */
+  readingOk: boolean | null;
   file: string;
   override: boolean;
   group: string;
@@ -90,7 +109,7 @@ export interface ClipEntry {
 
 /** A Markdown checklist for listening to every clip (CLAUDE.md §8). */
 export function buildChecklist(entries: readonly ClipEntry[], meta: { engine: string; date: string }): string {
-  const flagged = entries.filter((e) => !e.override && e.reading !== null && !readingMatches(e.reading, e.romaji));
+  const flagged = entries.filter((e) => e.readingOk === false);
   const lines = [
     '# Audio QA checklist',
     '',
@@ -111,7 +130,7 @@ export function buildChecklist(entries: readonly ClipEntry[], meta: { engine: st
     lines.push(`## ${group}`, '', '| ✓ | id | shown | romaji | engine reading | file |', '|---|---|---|---|---|---|');
     for (const e of entries.filter((x) => x.group === group)) {
       const reading = e.override ? '(override)' : (e.reading ?? '');
-      const flag = !e.override && e.reading !== null && !readingMatches(e.reading, e.romaji) ? ' ⚠' : '';
+      const flag = e.readingOk === false ? ' ⚠' : '';
       lines.push(`| [ ] | \`${e.id}\` | ${e.display} | ${e.romaji} | ${reading}${flag} | [${e.file}](../public/${e.file}) |`);
     }
     lines.push('');

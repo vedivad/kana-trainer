@@ -1,7 +1,14 @@
 import { KANA_BY_ID, kanaForScript } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { type CardsByMode, createUnlockedCardRecord, indexCardsByKana, modesToCreate } from '../../engine/cards.ts';
-import { type SetStatus, computeSetUnlocks, isCharMastered, isKatakanaUnlocked, setStatus } from '../../engine/mastery.ts';
+import {
+  type SetStatus,
+  computeSetUnlocks,
+  isCharMastered,
+  isKatakanaUnlocked,
+  learnedKanaIds,
+  setStatus,
+} from '../../engine/mastery.ts';
 import { LEARN } from '../../engine/config.ts';
 import {
   type LearnAdvice,
@@ -24,7 +31,9 @@ import {
   unlockSets,
 } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
-import type { CardRecord, IntroducedRecord, KanaSet, Mode, Script, Settings } from '../../types.ts';
+import wordsJson from '../../data/words.json';
+import { eligibleWords } from '../../engine/words.ts';
+import type { CardRecord, IntroducedRecord, KanaSet, Mode, Script, Settings, Word } from '../../types.ts';
 
 export interface SyncedState {
   settings: Settings;
@@ -101,6 +110,8 @@ export interface HomeState extends SyncedState {
   setsStartedToday: number;
   /** Whether any character of the active script has been introduced (Practice needs one). */
   hasLearned: boolean;
+  /** Words of the active script made only of learned characters (word practice). */
+  wordCount: number;
   /** Basic hiragana mastered, for the katakana switch's advice. */
   baseHiraganaMastered: number;
   baseHiraganaTotal: number;
@@ -140,6 +151,7 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
       : null,
     setsStartedToday: setsStartedToday(s.introduced, now, s.script),
     hasLearned: kanaForScript(s.script).some((k) => introducedIds.has(k.id)),
+    wordCount: eligibleWords(wordsJson as Word[], learnedKanaIds(s.cardsByKana), s.script).length,
     baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
     baseHiraganaTotal: baseHiragana.length,
     setStatuses: new Map(

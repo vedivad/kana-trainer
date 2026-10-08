@@ -30,10 +30,27 @@ export interface QuestionStep {
   label?: string;
 }
 
+export interface TypedFeedback {
+  /** What was typed, normalized. */
+  answer: string;
+  correct: boolean;
+  /** False for an accepted typo; the correct spelling is shown. */
+  exact: boolean;
+  rating: Rating;
+}
+
+/** A typed card: kana shown, romaji typed. */
+export interface TypedStep {
+  kind: 'typed';
+  kana: Kana;
+  feedback: TypedFeedback | null;
+}
+
 export type OverviewStatus = 'known' | 'new' | 'earlier';
 
 export type Step =
   | QuestionStep
+  | TypedStep
   /**
    * Learn's quick check, in two passes: first type the romaji for each kana,
    * then pick the kana for each romaji typed correctly. No feedback, and

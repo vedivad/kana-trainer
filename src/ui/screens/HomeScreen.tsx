@@ -166,9 +166,22 @@ export function HomeScreen() {
         </Button>
       </Card>
 
-      <Button variant="secondary" disabled className="w-full">
-        Word practice <span className="text-sm text-stone-400">· coming soon</span>
-      </Button>
+      <Card>
+        <h2 className="text-lg font-semibold">Word practice</h2>
+        <p className="text-sm text-stone-500 dark:text-stone-400">
+          {home.wordCount > 0
+            ? `Read real words made of characters you’ve learned: ${home.wordCount} so far.`
+            : 'Words appear once their characters are learned, a few days of tests after learning a set.'}
+        </p>
+        <Button
+          onClick={() => navigate('#/words')}
+          disabled={testDue || home.wordCount === 0}
+          variant="secondary"
+          className="w-full"
+        >
+          {testDue && home.wordCount > 0 ? 'Finish your test first' : 'Practice words'}
+        </Button>
+      </Card>
 
       <section className="mt-2 flex flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">

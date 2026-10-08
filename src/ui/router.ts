@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { SessionKind } from './state/sessionTypes.ts';
 
-export type Route = { name: 'home' } | { name: 'session'; kind: SessionKind };
+export type Route = { name: 'home' } | { name: 'session'; kind: SessionKind } | { name: 'words' };
 
 const KINDS: readonly SessionKind[] = ['test', 'learn', 'practice'];
 
@@ -10,6 +10,7 @@ export function parseHash(hash: string): Route {
   const path = hash.replace(/^#\/?/, '').split('?')[0];
   const kind = KINDS.find((k) => k === path);
   if (kind) return { name: 'session', kind };
+  if (path === 'words') return { name: 'words' };
   return { name: 'home' };
 }
 

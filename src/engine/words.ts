@@ -1,5 +1,7 @@
 import { KANA_BY_CHAR } from '../data/kana.ts';
-import type { Word } from '../types.ts';
+import type { IntroducedRecord, Script, Word } from '../types.ts';
+import { WORDS } from './config.ts';
+import type { Rng } from './rng.ts';
 import { splitKana, toRomaji } from './romaji.ts';
 import { hiraganaToKatakana, katakanaToHiragana } from './script.ts';
 
@@ -49,4 +51,41 @@ export function validateWords(words: readonly Word[]): string[] {
     }
   }
   return errors;
+}
+
+/** Words of a script built only from learned characters (§7.3). */
+export function eligibleWords(words: readonly Word[], learnedKanaIds: ReadonlySet<string>, script: Script): Word[] {
+  return words.filter((w) => w.script === script && isWordEligible(w, learnedKanaIds));
+}
+
+export interface WordRoundInput {
+  /** Already eligible words. */
+  words: readonly Word[];
+  introduced: readonly IntroducedRecord[];
+  now: Date;
+  rng: Rng;
+  size?: number;
+}
+
+/**
+ * A round of word practice: up to WORDS.roundSize words sampled without
+ * replacement, preferring words with recently learned characters: weight
+ * 1 + recentBonus × (characters introduced in the last recentDays days).
+ */
+export function pickWordRound({ words, introduced, now, rng, size = WORDS.roundSize }: WordRoundInput): Word[] {
+  const since = now.getTime() - WORDS.recentDays * 24 * 60 * 60 * 1000;
+  const recent = new Set(introduced.filter((r) => new Date(r.at).getTime() >= since).map((r) => r.kanaId));
+  const pool = words.map((word) => ({
+    word,
+    weight: 1 + WORDS.recentBonus * requiredKanaIds(word.kana).filter((id) => recent.has(id)).length,
+  }));
+  const round: Word[] = [];
+  while (round.length < size && pool.length > 0) {
+    const total = pool.reduce((sum, x) => sum + x.weight, 0);
+    let r = rng() * total;
+    let i = 0;
+    while (i < pool.length - 1 && (r -= pool[i]!.weight) >= 0) i++;
+    round.push(pool.splice(i, 1)[0]!.word);
+  }
+  return round;
 }

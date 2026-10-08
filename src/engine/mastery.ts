@@ -35,6 +35,11 @@ export function charScore(introduced: boolean, cards: CardsByMode | undefined, n
   return Math.round(mean * 100);
 }
 
+/** Ids of every learned character (§5.4), e.g. for word eligibility. */
+export function learnedKanaIds(cardsByKana: ReadonlyMap<string, CardsByMode>): Set<string> {
+  return new Set([...cardsByKana].filter(([, cards]) => isCharLearned(cards)).map(([id]) => id));
+}
+
 /** All hiragana sets 1–10 mastered, or the manual override in Settings. */
 export function isKatakanaUnlocked(
   cardsByKana: ReadonlyMap<string, CardsByMode>,
