@@ -1,6 +1,6 @@
 # Audio QA checklist
 
-Voice: VOICEVOX:冥鳴ひまり (style 14), VOICEVOX engine 0.25.2. Generated 2026-10-08.
+Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-10-08.
 
 Listen to every clip and tick it off. If one sounds wrong, put a replacement at
 `public/audio/overrides/<id>.mp3` and run `npm run gen:audio -- --manifest-only`; overrides take precedence.

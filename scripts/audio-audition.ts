@@ -19,13 +19,13 @@ const SAMPLES = ['h-a', 'h-i', 'h-u', 'h-e', 'h-o', 'h-ka', 'h-shi', 'h-su', 'h-
 
 /** Voices whose terms allow commercial and non-commercial use with the credit "VOICEVOX:<name>". */
 const VOICES = [
-  { styleId: 14, name: '冥鳴ひまり', reading: 'Meimei Himari', voice: 'female, current' },
+  { styleId: 14, name: '冥鳴ひまり', reading: 'Meimei Himari', voice: 'female' },
   { styleId: 8, name: '春日部つむぎ', reading: 'Kasukabe Tsumugi', voice: 'female' },
   { styleId: 16, name: '九州そら', reading: 'Kyūshū Sora', voice: 'female' },
   { styleId: 107, name: '東北ずん子', reading: 'Tōhoku Zunko', voice: 'female' },
   { styleId: 46, name: '小夜/SAYO', reading: 'Sayo', voice: 'female' },
   { styleId: 11, name: '玄野武宏', reading: 'Kurono Takehiro', voice: 'male' },
-  { styleId: 13, name: '青山龍星', reading: 'Aoyama Ryūsei', voice: 'male, deep' },
+  { styleId: 13, name: '青山龍星', reading: 'Aoyama Ryūsei', voice: 'male, deep, current' },
   { styleId: 21, name: '剣崎雌雄', reading: 'Kenzaki Mesuo', voice: 'male' },
   { styleId: 52, name: '雀松朱司', reading: 'Wakamatsu Akashi', voice: 'male' },
   { styleId: 53, name: '麒ヶ島宗麟', reading: 'Kigashima Sōrin', voice: 'male, mature' },

@@ -3,8 +3,12 @@ import { createHash } from 'node:crypto';
 import { hiraganaToKatakana } from '../../src/engine/script.ts';
 import type { Kana } from '../../src/types.ts';
 
-/** The voice (CLAUDE.md §8): free for commercial and non-commercial use with this credit. */
-export const VOICE = { name: '冥鳴ひまり', styleId: 14, credit: 'VOICEVOX:冥鳴ひまり' } as const;
+/**
+ * The voice (CLAUDE.md §8), picked by ear in the audition. Free for commercial and
+ * non-commercial use with this credit; use involving a company needs prior approval
+ * from the voice's provider (ななはぴ).
+ */
+export const VOICE = { name: '青山龍星', styleId: 13, credit: 'VOICEVOX:青山龍星' } as const;
 
 /** Synthesis parameters applied to every clip (slightly slow and clear for learners). */
 export const SYNTHESIS = {
@@ -27,7 +31,7 @@ export interface Processing {
 }
 
 /** The processing used for the app's clips. Compare alternatives with `npm run audio:audition`. */
-export const PROCESSING: Processing = { filters: '', peakDb: -1, bitrate: '48k' };
+export const PROCESSING: Processing = { filters: '', peakDb: -1, bitrate: '96k' };
 
 /**
  * Text to synthesize for a kana. Always the katakana spelling: the engine

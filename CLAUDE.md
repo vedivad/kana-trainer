@@ -443,10 +443,10 @@ Groups are symmetric: every member confuses with every other member in the group
 - Audio files are committed; the app has no runtime dependency on VOICEVOX.
 
 As built (Phase 6):
-- **Engine and voice:** `voicevox/voicevox_engine:cpu-0.25.2`, voice **冥鳴ひまり** (style 14). Its terms allow commercial and non-commercial use with the credit `VOICEVOX:冥鳴ひまり`, shown in Home's footer until the About screen exists. Voice, synthesis and encoding settings are constants in `scripts/audio/lib.ts`.
+- **Engine and voice:** `voicevox/voicevox_engine:cpu-0.25.2`, voice **青山龍星** (style 13, male), picked by ear in the audition over nine other VOICEVOX voices and Kokoro's five. Its terms allow commercial and non-commercial use with the credit `VOICEVOX:青山龍星`, shown in Home's footer until the About screen exists; use involving a company needs prior approval from the voice's provider. Voice, synthesis and processing settings are constants in `scripts/audio/lib.ts`.
 - **Kana are synthesized from their katakana spelling:** the engine reads a lone hiragana は / へ as the particles "wa" / "e". Hiragana and katakana share identical clips.
 - **Reading check:** the script compares the engine's mora reading with the expected romaji and flags mismatches at the top of `docs/audio-checklist.md`; a test asserts every kana clip passed.
-- **Encoding:** `PROCESSING` in `scripts/audio/lib.ts`: an ffmpeg filter chain, peak normalization to −1 dB (so clips play at a similar volume), mono MP3. Clips are cached by a hash of their raw audio and processing; `--force` re-encodes everything.
+- **Encoding:** `PROCESSING` in `scripts/audio/lib.ts`: an ffmpeg filter chain (none currently), peak normalization to −1 dB (so clips play at a similar volume), mono MP3 at 96 kbps. Clips are cached by a hash of their raw audio and processing; `--force` re-encodes everything.
 - **Raw cache:** the engine's unprocessed output is cached in `.cache/audio/` (git-ignored), so changing `PROCESSING` re-encodes without the engine.
 - **Audition:** `npm run audio:audition` writes `audition/index.html` (git-ignored): a set of tricky samples rendered in several processing variants side by side, plus every current clip, for comparing by ear. Adopt a variant by copying its settings into `PROCESSING` and running `npm run gen:audio`.
 - **Manifest:** `src/data/audioManifest.json` maps ids to files (overrides included) and is what the app resolves clips through. After adding an override, run `npm run gen:audio -- --manifest-only` (no engine needed).
