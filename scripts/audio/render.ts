@@ -33,17 +33,17 @@ export class Engine {
     return res;
   }
 
-  /** Raw WAV for `text` (from the cache when possible) and the engine's reading of it. */
-  async wav(text: string): Promise<{ wav: string; reading: string }> {
+  /** Raw WAV for `text` in a voice (from the cache when possible) and the engine's reading of it. */
+  async wav(text: string, styleId: number = VOICE.styleId): Promise<{ wav: string; reading: string }> {
     mkdirSync(CACHE_DIR, { recursive: true });
-    const hash = synthHash(text);
+    const hash = synthHash(text, styleId);
     const wav = join(CACHE_DIR, `${hash}.wav`);
     const meta = join(CACHE_DIR, `${hash}.json`);
     if (existsSync(wav) && existsSync(meta)) return { wav, reading: JSON.parse(readFileSync(meta, 'utf8')).reading };
 
-    const res = await this.post(`/audio_query?speaker=${VOICE.styleId}&text=${encodeURIComponent(text)}`);
+    const res = await this.post(`/audio_query?speaker=${styleId}&text=${encodeURIComponent(text)}`);
     const query = (await res.json()) as Record<string, unknown> & Parameters<typeof readingOf>[0];
-    const audio = await this.post(`/synthesis?speaker=${VOICE.styleId}`, { ...query, ...SYNTHESIS });
+    const audio = await this.post(`/synthesis?speaker=${styleId}`, { ...query, ...SYNTHESIS });
     writeFileSync(wav, Buffer.from(await audio.arrayBuffer()));
     const reading = readingOf(query);
     writeFileSync(meta, JSON.stringify({ text, reading }));

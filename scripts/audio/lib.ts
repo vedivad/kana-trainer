@@ -61,8 +61,8 @@ export function readingMatches(reading: string, romaji: string): boolean {
 const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 
 /** Key of the engine's raw output: changes with the text, voice or synthesis settings. */
-export function synthHash(text: string): string {
-  return sha({ text, voice: VOICE.styleId, SYNTHESIS });
+export function synthHash(text: string, styleId: number = VOICE.styleId): string {
+  return sha({ text, voice: styleId, SYNTHESIS });
 }
 
 /** Cache key of a finished clip: a clip is regenerated when its raw audio or processing changes. */

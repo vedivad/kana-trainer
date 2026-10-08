@@ -1,11 +1,11 @@
-// Builds a local page for comparing audio processing variants by ear.
+// Builds a local page for comparing voices and processing variants by ear.
 //
 //   npm run audio:audition      # then open audition/index.html in a browser
 //
 // Uses the cached raw engine output (.cache/audio); the VOICEVOX engine is
-// only needed for samples that were never generated. To adopt a variant,
-// copy its settings into PROCESSING in scripts/audio/lib.ts and run
-// `npm run gen:audio`.
+// only needed for samples that were never generated. To adopt a voice, set
+// VOICE in scripts/audio/lib.ts; to adopt a variant, copy its settings into
+// PROCESSING. Then run `npm run gen:audio`.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KANA, getKana } from '../src/data/kana.ts';
@@ -13,6 +13,26 @@ import { PROCESSING, type Processing, VOICE, clipTextForKana } from './audio/lib
 import { Engine, ROOT, encode } from './audio/render.ts';
 
 const OUT = join(ROOT, 'audition');
+
+/** A spread of sounds that tend to reveal problems: vowels, sibilants, ん, combos, extended katakana. */
+const SAMPLES = ['h-a', 'h-i', 'h-u', 'h-e', 'h-o', 'h-ka', 'h-shi', 'h-su', 'h-tsu', 'h-chi', 'h-fu', 'h-ha', 'h-ra', 'h-n', 'h-kya', 'h-sho', 'h-pyu', 'k-vu', 'k-fa', 'k-ti'];
+
+/** Voices whose terms allow commercial and non-commercial use with the credit "VOICEVOX:<name>". */
+const VOICES = [
+  { styleId: 14, name: '冥鳴ひまり', reading: 'Meimei Himari', voice: 'female, current' },
+  { styleId: 8, name: '春日部つむぎ', reading: 'Kasukabe Tsumugi', voice: 'female' },
+  { styleId: 16, name: '九州そら', reading: 'Kyūshū Sora', voice: 'female' },
+  { styleId: 107, name: '東北ずん子', reading: 'Tōhoku Zunko', voice: 'female' },
+  { styleId: 46, name: '小夜/SAYO', reading: 'Sayo', voice: 'female' },
+  { styleId: 11, name: '玄野武宏', reading: 'Kurono Takehiro', voice: 'male' },
+  { styleId: 13, name: '青山龍星', reading: 'Aoyama Ryūsei', voice: 'male, deep' },
+  { styleId: 21, name: '剣崎雌雄', reading: 'Kenzaki Mesuo', voice: 'male' },
+  { styleId: 52, name: '雀松朱司', reading: 'Wakamatsu Akashi', voice: 'male' },
+  { styleId: 53, name: '麒ヶ島宗麟', reading: 'Kigashima Sōrin', voice: 'male, mature' },
+];
+
+/** Neutral processing for comparing voices: no filtering, generous bitrate. */
+const CLEAN: Processing = { filters: '', peakDb: -1, bitrate: '96k' };
 
 interface Variant extends Processing {
   id: string;
@@ -22,27 +42,13 @@ interface Variant extends Processing {
 
 const VARIANTS: Variant[] = [
   { id: 'current', name: 'Current', description: 'What the app uses now.', ...PROCESSING },
-  { id: 'clean', name: 'Clean', description: 'Unfiltered, higher bitrate: shows whether compression causes the rawness.', filters: '', peakDb: -1, bitrate: '96k' },
-  {
-    id: 'soft',
-    name: 'Soft',
-    description: 'Slight high-frequency dampening (−3 dB above 5 kHz).',
-    filters: 'highshelf=f=5000:g=-3,lowpass=f=10000',
-    peakDb: -1,
-    bitrate: '96k',
-  },
-  {
-    id: 'softer',
-    name: 'Softer',
-    description: 'More dampening (−6 dB above 3.5 kHz).',
-    filters: 'highshelf=f=3500:g=-6,lowpass=f=8000',
-    peakDb: -1,
-    bitrate: '96k',
-  },
+  { id: 'clean', name: 'Clean', description: 'Unfiltered, higher bitrate.', ...CLEAN },
+  { id: 'soft', name: 'Soft', description: '−3 dB above 5 kHz.', filters: 'highshelf=f=5000:g=-3,lowpass=f=10000', peakDb: -1, bitrate: '96k' },
+  { id: 'softer', name: 'Softer', description: '−6 dB above 3.5 kHz.', filters: 'highshelf=f=3500:g=-6,lowpass=f=8000', peakDb: -1, bitrate: '96k' },
   {
     id: 'warm',
     name: 'Warm',
-    description: 'Dampened highs plus a touch of low end.',
+    description: 'Dampened highs, a touch of low end.',
     filters: 'highshelf=f=4500:g=-4,lowshelf=f=200:g=2,lowpass=f=9000',
     peakDb: -1,
     bitrate: '96k',
@@ -50,25 +56,34 @@ const VARIANTS: Variant[] = [
   {
     id: 'room',
     name: 'Room',
-    description: 'Soft plus a very subtle sense of space.',
+    description: 'Soft plus a subtle sense of space.',
     filters: 'highshelf=f=5000:g=-3,lowpass=f=10000,aecho=0.9:0.6:20|35:0.10|0.05',
     peakDb: -1,
     bitrate: '96k',
   },
 ];
 
-/** A spread of sounds that tend to reveal harshness: vowels, sibilants, ん, combos, extended katakana. */
-const SAMPLES = ['h-a', 'h-i', 'h-u', 'h-e', 'h-o', 'h-ka', 'h-shi', 'h-su', 'h-tsu', 'h-chi', 'h-fu', 'h-ha', 'h-ra', 'h-n', 'h-kya', 'h-sho', 'h-pyu', 'k-vu', 'k-fa', 'k-ti'];
+interface Column {
+  dir: string;
+  title: string;
+  subtitle: string;
+}
 
-function page(): string {
-  const head = VARIANTS.map((v) => `<th scope="col"><strong>${v.name}</strong><small>${v.description}</small></th>`).join('');
+function table(columns: Column[]): string {
+  const head = columns.map((c) => `<th scope="col"><strong>${c.title}</strong><small>${c.subtitle}</small></th>`).join('');
   const rows = SAMPLES.map((id) => {
     const k = getKana(id);
-    const cells = VARIANTS.map(
-      (v) => `<td><button data-src="${v.id}/${id}.mp3" aria-label="${k.romaji}, ${v.name}">▶</button></td>`,
-    ).join('');
-    return `<tr><th scope="row"><span class="kana">${k.char}</span> ${k.romaji} <button class="row" data-row="${id}">▶ all</button></th>${cells}</tr>`;
+    const cells = columns
+      .map((c) => `<td><button data-src="${c.dir}/${id}.mp3" aria-label="${k.romaji}, ${c.title}">▶</button></td>`)
+      .join('');
+    return `<tr><th scope="row"><span class="kana">${k.char}</span> ${k.romaji} <button class="row">▶ all</button></th>${cells}</tr>`;
   }).join('\n');
+  return `<div class="wrap"><table><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function page(): string {
+  const voices = table(VOICES.map((v) => ({ dir: `voice-${v.styleId}`, title: v.name, subtitle: `${v.reading} · ${v.voice}` })));
+  const variants = table(VARIANTS.map((v) => ({ dir: v.id, title: v.name, subtitle: v.description })));
   const all = (['hiragana', 'katakana'] as const)
     .map(
       (script) =>
@@ -87,12 +102,13 @@ function page(): string {
   :root { color-scheme: light dark; --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --accent: #be123c; --hi: #fde68a; }
   @media (prefers-color-scheme: dark) { :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --accent: #fb7185; --hi: #854d0e; } }
   body { margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; }
+  main { max-width: 1200px; margin: 0 auto; }
   h1 { font-size: 1.4rem; margin: 0 0 4px; }
-  p { color: var(--muted); max-width: 70ch; }
+  h2 { margin-top: 40px; }
+  p { color: var(--muted); max-width: 75ch; }
   .wrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; min-width: 720px; }
-  th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: center; vertical-align: middle; }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: center; vertical-align: middle; }
   thead th { vertical-align: bottom; }
   thead small, .grid small { display: block; font-weight: normal; color: var(--muted); font-size: 12px; }
   tbody th { text-align: left; white-space: nowrap; font-weight: normal; }
@@ -107,14 +123,20 @@ function page(): string {
 </style>
 <main>
   <h1>Audio audition</h1>
-  <p>Voice ${VOICE.credit}. Click ▶ to hear one version, or <strong>▶ all</strong> to hear a sound in every version back to back
-  (the playing cell is highlighted). Headphones help. When you've picked one, say which and I'll apply it to every clip.</p>
-  <div class="wrap"><table>
-    <thead><tr><th></th>${head}</tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>
+  <p>Click ▶ to hear one version, or <strong>▶ all</strong> to hear a sound in every column back to back (the playing
+  cell is highlighted). Headphones help. Tell me which voice and which processing you prefer.</p>
+
+  <h2>Voices</h2>
+  <p>The same sounds in ten VOICEVOX voices, unprocessed, at equal loudness. All allow free commercial and
+  non-commercial use with the credit “VOICEVOX:&lt;name&gt;”.</p>
+  ${voices}
+
+  <h2>Processing</h2>
+  <p>Ways to soften the current voice (${VOICE.credit}), at equal loudness. Processing applies to whichever voice is chosen.</p>
+  ${variants}
+
   <h2>All current clips</h2>
-  <p>Every clip the app uses right now, to listen through the whole set.</p>
+  <p>Every clip the app uses right now.</p>
   ${all}
 </main>
 <script>
@@ -130,7 +152,7 @@ function page(): string {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    if (btn.dataset.row) {
+    if (btn.classList.contains('row')) {
       queue = [...btn.closest('tr').querySelectorAll('td button')];
       play(queue.shift());
     } else if (btn.dataset.src) {
@@ -146,15 +168,20 @@ function page(): string {
 async function main() {
   rmSync(OUT, { recursive: true, force: true });
   const engine = new Engine();
+  let done = 0;
   for (const id of SAMPLES) {
-    const { wav } = await engine.wav(clipTextForKana(getKana(id)));
-    for (const v of VARIANTS) {
-      mkdirSync(join(OUT, v.id), { recursive: true });
-      encode(wav, join(OUT, v.id, `${id}.mp3`), v);
+    const text = clipTextForKana(getKana(id));
+    for (const v of VOICES) {
+      const { wav } = await engine.wav(text, v.styleId);
+      encode(wav, join(OUT, `voice-${v.styleId}`, `${id}.mp3`), CLEAN);
     }
+    const { wav } = await engine.wav(text);
+    for (const v of VARIANTS) encode(wav, join(OUT, v.id, `${id}.mp3`), v);
+    process.stdout.write(`\r${++done}/${SAMPLES.length} samples`);
   }
+  mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, 'index.html'), page());
-  console.log(`Wrote ${SAMPLES.length} samples × ${VARIANTS.length} variants. Open audition/index.html in a browser.`);
+  console.log(`\nWrote ${SAMPLES.length} samples × ${VOICES.length} voices and ${VARIANTS.length} variants. Open audition/index.html.`);
 }
 
 await main();
