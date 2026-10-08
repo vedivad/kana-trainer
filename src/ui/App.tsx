@@ -1,9 +1,22 @@
+import { useEffect } from 'react';
+import { db } from '../db/instance.ts';
+import { getSettings } from '../db/repo.ts';
+import { useRoute } from './router.ts';
+import { HomeScreen } from './screens/HomeScreen.tsx';
+import { ReviewScreen } from './screens/ReviewScreen.tsx';
+import { applyTheme } from './theme.ts';
+
 export function App() {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-4">
-      <p className="font-kana text-9xl leading-none">あ</p>
-      <h1 className="text-2xl font-semibold">Kana Trainer</h1>
-      <p className="text-stone-500 dark:text-stone-400">Scaffold ready.</p>
-    </main>
-  );
+  const route = useRoute();
+
+  useEffect(() => {
+    getSettings(db).then((s) => applyTheme(s.theme), console.error);
+  }, []);
+
+  switch (route.name) {
+    case 'review':
+      return <ReviewScreen setId={route.setId} />;
+    case 'home':
+      return <HomeScreen />;
+  }
 }

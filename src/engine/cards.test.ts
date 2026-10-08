@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getKana } from '../data/kana.ts';
-import { cardId, createCardRecord, eligibleModes, indexCardsByKana, introModes, modesToCreate } from './cards.ts';
+import { cardId, createCardRecord, createUnlockedCardRecord, eligibleModes, indexCardsByKana, introModes, modesToCreate } from './cards.ts';
 import { NOW, fakeCard } from './testing.ts';
 
 describe('card records', () => {
@@ -11,6 +11,16 @@ describe('card records', () => {
     expect(card.fsrs.state).toBe('New');
     expect(card.createdAt).toBe(NOW.toISOString());
     expect(card.updatedAt).toBe(NOW.toISOString());
+  });
+
+  it('makes cards from a mode unlock due at the start of the next local day', () => {
+    const card = createUnlockedCardRecord('h-ka', 'recall', NOW); // NOW is 12:00 UTC; tests run in UTC
+    expect(card.id).toBe('h-ka:recall');
+    expect(card.fsrs.state).toBe('New');
+    expect(card.fsrs.due).toBe('2026-10-09T00:00:00.000Z');
+    expect(card.createdAt).toBe(NOW.toISOString());
+    const lateNight = createUnlockedCardRecord('h-ka', 'recall', new Date('2026-10-08T23:59:00Z'));
+    expect(lateNight.fsrs.due).toBe('2026-10-09T00:00:00.000Z');
   });
 
   it('indexes live cards by kana and mode, skipping soft-deleted ones', () => {

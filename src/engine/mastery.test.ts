@@ -10,6 +10,7 @@ import {
   isCharLearned,
   isCharMastered,
   isKatakanaUnlocked,
+  setStatus,
 } from './mastery.ts';
 import { NOW, type FakeCardOptions, daysFrom, fakeCard, unlockRecord } from './testing.ts';
 
@@ -123,5 +124,22 @@ describe('katakana unlock', () => {
 
   it('unlocks via the manual override', () => {
     expect(isKatakanaUnlocked(new Map(), { katakanaUnlockedManually: true })).toBe(true);
+  });
+});
+
+describe('set status', () => {
+  const set = SETS_BY_ID.get('h-a-row')!;
+  const status = (unlocked: string[], introduced: string[], cards: CardRecord[]) =>
+    setStatus(set, new Set(unlocked), new Set(introduced), indexCardsByKana(cards));
+
+  it('is locked, new or in progress before every character is learned', () => {
+    expect(status([], [], [])).toBe('locked');
+    expect(status(['h-a-row'], [], [])).toBe('new');
+    expect(status(['h-a-row'], ['h-a'], charCards(['h-a'], LEARNED))).toBe('in-progress');
+  });
+
+  it('is learned or mastered when every character is', () => {
+    expect(status(['h-a-row'], [...set.kanaIds], charCards(set.kanaIds, LEARNED))).toBe('learned');
+    expect(status(['h-a-row'], [...set.kanaIds], charCards(set.kanaIds, MASTERED))).toBe('mastered');
   });
 });

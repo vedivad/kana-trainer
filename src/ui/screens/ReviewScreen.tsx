@@ -1,0 +1,147 @@
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import { db } from '../../db/instance.ts';
+import { IntroStep } from '../components/IntroStep.tsx';
+import { ProgressBar } from '../components/ProgressBar.tsx';
+import { QuestionStep } from '../components/QuestionStep.tsx';
+import { SessionSummary } from '../components/SessionSummary.tsx';
+import { navigate } from '../router.ts';
+import { ReviewSessionController, type SessionView } from '../state/ReviewSessionController.ts';
+
+const AUTO_ADVANCE_MS = 700;
+
+export function ReviewScreen({ setId }: { setId?: string }) {
+  const [controller, setController] = useState<ReviewSessionController | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    ReviewSessionController.start(db, { chosenSetId: setId }).then(
+      (c) => !cancelled && setController(c),
+      (e: unknown) => {
+        console.error(e);
+        if (!cancelled) setFailed(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [setId]);
+
+  if (!controller) {
+    return (
+      <Shell onExit={() => navigate('#/')}>
+        <p className="m-auto text-stone-500 dark:text-stone-400">{failed ? 'Could not start the session.' : 'Loading…'}</p>
+      </Shell>
+    );
+  }
+  return <Session controller={controller} />;
+}
+
+function Session({ controller }: { controller: ReviewSessionController }) {
+  const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  const exit = () => void controller.flush().then(() => navigate('#/'));
+
+  return (
+    <Shell onExit={exit} progress={view.status === 'active' ? view : undefined}>
+      {view.error && <p className="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-100">{view.error}</p>}
+      {view.status === 'done' ? (
+        <SessionSummary summary={view.summary} onDone={exit} />
+      ) : (
+        // Keyed by position so per-step state (timer, reveal) resets for every step.
+        <ActiveStep key={view.position} view={view} controller={controller} onExit={exit} />
+      )}
+    </Shell>
+  );
+}
+
+function ActiveStep({
+  view,
+  controller,
+  onExit,
+}: {
+  view: Extract<SessionView, { status: 'active' }>;
+  controller: ReviewSessionController;
+  onExit: () => void;
+}) {
+  const { step } = view;
+  const [shownAt] = useState(() => performance.now());
+  const [revealed, setRevealed] = useState(false);
+  const elapsed = () => Math.round(performance.now() - shownAt);
+  const selfRate = (knewIt: boolean) => {
+    controller.selfRate(knewIt, elapsed());
+    controller.next();
+  };
+
+  const feedback = step.kind === 'question' ? step.feedback : null;
+  useEffect(() => {
+    if (!feedback?.correct) return;
+    const timer = setTimeout(() => controller.next(), AUTO_ADVANCE_MS);
+    return () => clearTimeout(timer);
+  }, [feedback, controller]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') return onExit();
+      if (e.key === 'Enter') {
+        // A focused button already handles Enter itself.
+        if ((e.target as HTMLElement | null)?.closest('button, input, select, textarea, a')) return;
+        if (step.kind === 'intro') controller.continueIntro();
+        else if (step.feedback) controller.next();
+        else if (step.selfCheck && !revealed) setRevealed(true);
+        return;
+      }
+      if (step.kind !== 'question' || step.feedback) return;
+      const n = Number(e.key);
+      if (!Number.isInteger(n) || n < 1) return;
+      if (step.selfCheck) {
+        if (revealed && (n === 1 || n === 2)) selfRate(n === 2);
+      } else if (n <= step.options.length) {
+        controller.answer(n - 1, elapsed());
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (step.kind === 'intro') {
+    return <IntroStep kana={step.kana} setName={step.setName} onContinue={() => controller.continueIntro()} />;
+  }
+  return (
+    <QuestionStep
+      step={step}
+      revealed={revealed}
+      onAnswer={(i) => controller.answer(i, elapsed())}
+      onReveal={() => setRevealed(true)}
+      onSelfRate={selfRate}
+      onContinue={() => controller.next()}
+    />
+  );
+}
+
+function Shell({
+  children,
+  onExit,
+  progress,
+}: {
+  children: ReactNode;
+  onExit: () => void;
+  progress?: { position: number; total: number };
+}) {
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+      <header className="mb-2 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onExit}
+          aria-label="End session"
+          className="-ml-2 flex size-11 items-center justify-center rounded-full text-2xl text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
+        >
+          ×
+        </button>
+        <div className="flex-1">{progress && <ProgressBar value={progress.position} max={progress.total} />}</div>
+      </header>
+      {children}
+    </main>
+  );
+}

@@ -202,7 +202,7 @@ Export/import: Settings screen exports all tables as one JSON file and can impor
 - Wrap ts-fsrs in `engine/scheduler.ts` so the rest of the app never imports it directly.
 
 ### 5.2 Cards per character and mode unlocks
-A character is **introduced** when its intro screen is shown (char, romaji, audio, stroke animation). Its cards are then created when their unlock condition is met:
+A character is **introduced** when its intro screen is shown (char, romaji, audio, stroke animation). Its cards are then created when their unlock condition is met. Cards created at introduction are due immediately; cards created later by an unlock (or by enabling a mode in a later build) are due from the start of the next local day, so finishing a session never immediately produces another one:
 
 | Mode | Prompt → answer | Unlocks when |
 |---|---|---|

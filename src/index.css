@@ -14,3 +14,14 @@
     @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-900 dark:text-stone-100;
   }
 }
+
+@layer base {
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  #root {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}

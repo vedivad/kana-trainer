@@ -3,6 +3,7 @@ import type { CardRecord, Kana, Mode } from '../types.ts';
 import { MODE_UNLOCK_STABILITY_DAYS } from './config.ts';
 import { listeningExcludedIds } from './homophones.ts';
 import { newFsrsCard } from './scheduler.ts';
+import { startOfLocalDay } from './time.ts';
 
 export type CardsByMode = Partial<Record<Mode, CardRecord>>;
 
@@ -12,9 +13,22 @@ export function cardId(kanaId: string, mode: Mode): string {
   return `${kanaId}:${mode}`;
 }
 
+/** A new card, due immediately (cards created when a character is introduced). */
 export function createCardRecord(kanaId: string, mode: Mode, now: Date): CardRecord {
   const iso = now.toISOString();
   return { id: cardId(kanaId, mode), kanaId, mode, fsrs: newFsrsCard(now), createdAt: iso, updatedAt: iso };
+}
+
+/**
+ * A card created by a mode unlock (or by enabling a mode later). It becomes
+ * due at the start of the next local day, so finishing a session doesn't
+ * immediately produce another one.
+ */
+export function createUnlockedCardRecord(kanaId: string, mode: Mode, now: Date): CardRecord {
+  const card = createCardRecord(kanaId, mode, now);
+  const today = startOfLocalDay(now);
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  return { ...card, fsrs: { ...card.fsrs, due: tomorrow.toISOString() } };
 }
 
 /** Live (not soft-deleted) cards grouped by kana id, then mode. */

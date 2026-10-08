@@ -1,6 +1,6 @@
 import { kanaForScript } from '../data/kana.ts';
 import { setsForScript } from '../data/sets.ts';
-import type { CardRecord, Script, SetUnlockRecord, Settings } from '../types.ts';
+import type { CardRecord, KanaSet, Script, SetUnlockRecord, Settings } from '../types.ts';
 import type { CardsByMode } from './cards.ts';
 import { LEARNED_STABILITY_DAYS, MASTERED_STABILITY_DAYS } from './config.ts';
 import { retrievability } from './scheduler.ts';
@@ -44,6 +44,22 @@ export function isKatakanaUnlocked(
   return kanaForScript('hiragana')
     .filter((k) => k.kind === 'base')
     .every((k) => isCharMastered(cardsByKana.get(k.id)));
+}
+
+export type SetStatus = 'locked' | 'new' | 'in-progress' | 'learned' | 'mastered';
+
+/** Progress-strip status of a set: mastered/learned when every character is; else locked, new or in progress. */
+export function setStatus(
+  set: KanaSet,
+  unlocked: ReadonlySet<string>,
+  introducedIds: ReadonlySet<string>,
+  cardsByKana: ReadonlyMap<string, CardsByMode>,
+): SetStatus {
+  const cards = set.kanaIds.map((id) => cardsByKana.get(id));
+  if (cards.every(isCharMastered)) return 'mastered';
+  if (cards.every(isCharLearned)) return 'learned';
+  if (!unlocked.has(set.id)) return 'locked';
+  return set.kanaIds.some((id) => introducedIds.has(id)) ? 'in-progress' : 'new';
 }
 
 export interface SetUnlockState {

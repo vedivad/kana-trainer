@@ -20,9 +20,13 @@ export interface SessionInput {
   /** The set the learner picked on Home to learn next; defaults to the earliest available. */
   chosenSetId?: string;
   reviewsDoneToday: number;
+  /** Modes the app can present; cards of other modes are neither reviewed nor created. Default: all. */
+  enabledModes?: ReadonlySet<Mode>;
   now: Date;
   rng: Rng;
 }
+
+const isEnabled = (input: SessionInput, mode: Mode) => input.enabledModes?.has(mode) ?? true;
 
 /** Builds an ordered review queue (CLAUDE.md §5.5). */
 export function buildSession(input: SessionInput): SessionItem[] {
@@ -32,10 +36,11 @@ export function buildSession(input: SessionInput): SessionItem[] {
 }
 
 /** 1. Due cards, lowest retrievability first (random tie-break), capped by the daily review limit. */
-function dueReviews({ cards, settings, reviewsDoneToday, now, rng }: SessionInput): SessionItem[] {
+function dueReviews(input: SessionInput): SessionItem[] {
+  const { cards, settings, reviewsDoneToday, now, rng } = input;
   const cap = Math.max(0, settings.maxReviewsPerDay - reviewsDoneToday);
   return cards
-    .filter((c) => !c.deletedAt && KANA_BY_ID.has(c.kanaId) && isDue(c.fsrs, now))
+    .filter((c) => !c.deletedAt && KANA_BY_ID.has(c.kanaId) && isEnabled(input, c.mode) && isDue(c.fsrs, now))
     .map((card) => ({ card, r: retrievability(card.fsrs, now), tie: rng() }))
     .sort((a, b) => a.r - b.r || a.tie - b.tie)
     .slice(0, cap)
@@ -51,15 +56,7 @@ export function availableNewSets(
   return SETS.filter((s) => unlockedSetIds.has(s.id) && s.kanaIds.every((id) => !introducedIds.has(id)));
 }
 
-/**
- * 2. New material, a whole set at a time, as [intro, ...its new cards] per
- * character. Up to `newSetsPerDay` sets are started per day (a set is started
- * on the day its first character is introduced): the learner's chosen set
- * first, then the earliest available. A set left partly introduced (e.g. an
- * abandoned session) is always finished first and costs no quota.
- */
-function newCharacterBlocks({ introduced, unlockedSetIds, settings, chosenSetId, now }: SessionInput): SessionItem[][] {
-  const introducedIds = new Set(introduced.map((r) => r.kanaId));
+function firstIntroBySet(introduced: readonly IntroducedRecord[]): Map<string, number> {
   const firstIntro = new Map<string, number>();
   for (const r of introduced) {
     const setId = KANA_BY_ID.get(r.kanaId)?.setId;
@@ -67,10 +64,39 @@ function newCharacterBlocks({ introduced, unlockedSetIds, settings, chosenSetId,
     const at = new Date(r.at).getTime();
     firstIntro.set(setId, Math.min(at, firstIntro.get(setId) ?? Infinity));
   }
-  const startedToday = [...firstIntro.values()].filter((at) => isSameLocalDay(new Date(at).toISOString(), now)).length;
-  const quota = Math.max(0, settings.newSetsPerDay - startedToday);
+  return firstIntro;
+}
 
-  const partial = SETS.filter((s) => firstIntro.has(s.id) && s.kanaIds.some((id) => !introducedIds.has(id)));
+/** New sets that may still be started today (a set is started on the day its first character is introduced). */
+export function newSetsRemainingToday(
+  introduced: readonly IntroducedRecord[],
+  settings: Pick<Settings, 'newSetsPerDay'>,
+  now: Date,
+): number {
+  const startedToday = [...firstIntroBySet(introduced).values()].filter((at) =>
+    isSameLocalDay(new Date(at).toISOString(), now),
+  ).length;
+  return Math.max(0, settings.newSetsPerDay - startedToday);
+}
+
+/** Sets with some but not all characters introduced (e.g. after an abandoned session). */
+export function partlyIntroducedSets(introduced: readonly IntroducedRecord[]): KanaSet[] {
+  const introducedIds = new Set(introduced.map((r) => r.kanaId));
+  const started = firstIntroBySet(introduced);
+  return SETS.filter((s) => started.has(s.id) && s.kanaIds.some((id) => !introducedIds.has(id)));
+}
+
+/**
+ * 2. New material, a whole set at a time, as [intro, ...its new cards] per
+ * character. Up to `newSetsPerDay` sets are started per day: the learner's
+ * chosen set first, then the earliest available. A set left partly introduced
+ * (e.g. an abandoned session) is always finished first and costs no quota.
+ */
+function newCharacterBlocks(input: SessionInput): SessionItem[][] {
+  const { introduced, unlockedSetIds, settings, chosenSetId, now } = input;
+  const introducedIds = new Set(introduced.map((r) => r.kanaId));
+  const quota = newSetsRemainingToday(introduced, settings, now);
+  const partial = partlyIntroducedSets(introduced);
   const available = availableNewSets(introduced, unlockedSetIds);
   const chosen = available.find((s) => s.id === chosenSetId);
   const fresh = chosen ? [chosen, ...available.filter((s) => s !== chosen)] : available;
@@ -80,9 +106,9 @@ function newCharacterBlocks({ introduced, unlockedSetIds, settings, chosenSetId,
       .filter((kanaId) => !introducedIds.has(kanaId))
       .map((kanaId): SessionItem[] => [
         { kind: 'intro', kanaId },
-        ...introModes(KANA_BY_ID.get(kanaId)!).map(
-          (mode): SessionItem => ({ kind: 'card', cardId: cardId(kanaId, mode), kanaId, mode, isNew: true }),
-        ),
+        ...introModes(KANA_BY_ID.get(kanaId)!)
+          .filter((mode) => isEnabled(input, mode))
+          .map((mode): SessionItem => ({ kind: 'card', cardId: cardId(kanaId, mode), kanaId, mode, isNew: true })),
       ]),
   );
 }

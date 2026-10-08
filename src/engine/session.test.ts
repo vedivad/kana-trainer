@@ -137,6 +137,15 @@ describe('new characters (whole sets)', () => {
     expect(cardsOf(q).every((c) => c.isNew)).toBe(true);
   });
 
+  it('only reviews and creates cards for enabled modes', () => {
+    const cards = [fakeCard('h-ka', 'recognition', { dueInDays: -1 }), fakeCard('h-ki', 'listening', { dueInDays: -1 })];
+    const introduced = setKana('h-ka-row').map((id) => introducedAt(id, daysFrom(NOW, -3)));
+    const q = buildSession(input({ cards, introduced, enabledModes: new Set(['recognition', 'recall']) }));
+    expect(cardsOf(q).every((c) => c.mode === 'recognition')).toBe(true);
+    expect(cardsOf(q).map((c) => c.cardId)).toContain('h-ka:recognition');
+    expect(cardsOf(q).filter((c) => c.isNew)).toHaveLength(5);
+  });
+
   it('creates no listening card for を', () => {
     const q = buildSession(input({ unlockedSetIds: unlocked('h-wa-row') }));
     expect(cardsOf(q).filter((c) => c.kanaId === 'h-wo').map((c) => c.mode)).toEqual(['recognition']);
