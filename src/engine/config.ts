@@ -32,6 +32,25 @@ export const MODE_UNLOCK_STABILITY_DAYS = {
   writing: 3, // of the recall card
 } as const;
 
+/** Distractor selection weights (§6.2). */
+export const DISTRACTOR_WEIGHTS = {
+  visual1: 3,
+  visual2: 2,
+  sound: 2,
+  dakuten: 2,
+  /** Not specified in §6.2; cross-script look-alikes are as close as visual tier 1. */
+  cross: 3,
+  /** Listening uses visual tier 1 at this fraction of its weight. */
+  listeningVisual1Factor: 0.5,
+  /** Personal confusions: +1 each (either direction), capped, halving every 30 days. */
+  personalPerConfusion: 1,
+  personalCap: 5,
+  personalHalfLifeDays: 30,
+} as const;
+
+/** Close-slot count by target card state (§6.2): Review gets 2, new/learning/relearning get 1. */
+export const CLOSE_SLOTS = { review: 2, other: 1 } as const;
+
 /** §5.4 */
 export const LEARNED_STABILITY_DAYS = 3;
 export const MASTERED_STABILITY_DAYS = 14;
