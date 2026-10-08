@@ -4,6 +4,7 @@ import { playClip } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { ProgressBar } from '../components/ProgressBar.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
+import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { type WordView, WordPracticeController } from '../state/WordPracticeController.ts';
 
@@ -72,6 +73,20 @@ function WordStep({ view, controller }: { view: Extract<WordView, { status: 'act
   useEffect(() => {
     if (feedback && audio.enabled) playClip(word.id);
   }, [feedback, audio.enabled, word.id]);
+
+  // Once answered: R replays, Enter goes on (a focused button handles Enter itself).
+  useEffect(() => {
+    if (!feedback) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (isEditing(target)) return;
+      if ((e.key === 'r' || e.key === 'R') && audio.enabled) playClip(word.id);
+      else if (e.key === 'Enter' && !target?.closest('button, a')) controller.next();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [feedback, audio.enabled, word.id, controller]);
 
   return (
     <div className="flex flex-1 flex-col">

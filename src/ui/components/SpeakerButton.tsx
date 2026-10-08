@@ -7,6 +7,8 @@ export function SpeakerButton({ onPlay, size = 'small', label = 'Play sound' }: 
     <button
       type="button"
       onClick={onPlay}
+      // A click shouldn't take focus, so Enter keeps going to Continue / Next.
+      onMouseDown={(e) => e.preventDefault()}
       aria-label={label}
       className={`inline-flex items-center justify-center gap-2 rounded-full text-accent-700 ring-1 ring-accent-400/60 transition-colors hover:bg-accent-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 dark:text-accent-400 dark:hover:bg-accent-900/40 ${
         large ? 'size-36 flex-col' : 'px-4 py-2 text-sm'

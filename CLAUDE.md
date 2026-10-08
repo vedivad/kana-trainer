@@ -420,7 +420,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - then it shows correct/incorrect, meaning, kanji (if any) and plays audio
    - prefers words containing recently learned characters (`pickWordRound`: weight 1 + 2 × characters introduced in the last 7 days)
    - not FSRS-scheduled; attempts are logged
-   - as built: rounds of 10 words with an "I don't know" button and a summary; typo leniency as for typed answers (4+ letters); like Practice, disabled while a test is due; an explanation instead when no word is eligible yet
+   - as built: rounds of 10 words with an "I don't know" button and a summary; typo leniency as for typed answers (4+ letters); an explanation instead when no word is eligible yet
 4. **Character browser:**
    - grid per script and set, shaded by character score
    - tapping a character shows the large char, romaji, audio, stroke animation and a "Practice writing" button (free practice; doesn't affect FSRS)

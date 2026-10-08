@@ -8,6 +8,7 @@ import { QuestionStep } from '../components/QuestionStep.tsx';
 import { TypedQuestion } from '../components/TypedQuestion.tsx';
 import { SessionSummary } from '../components/SessionSummary.tsx';
 import { playClip } from '../audio.ts';
+import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import type { SessionController, SessionKind, SessionView } from '../state/sessionTypes.ts';
 import { startSession } from '../state/startSession.ts';
@@ -100,7 +101,7 @@ function ActiveStep({
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       // Typing into a field (the quick check) is handled by the field's own form.
-      if (target?.closest('input, textarea, select')) return;
+      if (isEditing(target)) return;
       if (e.key === 'Escape') return onExit();
       const onControl = target?.closest('button, a');
       if (e.key === 'Enter') {
