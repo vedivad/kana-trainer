@@ -6,3 +6,7 @@ dev-dist
 .vite
 coverage
 .DS_Store
+
+# Local audio tooling: raw VOICEVOX output and the audition page
+.cache
+audition

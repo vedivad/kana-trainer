@@ -15,8 +15,19 @@ export const SYNTHESIS = {
   outputStereo: false,
 } as const;
 
-/** MP3 encoding; clips are peak-normalized so they all play at a similar volume. */
-export const ENCODING = { peakDb: -1, bitrate: '48k' } as const;
+/**
+ * Post-processing applied to the engine's output before encoding: an ffmpeg
+ * filter chain, then peak normalization (so every clip plays at a similar
+ * volume) and mono MP3 encoding.
+ */
+export interface Processing {
+  filters: string;
+  peakDb: number;
+  bitrate: string;
+}
+
+/** The processing used for the app's clips. Compare alternatives with `npm run audio:audition`. */
+export const PROCESSING: Processing = { filters: '', peakDb: -1, bitrate: '48k' };
 
 /**
  * Text to synthesize for a kana. Always the katakana spelling: the engine
@@ -47,12 +58,16 @@ export function readingMatches(reading: string, romaji: string): boolean {
   return reading === romaji.replace(/'/g, '');
 }
 
-/** Cache key: a clip is regenerated only when its text, voice, synthesis or encoding settings change. */
-export function clipHash(text: string): string {
-  return createHash('sha256')
-    .update(JSON.stringify({ text, voice: VOICE.styleId, SYNTHESIS, ENCODING }))
-    .digest('hex')
-    .slice(0, 16);
+const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+
+/** Key of the engine's raw output: changes with the text, voice or synthesis settings. */
+export function synthHash(text: string): string {
+  return sha({ text, voice: VOICE.styleId, SYNTHESIS });
+}
+
+/** Cache key of a finished clip: a clip is regenerated when its raw audio or processing changes. */
+export function clipHash(text: string, processing: Processing = PROCESSING): string {
+  return sha({ synth: synthHash(text), processing });
 }
 
 export interface ClipEntry {

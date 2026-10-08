@@ -11,7 +11,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:audio": "node scripts/gen-audio.ts"
+    "gen:audio": "node scripts/gen-audio.ts",
+    "audio:audition": "node scripts/audio-audition.ts"
   },
   "dependencies": {
     "dexie": "^4.4.6",
