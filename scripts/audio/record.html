@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record clips</title>
+<style>
+  :root { --bg:#fafaf9; --fg:#1c1917; --muted:#78716c; --card:#fff; --line:#e7e5e4; --accent:#be123c; --ok:#047857; --sel:#ffe4e6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1917; --fg:#f5f5f4; --muted:#a8a29e; --card:#292524; --line:#44403c; --accent:#fb7185; --ok:#34d399; --sel:#4c0519; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui, sans-serif; }
+  .app { display:grid; grid-template-columns: minmax(240px, 320px) 1fr; height:100dvh; }
+  aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  .filters { padding:12px; display:flex; flex-direction:column; gap:8px; border-bottom:1px solid var(--line); }
+  input[type=search], select { font:inherit; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
+  ul { list-style:none; margin:0; padding:4px; overflow:auto; flex:1; }
+  li { display:flex; gap:8px; align-items:baseline; padding:6px 10px; border-radius:8px; cursor:pointer; }
+  li.sel { background:var(--sel); }
+  li .d { font-size:1.15rem; }
+  li .r { color:var(--muted); font-size:.85rem; flex:1; }
+  li .dot { color:var(--ok); font-size:.8rem; }
+  main { padding:32px 24px; display:flex; flex-direction:column; align-items:center; gap:20px; overflow:auto; }
+  .big { font-size:clamp(3rem, 10vw, 6rem); line-height:1.1; text-align:center; }
+  .sub { color:var(--muted); text-align:center; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button { font:inherit; min-height:48px; padding:0 18px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.rec { min-width:180px; }
+  button.rec.on { background:var(--accent); color:#fff; border-color:var(--accent); animation:pulse 1s infinite alternate; }
+  @keyframes pulse { to { opacity:.75; } }
+  kbd { font:12px ui-monospace, monospace; border:1px solid currentColor; border-radius:4px; padding:0 4px; opacity:.7; margin-left:6px; }
+  .meter { width:min(360px, 100%); height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .meter > div { height:100%; width:0; background:var(--accent); transition:width 60ms linear; }
+  .takes { width:min(520px, 100%); display:flex; flex-direction:column; gap:6px; }
+  .take { display:flex; gap:8px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:12px; }
+  .take.cur { border-color:var(--accent); }
+  .take span { flex:1; color:var(--muted); font-size:.9rem; }
+  .take button { min-height:40px; padding:0 12px; }
+  .status { min-height:1.5em; color:var(--muted); text-align:center; }
+  .status.err { color:var(--accent); }
+  .saved { color:var(--ok); font-weight:600; }
+  label.opt { color:var(--muted); font-size:.9rem; display:inline-flex; gap:6px; align-items:center; }
+  footer { color:var(--muted); font-size:.85rem; text-align:center; max-width:520px; }
+  @media (max-width:700px) { .app { grid-template-columns:1fr; grid-template-rows:40dvh 1fr; } aside { border-right:0; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search kana, romaji, meaning…" aria-label="Search">
+      <select id="group" aria-label="Group">
+        <option value="">Everything</option>
+        <option>Kana</option>
+        <option>Hiragana words</option>
+        <option>Katakana words</option>
+        <option value="recorded">Recorded by you</option>
+      </select>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+  <main>
+    <div>
+      <div class="big" id="display" lang="ja"></div>
+      <div class="sub" id="info"></div>
+    </div>
+    <div class="row">
+      <button id="playVv">▶ VOICEVOX<kbd>1</kbd></button>
+      <button id="playOverride" hidden>▶ Your saved clip<kbd>3</kbd></button>
+    </div>
+    <button class="rec primary" id="rec">● Record<kbd>Space</kbd></button>
+    <div class="meter" aria-hidden="true"><div id="level"></div></div>
+    <label class="opt"><input type="checkbox" id="autostop" checked> Stop by itself after a short pause</label>
+    <div class="status" id="status" role="status"></div>
+    <div class="takes" id="takes"></div>
+    <div class="row">
+      <button id="keep" disabled>Keep this take<kbd>Enter</kbd></button>
+      <button id="remove" hidden>Back to VOICEVOX</button>
+    </div>
+    <footer>Takes are trimmed and levelled like the generated clips. “Keep” saves to <code>public/audio/overrides/</code>
+      and updates the manifest; commit it when you’re happy. <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>2</kbd> replay take</footer>
+  </main>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [], shown = [], cur = null, takes = {}, chosen = {};
+const player = new Audio();
+const play = (src) => { if (!src) return; player.src = src + (src.startsWith('/takes') ? '' : `?v=${Date.now()}`); player.play().catch(() => {}); };
+
+function status(text, err = false) { $('status').textContent = text; $('status').className = 'status' + (err ? ' err' : ''); }
+
+async function load() {
+  const res = await fetch('/api/items');
+  const data = await res.json();
+  items = data.items;
+  renderList();
+  select(items[0]);
+}
+
+function matches(item) {
+  const q = $('q').value.trim().toLowerCase();
+  const g = $('group').value;
+  if (g === 'recorded' ? !item.override : g && item.group !== g) return false;
+  if (!q) return true;
+  return [item.display, item.romaji, item.meaning ?? '', item.kanji ?? ''].some((s) => s.toLowerCase().includes(q));
+}
+
+function renderList() {
+  shown = items.filter(matches);
+  const list = $('list');
+  list.innerHTML = '';
+  for (const item of shown) {
+    const li = document.createElement('li');
+    li.className = item === cur ? 'sel' : '';
+    li.innerHTML = `<span class="d" lang="ja"></span><span class="r"></span>${item.override ? '<span class="dot" title="Recorded">● yours</span>' : ''}`;
+    li.querySelector('.d').textContent = item.display;
+    li.querySelector('.r').textContent = item.meaning ? `${item.romaji} · ${item.meaning}` : item.romaji;
+    li.onclick = () => select(item);
+    list.append(li);
+    if (item === cur) requestAnimationFrame(() => li.scrollIntoView({ block: 'nearest' }));
+  }
+}
+
+function select(item) {
+  if (!item || recorder) return;
+  cur = item;
+  $('display').textContent = item.display;
+  $('info').textContent = [item.romaji, item.meaning, item.kanji].filter(Boolean).join(' · ') +
+    (item.ids.length > 1 ? ' (saved for both scripts)' : '');
+  $('playVv').disabled = !item.voicevox;
+  $('playOverride').hidden = !item.override;
+  $('remove').hidden = !item.override;
+  status('');
+  renderTakes();
+  renderList();
+}
+
+function renderTakes() {
+  const list = takes[cur.id] ?? [];
+  $('takes').innerHTML = '';
+  list.forEach((t, i) => {
+    const row = document.createElement('div');
+    row.className = 'take' + (chosen[cur.id] === t ? ' cur' : '');
+    row.innerHTML = `<button>▶</button><span>Take ${i + 1} · ${t.seconds.toFixed(2)} s${t.kept ? ' · <b class="saved">saved</b>' : ''}</span><button>Use this</button>`;
+    const [playBtn, useBtn] = row.querySelectorAll('button');
+    playBtn.onclick = () => play(t.url);
+    useBtn.onclick = () => { chosen[cur.id] = t; renderTakes(); };
+    $('takes').append(row);
+  });
+  $('keep').disabled = !chosen[cur.id] || chosen[cur.id].kept;
+}
+
+// ---- Recording ----
+let stream = null, recorder = null, chunks = [], meterTimer = null;
+
+async function micStream() {
+  if (stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false, channelCount: 1 },
+  });
+  return stream;
+}
+
+async function startRecording() {
+  if (recorder || !cur) return;
+  player.pause();
+  let s;
+  try { s = await micStream(); } catch (e) { return status(`No microphone: ${e.message}`, true); }
+  const item = cur;
+  chunks = [];
+  recorder = new MediaRecorder(s);
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => upload(item, new Blob(chunks, { type: recorder.mimeType }));
+  recorder.start();
+  $('rec').classList.add('on');
+  $('rec').innerHTML = '■ Stop<kbd>Space</kbd>';
+  status('Recording…');
+  watchLevel(s);
+}
+
+function stopRecording() {
+  if (!recorder || recorder.state !== 'recording') return;
+  recorder.stop();
+  clearInterval(meterTimer);
+  $('level').style.width = '0';
+  $('rec').classList.remove('on');
+  $('rec').innerHTML = '● Record<kbd>Space</kbd>';
+}
+
+/** Level meter, and auto-stop once speech has been followed by a short pause. */
+function watchLevel(s) {
+  const ctx = new AudioContext();
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(s).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const started = performance.now();
+  let loudest = 0, heard = false, quietSince = null;
+  meterTimer = setInterval(() => {
+    if (!recorder || recorder.state !== 'recording') { ctx.close(); return clearInterval(meterTimer); }
+    analyser.getFloatTimeDomainData(buf);
+    const rms = Math.sqrt(buf.reduce((sum, v) => sum + v * v, 0) / buf.length);
+    loudest = Math.max(loudest, rms);
+    $('level').style.width = `${Math.min(100, rms * 400)}%`;
+    const elapsed = performance.now() - started;
+    if (rms > 0.02 && rms > loudest * 0.3) { heard = true; quietSince = null; }
+    else if (heard && rms < loudest * 0.08) quietSince ??= performance.now();
+    const pause = quietSince !== null && performance.now() - quietSince > 700;
+    if ($('autostop').checked && (pause || elapsed > 6000)) stopRecording();
+  }, 50);
+}
+
+async function upload(item, blob) {
+  recorder = null;
+  status('Processing…');
+  const res = await fetch(`/api/takes?id=${encodeURIComponent(item.id)}`, { method: 'POST', body: blob });
+  const data = await res.json();
+  if (!res.ok) return status(data.error ?? 'Something went wrong', true);
+  const take = { name: data.take, url: data.url, seconds: data.seconds, kept: false };
+  (takes[item.id] ??= []).push(take);
+  chosen[item.id] = take;
+  if (cur === item) {
+    renderTakes();
+    status('Here’s your take. Keep it, or record again.');
+    play(take.url);
+  }
+}
+
+async function keep() {
+  const take = chosen[cur.id];
+  if (!take || take.kept) return;
+  const res = await fetch(`/api/keep?id=${encodeURIComponent(cur.id)}&take=${encodeURIComponent(take.name)}`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) return status(data.error ?? 'Could not save', true);
+  for (const t of takes[cur.id]) t.kept = t === take;
+  refresh(data.items);
+  status('Saved. The app now plays your clip; commit it when you’re happy.');
+}
+
+async function removeOverride() {
+  if (!confirm(`Delete your clip for ${cur.display} and go back to VOICEVOX?`)) return;
+  const res = await fetch(`/api/remove?id=${encodeURIComponent(cur.id)}`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) return status(data.error ?? 'Could not remove', true);
+  for (const t of takes[cur.id] ?? []) t.kept = false;
+  refresh(data.items);
+  status('Back to VOICEVOX.');
+}
+
+function refresh(next) {
+  const id = cur.id;
+  items = next;
+  cur = null;
+  select(items.find((i) => i.id === id));
+}
+
+$('playVv').onclick = () => play(cur.voicevox);
+$('playOverride').onclick = () => play(cur.override);
+$('rec').onclick = () => (recorder ? stopRecording() : startRecording());
+$('keep').onclick = keep;
+$('remove').onclick = removeOverride;
+$('q').oninput = renderList;
+$('group').onchange = renderList;
+
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input[type=search], select') && !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const move = (d) => { const i = shown.indexOf(cur); select(shown[Math.max(0, Math.min(shown.length - 1, (i < 0 ? 0 : i + d)))]); };
+  if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+  else if (e.key === ' ') { e.preventDefault(); recorder ? stopRecording() : startRecording(); }
+  else if (e.key === '1') play(cur.voicevox);
+  else if (e.key === '2') { const t = chosen[cur.id]; if (t) play(t.url); }
+  else if (e.key === '3') play(cur.override);
+  else if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); keep(); }
+});
+
+// Clicked buttons don't take focus, so Space and Enter keep meaning record and keep.
+addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+
+load().catch((e) => status(`Could not load: ${e.message}`, true));
+</script>
+</body>
+</html>

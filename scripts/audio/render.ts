@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type Processing, SYNTHESIS, VOICE, readingOf, synthHash } from './lib.ts';
+import { type Processing, RECORDING, SYNTHESIS, VOICE, readingOf, recordingFilters, synthHash } from './lib.ts';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 /** Raw engine output, keyed by synthHash. Git-ignored; lets processing change without the engine. */
@@ -76,4 +76,21 @@ export function encode(wav: string, out: string, processing: Processing): void {
     '-af', `${filtered}volume=${gain}dB`,
     '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', processing.bitrate, out,
   ]);
+}
+
+/**
+ * Turns a browser recording (WebM/Ogg Opus) into a clip: RECORDING cleanup,
+ * then the same PROCESSING as generated clips. Returns the duration in seconds.
+ */
+export function processRecording(input: string, out: string, processing: Processing): number {
+  const probe = ffmpeg(['-i', input, '-af', 'volumedetect', '-f', 'null', '-']);
+  const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(probe)?.[1] ?? -20);
+  const wav = out.replace(/\.mp3$/, '.wav');
+  ffmpeg(['-y', '-loglevel', 'error', '-i', input, '-af', recordingFilters(peak), '-ac', '1', '-ar', '48000', wav]);
+  const duration = Number(/Duration: (\d+):(\d+):([\d.]+)/.exec(ffmpeg(['-i', wav, '-f', 'null', '-']))?.slice(1).reduce((t, v) => t * 60 + Number(v), 0) ?? 0);
+  if (duration - SYNTHESIS.prePhonemeLength - SYNTHESIS.postPhonemeLength < RECORDING.minSeconds) {
+    throw new Error('Nothing heard. Check the microphone and speak a little louder.');
+  }
+  encode(wav, out, processing);
+  return duration;
 }

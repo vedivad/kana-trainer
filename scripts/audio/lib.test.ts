@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getKana } from '../../src/data/kana.ts';
+import { KANA, getKana } from '../../src/data/kana.ts';
+import type { Word } from '../../src/types.ts';
 import {
   type ClipEntry,
   buildChecklist,
@@ -7,6 +8,8 @@ import {
   clipTextForKana,
   readingMatches,
   readingOf,
+  recordItems,
+  recordingFilters,
   wordReadingMatches,
 } from './lib.ts';
 
@@ -61,5 +64,28 @@ describe('audio script helpers', () => {
     expect(md).toContain('expected `ha`, engine read `wa`');
     expect(md).toContain('| [ ] | `h-ha` | は | ha | wa ⚠ |');
     expect(md).toContain('(override)');
+  });
+});
+
+describe('recording helpers', () => {
+  it('pairs each kana with its katakana twin, so one take serves both', () => {
+    const items = recordItems(KANA, []);
+    expect(items.find((i) => i.ids[0] === 'h-a')).toMatchObject({ ids: ['h-a', 'k-a'], display: 'あ ア', romaji: 'a' });
+    expect(items.find((i) => i.ids[0] === 'k-fa')).toMatchObject({ ids: ['k-fa'], display: 'ファ' });
+    // Every kana id appears exactly once.
+    expect(items.flatMap((i) => i.ids).sort()).toEqual(KANA.map((k) => k.id).sort());
+  });
+
+  it('lists words with their meaning and kanji', () => {
+    const word: Word = { id: 'wh-inu', kana: 'いぬ', romaji: 'inu', meaning: 'dog', kanji: '犬', script: 'hiragana', category: 'animals' };
+    expect(recordItems([], [word])).toEqual([
+      { ids: ['wh-inu'], group: 'Hiragana words', display: 'いぬ', romaji: 'inu', meaning: 'dog', kanji: '犬' },
+    ]);
+  });
+
+  it('trims silence relative to the take’s peak, with a floor', () => {
+    expect(recordingFilters(-6)).toContain('start_threshold=-41.0dB');
+    expect(recordingFilters(-40)).toContain('start_threshold=-60.0dB');
+    expect(recordingFilters(-6)).toMatch(/adelay=50:all=1,apad=pad_dur=0.15$/);
   });
 });

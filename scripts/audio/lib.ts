@@ -1,7 +1,7 @@
 // Pure helpers for scripts/gen-audio.ts (unit-tested in lib.test.ts).
 import { createHash } from 'node:crypto';
 import { hiraganaToKatakana } from '../../src/engine/script.ts';
-import type { Kana } from '../../src/types.ts';
+import type { Kana, Word } from '../../src/types.ts';
 
 /**
  * The voice (CLAUDE.md §8), picked by ear in the audition. Free for commercial and
@@ -136,4 +136,70 @@ export function buildChecklist(entries: readonly ClipEntry[], meta: { engine: st
     lines.push('');
   }
   return lines.join('\n');
+}
+
+/** Your own recordings (`npm run audio:record`): cleanup before the usual PROCESSING. */
+export const RECORDING = {
+  /** Rumble below this goes (desk knocks, mic handling). */
+  highpassHz: 70,
+  /** Silence is anything this far below the take's peak (relative, so mic gain doesn't matter). */
+  silenceBelowPeakDb: 35,
+  /** Never treat anything louder than this as silence. */
+  silenceFloorDb: -60,
+  /** Takes shorter than this after trimming are treated as "nothing heard". */
+  minSeconds: 0.12,
+} as const;
+
+/**
+ * ffmpeg filters for a recording whose loudest point is `peakDb`: remove rumble,
+ * trim leading and trailing silence, then pad like the generated clips
+ * (SYNTHESIS pre/post phoneme lengths), so takes start and end the same way.
+ */
+export function recordingFilters(peakDb: number): string {
+  const threshold = Math.max(peakDb - RECORDING.silenceBelowPeakDb, RECORDING.silenceFloorDb).toFixed(1);
+  const trim = `silenceremove=start_periods=1:start_threshold=${threshold}dB:start_silence=0.02`;
+  return [
+    `highpass=f=${RECORDING.highpassHz}`,
+    trim,
+    'areverse',
+    trim,
+    'areverse',
+    `adelay=${Math.round(SYNTHESIS.prePhonemeLength * 1000)}:all=1`,
+    `apad=pad_dur=${SYNTHESIS.postPhonemeLength}`,
+  ].join(',');
+}
+
+/** Something to record: a kana pair (one clip for あ and ア) or a word. */
+export interface RecordItem {
+  /** Every clip id the take is saved under. */
+  ids: string[];
+  group: 'Kana' | 'Hiragana words' | 'Katakana words';
+  display: string;
+  romaji: string;
+  meaning?: string;
+  kanji?: string;
+}
+
+export function recordItems(kana: readonly Kana[], words: readonly Word[]): RecordItem[] {
+  const byId = new Map(kana.map((k) => [k.id, k]));
+  const kanaItems: RecordItem[] = [];
+  for (const k of kana) {
+    if (k.script === 'hiragana') {
+      const pair = byId.get(`k-${k.id.slice(2)}`);
+      kanaItems.push({ ids: pair ? [k.id, pair.id] : [k.id], group: 'Kana', display: pair ? `${k.char} ${pair.char}` : k.char, romaji: k.romaji });
+    } else if (!byId.has(`h-${k.id.slice(2)}`)) {
+      kanaItems.push({ ids: [k.id], group: 'Kana', display: k.char, romaji: k.romaji });
+    }
+  }
+  const wordItems = words.map(
+    (w): RecordItem => ({
+      ids: [w.id],
+      group: w.script === 'hiragana' ? 'Hiragana words' : 'Katakana words',
+      display: w.kana,
+      romaji: w.romaji,
+      meaning: w.meaning,
+      ...(w.kanji ? { kanji: w.kanji } : {}),
+    }),
+  );
+  return [...kanaItems, ...wordItems];
 }

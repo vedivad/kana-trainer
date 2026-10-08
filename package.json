@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "gen:audio": "node scripts/gen-audio.ts",
     "audio:audition": "node scripts/audio-audition.ts",
+    "audio:record": "node scripts/audio-record.ts",
     "validate:content": "node scripts/validate-content.ts"
   },
   "dependencies": {

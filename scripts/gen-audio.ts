@@ -138,7 +138,8 @@ async function main() {
       file: override ? `audio/overrides/${job.id}.mp3` : file,
       text,
       hash: clipHash(text),
-      reading: override ? null : reading,
+      // The generated clip's reading, kept under an override so removing it restores the check.
+      reading,
       override,
     };
     entries.push({ ...job, text, reading: override ? null : reading, readingOk, file: clips[job.id]!.file, override });
