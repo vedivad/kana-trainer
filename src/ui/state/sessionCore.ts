@@ -16,7 +16,7 @@ import type { KanaDb } from '../../db/schema.ts';
 import type { CardRecord, CardState, ConfusionRecord, Kana, Mode, Rating, Script } from '../../types.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { type SyncedState, syncDerivedState } from './appState.ts';
-import type { QuestionStep } from './sessionTypes.ts';
+import type { AudioPrefs, QuestionStep } from './sessionTypes.ts';
 
 export interface CoreOptions {
   clock?: () => Date;
@@ -48,6 +48,7 @@ export class SessionCore {
   readonly clock: () => Date;
   readonly rng: Rng;
   readonly enabledModes: ReadonlySet<Mode>;
+  readonly audio: AudioPrefs;
   error: string | null = null;
   /** Called when a background write fails, so the view can show the error. */
   onError: () => void = () => {};
@@ -63,6 +64,7 @@ export class SessionCore {
     this.clock = clock;
     this.rng = rng;
     this.enabledModes = enabledModes;
+    this.audio = { enabled: state.settings.audioEnabled, autoplay: state.settings.autoplayAudio };
     this.confusionWeights = personalConfusionWeights(confusions, clock());
   }
 

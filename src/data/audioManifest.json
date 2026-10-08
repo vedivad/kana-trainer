@@ -1,0 +1,1526 @@
+{
+  "engine": "0.25.2",
+  "voice": "冥鳴ひまり",
+  "credit": "VOICEVOX:冥鳴ひまり",
+  "clips": {
+    "h-a": {
+      "file": "audio/h-a.mp3",
+      "text": "ア",
+      "hash": "27b52c161c20feac",
+      "reading": "a",
+      "override": false
+    },
+    "h-i": {
+      "file": "audio/h-i.mp3",
+      "text": "イ",
+      "hash": "620db4f4364c5a4c",
+      "reading": "i",
+      "override": false
+    },
+    "h-u": {
+      "file": "audio/h-u.mp3",
+      "text": "ウ",
+      "hash": "855962f1817886bc",
+      "reading": "u",
+      "override": false
+    },
+    "h-e": {
+      "file": "audio/h-e.mp3",
+      "text": "エ",
+      "hash": "e1bddf930a0e7b87",
+      "reading": "e",
+      "override": false
+    },
+    "h-o": {
+      "file": "audio/h-o.mp3",
+      "text": "オ",
+      "hash": "6897ba64c7964888",
+      "reading": "o",
+      "override": false
+    },
+    "h-ka": {
+      "file": "audio/h-ka.mp3",
+      "text": "カ",
+      "hash": "3752004346ea9a0a",
+      "reading": "ka",
+      "override": false
+    },
+    "h-ki": {
+      "file": "audio/h-ki.mp3",
+      "text": "キ",
+      "hash": "e4ae73f4494e5ecb",
+      "reading": "ki",
+      "override": false
+    },
+    "h-ku": {
+      "file": "audio/h-ku.mp3",
+      "text": "ク",
+      "hash": "4e74516f76717573",
+      "reading": "ku",
+      "override": false
+    },
+    "h-ke": {
+      "file": "audio/h-ke.mp3",
+      "text": "ケ",
+      "hash": "b74cd0351248256f",
+      "reading": "ke",
+      "override": false
+    },
+    "h-ko": {
+      "file": "audio/h-ko.mp3",
+      "text": "コ",
+      "hash": "667e2cbae088aa8f",
+      "reading": "ko",
+      "override": false
+    },
+    "h-sa": {
+      "file": "audio/h-sa.mp3",
+      "text": "サ",
+      "hash": "bd11fe6f557e07de",
+      "reading": "sa",
+      "override": false
+    },
+    "h-shi": {
+      "file": "audio/h-shi.mp3",
+      "text": "シ",
+      "hash": "b1b8e10a2ed5067a",
+      "reading": "shi",
+      "override": false
+    },
+    "h-su": {
+      "file": "audio/h-su.mp3",
+      "text": "ス",
+      "hash": "ebda731cac972fe4",
+      "reading": "su",
+      "override": false
+    },
+    "h-se": {
+      "file": "audio/h-se.mp3",
+      "text": "セ",
+      "hash": "7e79e4313cc608a2",
+      "reading": "se",
+      "override": false
+    },
+    "h-so": {
+      "file": "audio/h-so.mp3",
+      "text": "ソ",
+      "hash": "a51d1b5448b863d5",
+      "reading": "so",
+      "override": false
+    },
+    "h-ta": {
+      "file": "audio/h-ta.mp3",
+      "text": "タ",
+      "hash": "953307dedad0f70c",
+      "reading": "ta",
+      "override": false
+    },
+    "h-chi": {
+      "file": "audio/h-chi.mp3",
+      "text": "チ",
+      "hash": "d2ab5413cc0533e7",
+      "reading": "chi",
+      "override": false
+    },
+    "h-tsu": {
+      "file": "audio/h-tsu.mp3",
+      "text": "ツ",
+      "hash": "bf0407b1560ac814",
+      "reading": "tsu",
+      "override": false
+    },
+    "h-te": {
+      "file": "audio/h-te.mp3",
+      "text": "テ",
+      "hash": "f20884ae564b4d65",
+      "reading": "te",
+      "override": false
+    },
+    "h-to": {
+      "file": "audio/h-to.mp3",
+      "text": "ト",
+      "hash": "7ebad2cdda38fd39",
+      "reading": "to",
+      "override": false
+    },
+    "h-na": {
+      "file": "audio/h-na.mp3",
+      "text": "ナ",
+      "hash": "74a10a0579726213",
+      "reading": "na",
+      "override": false
+    },
+    "h-ni": {
+      "file": "audio/h-ni.mp3",
+      "text": "ニ",
+      "hash": "01ef7141601d80c3",
+      "reading": "ni",
+      "override": false
+    },
+    "h-nu": {
+      "file": "audio/h-nu.mp3",
+      "text": "ヌ",
+      "hash": "3ca3f5bf17312c8b",
+      "reading": "nu",
+      "override": false
+    },
+    "h-ne": {
+      "file": "audio/h-ne.mp3",
+      "text": "ネ",
+      "hash": "c38af018d79baf14",
+      "reading": "ne",
+      "override": false
+    },
+    "h-no": {
+      "file": "audio/h-no.mp3",
+      "text": "ノ",
+      "hash": "8b016c47ce8bc660",
+      "reading": "no",
+      "override": false
+    },
+    "h-ha": {
+      "file": "audio/h-ha.mp3",
+      "text": "ハ",
+      "hash": "143c7ff7454cc31f",
+      "reading": "ha",
+      "override": false
+    },
+    "h-hi": {
+      "file": "audio/h-hi.mp3",
+      "text": "ヒ",
+      "hash": "15dfa22dc370f4bc",
+      "reading": "hi",
+      "override": false
+    },
+    "h-fu": {
+      "file": "audio/h-fu.mp3",
+      "text": "フ",
+      "hash": "dac495ca5700a57c",
+      "reading": "fu",
+      "override": false
+    },
+    "h-he": {
+      "file": "audio/h-he.mp3",
+      "text": "ヘ",
+      "hash": "6967e32e617bbbf2",
+      "reading": "he",
+      "override": false
+    },
+    "h-ho": {
+      "file": "audio/h-ho.mp3",
+      "text": "ホ",
+      "hash": "4ccd13c7d9fddbf7",
+      "reading": "ho",
+      "override": false
+    },
+    "h-ma": {
+      "file": "audio/h-ma.mp3",
+      "text": "マ",
+      "hash": "0d4c684fc368f0f6",
+      "reading": "ma",
+      "override": false
+    },
+    "h-mi": {
+      "file": "audio/h-mi.mp3",
+      "text": "ミ",
+      "hash": "596e64016276602c",
+      "reading": "mi",
+      "override": false
+    },
+    "h-mu": {
+      "file": "audio/h-mu.mp3",
+      "text": "ム",
+      "hash": "8a921fd54ff90548",
+      "reading": "mu",
+      "override": false
+    },
+    "h-me": {
+      "file": "audio/h-me.mp3",
+      "text": "メ",
+      "hash": "cd60313796ddf3e1",
+      "reading": "me",
+      "override": false
+    },
+    "h-mo": {
+      "file": "audio/h-mo.mp3",
+      "text": "モ",
+      "hash": "1efbd1d5a03d96c6",
+      "reading": "mo",
+      "override": false
+    },
+    "h-ya": {
+      "file": "audio/h-ya.mp3",
+      "text": "ヤ",
+      "hash": "a6b8d39f4a211556",
+      "reading": "ya",
+      "override": false
+    },
+    "h-yu": {
+      "file": "audio/h-yu.mp3",
+      "text": "ユ",
+      "hash": "0b7c84c1bc934321",
+      "reading": "yu",
+      "override": false
+    },
+    "h-yo": {
+      "file": "audio/h-yo.mp3",
+      "text": "ヨ",
+      "hash": "c70165b917a96a00",
+      "reading": "yo",
+      "override": false
+    },
+    "h-ra": {
+      "file": "audio/h-ra.mp3",
+      "text": "ラ",
+      "hash": "8e06a5eef85042f2",
+      "reading": "ra",
+      "override": false
+    },
+    "h-ri": {
+      "file": "audio/h-ri.mp3",
+      "text": "リ",
+      "hash": "b868c8a548daf8d6",
+      "reading": "ri",
+      "override": false
+    },
+    "h-ru": {
+      "file": "audio/h-ru.mp3",
+      "text": "ル",
+      "hash": "fe1d753b8b525f0c",
+      "reading": "ru",
+      "override": false
+    },
+    "h-re": {
+      "file": "audio/h-re.mp3",
+      "text": "レ",
+      "hash": "28e293b8b2f87d3d",
+      "reading": "re",
+      "override": false
+    },
+    "h-ro": {
+      "file": "audio/h-ro.mp3",
+      "text": "ロ",
+      "hash": "ed6fe75c679448a4",
+      "reading": "ro",
+      "override": false
+    },
+    "h-wa": {
+      "file": "audio/h-wa.mp3",
+      "text": "ワ",
+      "hash": "e11750482a58b535",
+      "reading": "wa",
+      "override": false
+    },
+    "h-wo": {
+      "file": "audio/h-wo.mp3",
+      "text": "ヲ",
+      "hash": "79b602a0b0e4e95a",
+      "reading": "o",
+      "override": false
+    },
+    "h-n": {
+      "file": "audio/h-n.mp3",
+      "text": "ン",
+      "hash": "026a936902daff88",
+      "reading": "n",
+      "override": false
+    },
+    "h-ga": {
+      "file": "audio/h-ga.mp3",
+      "text": "ガ",
+      "hash": "6cab2e1dbdb5d339",
+      "reading": "ga",
+      "override": false
+    },
+    "h-gi": {
+      "file": "audio/h-gi.mp3",
+      "text": "ギ",
+      "hash": "0f0567b2cd623285",
+      "reading": "gi",
+      "override": false
+    },
+    "h-gu": {
+      "file": "audio/h-gu.mp3",
+      "text": "グ",
+      "hash": "7b74bbe5b4989401",
+      "reading": "gu",
+      "override": false
+    },
+    "h-ge": {
+      "file": "audio/h-ge.mp3",
+      "text": "ゲ",
+      "hash": "93a4f2e55475b4a2",
+      "reading": "ge",
+      "override": false
+    },
+    "h-go": {
+      "file": "audio/h-go.mp3",
+      "text": "ゴ",
+      "hash": "5ffbb08fc3449a1c",
+      "reading": "go",
+      "override": false
+    },
+    "h-za": {
+      "file": "audio/h-za.mp3",
+      "text": "ザ",
+      "hash": "6466e80963aed249",
+      "reading": "za",
+      "override": false
+    },
+    "h-ji": {
+      "file": "audio/h-ji.mp3",
+      "text": "ジ",
+      "hash": "5008e8b7e483df57",
+      "reading": "ji",
+      "override": false
+    },
+    "h-zu": {
+      "file": "audio/h-zu.mp3",
+      "text": "ズ",
+      "hash": "cfceb4eba330a06b",
+      "reading": "zu",
+      "override": false
+    },
+    "h-ze": {
+      "file": "audio/h-ze.mp3",
+      "text": "ゼ",
+      "hash": "e7e1448ffd675876",
+      "reading": "ze",
+      "override": false
+    },
+    "h-zo": {
+      "file": "audio/h-zo.mp3",
+      "text": "ゾ",
+      "hash": "23eaa8aeb7e82d12",
+      "reading": "zo",
+      "override": false
+    },
+    "h-da": {
+      "file": "audio/h-da.mp3",
+      "text": "ダ",
+      "hash": "d8846857c755bc43",
+      "reading": "da",
+      "override": false
+    },
+    "h-dji": {
+      "file": "audio/h-dji.mp3",
+      "text": "ヂ",
+      "hash": "dd31792c8c7b23db",
+      "reading": "ji",
+      "override": false
+    },
+    "h-dzu": {
+      "file": "audio/h-dzu.mp3",
+      "text": "ヅ",
+      "hash": "d496917e4ac28d45",
+      "reading": "zu",
+      "override": false
+    },
+    "h-de": {
+      "file": "audio/h-de.mp3",
+      "text": "デ",
+      "hash": "f38bf8eda9632e2b",
+      "reading": "de",
+      "override": false
+    },
+    "h-do": {
+      "file": "audio/h-do.mp3",
+      "text": "ド",
+      "hash": "611c6fd4bed976fe",
+      "reading": "do",
+      "override": false
+    },
+    "h-ba": {
+      "file": "audio/h-ba.mp3",
+      "text": "バ",
+      "hash": "272baeee5495c37f",
+      "reading": "ba",
+      "override": false
+    },
+    "h-bi": {
+      "file": "audio/h-bi.mp3",
+      "text": "ビ",
+      "hash": "f890fe7167df7480",
+      "reading": "bi",
+      "override": false
+    },
+    "h-bu": {
+      "file": "audio/h-bu.mp3",
+      "text": "ブ",
+      "hash": "f571f2d393355c4b",
+      "reading": "bu",
+      "override": false
+    },
+    "h-be": {
+      "file": "audio/h-be.mp3",
+      "text": "ベ",
+      "hash": "16ff7c9c0e0a6480",
+      "reading": "be",
+      "override": false
+    },
+    "h-bo": {
+      "file": "audio/h-bo.mp3",
+      "text": "ボ",
+      "hash": "1a84ed51c632b134",
+      "reading": "bo",
+      "override": false
+    },
+    "h-pa": {
+      "file": "audio/h-pa.mp3",
+      "text": "パ",
+      "hash": "4757fdaa9dd10405",
+      "reading": "pa",
+      "override": false
+    },
+    "h-pi": {
+      "file": "audio/h-pi.mp3",
+      "text": "ピ",
+      "hash": "2d8a6542ea8fb82e",
+      "reading": "pi",
+      "override": false
+    },
+    "h-pu": {
+      "file": "audio/h-pu.mp3",
+      "text": "プ",
+      "hash": "a8a7cf2d5bd00dd1",
+      "reading": "pu",
+      "override": false
+    },
+    "h-pe": {
+      "file": "audio/h-pe.mp3",
+      "text": "ペ",
+      "hash": "c05dcff5b848b7aa",
+      "reading": "pe",
+      "override": false
+    },
+    "h-po": {
+      "file": "audio/h-po.mp3",
+      "text": "ポ",
+      "hash": "2122cf1dcb679edf",
+      "reading": "po",
+      "override": false
+    },
+    "h-kya": {
+      "file": "audio/h-kya.mp3",
+      "text": "キャ",
+      "hash": "9ec9aed40260f344",
+      "reading": "kya",
+      "override": false
+    },
+    "h-kyu": {
+      "file": "audio/h-kyu.mp3",
+      "text": "キュ",
+      "hash": "589eaba17e73eb0c",
+      "reading": "kyu",
+      "override": false
+    },
+    "h-kyo": {
+      "file": "audio/h-kyo.mp3",
+      "text": "キョ",
+      "hash": "d06c1b4b1db4e508",
+      "reading": "kyo",
+      "override": false
+    },
+    "h-sha": {
+      "file": "audio/h-sha.mp3",
+      "text": "シャ",
+      "hash": "effa0247aaa57e07",
+      "reading": "sha",
+      "override": false
+    },
+    "h-shu": {
+      "file": "audio/h-shu.mp3",
+      "text": "シュ",
+      "hash": "a22070527570aec1",
+      "reading": "shu",
+      "override": false
+    },
+    "h-sho": {
+      "file": "audio/h-sho.mp3",
+      "text": "ショ",
+      "hash": "3e335b191a4636bc",
+      "reading": "sho",
+      "override": false
+    },
+    "h-cha": {
+      "file": "audio/h-cha.mp3",
+      "text": "チャ",
+      "hash": "d74eb0b6aa418832",
+      "reading": "cha",
+      "override": false
+    },
+    "h-chu": {
+      "file": "audio/h-chu.mp3",
+      "text": "チュ",
+      "hash": "55c52741bed3cb9d",
+      "reading": "chu",
+      "override": false
+    },
+    "h-cho": {
+      "file": "audio/h-cho.mp3",
+      "text": "チョ",
+      "hash": "d98207f0ec174695",
+      "reading": "cho",
+      "override": false
+    },
+    "h-nya": {
+      "file": "audio/h-nya.mp3",
+      "text": "ニャ",
+      "hash": "8f80b9601e7c66da",
+      "reading": "nya",
+      "override": false
+    },
+    "h-nyu": {
+      "file": "audio/h-nyu.mp3",
+      "text": "ニュ",
+      "hash": "e05db7012f30cdbb",
+      "reading": "nyu",
+      "override": false
+    },
+    "h-nyo": {
+      "file": "audio/h-nyo.mp3",
+      "text": "ニョ",
+      "hash": "b15fe1f779f63a11",
+      "reading": "nyo",
+      "override": false
+    },
+    "h-hya": {
+      "file": "audio/h-hya.mp3",
+      "text": "ヒャ",
+      "hash": "41cf44bdf29501ab",
+      "reading": "hya",
+      "override": false
+    },
+    "h-hyu": {
+      "file": "audio/h-hyu.mp3",
+      "text": "ヒュ",
+      "hash": "5dedda44daef1b46",
+      "reading": "hyu",
+      "override": false
+    },
+    "h-hyo": {
+      "file": "audio/h-hyo.mp3",
+      "text": "ヒョ",
+      "hash": "2c3cb1f51736f2f0",
+      "reading": "hyo",
+      "override": false
+    },
+    "h-mya": {
+      "file": "audio/h-mya.mp3",
+      "text": "ミャ",
+      "hash": "e4bff74fd89e093b",
+      "reading": "mya",
+      "override": false
+    },
+    "h-myu": {
+      "file": "audio/h-myu.mp3",
+      "text": "ミュ",
+      "hash": "98751e1b77c38549",
+      "reading": "myu",
+      "override": false
+    },
+    "h-myo": {
+      "file": "audio/h-myo.mp3",
+      "text": "ミョ",
+      "hash": "4b2ffbd40ec5819f",
+      "reading": "myo",
+      "override": false
+    },
+    "h-rya": {
+      "file": "audio/h-rya.mp3",
+      "text": "リャ",
+      "hash": "9d8f2a54734b9a76",
+      "reading": "rya",
+      "override": false
+    },
+    "h-ryu": {
+      "file": "audio/h-ryu.mp3",
+      "text": "リュ",
+      "hash": "f413e6eb5f6dc5dc",
+      "reading": "ryu",
+      "override": false
+    },
+    "h-ryo": {
+      "file": "audio/h-ryo.mp3",
+      "text": "リョ",
+      "hash": "5d98aa5fb1bce7a8",
+      "reading": "ryo",
+      "override": false
+    },
+    "h-gya": {
+      "file": "audio/h-gya.mp3",
+      "text": "ギャ",
+      "hash": "d457e37ad13d1992",
+      "reading": "gya",
+      "override": false
+    },
+    "h-gyu": {
+      "file": "audio/h-gyu.mp3",
+      "text": "ギュ",
+      "hash": "19092babfe57f786",
+      "reading": "gyu",
+      "override": false
+    },
+    "h-gyo": {
+      "file": "audio/h-gyo.mp3",
+      "text": "ギョ",
+      "hash": "550f6771645f150c",
+      "reading": "gyo",
+      "override": false
+    },
+    "h-ja": {
+      "file": "audio/h-ja.mp3",
+      "text": "ジャ",
+      "hash": "3149fd8b5a0af7ae",
+      "reading": "ja",
+      "override": false
+    },
+    "h-ju": {
+      "file": "audio/h-ju.mp3",
+      "text": "ジュ",
+      "hash": "3d1c7822ea97dc25",
+      "reading": "ju",
+      "override": false
+    },
+    "h-jo": {
+      "file": "audio/h-jo.mp3",
+      "text": "ジョ",
+      "hash": "607a695e9f7801e3",
+      "reading": "jo",
+      "override": false
+    },
+    "h-bya": {
+      "file": "audio/h-bya.mp3",
+      "text": "ビャ",
+      "hash": "9e1ad136232d5241",
+      "reading": "bya",
+      "override": false
+    },
+    "h-byu": {
+      "file": "audio/h-byu.mp3",
+      "text": "ビュ",
+      "hash": "be02eb8a3e9e2102",
+      "reading": "byu",
+      "override": false
+    },
+    "h-byo": {
+      "file": "audio/h-byo.mp3",
+      "text": "ビョ",
+      "hash": "9a864794dabf9f24",
+      "reading": "byo",
+      "override": false
+    },
+    "h-pya": {
+      "file": "audio/h-pya.mp3",
+      "text": "ピャ",
+      "hash": "34c6a1821f393472",
+      "reading": "pya",
+      "override": false
+    },
+    "h-pyu": {
+      "file": "audio/h-pyu.mp3",
+      "text": "ピュ",
+      "hash": "71002d6737e06462",
+      "reading": "pyu",
+      "override": false
+    },
+    "h-pyo": {
+      "file": "audio/h-pyo.mp3",
+      "text": "ピョ",
+      "hash": "7c535f546c341a2c",
+      "reading": "pyo",
+      "override": false
+    },
+    "k-a": {
+      "file": "audio/k-a.mp3",
+      "text": "ア",
+      "hash": "27b52c161c20feac",
+      "reading": "a",
+      "override": false
+    },
+    "k-i": {
+      "file": "audio/k-i.mp3",
+      "text": "イ",
+      "hash": "620db4f4364c5a4c",
+      "reading": "i",
+      "override": false
+    },
+    "k-u": {
+      "file": "audio/k-u.mp3",
+      "text": "ウ",
+      "hash": "855962f1817886bc",
+      "reading": "u",
+      "override": false
+    },
+    "k-e": {
+      "file": "audio/k-e.mp3",
+      "text": "エ",
+      "hash": "e1bddf930a0e7b87",
+      "reading": "e",
+      "override": false
+    },
+    "k-o": {
+      "file": "audio/k-o.mp3",
+      "text": "オ",
+      "hash": "6897ba64c7964888",
+      "reading": "o",
+      "override": false
+    },
+    "k-ka": {
+      "file": "audio/k-ka.mp3",
+      "text": "カ",
+      "hash": "3752004346ea9a0a",
+      "reading": "ka",
+      "override": false
+    },
+    "k-ki": {
+      "file": "audio/k-ki.mp3",
+      "text": "キ",
+      "hash": "e4ae73f4494e5ecb",
+      "reading": "ki",
+      "override": false
+    },
+    "k-ku": {
+      "file": "audio/k-ku.mp3",
+      "text": "ク",
+      "hash": "4e74516f76717573",
+      "reading": "ku",
+      "override": false
+    },
+    "k-ke": {
+      "file": "audio/k-ke.mp3",
+      "text": "ケ",
+      "hash": "b74cd0351248256f",
+      "reading": "ke",
+      "override": false
+    },
+    "k-ko": {
+      "file": "audio/k-ko.mp3",
+      "text": "コ",
+      "hash": "667e2cbae088aa8f",
+      "reading": "ko",
+      "override": false
+    },
+    "k-sa": {
+      "file": "audio/k-sa.mp3",
+      "text": "サ",
+      "hash": "bd11fe6f557e07de",
+      "reading": "sa",
+      "override": false
+    },
+    "k-shi": {
+      "file": "audio/k-shi.mp3",
+      "text": "シ",
+      "hash": "b1b8e10a2ed5067a",
+      "reading": "shi",
+      "override": false
+    },
+    "k-su": {
+      "file": "audio/k-su.mp3",
+      "text": "ス",
+      "hash": "ebda731cac972fe4",
+      "reading": "su",
+      "override": false
+    },
+    "k-se": {
+      "file": "audio/k-se.mp3",
+      "text": "セ",
+      "hash": "7e79e4313cc608a2",
+      "reading": "se",
+      "override": false
+    },
+    "k-so": {
+      "file": "audio/k-so.mp3",
+      "text": "ソ",
+      "hash": "a51d1b5448b863d5",
+      "reading": "so",
+      "override": false
+    },
+    "k-ta": {
+      "file": "audio/k-ta.mp3",
+      "text": "タ",
+      "hash": "953307dedad0f70c",
+      "reading": "ta",
+      "override": false
+    },
+    "k-chi": {
+      "file": "audio/k-chi.mp3",
+      "text": "チ",
+      "hash": "d2ab5413cc0533e7",
+      "reading": "chi",
+      "override": false
+    },
+    "k-tsu": {
+      "file": "audio/k-tsu.mp3",
+      "text": "ツ",
+      "hash": "bf0407b1560ac814",
+      "reading": "tsu",
+      "override": false
+    },
+    "k-te": {
+      "file": "audio/k-te.mp3",
+      "text": "テ",
+      "hash": "f20884ae564b4d65",
+      "reading": "te",
+      "override": false
+    },
+    "k-to": {
+      "file": "audio/k-to.mp3",
+      "text": "ト",
+      "hash": "7ebad2cdda38fd39",
+      "reading": "to",
+      "override": false
+    },
+    "k-na": {
+      "file": "audio/k-na.mp3",
+      "text": "ナ",
+      "hash": "74a10a0579726213",
+      "reading": "na",
+      "override": false
+    },
+    "k-ni": {
+      "file": "audio/k-ni.mp3",
+      "text": "ニ",
+      "hash": "01ef7141601d80c3",
+      "reading": "ni",
+      "override": false
+    },
+    "k-nu": {
+      "file": "audio/k-nu.mp3",
+      "text": "ヌ",
+      "hash": "3ca3f5bf17312c8b",
+      "reading": "nu",
+      "override": false
+    },
+    "k-ne": {
+      "file": "audio/k-ne.mp3",
+      "text": "ネ",
+      "hash": "c38af018d79baf14",
+      "reading": "ne",
+      "override": false
+    },
+    "k-no": {
+      "file": "audio/k-no.mp3",
+      "text": "ノ",
+      "hash": "8b016c47ce8bc660",
+      "reading": "no",
+      "override": false
+    },
+    "k-ha": {
+      "file": "audio/k-ha.mp3",
+      "text": "ハ",
+      "hash": "143c7ff7454cc31f",
+      "reading": "ha",
+      "override": false
+    },
+    "k-hi": {
+      "file": "audio/k-hi.mp3",
+      "text": "ヒ",
+      "hash": "15dfa22dc370f4bc",
+      "reading": "hi",
+      "override": false
+    },
+    "k-fu": {
+      "file": "audio/k-fu.mp3",
+      "text": "フ",
+      "hash": "dac495ca5700a57c",
+      "reading": "fu",
+      "override": false
+    },
+    "k-he": {
+      "file": "audio/k-he.mp3",
+      "text": "ヘ",
+      "hash": "6967e32e617bbbf2",
+      "reading": "he",
+      "override": false
+    },
+    "k-ho": {
+      "file": "audio/k-ho.mp3",
+      "text": "ホ",
+      "hash": "4ccd13c7d9fddbf7",
+      "reading": "ho",
+      "override": false
+    },
+    "k-ma": {
+      "file": "audio/k-ma.mp3",
+      "text": "マ",
+      "hash": "0d4c684fc368f0f6",
+      "reading": "ma",
+      "override": false
+    },
+    "k-mi": {
+      "file": "audio/k-mi.mp3",
+      "text": "ミ",
+      "hash": "596e64016276602c",
+      "reading": "mi",
+      "override": false
+    },
+    "k-mu": {
+      "file": "audio/k-mu.mp3",
+      "text": "ム",
+      "hash": "8a921fd54ff90548",
+      "reading": "mu",
+      "override": false
+    },
+    "k-me": {
+      "file": "audio/k-me.mp3",
+      "text": "メ",
+      "hash": "cd60313796ddf3e1",
+      "reading": "me",
+      "override": false
+    },
+    "k-mo": {
+      "file": "audio/k-mo.mp3",
+      "text": "モ",
+      "hash": "1efbd1d5a03d96c6",
+      "reading": "mo",
+      "override": false
+    },
+    "k-ya": {
+      "file": "audio/k-ya.mp3",
+      "text": "ヤ",
+      "hash": "a6b8d39f4a211556",
+      "reading": "ya",
+      "override": false
+    },
+    "k-yu": {
+      "file": "audio/k-yu.mp3",
+      "text": "ユ",
+      "hash": "0b7c84c1bc934321",
+      "reading": "yu",
+      "override": false
+    },
+    "k-yo": {
+      "file": "audio/k-yo.mp3",
+      "text": "ヨ",
+      "hash": "c70165b917a96a00",
+      "reading": "yo",
+      "override": false
+    },
+    "k-ra": {
+      "file": "audio/k-ra.mp3",
+      "text": "ラ",
+      "hash": "8e06a5eef85042f2",
+      "reading": "ra",
+      "override": false
+    },
+    "k-ri": {
+      "file": "audio/k-ri.mp3",
+      "text": "リ",
+      "hash": "b868c8a548daf8d6",
+      "reading": "ri",
+      "override": false
+    },
+    "k-ru": {
+      "file": "audio/k-ru.mp3",
+      "text": "ル",
+      "hash": "fe1d753b8b525f0c",
+      "reading": "ru",
+      "override": false
+    },
+    "k-re": {
+      "file": "audio/k-re.mp3",
+      "text": "レ",
+      "hash": "28e293b8b2f87d3d",
+      "reading": "re",
+      "override": false
+    },
+    "k-ro": {
+      "file": "audio/k-ro.mp3",
+      "text": "ロ",
+      "hash": "ed6fe75c679448a4",
+      "reading": "ro",
+      "override": false
+    },
+    "k-wa": {
+      "file": "audio/k-wa.mp3",
+      "text": "ワ",
+      "hash": "e11750482a58b535",
+      "reading": "wa",
+      "override": false
+    },
+    "k-wo": {
+      "file": "audio/k-wo.mp3",
+      "text": "ヲ",
+      "hash": "79b602a0b0e4e95a",
+      "reading": "o",
+      "override": false
+    },
+    "k-n": {
+      "file": "audio/k-n.mp3",
+      "text": "ン",
+      "hash": "026a936902daff88",
+      "reading": "n",
+      "override": false
+    },
+    "k-ga": {
+      "file": "audio/k-ga.mp3",
+      "text": "ガ",
+      "hash": "6cab2e1dbdb5d339",
+      "reading": "ga",
+      "override": false
+    },
+    "k-gi": {
+      "file": "audio/k-gi.mp3",
+      "text": "ギ",
+      "hash": "0f0567b2cd623285",
+      "reading": "gi",
+      "override": false
+    },
+    "k-gu": {
+      "file": "audio/k-gu.mp3",
+      "text": "グ",
+      "hash": "7b74bbe5b4989401",
+      "reading": "gu",
+      "override": false
+    },
+    "k-ge": {
+      "file": "audio/k-ge.mp3",
+      "text": "ゲ",
+      "hash": "93a4f2e55475b4a2",
+      "reading": "ge",
+      "override": false
+    },
+    "k-go": {
+      "file": "audio/k-go.mp3",
+      "text": "ゴ",
+      "hash": "5ffbb08fc3449a1c",
+      "reading": "go",
+      "override": false
+    },
+    "k-za": {
+      "file": "audio/k-za.mp3",
+      "text": "ザ",
+      "hash": "6466e80963aed249",
+      "reading": "za",
+      "override": false
+    },
+    "k-ji": {
+      "file": "audio/k-ji.mp3",
+      "text": "ジ",
+      "hash": "5008e8b7e483df57",
+      "reading": "ji",
+      "override": false
+    },
+    "k-zu": {
+      "file": "audio/k-zu.mp3",
+      "text": "ズ",
+      "hash": "cfceb4eba330a06b",
+      "reading": "zu",
+      "override": false
+    },
+    "k-ze": {
+      "file": "audio/k-ze.mp3",
+      "text": "ゼ",
+      "hash": "e7e1448ffd675876",
+      "reading": "ze",
+      "override": false
+    },
+    "k-zo": {
+      "file": "audio/k-zo.mp3",
+      "text": "ゾ",
+      "hash": "23eaa8aeb7e82d12",
+      "reading": "zo",
+      "override": false
+    },
+    "k-da": {
+      "file": "audio/k-da.mp3",
+      "text": "ダ",
+      "hash": "d8846857c755bc43",
+      "reading": "da",
+      "override": false
+    },
+    "k-dji": {
+      "file": "audio/k-dji.mp3",
+      "text": "ヂ",
+      "hash": "dd31792c8c7b23db",
+      "reading": "ji",
+      "override": false
+    },
+    "k-dzu": {
+      "file": "audio/k-dzu.mp3",
+      "text": "ヅ",
+      "hash": "d496917e4ac28d45",
+      "reading": "zu",
+      "override": false
+    },
+    "k-de": {
+      "file": "audio/k-de.mp3",
+      "text": "デ",
+      "hash": "f38bf8eda9632e2b",
+      "reading": "de",
+      "override": false
+    },
+    "k-do": {
+      "file": "audio/k-do.mp3",
+      "text": "ド",
+      "hash": "611c6fd4bed976fe",
+      "reading": "do",
+      "override": false
+    },
+    "k-ba": {
+      "file": "audio/k-ba.mp3",
+      "text": "バ",
+      "hash": "272baeee5495c37f",
+      "reading": "ba",
+      "override": false
+    },
+    "k-bi": {
+      "file": "audio/k-bi.mp3",
+      "text": "ビ",
+      "hash": "f890fe7167df7480",
+      "reading": "bi",
+      "override": false
+    },
+    "k-bu": {
+      "file": "audio/k-bu.mp3",
+      "text": "ブ",
+      "hash": "f571f2d393355c4b",
+      "reading": "bu",
+      "override": false
+    },
+    "k-be": {
+      "file": "audio/k-be.mp3",
+      "text": "ベ",
+      "hash": "16ff7c9c0e0a6480",
+      "reading": "be",
+      "override": false
+    },
+    "k-bo": {
+      "file": "audio/k-bo.mp3",
+      "text": "ボ",
+      "hash": "1a84ed51c632b134",
+      "reading": "bo",
+      "override": false
+    },
+    "k-pa": {
+      "file": "audio/k-pa.mp3",
+      "text": "パ",
+      "hash": "4757fdaa9dd10405",
+      "reading": "pa",
+      "override": false
+    },
+    "k-pi": {
+      "file": "audio/k-pi.mp3",
+      "text": "ピ",
+      "hash": "2d8a6542ea8fb82e",
+      "reading": "pi",
+      "override": false
+    },
+    "k-pu": {
+      "file": "audio/k-pu.mp3",
+      "text": "プ",
+      "hash": "a8a7cf2d5bd00dd1",
+      "reading": "pu",
+      "override": false
+    },
+    "k-pe": {
+      "file": "audio/k-pe.mp3",
+      "text": "ペ",
+      "hash": "c05dcff5b848b7aa",
+      "reading": "pe",
+      "override": false
+    },
+    "k-po": {
+      "file": "audio/k-po.mp3",
+      "text": "ポ",
+      "hash": "2122cf1dcb679edf",
+      "reading": "po",
+      "override": false
+    },
+    "k-kya": {
+      "file": "audio/k-kya.mp3",
+      "text": "キャ",
+      "hash": "9ec9aed40260f344",
+      "reading": "kya",
+      "override": false
+    },
+    "k-kyu": {
+      "file": "audio/k-kyu.mp3",
+      "text": "キュ",
+      "hash": "589eaba17e73eb0c",
+      "reading": "kyu",
+      "override": false
+    },
+    "k-kyo": {
+      "file": "audio/k-kyo.mp3",
+      "text": "キョ",
+      "hash": "d06c1b4b1db4e508",
+      "reading": "kyo",
+      "override": false
+    },
+    "k-sha": {
+      "file": "audio/k-sha.mp3",
+      "text": "シャ",
+      "hash": "effa0247aaa57e07",
+      "reading": "sha",
+      "override": false
+    },
+    "k-shu": {
+      "file": "audio/k-shu.mp3",
+      "text": "シュ",
+      "hash": "a22070527570aec1",
+      "reading": "shu",
+      "override": false
+    },
+    "k-sho": {
+      "file": "audio/k-sho.mp3",
+      "text": "ショ",
+      "hash": "3e335b191a4636bc",
+      "reading": "sho",
+      "override": false
+    },
+    "k-cha": {
+      "file": "audio/k-cha.mp3",
+      "text": "チャ",
+      "hash": "d74eb0b6aa418832",
+      "reading": "cha",
+      "override": false
+    },
+    "k-chu": {
+      "file": "audio/k-chu.mp3",
+      "text": "チュ",
+      "hash": "55c52741bed3cb9d",
+      "reading": "chu",
+      "override": false
+    },
+    "k-cho": {
+      "file": "audio/k-cho.mp3",
+      "text": "チョ",
+      "hash": "d98207f0ec174695",
+      "reading": "cho",
+      "override": false
+    },
+    "k-nya": {
+      "file": "audio/k-nya.mp3",
+      "text": "ニャ",
+      "hash": "8f80b9601e7c66da",
+      "reading": "nya",
+      "override": false
+    },
+    "k-nyu": {
+      "file": "audio/k-nyu.mp3",
+      "text": "ニュ",
+      "hash": "e05db7012f30cdbb",
+      "reading": "nyu",
+      "override": false
+    },
+    "k-nyo": {
+      "file": "audio/k-nyo.mp3",
+      "text": "ニョ",
+      "hash": "b15fe1f779f63a11",
+      "reading": "nyo",
+      "override": false
+    },
+    "k-hya": {
+      "file": "audio/k-hya.mp3",
+      "text": "ヒャ",
+      "hash": "41cf44bdf29501ab",
+      "reading": "hya",
+      "override": false
+    },
+    "k-hyu": {
+      "file": "audio/k-hyu.mp3",
+      "text": "ヒュ",
+      "hash": "5dedda44daef1b46",
+      "reading": "hyu",
+      "override": false
+    },
+    "k-hyo": {
+      "file": "audio/k-hyo.mp3",
+      "text": "ヒョ",
+      "hash": "2c3cb1f51736f2f0",
+      "reading": "hyo",
+      "override": false
+    },
+    "k-mya": {
+      "file": "audio/k-mya.mp3",
+      "text": "ミャ",
+      "hash": "e4bff74fd89e093b",
+      "reading": "mya",
+      "override": false
+    },
+    "k-myu": {
+      "file": "audio/k-myu.mp3",
+      "text": "ミュ",
+      "hash": "98751e1b77c38549",
+      "reading": "myu",
+      "override": false
+    },
+    "k-myo": {
+      "file": "audio/k-myo.mp3",
+      "text": "ミョ",
+      "hash": "4b2ffbd40ec5819f",
+      "reading": "myo",
+      "override": false
+    },
+    "k-rya": {
+      "file": "audio/k-rya.mp3",
+      "text": "リャ",
+      "hash": "9d8f2a54734b9a76",
+      "reading": "rya",
+      "override": false
+    },
+    "k-ryu": {
+      "file": "audio/k-ryu.mp3",
+      "text": "リュ",
+      "hash": "f413e6eb5f6dc5dc",
+      "reading": "ryu",
+      "override": false
+    },
+    "k-ryo": {
+      "file": "audio/k-ryo.mp3",
+      "text": "リョ",
+      "hash": "5d98aa5fb1bce7a8",
+      "reading": "ryo",
+      "override": false
+    },
+    "k-gya": {
+      "file": "audio/k-gya.mp3",
+      "text": "ギャ",
+      "hash": "d457e37ad13d1992",
+      "reading": "gya",
+      "override": false
+    },
+    "k-gyu": {
+      "file": "audio/k-gyu.mp3",
+      "text": "ギュ",
+      "hash": "19092babfe57f786",
+      "reading": "gyu",
+      "override": false
+    },
+    "k-gyo": {
+      "file": "audio/k-gyo.mp3",
+      "text": "ギョ",
+      "hash": "550f6771645f150c",
+      "reading": "gyo",
+      "override": false
+    },
+    "k-ja": {
+      "file": "audio/k-ja.mp3",
+      "text": "ジャ",
+      "hash": "3149fd8b5a0af7ae",
+      "reading": "ja",
+      "override": false
+    },
+    "k-ju": {
+      "file": "audio/k-ju.mp3",
+      "text": "ジュ",
+      "hash": "3d1c7822ea97dc25",
+      "reading": "ju",
+      "override": false
+    },
+    "k-jo": {
+      "file": "audio/k-jo.mp3",
+      "text": "ジョ",
+      "hash": "607a695e9f7801e3",
+      "reading": "jo",
+      "override": false
+    },
+    "k-bya": {
+      "file": "audio/k-bya.mp3",
+      "text": "ビャ",
+      "hash": "9e1ad136232d5241",
+      "reading": "bya",
+      "override": false
+    },
+    "k-byu": {
+      "file": "audio/k-byu.mp3",
+      "text": "ビュ",
+      "hash": "be02eb8a3e9e2102",
+      "reading": "byu",
+      "override": false
+    },
+    "k-byo": {
+      "file": "audio/k-byo.mp3",
+      "text": "ビョ",
+      "hash": "9a864794dabf9f24",
+      "reading": "byo",
+      "override": false
+    },
+    "k-pya": {
+      "file": "audio/k-pya.mp3",
+      "text": "ピャ",
+      "hash": "34c6a1821f393472",
+      "reading": "pya",
+      "override": false
+    },
+    "k-pyu": {
+      "file": "audio/k-pyu.mp3",
+      "text": "ピュ",
+      "hash": "71002d6737e06462",
+      "reading": "pyu",
+      "override": false
+    },
+    "k-pyo": {
+      "file": "audio/k-pyo.mp3",
+      "text": "ピョ",
+      "hash": "7c535f546c341a2c",
+      "reading": "pyo",
+      "override": false
+    },
+    "k-fa": {
+      "file": "audio/k-fa.mp3",
+      "text": "ファ",
+      "hash": "d4a864bf9c01cef6",
+      "reading": "fa",
+      "override": false
+    },
+    "k-fi": {
+      "file": "audio/k-fi.mp3",
+      "text": "フィ",
+      "hash": "a4d92dc42946767e",
+      "reading": "fi",
+      "override": false
+    },
+    "k-fe": {
+      "file": "audio/k-fe.mp3",
+      "text": "フェ",
+      "hash": "73fffe6b30e59802",
+      "reading": "fe",
+      "override": false
+    },
+    "k-fo": {
+      "file": "audio/k-fo.mp3",
+      "text": "フォ",
+      "hash": "6c952ab14477db44",
+      "reading": "fo",
+      "override": false
+    },
+    "k-ti": {
+      "file": "audio/k-ti.mp3",
+      "text": "ティ",
+      "hash": "4f0fa604888d8d49",
+      "reading": "ti",
+      "override": false
+    },
+    "k-di": {
+      "file": "audio/k-di.mp3",
+      "text": "ディ",
+      "hash": "3d14618e4f0b8cb7",
+      "reading": "di",
+      "override": false
+    },
+    "k-wi": {
+      "file": "audio/k-wi.mp3",
+      "text": "ウィ",
+      "hash": "75ac633a78f291cd",
+      "reading": "wi",
+      "override": false
+    },
+    "k-we": {
+      "file": "audio/k-we.mp3",
+      "text": "ウェ",
+      "hash": "369c675b70ca3f3e",
+      "reading": "we",
+      "override": false
+    },
+    "k-vu": {
+      "file": "audio/k-vu.mp3",
+      "text": "ヴ",
+      "hash": "e82cfbadfde57eba",
+      "reading": "vu",
+      "override": false
+    }
+  }
+}

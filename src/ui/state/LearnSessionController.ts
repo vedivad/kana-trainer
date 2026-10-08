@@ -276,6 +276,7 @@ export class LearnSessionController extends Observable<SessionView> implements S
   private render(): void {
     const base = {
       kind: 'learn' as const,
+      audio: this.core.audio,
       title: this.set ? `Learn · ${this.set.name}` : 'Learn',
       summary: {
         ...this.summary,

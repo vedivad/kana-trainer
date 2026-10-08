@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "gen:audio": "node scripts/gen-audio.ts"
   },
   "dependencies": {
     "dexie": "^4.4.6",

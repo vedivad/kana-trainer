@@ -55,8 +55,15 @@ export interface SessionSummary {
   knownKanaIds: string[];
 }
 
+export interface AudioPrefs {
+  enabled: boolean;
+  /** Play the answer's clip after a correct answer too (wrong answers always play). */
+  autoplay: boolean;
+}
+
 interface ViewBase {
   kind: SessionKind;
+  audio: AudioPrefs;
   /** e.g. "Test", "Learn · ka-row", "Practice". */
   title: string;
   summary: SessionSummary;

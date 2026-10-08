@@ -1,8 +1,12 @@
-import type { QuestionStep as Question } from '../state/sessionTypes.ts';
+import { useEffect } from 'react';
+import { playClip, useClip } from '../audio.ts';
+import type { AudioPrefs, QuestionStep as Question } from '../state/sessionTypes.ts';
 import { Button, KeyHint } from './Button.tsx';
+import { SpeakerButton } from './SpeakerButton.tsx';
 
 interface Props {
   step: Question;
+  audio: AudioPrefs;
   revealed: boolean;
   onAnswer: (index: number) => void;
   onReveal: () => void;
@@ -12,12 +16,21 @@ interface Props {
 
 function promptLabel(step: Question): string {
   if (step.mode === 'recognition') return 'Which romaji is this?';
+  if (step.mode === 'listening') return step.namesScript ? `Which ${step.kana.script} do you hear?` : 'Which kana do you hear?';
   return step.namesScript ? `Pick the ${step.kana.script}` : 'Pick the kana';
 }
 
-export function QuestionStep({ step, revealed, onAnswer, onReveal, onSelfRate, onContinue }: Props) {
+export function QuestionStep({ step, audio, revealed, onAnswer, onReveal, onSelfRate, onContinue }: Props) {
   const { kana, mode, options, feedback, selfCheck } = step;
   const answerLabel = mode === 'recognition' ? kana.romaji : kana.char;
+  // Listening questions play their clip as the prompt.
+  const replay = useClip(kana.id, audio.enabled, mode === 'listening');
+
+  // After answering: a wrong answer always plays the right sound; a correct one only with autoplay.
+  useEffect(() => {
+    if (!feedback || !audio.enabled) return;
+    if (!feedback.correct || (audio.autoplay && mode !== 'listening')) playClip(kana.id);
+  }, [feedback, audio, mode, kana.id]);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -32,6 +45,8 @@ export function QuestionStep({ step, revealed, onAnswer, onReveal, onSelfRate, o
           <p className="font-kana text-[8rem] leading-none sm:text-[10rem]" lang="ja">
             {kana.char}
           </p>
+        ) : mode === 'listening' ? (
+          <SpeakerButton size="large" onPlay={replay} label="Play the sound again" />
         ) : (
           <p className="text-7xl font-semibold tracking-wide sm:text-8xl">{kana.romaji}</p>
         )}

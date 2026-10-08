@@ -35,6 +35,8 @@ export interface SyncedState {
   katakanaUnlocked: boolean;
   /** The active mode; katakana only once unlocked (by mastery or the manual switch). */
   script: Script;
+  /** Modes that can be reviewed right now: listening needs audio switched on. */
+  reviewModes: ReadonlySet<Mode>;
   reviewsToday: number;
 }
 
@@ -69,7 +71,19 @@ export async function syncDerivedState(db: KanaDb, now: Date, enabledModes: Read
   if (newlyUnlocked.length > 0) await unlockSets(db, newlyUnlocked, false, now);
 
   const script: Script = settings.activeScript === 'katakana' && katakanaUnlocked ? 'katakana' : 'hiragana';
-  return { settings, cards, introduced, cardsByKana, unlockedSetIds: unlocked, katakanaUnlocked, script, reviewsToday };
+  // Listening cards are still created without audio, so they're ready when it's switched back on.
+  const reviewModes = new Set([...enabledModes].filter((m) => m !== 'listening' || settings.audioEnabled));
+  return {
+    settings,
+    cards,
+    introduced,
+    cardsByKana,
+    unlockedSetIds: unlocked,
+    katakanaUnlocked,
+    script,
+    reviewModes,
+    reviewsToday,
+  };
 }
 
 export interface HomeState extends SyncedState {
@@ -106,11 +120,11 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
       cards: s.cards,
       settings: s.settings,
       reviewsDoneToday: s.reviewsToday,
-      enabledModes,
+      enabledModes: s.reviewModes,
       script: s.script,
       now,
     }),
-    nextDueAt: nextDueAt(s.cards, enabledModes, s.script),
+    nextDueAt: nextDueAt(s.cards, s.reviewModes, s.script),
     learnSet,
     finishing: learnSet !== null && partlyIntroducedSets(s.introduced, s.script).some((p) => p.id === learnSet.id),
     advice: learnSet

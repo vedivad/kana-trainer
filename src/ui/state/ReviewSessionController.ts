@@ -50,7 +50,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
             cards: state.cards,
             settings: state.settings,
             reviewsDoneToday: state.reviewsToday,
-            enabledModes: core.enabledModes,
+            enabledModes: state.reviewModes,
             script: state.script,
             now,
             rng: core.rng,
@@ -58,7 +58,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
         : buildPracticeSession({
             cards: state.cards,
             confusions,
-            enabledModes: new Set([...core.enabledModes].filter((m) => MC_MODES.has(m))),
+            enabledModes: new Set([...state.reviewModes].filter((m) => MC_MODES.has(m))),
             script: state.script,
             now,
             rng: core.rng,
@@ -138,7 +138,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     for (; this.index < this.queue.length; this.index++) {
       const item = this.queue[this.index]!;
       const kana = KANA_BY_ID.get(item.kanaId);
-      if (!kana || item.kind !== 'card' || !MC_MODES.has(item.mode) || !this.core.enabledModes.has(item.mode)) continue;
+      if (!kana || item.kind !== 'card' || !MC_MODES.has(item.mode)) continue;
       this.step = this.core.question(kana, item.mode as McMode);
       return;
     }
@@ -147,6 +147,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
   private render(): void {
     const base = {
       kind: this.kind,
+      audio: this.core.audio,
       title: this.kind === 'test' ? 'Test' : 'Practice',
       summary: { ...this.summary },
       error: this.core.error,

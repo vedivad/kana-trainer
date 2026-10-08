@@ -7,6 +7,7 @@ import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Script } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { SetStrip, StatusLegend } from '../components/SetStrip.tsx';
+import { VOICE_CREDIT } from '../audio.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { navigate, sessionHash } from '../router.ts';
@@ -176,6 +177,9 @@ export function HomeScreen() {
         <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} />
         <StatusLegend />
       </section>
+
+      {/* Required by the voice's terms of use; moves to the About screen in Phase 9. */}
+      <footer className="mt-4 text-center text-xs text-stone-400 dark:text-stone-500">Voice: {VOICE_CREDIT}</footer>
     </main>
   );
 }

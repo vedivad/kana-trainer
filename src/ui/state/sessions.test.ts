@@ -239,6 +239,56 @@ describe('learn', () => {
   });
 });
 
+describe('listening', () => {
+  const WITH_LISTENING = new Set(['recognition', 'recall', 'listening'] as const);
+  const startL = (kind: SessionKind, at: Date) =>
+    startSession(db, { kind, clock: steppingClock(at), rng: mulberry32(21), enabledModes: WITH_LISTENING });
+
+  it('creates listening cards when learning, and tests them with kana options', async () => {
+    await play(await startL('learn', NOW));
+    const listening = (await getCards(db)).filter((c) => c.mode === 'listening');
+    expect(sorted(listening.map((c) => c.kanaId))).toEqual(sorted(A_ROW));
+
+    const later = minutes(30);
+    expect((await loadHomeState(db, later, WITH_LISTENING)).dueCount).toBe(10);
+    const controller = await startL('test', later);
+    const seen: { mode: string; labels: string[] }[] = [];
+    const record = () => {
+      const v = controller.getView();
+      if (v.status === 'active' && v.step.kind === 'question' && !v.step.feedback) {
+        seen.push({ mode: v.step.mode, labels: v.step.options.map((o) => o.label) });
+      }
+    };
+    record(); // the first question is published before anyone subscribes
+    controller.subscribe(record);
+    await play(controller);
+    const listeningQs = seen.filter((q) => q.mode === 'listening');
+    expect(listeningQs).toHaveLength(5);
+    for (const q of listeningQs) expect(q.labels.every((l) => /^[\u3040-\u309f]+$/.test(l))).toBe(true);
+  });
+
+  it('skips listening cards while audio is off, but keeps them for later', async () => {
+    await play(await startL('learn', NOW));
+    await saveSettings(db, { audioEnabled: false }, NOW);
+    const later = minutes(30);
+    expect((await loadHomeState(db, later, WITH_LISTENING)).dueCount).toBe(5);
+    const log = await play(await startL('test', later));
+    expect(log.questions.every((q) => !q.key.endsWith(':listening'))).toBe(true);
+    expect((await getCards(db)).filter((c) => c.mode === 'listening')).toHaveLength(5);
+  });
+
+  it('gives を no listening card', async () => {
+    for (const set of ['h-a-row', 'h-ka-row', 'h-sa-row', 'h-ta-row', 'h-na-row', 'h-ha-row', 'h-ma-row', 'h-ya-row', 'h-ra-row']) {
+      for (const id of SETS_BY_ID.get(set)!.kanaIds) await introduceKana(db, id, [], minutes(-60));
+    }
+    const controller = await startL('learn', NOW);
+    expect(controller.getView().title).toBe('Learn · wa-row');
+    await play(controller);
+    const wa = (await getCards(db)).filter((c) => SETS_BY_ID.get('h-wa-row')!.kanaIds.includes(c.kanaId) && c.mode === 'listening');
+    expect(sorted(wa.map((c) => c.kanaId))).toEqual(['h-n', 'h-wa']);
+  });
+});
+
 describe('learn advice', () => {
   it('nudges after a messy session once the pace allows another set, and says nothing after a clean one', async () => {
     const isGraded = (v: Active) => v.step.kind === 'question' && v.step.label === 'Group 1 of 2' && v.step.mode === 'recognition';

@@ -1,17 +1,23 @@
 import type { Kana } from '../../types.ts';
+import { useClip } from '../audio.ts';
+import type { AudioPrefs } from '../state/sessionTypes.ts';
 import { Button, KeyHint } from './Button.tsx';
+import { SpeakerButton } from './SpeakerButton.tsx';
 
 export function IntroStep({
   kana,
   setName,
   lookAlikes,
+  audio,
   onContinue,
 }: {
   kana: Kana;
   setName: string;
   lookAlikes: Kana[];
+  audio: AudioPrefs;
   onContinue: () => void;
 }) {
+  const replay = useClip(kana.id, audio.enabled, true);
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -22,6 +28,7 @@ export function IntroStep({
           {kana.char}
         </p>
         <p className="text-4xl font-semibold tracking-wide">{kana.romaji}</p>
+        {audio.enabled && <SpeakerButton onPlay={replay} label={`Play ${kana.romaji}`} />}
         {lookAlikes.length > 0 && (
           <div className="flex flex-col items-center gap-2">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">

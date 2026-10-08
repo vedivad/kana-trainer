@@ -6,6 +6,7 @@ import { OverviewStep } from '../components/OverviewStep.tsx';
 import { ProgressBar } from '../components/ProgressBar.tsx';
 import { QuestionStep } from '../components/QuestionStep.tsx';
 import { SessionSummary } from '../components/SessionSummary.tsx';
+import { playClip } from '../audio.ts';
 import { navigate } from '../router.ts';
 import type { SessionController, SessionKind, SessionView } from '../state/sessionTypes.ts';
 import { startSession } from '../state/startSession.ts';
@@ -105,6 +106,13 @@ function ActiveStep({
         else if (step.kind === 'question' && step.selfCheck && !revealed) setRevealed(true);
         return;
       }
+      if (e.key === 'r' || e.key === 'R') {
+        // Replay: intros and listening prompts any time, other questions once answered.
+        const answered = step.kind === 'question' && step.feedback !== null;
+        const audible = step.kind === 'intro' || (step.kind === 'question' && (step.mode === 'listening' || answered));
+        if (audible && view.audio.enabled) playClip(step.kana.id);
+        return;
+      }
       const n = Number(e.key);
       if (!Number.isInteger(n)) return;
       if (step.kind === 'check') {
@@ -136,13 +144,14 @@ function ActiveStep({
         />
       );
     case 'overview':
-      return <OverviewStep step={step} onContinue={() => controller.continueOverview()} />;
+      return <OverviewStep step={step} audio={view.audio} onContinue={() => controller.continueOverview()} />;
     case 'intro':
       return (
         <IntroStep
           kana={step.kana}
           setName={step.setName}
           lookAlikes={step.lookAlikes}
+          audio={view.audio}
           onContinue={() => controller.continueIntro()}
         />
       );
@@ -150,6 +159,7 @@ function ActiveStep({
       return (
         <QuestionStep
           step={step}
+          audio={view.audio}
           revealed={revealed}
           onAnswer={(i) => controller.answer(i, elapsed())}
           onReveal={() => setRevealed(true)}
