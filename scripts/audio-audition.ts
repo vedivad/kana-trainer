@@ -6,7 +6,7 @@
 // only needed for samples that were never generated. To adopt a voice, set
 // VOICE in scripts/audio/lib.ts; to adopt a variant, copy its settings into
 // PROCESSING. Then run `npm run gen:audio`.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KANA, getKana } from '../src/data/kana.ts';
 import { PROCESSING, type Processing, VOICE, clipTextForKana } from './audio/lib.ts';
@@ -30,6 +30,19 @@ const VOICES = [
   { styleId: 52, name: '雀松朱司', reading: 'Wakamatsu Akashi', voice: 'male' },
   { styleId: 53, name: '麒ヶ島宗麟', reading: 'Kigashima Sōrin', voice: 'male, mature' },
 ];
+
+/**
+ * Kokoro (Apache-2.0) Japanese voices, rendered separately into .cache/kokoro/<voice>/<id>.wav
+ * (see scripts/kokoro/). Shown when present; grades are from Kokoro's own VOICES.md.
+ */
+const KOKORO_DIR = join(ROOT, '.cache/kokoro');
+const KOKORO = [
+  { id: 'jf_alpha', voice: 'female, grade C+' },
+  { id: 'jf_gongitsune', voice: 'female, grade C' },
+  { id: 'jf_nezumi', voice: 'female, grade C−' },
+  { id: 'jf_tebukuro', voice: 'female, grade C' },
+  { id: 'jm_kumo', voice: 'male, grade C−' },
+].filter((v) => existsSync(join(KOKORO_DIR, v.id)));
 
 /** Neutral processing for comparing voices: no filtering, generous bitrate. */
 const CLEAN: Processing = { filters: '', peakDb: -1, bitrate: '96k' };
@@ -83,6 +96,12 @@ function table(columns: Column[]): string {
 
 function page(): string {
   const voices = table(VOICES.map((v) => ({ dir: `voice-${v.styleId}`, title: v.name, subtitle: `${v.reading} · ${v.voice}` })));
+  const kokoro = KOKORO.length
+    ? `<h2>Kokoro voices</h2>
+  <p>Kokoro, an open-source (Apache-2.0) voice model, unprocessed and at equal loudness. Its maintainers grade the Japanese
+  voices C+ to C−.</p>
+  ${table(KOKORO.map((v) => ({ dir: `kokoro-${v.id}`, title: v.id, subtitle: v.voice })))}`
+    : '';
   const variants = table(VARIANTS.map((v) => ({ dir: v.id, title: v.name, subtitle: v.description })));
   const all = (['hiragana', 'katakana'] as const)
     .map(
@@ -126,10 +145,12 @@ function page(): string {
   <p>Click ▶ to hear one version, or <strong>▶ all</strong> to hear a sound in every column back to back (the playing
   cell is highlighted). Headphones help. Tell me which voice and which processing you prefer.</p>
 
-  <h2>Voices</h2>
+  <h2>VOICEVOX voices</h2>
   <p>The same sounds in ten VOICEVOX voices, unprocessed, at equal loudness. All allow free commercial and
   non-commercial use with the credit “VOICEVOX:&lt;name&gt;”.</p>
   ${voices}
+
+  ${kokoro}
 
   <h2>Processing</h2>
   <p>Ways to soften the current voice (${VOICE.credit}), at equal loudness. Processing applies to whichever voice is chosen.</p>
@@ -177,6 +198,10 @@ async function main() {
     }
     const { wav } = await engine.wav(text);
     for (const v of VARIANTS) encode(wav, join(OUT, v.id, `${id}.mp3`), v);
+    for (const v of KOKORO) {
+      const raw = join(KOKORO_DIR, v.id, `${id}.wav`);
+      if (existsSync(raw)) encode(raw, join(OUT, `kokoro-${v.id}`, `${id}.mp3`), CLEAN);
+    }
     process.stdout.write(`\r${++done}/${SAMPLES.length} samples`);
   }
   mkdirSync(OUT, { recursive: true });
