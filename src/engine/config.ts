@@ -85,6 +85,8 @@ export const LEARN = {
   maxGroupSize: 3,
   /** Ungraded questions on earlier groups mixed into each later group's quiz. */
   reviewPerGroup: 2,
+  /** Misses within this many days make the previous set "still shaky" in Learn's advice. */
+  slipWindowDays: 3,
 } as const;
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -1,20 +1,23 @@
 import { KANA_BY_ID, kanaForScript } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { type CardsByMode, createUnlockedCardRecord, indexCardsByKana, modesToCreate } from '../../engine/cards.ts';
+import { type SetStatus, computeSetUnlocks, isCharMastered, isKatakanaUnlocked, setStatus } from '../../engine/mastery.ts';
+import { LEARN } from '../../engine/config.ts';
 import {
-  type SetReadiness,
-  type SetStatus,
-  computeSetUnlocks,
-  isCharMastered,
-  isKatakanaUnlocked,
-  setReadiness,
-  setStatus,
-} from '../../engine/mastery.ts';
-import { dueTestCount, nextDueAt, nextLearnSet, partlyIntroducedSets, setsStartedToday } from '../../engine/session.ts';
+  type LearnAdvice,
+  dueTestCount,
+  learnAdvice,
+  nextDueAt,
+  nextLearnSet,
+  partlyIntroducedSets,
+  setsStartedToday,
+} from '../../engine/session.ts';
 import {
   countReviewsToday,
   getCards,
+  getConfusionsSince,
   getIntroduced,
+  getReviewLogsSince,
   getSetUnlocks,
   getSettings,
   saveCards,
@@ -78,8 +81,8 @@ export interface HomeState extends SyncedState {
   learnSet: KanaSet | null;
   /** The learn set was started in an earlier session and is being finished. */
   finishing: boolean;
-  /** Advice when the learn set isn't unlocked yet (the previous set isn't learned). */
-  readiness: SetReadiness | null;
+  /** At most one line of advice above the Learn button (never a barrier). */
+  advice: LearnAdvice | null;
   /** Sets of the active script started today, compared with the suggested pace (settings.newSetsPerDay). */
   setsStartedToday: number;
   /** Whether any character of the active script has been introduced (Practice needs one). */
@@ -92,6 +95,8 @@ export interface HomeState extends SyncedState {
 
 export async function loadHomeState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<HomeState> {
   const s = await syncDerivedState(db, now, enabledModes);
+  const since = new Date(now.getTime() - LEARN.slipWindowDays * 24 * 60 * 60 * 1000);
+  const [reviewLogs, confusions] = await Promise.all([getReviewLogsSince(db, since), getConfusionsSince(db, since)]);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   const learnSet = nextLearnSet(s.introduced, s.script);
   const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
@@ -108,7 +113,17 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
     nextDueAt: nextDueAt(s.cards, enabledModes, s.script),
     learnSet,
     finishing: learnSet !== null && partlyIntroducedSets(s.introduced, s.script).some((p) => p.id === learnSet.id),
-    readiness: learnSet ? setReadiness(learnSet, s.unlockedSetIds, s.cardsByKana) : null,
+    advice: learnSet
+      ? learnAdvice({
+          learnSet,
+          introduced: s.introduced,
+          settings: s.settings,
+          cardsByKana: s.cardsByKana,
+          reviewLogs,
+          confusions,
+          now,
+        })
+      : null,
     setsStartedToday: setsStartedToday(s.introduced, now, s.script),
     hasLearned: kanaForScript(s.script).some((k) => introducedIds.has(k.id)),
     baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,

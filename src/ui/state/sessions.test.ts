@@ -227,7 +227,7 @@ describe('learn', () => {
     await play(await start('learn'));
     const home = await loadHomeState(db, minutes(5), MODES);
     expect(home.learnSet?.id).toBe('h-ka-row');
-    expect(home.readiness).toMatchObject({ previousSet: { id: 'h-a-row' }, learned: 0, total: 5 });
+    expect(home.advice).toMatchObject({ kind: 'learned-today', setsToday: [{ id: 'h-a-row' }] });
     expect(home.setsStartedToday).toBe(1);
 
     const controller = await start('learn', { at: minutes(6) });
@@ -235,6 +235,23 @@ describe('learn', () => {
     const log = await play(controller);
     expect(sorted(log.intros)).toEqual(sorted(SETS_BY_ID.get('h-ka-row')!.kanaIds));
     expect((await getSetUnlocks(db)).find((r) => r.setId === 'h-ka-row')).toMatchObject({ manual: true });
+  });
+});
+
+describe('learn advice', () => {
+  it('nudges after a messy session once the pace allows another set, and says nothing after a clean one', async () => {
+    const isGraded = (v: Active) => v.step.kind === 'question' && v.step.label === 'Group 1 of 2' && v.step.mode === 'recognition';
+    await play(await start('learn'), { answer: wrongOnceOn(isGraded) });
+    // Same day: the pace note wins.
+    expect((await loadHomeState(db, minutes(5), MODES)).advice).toMatchObject({ kind: 'learned-today' });
+    // Next day: the miss is still recent, so the a-row is "still shaky".
+    const nextDay = daysFrom(NOW, 1);
+    expect((await loadHomeState(db, nextDay, MODES)).advice).toMatchObject({ kind: 'shaky', previousSet: { id: 'h-a-row' }, slips: 1 });
+  });
+
+  it('says nothing the next day after a clean session', async () => {
+    await play(await start('learn'));
+    expect((await loadHomeState(db, daysFrom(NOW, 1), MODES)).advice).toBeNull();
   });
 });
 
@@ -251,7 +268,7 @@ describe('katakana mode', () => {
     await saveSettings(db, { activeScript: 'katakana', katakanaUnlockedManually: true }, NOW);
 
     const fresh = await loadHomeState(db, minutes(1), MODES);
-    expect(fresh).toMatchObject({ script: 'katakana', learnSet: { id: 'k-a-row' }, readiness: null, hasLearned: false, setsStartedToday: 0 });
+    expect(fresh).toMatchObject({ script: 'katakana', learnSet: { id: 'k-a-row' }, advice: null, hasLearned: false, setsStartedToday: 0 });
 
     const controller = await start('learn', { at: minutes(2) });
     expect(controller.getView().title).toBe('Learn · a-row');

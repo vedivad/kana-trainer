@@ -240,7 +240,7 @@ All values are derived from card state; never stored. Thresholds are constants i
 - **Character learned:** its recognition and recall cards are learned.
 - **Character mastered:** recognition and recall stability ≥ 14 days.
 - **Character score (0–100):** mean current retrievability of its existing cards. Used for the heatmap; gray if not introduced.
-- **Next set unlocks** when every character in the current set is learned. Unlocks are advice, not barriers: Learn may start the next set early (with an info line, §5.5), which records a manual unlock.
+- **Next set unlocks** when every character in the current set is learned. Unlocks are advice, not barriers: Learn may start the next set early (§5.5), which records a manual unlock.
 - **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override: switching to katakana mode before then asks for confirmation ("Katakana is easier once the basic hiragana are solid… Start katakana anyway?") and sets `katakanaUnlockedManually`.
 
 ### 5.5 Sessions (`engine/session.ts`)
@@ -261,9 +261,10 @@ There are three kinds of session. Each produces an ordered queue.
 5. **Teaching**: new characters in balanced groups of at most 3 (5 → 3 + 2, 12 → 3 × 4). Per group: an intro screen per character (char, romaji, a mnemonic hint from `data/mnemonics.ts`, "Don't confuse with" visual look-alikes that are already introduced or in the set; audio and stroke animation from Phases 6 and 8), then one graded kana → romaji question per character, then ungraded romaji → kana questions mixed with up to 2 questions on earlier groups.
 6. **Final round**: every character of the set once, ungraded, alternating directions.
 7. Grading: each character's first graded answer updates its card (as in a test). All other Learn questions are ungraded: they only log confusions. Misses come back 2–3 questions later within their own group; graded misses are graded again (FSRS learning steps).
-8. There are no hard limits, only info lines above the Learn button:
-   - **Readiness** (`setReadiness`): when the set isn't unlocked yet, "Best once you're comfortable with <previous set>: n of m characters learned so far."
-   - **Pace:** `newSetsPerDay` is a suggested pace per script. Once that many sets were started today (a set is *started* on the day its first character is introduced), "You've already started n new sets today. More sets mean more tests over the next days."
+8. There are no hard limits, only **at most one calm line of advice** above the Learn button (`learnAdvice`), phrased as a question rather than a barrier:
+   - **Learned today:** once the script's suggested pace (`newSetsPerDay`) is reached today (a set is *started* on the day its first character is introduced): "You learned a-row today. Feeling confident with it? Go ahead. Your tests will then cover the new set too, so they'll run a little longer for a few days."
+   - **Still shaky:** otherwise, if the previous set isn't fully learned and some of its characters were missed in the last `LEARN.slipWindowDays` (3) days, in tests, learn or practice: "a-row still has a few slips. A practice round first might help, or go ahead if you feel ready."
+   - Nothing when finishing a partly introduced set, after a clean previous set, or once the previous set is learned. A flawless Learn session never triggers advice by itself; "learned" (§5.4) stays a long-term measure confirmed by later tests.
    - Learning a set that isn't unlocked records a manual `SetUnlockRecord`.
 
 **Practice** (free training; never touches scheduling):
@@ -400,7 +401,7 @@ Groups are symmetric: every member confuses with every other member in the group
 1. **Home:**
    - the ひらがな | カタカナ mode toggle (§2); everything below follows the active mode
    - **Test** card: the due count and "Start test"; when nothing is due, when the next test will be ("next test in 9 min", "tomorrow")
-   - **Learn** card: the next set and "Learn <set>"; the readiness and pace info lines when applicable
+   - **Learn** card: the next set and "Learn <set>"; the advice line when applicable (§5.5)
    - **Practice** card
    - Learn and Practice are disabled while a test is due (§5.5)
    - a display-only progress strip of the active script's sets (locked / not started / in progress / learned / mastered), with the next set to learn marked

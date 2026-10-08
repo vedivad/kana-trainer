@@ -3,6 +3,7 @@ import { getKana } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { db } from '../../db/instance.ts';
 import { saveSettings } from '../../db/repo.ts';
+import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Script } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { SetStrip, StatusLegend } from '../components/SetStrip.tsx';
@@ -58,7 +59,6 @@ export function HomeScreen() {
   const startLearn = () => navigate(sessionHash('learn'));
   const startPractice = () => navigate(sessionHash('practice'));
   const primary = testDue ? startTest : learnSet ? startLearn : home.hasLearned ? startPractice : null;
-  const overPace = !home.finishing && home.setsStartedToday >= home.settings.newSetsPerDay;
 
   const switchTo = async (target: Script) => {
     if (target === script) return;
@@ -140,18 +140,7 @@ export function HomeScreen() {
                 {setChars(learnSet)}
               </span>
             </p>
-            {home.readiness && (
-              <Info>
-                Best once you’re comfortable with {home.readiness.previousSet.name}: {home.readiness.learned} of{' '}
-                {home.readiness.total} characters learned so far. A few days of tests get you there.
-              </Info>
-            )}
-            {overPace && (
-              <Info>
-                You’ve already started {home.setsStartedToday} new {home.setsStartedToday === 1 ? 'set' : 'sets'} today.
-                More sets mean more tests over the next days.
-              </Info>
-            )}
+            {home.advice && <Advice advice={home.advice} />}
           </div>
         ) : (
           <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -219,8 +208,18 @@ function ScriptToggle({ script, onSelect }: { script: Script; onSelect: (script:
   );
 }
 
-function Info({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-amber-800 dark:text-amber-300">{children}</p>;
+const names = (sets: readonly KanaSet[]) =>
+  sets.map((s) => s.name).join(sets.length === 2 ? ' and ' : ', ').replace(/, ([^,]*)$/, ' and $1');
+
+/** One calm line above the Learn button; a question, not a barrier. */
+function Advice({ advice }: { advice: LearnAdvice }) {
+  const text =
+    advice.kind === 'learned-today'
+      ? `You learned ${names(advice.setsToday)} today. Feeling confident with ${advice.setsToday.length === 1 ? 'it' : 'them'}? Go ahead. Your tests will then cover the new set too, so they’ll run a little longer for a few days.`
+      : `${advice.previousSet.name} still has ${advice.slips === 1 ? 'a slip' : 'a few slips'}. A practice round first might help, or go ahead if you feel ready.`;
+  return (
+    <p className="border-l-2 border-accent-400 pl-3 text-sm text-stone-600 dark:border-accent-500 dark:text-stone-300">{text}</p>
+  );
 }
 
 function Card({ children }: { children: ReactNode }) {

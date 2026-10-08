@@ -7,11 +7,14 @@ import type {
   KanaSet,
   Mode,
   Rating,
+  ReviewLogRecord,
   Script,
   SerializedFsrsCard,
   Settings,
 } from '../types.ts';
-import { PRACTICE, SESSION } from './config.ts';
+import type { CardsByMode } from './cards.ts';
+import { LEARN, PRACTICE, SESSION } from './config.ts';
+import { isCharLearned } from './mastery.ts';
 import { personalConfusionWeights } from './distractors.ts';
 import { type Rng, randInt } from './rng.ts';
 import { RATING, isDue, retrievability } from './scheduler.ts';
@@ -117,7 +120,7 @@ export function partlyIntroducedSets(introduced: readonly IntroducedRecord[], sc
 /**
  * The set Learn teaches next in a script: a partly introduced set first (it
  * must be finished), otherwise the first set in course order with nothing
- * introduced yet, unlocked or not (locks are advice; see setReadiness). Null
+ * introduced yet, unlocked or not (locks are advice; see learnAdvice). Null
  * when every set of the script has been started.
  */
 export function nextLearnSet(introduced: readonly IntroducedRecord[], script: Script): KanaSet | null {
@@ -125,6 +128,64 @@ export function nextLearnSet(introduced: readonly IntroducedRecord[], script: Sc
   if (partial) return partial;
   const introducedIds = new Set(introduced.map((r) => r.kanaId));
   return SETS.find((s) => s.script === script && s.kanaIds.every((id) => !introducedIds.has(id))) ?? null;
+}
+
+export type LearnAdvice =
+  /** Today's suggested pace is reached: these sets were already started today. */
+  | { kind: 'learned-today'; setsToday: KanaSet[] }
+  /** The previous set had recent misses (`slips` characters). */
+  | { kind: 'shaky'; previousSet: KanaSet; slips: number };
+
+export interface LearnAdviceInput {
+  learnSet: KanaSet;
+  introduced: readonly IntroducedRecord[];
+  settings: Pick<Settings, 'newSetsPerDay'>;
+  cardsByKana: ReadonlyMap<string, CardsByMode>;
+  /** Graded answers; only the last LEARN.slipWindowDays matter. */
+  reviewLogs: readonly Pick<ReviewLogRecord, 'cardId' | 'correct' | 'reviewedAt'>[];
+  /** Wrong picks, including ungraded ones (practice); only the last LEARN.slipWindowDays matter. */
+  confusions: readonly Pick<ConfusionRecord, 'targetKanaId' | 'at'>[];
+  now: Date;
+}
+
+/**
+ * At most one line of advice above the Learn button. Never a barrier.
+ * - learned-today: the script's suggested pace (newSetsPerDay) is already
+ *   reached today, so more sets make the next days' tests longer.
+ * - shaky: the previous set in course order isn't fully learned and some of
+ *   its characters were missed in the last few days.
+ * Null when finishing a partly introduced set or when nothing applies.
+ */
+export function learnAdvice({
+  learnSet,
+  introduced,
+  settings,
+  cardsByKana,
+  reviewLogs,
+  confusions,
+  now,
+}: LearnAdviceInput): LearnAdvice | null {
+  const started = firstIntroBySet(introduced);
+  if (started.has(learnSet.id)) return null; // finishing a partly introduced set
+
+  const setsToday = [...started]
+    .filter(([setId, at]) => inScript(setId, learnSet.script) && isSameLocalDay(new Date(at).toISOString(), now))
+    .map(([setId]) => SETS_BY_ID.get(setId)!);
+  if (setsToday.length >= settings.newSetsPerDay && setsToday.length > 0) return { kind: 'learned-today', setsToday };
+
+  const previousSet = SETS.find((s) => s.script === learnSet.script && s.order === learnSet.order - 1);
+  if (!previousSet || previousSet.kanaIds.every((id) => isCharLearned(cardsByKana.get(id)))) return null;
+  const since = now.getTime() - LEARN.slipWindowDays * 24 * 60 * 60 * 1000;
+  const inPrevious = new Set(previousSet.kanaIds);
+  const slipped = new Set<string>();
+  for (const log of reviewLogs) {
+    const kanaId = log.cardId.split(':')[0]!;
+    if (!log.correct && inPrevious.has(kanaId) && new Date(log.reviewedAt).getTime() >= since) slipped.add(kanaId);
+  }
+  for (const c of confusions) {
+    if (inPrevious.has(c.targetKanaId) && new Date(c.at).getTime() >= since) slipped.add(c.targetKanaId);
+  }
+  return slipped.size > 0 ? { kind: 'shaky', previousSet, slips: slipped.size } : null;
 }
 
 // ---- Practice: free training that doesn't touch the schedule ----

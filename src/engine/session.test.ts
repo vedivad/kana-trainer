@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SETS, SETS_BY_ID } from '../data/sets.ts';
 import type { CardRecord, ConfusionRecord, Mode } from '../types.ts';
 import { PRACTICE, SESSION } from './config.ts';
+import { indexCardsByKana } from './cards.ts';
 import { mulberry32 } from './rng.ts';
 import { RATING, newFsrsCard, reviewFsrsCard } from './scheduler.ts';
 import {
@@ -11,6 +12,7 @@ import {
   buildPracticeSession,
   buildTestSession,
   dueTestCount,
+  learnAdvice,
   nextDueAt,
   nextLearnSet,
   partlyIntroducedSets,
@@ -118,6 +120,61 @@ describe('next learn set', () => {
     const all = SETS.filter((s) => s.script === 'hiragana').flatMap((s) => introducedSet(s.id, 5));
     expect(nextLearnSet(all, 'hiragana')).toBeNull();
     expect(nextLearnSet(all, 'katakana')?.id).toBe('k-a-row');
+  });
+});
+
+describe('learn advice', () => {
+  const kaRow = SETS_BY_ID.get('h-ka-row')!;
+  const at = (daysAgo: number) => daysFrom(NOW, -daysAgo).toISOString();
+  const advice = (overrides: Partial<Parameters<typeof learnAdvice>[0]> = {}) =>
+    learnAdvice({
+      learnSet: kaRow,
+      introduced: introducedSet('h-a-row', 2),
+      settings: { newSetsPerDay: 1 },
+      cardsByKana: new Map(),
+      reviewLogs: [],
+      confusions: [],
+      now: NOW,
+      ...overrides,
+    });
+
+  it('says nothing when the previous set went fine', () => {
+    expect(advice({ reviewLogs: [{ cardId: 'h-a:recognition', correct: true, reviewedAt: at(1) }] })).toBeNull();
+  });
+
+  it('notes sets already learned today once the suggested pace is reached', () => {
+    expect(advice({ introduced: introducedSet('h-a-row', 0.1) })).toMatchObject({
+      kind: 'learned-today',
+      setsToday: [{ id: 'h-a-row' }],
+    });
+    expect(advice({ introduced: introducedSet('h-a-row', 0.1), settings: { newSetsPerDay: 2 } })).toBeNull();
+  });
+
+  it('flags recent slips in the previous set, from tests and from practice', () => {
+    const reviewLogs = [
+      { cardId: 'h-a:recognition', correct: false, reviewedAt: at(1) },
+      { cardId: 'h-a:recall', correct: false, reviewedAt: at(1) },
+      { cardId: 'h-ka:recognition', correct: false, reviewedAt: at(1) }, // not the previous set
+    ];
+    const confusions = [{ targetKanaId: 'h-u', at: at(2) }];
+    expect(advice({ reviewLogs, confusions })).toMatchObject({ kind: 'shaky', previousSet: { id: 'h-a-row' }, slips: 2 });
+  });
+
+  it('ignores misses older than the slip window', () => {
+    expect(advice({ reviewLogs: [{ cardId: 'h-a:recognition', correct: false, reviewedAt: at(4) }] })).toBeNull();
+  });
+
+  it('ignores slips once the previous set is fully learned', () => {
+    const cardsByKana = indexCardsByKana(
+      setKana('h-a-row').flatMap((id) => [fakeCard(id, 'recognition', { stability: 5 }), fakeCard(id, 'recall', { stability: 5 })]),
+    );
+    expect(advice({ cardsByKana, confusions: [{ targetKanaId: 'h-a', at: at(1) }] })).toBeNull();
+  });
+
+  it('says nothing when finishing a partly introduced set or for the first set', () => {
+    const introduced = [...introducedSet('h-a-row', 0.1), introducedAt('h-ka', daysFrom(NOW, -0.1))];
+    expect(advice({ introduced })).toBeNull();
+    expect(advice({ learnSet: SETS_BY_ID.get('h-a-row')!, introduced: [] })).toBeNull();
   });
 });
 

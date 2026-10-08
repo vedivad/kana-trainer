@@ -62,30 +62,6 @@ export function setStatus(
   return set.kanaIds.some((id) => introducedIds.has(id)) ? 'in-progress' : 'new';
 }
 
-export interface SetReadiness {
-  /** The set before this one in course order, not yet learned. */
-  previousSet: KanaSet;
-  learned: number;
-  total: number;
-}
-
-/**
- * Advice for learning `set` now: null when it is unlocked, otherwise how far
- * the previous set in its script is (characters learned out of total). The
- * first set of a script is always ready.
- */
-export function setReadiness(
-  set: KanaSet,
-  unlockedSetIds: ReadonlySet<string>,
-  cardsByKana: ReadonlyMap<string, CardsByMode>,
-): SetReadiness | null {
-  if (unlockedSetIds.has(set.id)) return null;
-  const previousSet = setsForScript(set.script).find((s) => s.order === set.order - 1);
-  if (!previousSet) return null;
-  const learned = previousSet.kanaIds.filter((id) => isCharLearned(cardsByKana.get(id))).length;
-  return { previousSet, learned, total: previousSet.kanaIds.length };
-}
-
 export interface SetUnlockState {
   unlocked: Set<string>;
   /** Automatic unlocks not yet persisted; the caller stores them as SetUnlockRecords (manual: false). */

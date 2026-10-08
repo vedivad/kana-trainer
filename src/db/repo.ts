@@ -140,6 +140,16 @@ export async function getConfusions(db: KanaDb): Promise<ConfusionRecord[]> {
   return live(await db.confusions.toArray());
 }
 
+/** Review logs from `since` on (indexed, so Home doesn't load the whole history). */
+export async function getReviewLogsSince(db: KanaDb, since: Date): Promise<ReviewLogRecord[]> {
+  return live(await db.reviewLogs.where('reviewedAt').aboveOrEqual(iso(since)).toArray());
+}
+
+/** Confusions from `since` on. */
+export async function getConfusionsSince(db: KanaDb, since: Date): Promise<ConfusionRecord[]> {
+  return live(await db.confusions.where('at').aboveOrEqual(iso(since)).toArray());
+}
+
 // ---- Word practice ----
 
 export async function addWordAttempt(
