@@ -63,6 +63,11 @@ export function eligibleModes(kana: Kana, cards: CardsByMode): Mode[] {
   return modes;
 }
 
+/** Multiple-choice modes a character can be practised in, whether or not it has cards (custom practice). */
+export function practiceModes(kana: Kana): Mode[] {
+  return LISTENING_EXCLUDED.has(kana.id) ? ['recognition', 'recall'] : ['recognition', 'recall', 'listening'];
+}
+
 /** Modes an introduced character has unlocked but has no card for yet. */
 export function modesToCreate(kana: Kana, cards: CardsByMode): Mode[] {
   return eligibleModes(kana, cards).filter((mode) => !cards[mode]);

@@ -14,13 +14,15 @@ import { startSession } from '../state/startSession.ts';
 
 const AUTO_ADVANCE_MS = 700;
 
-export function SessionScreen({ kind }: { kind: SessionKind }) {
+export function SessionScreen({ kind, sets }: { kind: SessionKind; sets?: readonly string[] }) {
   const [controller, setController] = useState<SessionController | null>(null);
   const [failed, setFailed] = useState(false);
+  // A string, so a re-render with an equal array doesn't restart the session.
+  const setsKey = sets?.join(',') ?? '';
 
   useEffect(() => {
     let cancelled = false;
-    startSession(db, { kind }).then(
+    startSession(db, { kind, sets: setsKey ? setsKey.split(',') : undefined }).then(
       (c) => !cancelled && setController(c),
       (e: unknown) => {
         console.error(e);
@@ -30,7 +32,7 @@ export function SessionScreen({ kind }: { kind: SessionKind }) {
     return () => {
       cancelled = true;
     };
-  }, [kind]);
+  }, [kind, setsKey]);
 
   if (!controller) {
     return (

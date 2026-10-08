@@ -6,7 +6,7 @@ import type { SessionController, SessionKind } from './sessionTypes.ts';
 
 export function startSession(
   db: KanaDb,
-  options: CoreOptions & { kind: SessionKind },
+  options: CoreOptions & { kind: SessionKind; sets?: readonly string[] },
 ): Promise<SessionController> {
   return options.kind === 'learn'
     ? LearnSessionController.start(db, options)

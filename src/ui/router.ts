@@ -1,21 +1,28 @@
 import { useSyncExternalStore } from 'react';
 import type { SessionKind } from './state/sessionTypes.ts';
 
-export type Route = { name: 'home' } | { name: 'session'; kind: SessionKind } | { name: 'words' };
+export type Route =
+  | { name: 'home' }
+  /** `sets`: custom practice of chosen sets. */
+  | { name: 'session'; kind: SessionKind; sets?: string[] }
+  | { name: 'words' };
 
 const KINDS: readonly SessionKind[] = ['test', 'learn', 'practice'];
 
 /** Hash routes keep the phone's back button working without a router dependency. */
 export function parseHash(hash: string): Route {
-  const path = hash.replace(/^#\/?/, '').split('?')[0];
+  const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
   const kind = KINDS.find((k) => k === path);
-  if (kind) return { name: 'session', kind };
+  if (kind) {
+    const sets = new URLSearchParams(query).get('sets')?.split(',').filter(Boolean);
+    return sets?.length ? { name: 'session', kind, sets } : { name: 'session', kind };
+  }
   if (path === 'words') return { name: 'words' };
   return { name: 'home' };
 }
 
-export function sessionHash(kind: SessionKind): string {
-  return `#/${kind}`;
+export function sessionHash(kind: SessionKind, sets?: readonly string[]): string {
+  return sets?.length ? `#/${kind}?sets=${sets.join(',')}` : `#/${kind}`;
 }
 
 export function navigate(hash: string): void {

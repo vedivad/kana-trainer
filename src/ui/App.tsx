@@ -19,7 +19,7 @@ export function App() {
 
   switch (route.name) {
     case 'session':
-      return <SessionScreen key={route.kind} kind={route.kind} />;
+      return <SessionScreen key={`${route.kind}:${route.sets?.join(',') ?? ''}`} kind={route.kind} sets={route.sets} />;
     case 'words':
       return <WordPracticeScreen />;
     case 'home':

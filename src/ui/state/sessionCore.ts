@@ -53,6 +53,8 @@ export class SessionCore {
   /** Called when a background write fails, so the view can show the error. */
   onError: () => void = () => {};
   private readonly confusions: ConfusionRecord[];
+  /** Characters treated as seen for this session's options only (custom practice of untaught sets). */
+  private readonly alsoSeen = new Set<string>();
   private confusionWeights: Map<string, number>;
   private writes: Promise<void> = Promise.resolve();
 
@@ -100,7 +102,7 @@ export class SessionCore {
   question(kana: Kana, mode: McMode, label?: string): QuestionStep {
     const state: CardState = this.cards.get(cardId(kana.id, mode))?.fsrs.state ?? 'New';
     const ctx = {
-      introducedKanaIds: this.introducedIds,
+      introducedKanaIds: this.alsoSeen.size > 0 ? new Set([...this.introducedIds, ...this.alsoSeen]) : this.introducedIds,
       activeScripts: this.activeScripts(),
       confusionWeights: this.confusionWeights,
     };
@@ -115,6 +117,14 @@ export class SessionCore {
       feedback: null,
       label,
     };
+  }
+
+  /**
+   * Lets these characters appear as options in this session even if they were
+   * never taught. Nothing is saved; progress is unaffected.
+   */
+  treatAsSeen(kanaIds: Iterable<string>): void {
+    for (const id of kanaIds) this.alsoSeen.add(id);
   }
 
   /** Introduces a character: records it and creates its intro cards (enabled modes only). */
@@ -172,7 +182,7 @@ export class SessionCore {
 
   private activeScripts(): Set<Script> {
     const scripts = new Set<Script>();
-    for (const id of this.introducedIds) {
+    for (const id of [...this.introducedIds, ...this.alsoSeen]) {
       const kana = KANA_BY_ID.get(id);
       if (kana) scripts.add(kana.script);
     }

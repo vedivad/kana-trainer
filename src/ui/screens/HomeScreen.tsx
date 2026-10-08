@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { getKana } from '../../data/kana.ts';
-import { setsForScript } from '../../data/sets.ts';
+import { SETS_BY_ID, setsForScript } from '../../data/sets.ts';
 import { db } from '../../db/instance.ts';
 import { saveSettings } from '../../db/repo.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
@@ -14,7 +14,7 @@ import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
 import { applyScript } from '../theme.ts';
 
-/** Re-check at least this often so "next test" and the gates stay current. */
+/** Re-check at least this often so "next test" stays current. */
 const REFRESH_MS = 60 * 60 * 1000;
 
 const SCRIPT_NAMES: Record<Script, { native: string; english: string }> = {
@@ -28,6 +28,7 @@ export function HomeScreen() {
   const [home, setHome] = useState<HomeState | null>(null);
   const [version, setVersion] = useState(0);
   const [confirmKatakana, setConfirmKatakana] = useState(false);
+  const [picking, setPicking] = useState(false);
   const reload = () => setVersion((v) => v + 1);
 
   useEffect(() => {
@@ -45,8 +46,10 @@ export function HomeScreen() {
   // Refresh when the next test becomes due (e.g. 10 minutes after learning a set).
   useEffect(() => {
     if (!home) return;
+    // Once something is due, only the count changes; the hourly refresh covers that.
     const untilDue = home.nextDueAt ? home.nextDueAt.getTime() - Date.now() + 1000 : REFRESH_MS;
-    const timer = setTimeout(() => setVersion((v) => v + 1), Math.max(1000, Math.min(untilDue, REFRESH_MS)));
+    const delay = untilDue > 1000 ? Math.min(untilDue, REFRESH_MS) : REFRESH_MS;
+    const timer = setTimeout(() => setVersion((v) => v + 1), delay);
     return () => clearTimeout(timer);
   }, [home]);
 
@@ -141,15 +144,15 @@ export function HomeScreen() {
                 {setChars(learnSet)}
               </span>
             </p>
-            {home.advice && <Advice advice={home.advice} />}
+            {testDue ? <TestFirst>Taking your test first keeps reviews from piling up.</TestFirst> : home.advice && <Advice advice={home.advice} />}
           </div>
         ) : (
           <p className="text-sm text-stone-500 dark:text-stone-400">
             You’ve started every {SCRIPT_NAMES[script].english.toLowerCase()} set. Tests and practice keep them fresh.
           </p>
         )}
-        <Button onClick={startLearn} disabled={testDue || !learnSet} variant={testDue ? 'secondary' : 'primary'} className="w-full">
-          {testDue ? 'Finish your test first' : learnSet ? `Learn ${learnSet.name}` : 'Nothing to learn'}
+        <Button onClick={startLearn} disabled={!learnSet} variant={testDue ? 'secondary' : 'primary'} className="w-full">
+          {learnSet ? `Learn ${learnSet.name}` : 'Nothing to learn'}
           {!testDue && learnSet && <KeyHint>Enter</KeyHint>}
         </Button>
       </Card>
@@ -160,10 +163,24 @@ export function HomeScreen() {
           Questions from everything you’ve learned, weakest first. As often as you like; it doesn’t change your
           schedule.
         </p>
-        <Button onClick={startPractice} disabled={testDue || !home.hasLearned} variant="secondary" className="w-full">
-          {testDue ? 'Finish your test first' : 'Practice'}
-          {!testDue && !learnSet && home.hasLearned && <KeyHint>Enter</KeyHint>}
-        </Button>
+        {testDue && home.hasLearned && (
+          <TestFirst>Practicing right before your test makes it a little easier than it should be.</TestFirst>
+        )}
+        <div className="flex gap-3">
+          <Button onClick={startPractice} disabled={!home.hasLearned} variant="secondary" className="flex-1">
+            Practice
+            {!testDue && !learnSet && home.hasLearned && <KeyHint>Enter</KeyHint>}
+          </Button>
+          <Button
+            onClick={() => setPicking((p) => !p)}
+            variant="secondary"
+            aria-expanded={picking}
+            className="flex-1"
+          >
+            Choose sets
+          </Button>
+        </div>
+        {picking && <SetPicker onStart={(sets) => navigate(sessionHash('practice', sets))} />}
       </Card>
 
       <Card>
@@ -173,13 +190,8 @@ export function HomeScreen() {
             ? `Read real words made of characters you’ve learned: ${home.wordCount} so far.`
             : 'Words appear as soon as you’ve learned your first set.'}
         </p>
-        <Button
-          onClick={() => navigate('#/words')}
-          disabled={testDue || home.wordCount === 0}
-          variant="secondary"
-          className="w-full"
-        >
-          {testDue && home.wordCount > 0 ? 'Finish your test first' : 'Practice words'}
+        <Button onClick={() => navigate('#/words')} disabled={home.wordCount === 0} variant="secondary" className="w-full">
+          Practice words
         </Button>
       </Card>
 
@@ -236,6 +248,94 @@ function Advice({ advice }: { advice: LearnAdvice }) {
       : `${advice.previousSet.name} still has ${advice.slips === 1 ? 'a slip' : 'a few slips'}. A practice round first might help, or go ahead if you feel ready.`;
   return (
     <p className="border-l-2 border-accent-400 pl-3 text-sm text-stone-600 dark:border-accent-500 dark:text-stone-300">{text}</p>
+  );
+}
+
+/** Shown while a test is due: a nudge, not a gate. */
+function TestFirst({ children }: { children: ReactNode }) {
+  return (
+    <p className="border-l-2 border-accent-400 pl-3 text-sm text-stone-600 dark:border-accent-500 dark:text-stone-300">{children}</p>
+  );
+}
+
+const PICKED_KEY = 'kana-trainer:practice-sets';
+
+function loadPicked(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PICKED_KEY) ?? '[]') as unknown;
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string' && SETS_BY_ID.has(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePicked(ids: readonly string[]): void {
+  try {
+    localStorage.setItem(PICKED_KEY, JSON.stringify(ids));
+  } catch {
+    // Remembering the choice is a convenience only.
+  }
+}
+
+/** Free practice of any sets, in either script, learned or not. */
+function SetPicker({ onStart }: { onStart: (setIds: string[]) => void }) {
+  const [picked, setPicked] = useState<string[]>(loadPicked);
+  const toggle = (id: string) =>
+    setPicked((current) => {
+      const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
+      savePicked(next);
+      return next;
+    });
+  // Course order, whatever order the sets were tapped in.
+  const ordered = [...SETS_BY_ID.keys()].filter((id) => picked.includes(id));
+
+  return (
+    <div className="flex flex-col gap-4 border-t border-stone-200 pt-4 dark:border-stone-700">
+      <p className="text-sm text-stone-500 dark:text-stone-400">
+        Any sets, learned or not. Nothing here changes your schedule.
+      </p>
+      {(['hiragana', 'katakana'] as const).map((script) => (
+        <fieldset key={script} className="flex flex-col gap-2">
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            {SCRIPT_NAMES[script].english}
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {setsForScript(script).map((set) => {
+              const on = picked.includes(set.id);
+              return (
+                <button
+                  key={set.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(set.id)}
+                  title={setChars(set)}
+                  className={`min-h-10 rounded-xl px-3 text-sm ring-1 transition-colors ${
+                    on
+                      ? 'bg-accent-700 text-white ring-accent-700'
+                      : 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600'
+                  }`}
+                >
+                  <span className="font-kana" lang="ja">
+                    {getKana(set.kanaIds[0]!).char}
+                  </span>{' '}
+                  {set.name}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <div className="flex gap-3">
+        {picked.length > 0 && (
+          <Button variant="secondary" onClick={() => (setPicked([]), savePicked([]))} className="flex-1">
+            Clear
+          </Button>
+        )}
+        <Button onClick={() => onStart(ordered)} disabled={ordered.length === 0} className="flex-1">
+          {ordered.length === 0 ? 'Pick some sets' : `Practice ${ordered.length} ${ordered.length === 1 ? 'set' : 'sets'}`}
+        </Button>
+      </div>
+    </div>
   );
 }
 

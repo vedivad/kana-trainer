@@ -1,4 +1,6 @@
-import { KANA_BY_ID } from '../../data/kana.ts';
+import { KANA_BY_ID, getKana } from '../../data/kana.ts';
+import { SETS_BY_ID } from '../../data/sets.ts';
+import { cardId, createCardRecord, practiceModes } from '../../engine/cards.ts';
 import { type McMode, normalizeTypedAnswer, rateMultipleChoice, rateTyped, typedConfusion } from '../../engine/rating.ts';
 import { RATING } from '../../engine/scheduler.ts';
 import { type SessionItem, buildPracticeSession, buildTestSession, requeue, shouldRequeue } from '../../engine/session.ts';
@@ -30,21 +32,45 @@ export class ReviewSessionController extends Observable<SessionView> implements 
   private readonly summary: SessionSummary = emptySummary();
   private readonly core: SessionCore;
   private readonly kind: 'test' | 'practice';
+  private readonly title: string;
   private queue: SessionItem[];
 
-  private constructor(core: SessionCore, kind: 'test' | 'practice', queue: SessionItem[]) {
+  private constructor(core: SessionCore, kind: 'test' | 'practice', queue: SessionItem[], title: string) {
     super();
     this.core = core;
     this.kind = kind;
     this.queue = queue;
+    this.title = title;
     core.onError = () => this.render();
     this.prepareStep();
     this.render();
   }
 
-  static async start(db: KanaDb, options: CoreOptions & { kind: 'test' | 'practice' }): Promise<ReviewSessionController> {
+  static async start(
+    db: KanaDb,
+    options: CoreOptions & { kind: 'test' | 'practice'; sets?: readonly string[] },
+  ): Promise<ReviewSessionController> {
     const { core, state, confusions } = await SessionCore.load(db, options);
     const now = core.clock();
+    const mcModes = new Set([...state.reviewModes].filter((m) => MC_MODES.has(m)));
+
+    if (options.kind === 'practice' && options.sets?.length) {
+      // Custom practice: any sets, taught or not. Characters without cards get
+      // in-memory ones (never saved); they count as seen for this session's options.
+      const sets = options.sets.map((id) => SETS_BY_ID.get(id)).filter((s) => s !== undefined);
+      const kanaIds = sets.flatMap((s) => s.kanaIds);
+      core.treatAsSeen(kanaIds);
+      const existing = new Map(state.cards.map((c) => [c.id, c]));
+      const cards = kanaIds.flatMap((id) =>
+        practiceModes(getKana(id))
+          .filter((m) => mcModes.has(m))
+          .map((m) => existing.get(cardId(id, m)) ?? createCardRecord(id, m, now)),
+      );
+      const queue = buildPracticeSession({ cards, confusions, enabledModes: mcModes, now, rng: core.rng });
+      const title = sets.length <= 2 ? `Practice · ${sets.map((s) => s.name).join(', ')}` : `Practice · ${sets.length} sets`;
+      return new ReviewSessionController(core, 'practice', queue, title);
+    }
+
     const queue =
       options.kind === 'test'
         ? buildTestSession({
@@ -59,12 +85,12 @@ export class ReviewSessionController extends Observable<SessionView> implements 
         : buildPracticeSession({
             cards: state.cards,
             confusions,
-            enabledModes: new Set([...state.reviewModes].filter((m) => MC_MODES.has(m))),
+            enabledModes: mcModes,
             script: state.script,
             now,
             rng: core.rng,
           });
-    return new ReviewSessionController(core, options.kind, queue);
+    return new ReviewSessionController(core, options.kind, queue, options.kind === 'test' ? 'Test' : 'Practice');
   }
 
   flush(): Promise<void> {
@@ -178,7 +204,7 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     const base = {
       kind: this.kind,
       audio: this.core.audio,
-      title: this.kind === 'test' ? 'Test' : 'Practice',
+      title: this.title,
       summary: { ...this.summary },
       error: this.core.error,
     };

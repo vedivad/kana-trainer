@@ -556,6 +556,59 @@ describe('practice', () => {
   });
 });
 
+describe('custom practice', () => {
+  it('practises chosen sets in either script, taught or not, and saves nothing but confusions', async () => {
+    await play(await start('learn')); // a-row taught
+    const cardsBefore = await getCards(db);
+    const logsBefore = (await getReviewLogs(db)).length;
+    const confusionsBefore = (await getConfusions(db)).length;
+
+    const sets = ['h-ka-row', 'k-a-row'];
+    const allowed = new Set(sets.flatMap((id) => SETS_BY_ID.get(id)!.kanaIds));
+    const controller = await startSession(db, {
+      kind: 'practice',
+      sets,
+      clock: steppingClock(minutes(5)),
+      rng: mulberry32(3),
+      enabledModes: MODES,
+    });
+    expect(controller.getView()).toMatchObject({ kind: 'practice', title: 'Practice · ka-row, a-row' });
+
+    const options = new Set<string>();
+    const wrongOnce = wrongOnceOn(() => true);
+    const log = await play(controller, {
+      answer: (v) => {
+        if (v.step.kind === 'question') for (const o of v.step.options) options.add(o.kanaId);
+        return wrongOnce(v);
+      },
+    });
+    const asked = new Set(log.questions.map((q) => q.key.split(':')[0]!));
+    expect([...asked].every((id) => allowed.has(id))).toBe(true);
+    expect(asked.size).toBeGreaterThan(5); // both sets show up
+    // Options: the chosen sets plus what was taught (a-row), nothing else.
+    expect([...options].every((id) => allowed.has(id) || A_ROW.includes(id))).toBe(true);
+
+    expect(await getCards(db)).toEqual(cardsBefore);
+    expect(await getIntroduced(db)).toHaveLength(A_ROW.length);
+    expect(await getReviewLogs(db)).toHaveLength(logsBefore);
+    expect(await getConfusions(db)).toHaveLength(confusionsBefore + 1);
+  });
+
+  it('works before anything has been learned', async () => {
+    const controller = await startSession(db, {
+      kind: 'practice',
+      sets: ['k-ka-row'],
+      clock: steppingClock(),
+      rng: mulberry32(1),
+      enabledModes: MODES,
+    });
+    const log = await play(controller);
+    expect(log.questions.length).toBe(10); // 5 characters × recognition + recall
+    expect(log.questions.every((q) => q.key.startsWith('k-k'))).toBe(true);
+    expect(await getCards(db)).toEqual([]);
+  });
+});
+
 describe('loadHomeState', () => {
   it('creates unlocked cards for enabled modes only (due tomorrow), and reports the due count', async () => {
     const strong = { ...createCardRecord('h-a', 'recognition', daysFrom(NOW, -5)), fsrs: fakeFsrs({ stability: 5, dueInDays: -1 }) };

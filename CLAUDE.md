@@ -272,10 +272,11 @@ There are three kinds of session. Each produces an ordered queue.
 **Practice** (free training; never touches scheduling):
 1. Up to 20 multiple-choice cards from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
 2. Answers update no card and write no review log. Wrong answers still write a `ConfusionRecord` and come back later in the session.
+3. **Choose sets:** the learner can instead pick any sets, in either script, learned or not (outside the course, for fun or other needs). Every character of the chosen sets is eligible in recognition, recall and listening (as in §5.2). Characters without cards get in-memory cards that are never saved, and count as introduced for that session's distractors only. Nothing is persisted except confusions. The choice is remembered in `localStorage`.
 
-**Script modes:** every session covers only the active script (`settings.activeScript`). The review cap is shared.
+**Script modes:** every session covers only the active script (`settings.activeScript`), except custom practice of chosen sets. The review cap is shared.
 
-**Gates (Home):** while a test is due in the active script (anything due within today's review cap), that script's Learn and Practice are disabled ("Finish your test first"). Practising or learning right before a test would inflate the test's results, and doing reviews before new material keeps backlogs from building up.
+**No gates (Home):** nothing is ever locked behind a test. While a test is due in the active script (anything due within today's review cap), the Learn and Practice cards each show one calm line encouraging the test first (it replaces the Learn advice): reviews before new material keep backlogs from building up, and practising right before a test makes it easier than it should be.
 
 **Ordering and comebacks:**
 - No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
@@ -404,8 +405,8 @@ Groups are symmetric: every member confuses with every other member in the group
    - the ひらがな | カタカナ mode toggle (§2); everything below follows the active mode
    - **Test** card: the due count and "Start test"; when nothing is due, when the next test will be ("next test in 9 min", "tomorrow")
    - **Learn** card: the next set and "Learn <set>"; the advice line when applicable (§5.5)
-   - **Practice** card
-   - Learn and Practice are disabled while a test is due (§5.5)
+   - **Practice** card, with a "Choose sets" picker for custom practice (§5.5)
+   - nothing is disabled while a test is due; Learn and Practice show a "take the test first" line instead (§5.5)
    - a display-only progress strip of the active script's sets (locked / not started / in progress / learned / mastered), with the next set to learn marked
    - a "Word practice" entry button
 2. **Session (test / learn / practice):**
