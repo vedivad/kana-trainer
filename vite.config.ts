@@ -32,5 +32,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+    // "Today" is a local calendar day; pin the zone so tests are deterministic.
+    env: { TZ: 'UTC' },
   },
 });

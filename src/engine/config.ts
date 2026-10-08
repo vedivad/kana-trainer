@@ -1,0 +1,59 @@
+import type { Mode, Settings } from '../types.ts';
+
+// All tunable thresholds for scheduling, rating, mastery and sessions
+// (CLAUDE.md §5) live here.
+
+export const FSRS_PARAMS = {
+  request_retention: 0.9,
+  enable_fuzz: true,
+  enable_short_term: true,
+  learning_steps: ['1m', '10m'],
+  relearning_steps: ['10m'],
+} as const;
+
+/** Multiple-choice answers at or under this many ms rate Good; slower rate Hard. */
+export const MC_FAST_THRESHOLD_MS: Record<Extract<Mode, 'recognition' | 'recall' | 'listening'>, number> = {
+  recognition: 3000,
+  listening: 3500,
+  recall: 4000,
+};
+
+/**
+ * A typed answer one edit away from the expected romaji counts as a typo
+ * (Hard, correct) only if the expected answer has at least this many letters.
+ * Every single-kana romaji is shorter, so kana cards never get typo leniency.
+ */
+export const TYPED_TYPO_MIN_LENGTH = 4;
+
+/** Stability (days) a card needs before the next mode's card is created (§5.2). */
+export const MODE_UNLOCK_STABILITY_DAYS = {
+  recall: 1, // of the recognition card
+  typed: 3, // of the recognition card
+  writing: 3, // of the recall card
+} as const;
+
+/** §5.4 */
+export const LEARNED_STABILITY_DAYS = 3;
+export const MASTERED_STABILITY_DAYS = 14;
+
+/** §5.5 */
+export const SESSION = {
+  /** Same-character items should be at least this many positions apart when avoidable. */
+  softSameCharDistance: 4,
+  /** Same-character items must never be adjacent when avoidable. */
+  hardSameCharDistance: 2,
+  /** A requeued card is re-inserted after this many other items. */
+  requeueMinGap: 3,
+  requeueMaxGap: 5,
+  /** Cards rated Again, or whose next learning step is sooner than this, are requeued. */
+  requeueUnderMinutes: 10,
+} as const;
+
+export const DEFAULT_SETTINGS: Settings = {
+  newSetsPerDay: 1,
+  maxReviewsPerDay: 200,
+  theme: 'system',
+  audioEnabled: true,
+  autoplayAudio: true,
+  katakanaUnlockedManually: false,
+};

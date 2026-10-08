@@ -1,4 +1,4 @@
-export type Theme = 'system' | 'light' | 'dark';
+import type { Theme } from '../types.ts';
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 let current: Theme = 'system';

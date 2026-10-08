@@ -181,7 +181,7 @@ interface SetUnlockRecord { setId: string; at: string; manual: boolean; updatedA
 interface WordAttemptRecord { id: string; wordId: string; correct: boolean; answer: string; at: string; updatedAt: string }
 
 interface Settings {
-  newCharsPerDay: number;        // default 5
+  newSetsPerDay: number;         // default 1 (new material is introduced a whole set at a time)
   maxReviewsPerDay: number;      // default 200
   theme: 'system' | 'light' | 'dark';
   audioEnabled: boolean;         // default true
@@ -220,7 +220,7 @@ A character is **introduced** when its intro screen is shown (char, romaji, audi
   - Thresholds: recognition 3000 ms, listening 3500 ms, recall 4000 ms (constants in one config file). Never rate MC as Easy.
 - **Typed:**
   - exact match → Good
-  - Levenshtein distance 1 → Hard, treated as correct, with the correct spelling shown
+  - Levenshtein distance 1 → Hard, treated as correct, with the correct spelling shown — but only if the expected answer has 4+ letters and the typed answer is not itself the romaji of a kana (that is a confusion, not a typo). Single-kana romaji are all ≤ 3 letters, so kana cards get no typo leniency (`ki` for か is Again).
   - otherwise → Again
 - **Writing:**
   - all strokes correct first try → Good
@@ -242,7 +242,11 @@ All values are derived from card state; never stored. Thresholds are constants i
 Input: all cards, introduced chars, unlocked sets, settings, `now`, `rng`. Output: an ordered queue.
 
 1. Collect due cards (due ≤ now), sorted by lowest retrievability first, capped at `maxReviewsPerDay` minus reviews already done today.
-2. Add new characters: up to `newCharsPerDay` minus characters introduced today, taken in order from the earliest unlocked set with un-introduced characters. Each new character contributes an intro step followed by its newly created cards.
+2. Add new characters, a **whole set at a time**:
+   - A set is *started* on the day its first character is introduced. Up to `newSetsPerDay` sets may be started per day.
+   - Which set: the one the learner picked on Home (`chosenSetId`), otherwise the earliest available. Available = unlocked sets with no introduced characters (`availableNewSets`).
+   - A set left partly introduced (e.g. an abandoned session) is always finished first and costs no quota.
+   - Each new character contributes an intro step followed by its newly created cards.
 3. Interleave new material through the due reviews rather than front-loading it.
 4. No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
 5. In-session requeue: an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later.
@@ -366,7 +370,7 @@ Groups are symmetric: every member confuses with every other member in the group
 ## 7. Screens
 
 1. **Home:**
-   - due count and new-character count, plus a "Start review" button
+   - due count and the next new set (a picker over unlocked, not-yet-introduced sets, earliest preselected), plus a "Start review" button
    - a progress strip of sets (locked / in progress / learned / mastered)
    - a "Word practice" entry button
 2. **Review session:**
@@ -389,7 +393,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - reviews per day and accuracy over time
    - per-mode accuracy
 6. **Settings:**
-   - daily new characters and review cap
+   - daily new sets and review cap
    - theme, audio toggles
    - manual katakana unlock
    - export/import

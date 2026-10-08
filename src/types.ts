@@ -32,3 +32,87 @@ export interface Word {
   script: Script;
   category: string;
 }
+
+// ---- Persisted records (CLAUDE.md §4). Defined here so the pure engine can
+// use them without importing src/db. ----
+
+export type Rating = 1 | 2 | 3 | 4; // Again | Hard | Good | Easy
+
+export type CardState = 'New' | 'Learning' | 'Review' | 'Relearning';
+
+/** ts-fsrs card state with dates as ISO strings. */
+export interface SerializedFsrsCard {
+  due: string;
+  stability: number;
+  difficulty: number;
+  elapsed_days: number;
+  scheduled_days: number;
+  learning_steps: number;
+  reps: number;
+  lapses: number;
+  state: CardState;
+  last_review?: string;
+}
+
+export interface CardRecord {
+  id: string; // `${kanaId}:${mode}` (deterministic)
+  kanaId: string;
+  mode: Mode;
+  fsrs: SerializedFsrsCard;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+export interface ReviewLogRecord {
+  id: string;
+  cardId: string;
+  rating: Rating;
+  correct: boolean;
+  responseMs: number;
+  answer: string; // what the user chose/typed
+  reviewedAt: string;
+  updatedAt: string;
+}
+
+export interface ConfusionRecord {
+  id: string;
+  targetKanaId: string;
+  chosenKanaId: string;
+  mode: Mode;
+  at: string;
+  updatedAt: string;
+}
+
+export interface IntroducedRecord {
+  kanaId: string;
+  at: string;
+  updatedAt: string;
+}
+
+export interface SetUnlockRecord {
+  setId: string;
+  at: string;
+  manual: boolean;
+  updatedAt: string;
+}
+
+export interface WordAttemptRecord {
+  id: string;
+  wordId: string;
+  correct: boolean;
+  answer: string;
+  at: string;
+  updatedAt: string;
+}
+
+export type Theme = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  newSetsPerDay: number;
+  maxReviewsPerDay: number;
+  theme: Theme;
+  audioEnabled: boolean;
+  autoplayAudio: boolean;
+  katakanaUnlockedManually: boolean;
+}
