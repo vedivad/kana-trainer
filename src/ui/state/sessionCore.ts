@@ -11,7 +11,6 @@ import { buildOptions, personalConfusionWeights, promptNamesScript } from '../..
 import type { McMode } from '../../engine/rating.ts';
 import { type Rng, rngFromTime } from '../../engine/rng.ts';
 import { reviewFsrsCard } from '../../engine/scheduler.ts';
-import { shouldRequeue } from '../../engine/session.ts';
 import { addConfusion, getConfusions, introduceKana, recordReview, saveCards } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { CardRecord, CardState, ConfusionRecord, Kana, Mode, Rating, Script } from '../../types.ts';
@@ -128,10 +127,9 @@ export class SessionCore {
 
   /**
    * A graded answer: reviews the card with FSRS, saves it with its log (and
-   * confusion), creates cards for newly unlocked modes. Returns whether the
-   * card should come back in this session.
+   * confusion), creates cards for newly unlocked modes.
    */
-  grade(kana: Kana, mode: Mode, input: GradeInput): boolean {
+  grade(kana: Kana, mode: Mode, input: GradeInput): void {
     const at = input.at ?? this.clock();
     const id = cardId(kana.id, mode);
     const card = this.cards.get(id) ?? createCardRecord(kana.id, mode, at);
@@ -149,7 +147,6 @@ export class SessionCore {
       await recordReview(this.db, { card: updated, rating, correct, responseMs, answer, chosenKanaId }, at);
       if (unlocked.length > 0) await saveCards(this.db, unlocked, at);
     });
-    return shouldRequeue(input.rating, updated.fsrs, at);
   }
 
   /** An ungraded wrong pick (practice, learn's extra questions): only the confusion is kept. */

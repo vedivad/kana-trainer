@@ -1,7 +1,7 @@
 import { KANA_BY_ID } from '../../data/kana.ts';
 import { type McMode, rateMultipleChoice } from '../../engine/rating.ts';
 import { RATING } from '../../engine/scheduler.ts';
-import { type SessionItem, buildPracticeSession, buildTestSession, requeue } from '../../engine/session.ts';
+import { type SessionItem, buildPracticeSession, buildTestSession, requeue, shouldRequeue } from '../../engine/session.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { Mode, Rating } from '../../types.ts';
 import { type CoreOptions, Observable, SessionCore } from './sessionCore.ts';
@@ -24,6 +24,8 @@ export class ReviewSessionController extends Observable<SessionView> implements 
   private index = 0;
   private step: QuestionStep | null = null;
   private pendingRequeue = false;
+  /** How often each card already came back this session. */
+  private readonly requeues = new Map<string, number>();
   private readonly summary: SessionSummary = emptySummary();
   private readonly core: SessionCore;
   private readonly kind: 'test' | 'practice';
@@ -87,7 +89,13 @@ export class ReviewSessionController extends Observable<SessionView> implements 
   next(): void {
     if (!this.step?.feedback) return;
     const item = this.queue[this.index];
-    if (this.pendingRequeue && item?.kind === 'card') this.queue = requeue(this.queue, this.index, item, this.core.rng);
+    if (this.pendingRequeue && item?.kind === 'card') {
+      const next = requeue(this.queue, this.index, item, this.core.rng);
+      if (next) {
+        this.queue = next;
+        this.requeues.set(item.cardId, (this.requeues.get(item.cardId) ?? 0) + 1);
+      }
+    }
     this.pendingRequeue = false;
     this.index++;
     this.prepareStep();
@@ -113,12 +121,13 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     this.summary.reviewed++;
     if (correct) this.summary.correct++;
     if (this.kind === 'test') {
-      this.pendingRequeue = this.core.grade(step.kana, step.mode, { rating, correct, answer, responseMs, chosenKanaId });
-    } else {
-      // Practice never touches scheduling: only confusions are kept, and misses come back.
-      if (chosenKanaId) this.core.logConfusion(step.kana, chosenKanaId, step.mode);
-      this.pendingRequeue = !correct;
+      this.core.grade(step.kana, step.mode, { rating, correct, answer, responseMs, chosenKanaId });
+    } else if (chosenKanaId) {
+      // Practice never touches scheduling: only confusions are kept.
+      this.core.logConfusion(step.kana, chosenKanaId, step.mode);
     }
+    const item = this.queue[this.index];
+    this.pendingRequeue = item?.kind === 'card' && shouldRequeue(correct, this.requeues.get(item.cardId) ?? 0);
     this.step = { ...step, feedback: { chosenIndex, correct, rating } };
     this.render();
   }

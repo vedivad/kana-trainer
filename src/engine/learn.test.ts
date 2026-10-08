@@ -126,17 +126,22 @@ describe('requeueInGroup', () => {
   it('re-inserts a miss 2–3 items later within its group', () => {
     const items = [q('a', 0), q('i', 0), q('u', 0), q('e', 0), q('o', 0), q('x', 1)];
     for (let seed = 1; seed <= 20; seed++) {
-      const next = requeueInGroup(items, 0, items[0] as Extract<LearnItem, { kind: 'question' }>, mulberry32(seed));
+      const next = requeueInGroup(items, 0, items[0] as Extract<LearnItem, { kind: 'question' }>, mulberry32(seed))!;
       const pos = next.findIndex((it, i) => i > 0 && it.kanaId === 'a');
       expect(pos === 3 || pos === 4).toBe(true);
       expect(next.at(-1)!.kanaId).toBe('x');
     }
   });
 
-  it('appends at the end of the group when it is nearly over, never past it', () => {
+  it('keeps at least one question in between, at the end of the group if needed', () => {
+    const items = [q('a', 0), q('i', 0), q('u', 0), q('x', 1)];
+    const next = requeueInGroup(items, 1, items[1] as Extract<LearnItem, { kind: 'question' }>, mulberry32(1))!;
+    expect(next.map((i) => i.kanaId)).toEqual(['a', 'i', 'u', 'i', 'x']);
+  });
+
+  it('does not bring a question back when nothing else is left in its group', () => {
     const items = [q('a', 0), q('i', 0), q('x', 1), q('y', 1)];
-    const next = requeueInGroup(items, 1, items[1] as Extract<LearnItem, { kind: 'question' }>, mulberry32(1));
-    expect(next.map((i) => i.kanaId)).toEqual(['a', 'i', 'i', 'x', 'y']);
+    expect(requeueInGroup(items, 1, items[1] as Extract<LearnItem, { kind: 'question' }>, mulberry32(1))).toBeNull();
   });
 });
 

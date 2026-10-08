@@ -4,7 +4,7 @@ import { normalizeTypedAnswer, rateMultipleChoice, rateTyped } from '../../engin
 import { lookAlikes } from '../../engine/relations.ts';
 import { shuffle } from '../../engine/rng.ts';
 import { RATING } from '../../engine/scheduler.ts';
-import { nextLearnSet } from '../../engine/session.ts';
+import { nextLearnSet, shouldRequeue } from '../../engine/session.ts';
 import { unlockSets } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { KanaSet, Rating } from '../../types.ts';
@@ -59,6 +59,8 @@ export class LearnSessionController extends Observable<SessionView> implements S
   private items: LearnItem[] = [];
   private index = 0;
   private pendingRequeue = false;
+  /** How often each question (kana + direction) already came back this session. */
+  private readonly requeues = new Map<string, number>();
   private groupCount = 0;
 
   private constructor(core: SessionCore, set: KanaSet | null, unlocked: boolean) {
@@ -191,7 +193,12 @@ export class LearnSessionController extends Observable<SessionView> implements S
     if (this.step?.kind !== 'question' || !this.step.feedback) return;
     const item = this.items[this.index];
     if (this.pendingRequeue && item?.kind === 'question') {
-      this.items = requeueInGroup(this.items, this.index, item, this.core.rng);
+      const next = requeueInGroup(this.items, this.index, item, this.core.rng);
+      if (next) {
+        this.items = next;
+        const key = `${item.kanaId}:${item.mode}`;
+        this.requeues.set(key, (this.requeues.get(key) ?? 0) + 1);
+      }
     }
     this.pendingRequeue = false;
     this.advance();
@@ -210,11 +217,11 @@ export class LearnSessionController extends Observable<SessionView> implements S
     this.summary.reviewed++;
     if (correct) this.summary.correct++;
     if (item.graded) {
-      this.pendingRequeue = this.core.grade(step.kana, step.mode, { rating, correct, answer, responseMs, chosenKanaId });
-    } else {
-      if (chosenKanaId) this.core.logConfusion(step.kana, chosenKanaId, step.mode);
-      this.pendingRequeue = !correct;
+      this.core.grade(step.kana, step.mode, { rating, correct, answer, responseMs, chosenKanaId });
+    } else if (chosenKanaId) {
+      this.core.logConfusion(step.kana, chosenKanaId, step.mode);
     }
+    this.pendingRequeue = shouldRequeue(correct, this.requeues.get(`${item.kanaId}:${item.mode}`) ?? 0);
     this.step = { ...step, feedback: { chosenIndex, correct, rating } };
     this.render();
   }

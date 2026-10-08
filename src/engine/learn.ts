@@ -129,20 +129,22 @@ export function buildLearnPlan({ set, knownIds, introducedIds, rng }: LearnPlanI
 }
 
 /**
- * Re-inserts a missed question 2–3 items later within its own group (so a
- * group's quiz isn't left with a miss as the last thing seen), avoiding the
- * same character right next to it where possible. Returns a new list.
+ * Re-inserts a missed question 2–3 items later within its own group, avoiding
+ * the same character right next to it where possible. Returns a new list, or
+ * null when no other question of the group is left to put in between (a
+ * question never comes twice in a row).
  */
 export function requeueInGroup(
   items: readonly LearnItem[],
   currentIndex: number,
   item: Extract<LearnItem, { kind: 'question' }>,
   rng: Rng,
-): LearnItem[] {
+): LearnItem[] | null {
   let groupEnd = currentIndex;
   while (items[groupEnd + 1]?.group === item.group) groupEnd++;
   const latest = groupEnd + 1;
-  const earliest = Math.min(currentIndex + 2, latest);
+  const earliest = currentIndex + 2;
+  if (earliest > latest) return null;
   const preferred = Math.min(currentIndex + 1 + randInt(rng, 2, 3), latest);
   const clear = (p: number) => items[p - 1]?.kanaId !== item.kanaId && items[p]?.kanaId !== item.kanaId;
   const candidates = [preferred];

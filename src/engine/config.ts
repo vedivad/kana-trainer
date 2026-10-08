@@ -64,8 +64,8 @@ export const SESSION = {
   /** A requeued card is re-inserted after this many other items. */
   requeueMinGap: 3,
   requeueMaxGap: 5,
-  /** Cards rated Again, or whose next learning step is sooner than this, are requeued. */
-  requeueUnderMinutes: 10,
+  /** A wrongly answered card comes back in the same session at most this many times. */
+  maxRequeuesPerCard: 2,
 } as const;
 
 /** Practice sessions (don't affect scheduling). */

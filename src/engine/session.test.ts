@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SETS, SETS_BY_ID } from '../data/sets.ts';
-import type { CardRecord, ConfusionRecord, Mode } from '../types.ts';
+import type { ConfusionRecord, Mode } from '../types.ts';
 import { PRACTICE, SESSION } from './config.ts';
 import { indexCardsByKana } from './cards.ts';
 import { mulberry32 } from './rng.ts';
-import { RATING, newFsrsCard, reviewFsrsCard } from './scheduler.ts';
+import { newFsrsCard } from './scheduler.ts';
 import {
   type SessionItem,
   type TestInput,
@@ -20,7 +20,7 @@ import {
   setsStartedToday,
   shouldRequeue,
 } from './session.ts';
-import { NOW, daysFrom, fakeCard, fakeFsrs, introducedAt } from './testing.ts';
+import { NOW, daysFrom, fakeCard, introducedAt } from './testing.ts';
 
 const setKana = (setId: string) => SETS_BY_ID.get(setId)!.kanaIds;
 const introducedSet = (setId: string, daysAgo: number) =>
@@ -299,23 +299,21 @@ describe('ordering', () => {
 });
 
 describe('in-session requeue', () => {
-  it('requeues Again and learning steps under 10 minutes, not longer intervals', () => {
-    const fresh = newFsrsCard(NOW);
-    expect(shouldRequeue(RATING.Again, reviewFsrsCard(fresh, RATING.Again, NOW), NOW)).toBe(true);
-    expect(shouldRequeue(RATING.Hard, reviewFsrsCard(fresh, RATING.Hard, NOW), NOW)).toBe(true); // 6m step
-    expect(shouldRequeue(RATING.Good, reviewFsrsCard(fresh, RATING.Good, NOW), NOW)).toBe(false); // 10m step
-    const review = fakeFsrs({ state: 'Review', stability: 10, dueInDays: 0, lastReviewDaysAgo: 10 });
-    expect(shouldRequeue(RATING.Good, reviewFsrsCard(review, RATING.Good, NOW), NOW)).toBe(false);
-    expect(shouldRequeue(RATING.Again, reviewFsrsCard(review, RATING.Again, NOW), NOW)).toBe(true);
+  it('brings back only wrong answers, at most twice per card', () => {
+    expect(shouldRequeue(false, 0)).toBe(true);
+    expect(shouldRequeue(false, 1)).toBe(true);
+    expect(shouldRequeue(false, SESSION.maxRequeuesPerCard)).toBe(false);
+    // Correct but slow (Hard) is left to the schedule.
+    expect(shouldRequeue(true, 0)).toBe(false);
   });
 
-  it('re-inserts an Again card 3–5 items later', () => {
+  it('re-inserts a missed card 3–5 items later', () => {
     const ids = [...setKana('h-a-row'), ...setKana('h-ka-row'), ...setKana('h-sa-row')];
     const queue = buildTestSession(testInput({ cards: dueCards(ids) }));
     const rng = mulberry32(3);
     for (const current of [0, 5, 10, 20]) {
       const item = queue[current]! as Extract<SessionItem, { kind: 'card' }>;
-      const next = requeue(queue, current, item, rng);
+      const next = requeue(queue, current, item, rng)!;
       expect(next).toHaveLength(queue.length + 1);
       const reinserted = next.findIndex((i, idx) => idx > current && i.kind === 'card' && i.cardId === item.cardId);
       const between = reinserted - current - 1;
@@ -325,33 +323,43 @@ describe('in-session requeue', () => {
     }
   });
 
-  it('appends at the end when fewer than 3 items remain', () => {
-    const item: Extract<SessionItem, { kind: 'card' }> = {
-      kind: 'card', cardId: 'h-a:recognition', kanaId: 'h-a', mode: 'recognition', isNew: true,
-    };
-    const queue: SessionItem[] = [item, { ...item, kanaId: 'h-i', cardId: 'h-i:recognition' }];
-    const next = requeue(queue, 0, item, mulberry32(1));
+  const card = (kanaId: string): Extract<SessionItem, { kind: 'card' }> => ({
+    kind: 'card', cardId: `${kanaId}:recognition`, kanaId, mode: 'recognition', isNew: true,
+  });
+
+  it('near the end, still keeps at least one other item in between', () => {
+    const queue: SessionItem[] = [card('h-a'), card('h-i')];
+    const next = requeue(queue, 0, card('h-a'), mulberry32(1))!;
     expect(next.map((i) => i.kanaId)).toEqual(['h-a', 'h-i', 'h-a']);
     expect(next[2]).toMatchObject({ isNew: false });
   });
 
-  it('a card answered Again during a test comes back within the test', () => {
+  it('does not bring a card back when nothing is left to put in between', () => {
+    const queue: SessionItem[] = [card('h-i'), card('h-a')];
+    expect(requeue(queue, 1, card('h-a'), mulberry32(1))).toBeNull();
+  });
+
+  it('a card missed during a test comes back within the test, never twice in a row', () => {
     const cards = dueCards([...setKana('h-a-row'), ...setKana('h-ka-row')], ['recognition']);
-    const byId = new Map<string, CardRecord>(cards.map((c) => [c.id, c]));
     const rng = mulberry32(9);
     let queue = buildTestSession(testInput({ cards }));
     const first = queue[0]! as Extract<SessionItem, { kind: 'card' }>;
     const seen: string[] = [];
+    let comebacks = 0;
     for (let i = 0; i < queue.length; i++) {
       const item = queue[i]! as Extract<SessionItem, { kind: 'card' }>;
       seen.push(item.cardId);
-      const now = new Date(NOW.getTime() + i * 10_000);
-      const rating = item.cardId === first.cardId && seen.filter((s) => s === first.cardId).length === 1 ? RATING.Again : RATING.Good;
-      const updated = reviewFsrsCard(byId.get(item.cardId)!.fsrs, rating, now);
-      byId.set(item.cardId, { ...byId.get(item.cardId)!, fsrs: updated });
-      if (shouldRequeue(rating, updated, now)) queue = requeue(queue, i, item, rng);
+      // Miss the first card every time it is asked.
+      const correct = item.cardId !== first.cardId;
+      if (shouldRequeue(correct, comebacks)) {
+        const next = requeue(queue, i, item, rng);
+        if (next) {
+          queue = next;
+          comebacks++;
+        }
+      }
     }
-    expect(seen.filter((s) => s === first.cardId)).toHaveLength(2);
-    expect(seen).toHaveLength(11);
+    expect(seen.filter((s) => s === first.cardId)).toHaveLength(1 + SESSION.maxRequeuesPerCard);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
   });
 });

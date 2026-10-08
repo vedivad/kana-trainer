@@ -6,18 +6,16 @@ import type {
   IntroducedRecord,
   KanaSet,
   Mode,
-  Rating,
   ReviewLogRecord,
   Script,
-  SerializedFsrsCard,
   Settings,
 } from '../types.ts';
 import type { CardsByMode } from './cards.ts';
 import { LEARN, PRACTICE, SESSION } from './config.ts';
-import { isCharLearned } from './mastery.ts';
 import { personalConfusionWeights } from './distractors.ts';
+import { isCharLearned } from './mastery.ts';
 import { type Rng, randInt } from './rng.ts';
-import { RATING, isDue, retrievability } from './scheduler.ts';
+import { isDue, retrievability } from './scheduler.ts';
 import { isSameLocalDay } from './time.ts';
 
 export type SessionItem =
@@ -303,23 +301,28 @@ export function arrangeQueue(preferred: readonly SessionItem[]): SessionItem[] {
   return out;
 }
 
-/** Again, or a learning step sooner than 10 minutes, sends the card back into this session. */
-export function shouldRequeue(rating: Rating, updated: SerializedFsrsCard, now: Date): boolean {
-  if (rating === RATING.Again) return true;
-  return new Date(updated.due).getTime() - now.getTime() < SESSION.requeueUnderMinutes * 60_000;
+/**
+ * Only a wrong answer brings a card back in the same session, at most
+ * SESSION.maxRequeuesPerCard times. Correct-but-slow answers (Hard) are left
+ * to the schedule.
+ */
+export function shouldRequeue(correct: boolean, timesRequeued: number): boolean {
+  return !correct && timesRequeued < SESSION.maxRequeuesPerCard;
 }
 
 /**
  * Re-inserts `item` (just answered at `currentIndex`) roughly 3–5 items
  * later, choosing a spot without the same character nearby when possible.
- * Returns a new queue.
+ * Returns a new queue, or null when no other item is left to put in between
+ * (a card never comes twice in a row; it waits for the next session).
  */
 export function requeue(
   queue: readonly SessionItem[],
   currentIndex: number,
   item: Extract<SessionItem, { kind: 'card' }>,
   rng: Rng,
-): SessionItem[] {
+): SessionItem[] | null {
+  if (currentIndex + 1 >= queue.length) return null;
   const { requeueMinGap: min, requeueMaxGap: max, softSameCharDistance: distance } = SESSION;
   const preferredGap = randInt(rng, min, max);
   const near = [preferredGap];

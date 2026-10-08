@@ -260,7 +260,7 @@ There are three kinds of session. Each produces an ordered queue.
 4. Known characters are introduced when the overview is left; their typed quick-check answer is their first graded answer (Good).
 5. **Teaching**: new characters in balanced groups of at most 3 (5 → 3 + 2, 12 → 3 × 4). Per group: an intro screen per character (char, romaji, "Don't confuse with" visual look-alikes that are already introduced or in the set; audio and stroke animation from Phases 6 and 8), then one graded kana → romaji question per character, then ungraded romaji → kana questions mixed with up to 2 questions on earlier groups.
 6. **Final round**: every character of the set once, ungraded, alternating directions.
-7. Grading: each character's first graded answer updates its card (as in a test). All other Learn questions are ungraded: they only log confusions. Misses come back 2–3 questions later within their own group; graded misses are graded again (FSRS learning steps).
+7. Grading: each character's first graded answer updates its card (as in a test). All other Learn questions are ungraded: they only log confusions. A missed question comes back 2–3 questions later within its own group (graded misses are graded again), following the comeback rules below.
 8. There are no hard limits, only **at most one calm line of advice** above the Learn button (`learnAdvice`), phrased as a question rather than a barrier:
    - **Learned today:** once the script's suggested pace (`newSetsPerDay`) is reached today (a set is *started* on the day its first character is introduced): "You learned a-row today. Feeling confident with it? Go ahead. Your tests will then cover the new set too, so they'll run a little longer for a few days."
    - **Still shaky:** otherwise, if the previous set isn't fully learned and some of its characters were missed in the last `LEARN.slipWindowDays` (3) days, in tests, learn or practice: "a-row still has a few slips. A practice round first might help, or go ahead if you feel ready."
@@ -275,9 +275,9 @@ There are three kinds of session. Each produces an ordered queue.
 
 **Gates (Home):** while a test is due in the active script (anything due within today's review cap), that script's Learn and Practice are disabled ("Finish your test first"). Practising or learning right before a test would inflate the test's results, and doing reviews before new material keeps backlogs from building up.
 
-**Ordering and requeue (tests and practice):**
+**Ordering and comebacks:**
 - No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
-- In-session requeue: in tests, an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later; in practice, a wrong answer does.
+- **Comebacks (all session kinds):** only a wrong answer brings a card back in the same session, roughly 3–5 items later (2–3 within a Learn group), at most twice per card per session (`SESSION.maxRequeuesPerCard`). A correct but slow answer (Hard) is left to the schedule. A card never comes twice in a row: if no other item is left to put in between, it waits for the next session.
 - Learn sessions follow the fixed group structure above instead; they only avoid asking the same character twice in a row.
 
 ---
@@ -495,7 +495,7 @@ Each phase is a separate commit (or a few). Do not start the next phase until th
   - set unlock logic
   - new-per-day cap respected
   - no back-to-back same character
-  - Again requeues within the session
+  - a wrong answer brings the card back within the session
   - all of the above deterministic with a fixed `now` and seed
 
 **Phase 3 — Distractor engine**

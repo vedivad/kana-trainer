@@ -53,8 +53,8 @@ interface Policies {
   check?: (kanaId: string, pass: 'type' | 'pick') => CheckChoice;
   /** What to type for a right answer in pass 1 (default: the romaji). */
   typeRight?: (romaji: string) => string;
-  /** Questions, given how often this question was answered before. Default: right. */
-  answer?: (view: Active, answeredBefore: number) => 'right' | 'wrong';
+  /** Questions, given how often this question was answered before. Default: right. 'slow' = right after 5 s. */
+  answer?: (view: Active, answeredBefore: number) => 'right' | 'wrong' | 'slow';
 }
 
 interface PlayLog {
@@ -98,7 +98,8 @@ async function play(
       const before = log.questions.filter((q) => q.key === key).length;
       log.questions.push({ key, label: step.label });
       const right = step.options.findIndex((o) => o.correct);
-      controller.answer(answer(view, before) === 'right' ? right : (right + 1) % step.options.length, 1200);
+      const choice = answer(view, before);
+      controller.answer(choice === 'wrong' ? (right + 1) % step.options.length : right, choice === 'slow' ? 5000 : 1200);
     }
   }
   throw new Error('session did not finish');
@@ -298,6 +299,42 @@ describe('test', () => {
     expect(sorted(log.questions.map((q) => q.key))).toEqual(sorted(A_ROW.map((id) => `${id}:recognition`)));
     expect(await getReviewLogs(db)).toHaveLength(10);
     expect((await getCards(db)).filter((c) => c.mode === 'recognition').every((c) => c.fsrs.state === 'Review')).toBe(true);
+  });
+
+  it('brings a missed card back once; a slow correct answer does not bring it back again', async () => {
+    await play(await start('learn'));
+    const controller = await start('test', { at: minutes(30), seed: 11 });
+    let target: string | null = null;
+    const log = await play(controller, {
+      answer: (view, before) => {
+        if (view.step.kind !== 'question') return 'right';
+        const key = `${view.step.kana.id}:${view.step.mode}`;
+        target ??= key;
+        if (key !== target) return 'right';
+        return before === 0 ? 'wrong' : 'slow';
+      },
+    });
+    const keys = log.questions.map((q) => q.key);
+    expect(keys.filter((k) => k === target)).toHaveLength(2);
+    for (let i = 1; i < keys.length; i++) expect(keys[i]).not.toBe(keys[i - 1]);
+  });
+
+  it('brings a card that keeps being missed back at most twice, never twice in a row', async () => {
+    await play(await start('learn'));
+    await play(await start('learn', { at: minutes(2) })); // ka-row too: 10 cards, room for comebacks
+    const controller = await start('test', { at: minutes(30), seed: 12 });
+    let target: string | null = null;
+    const log = await play(controller, {
+      answer: (view) => {
+        if (view.step.kind !== 'question') return 'right';
+        const key = `${view.step.kana.id}:${view.step.mode}`;
+        target ??= key;
+        return key === target ? 'wrong' : 'right';
+      },
+    });
+    const keys = log.questions.map((q) => q.key);
+    expect(keys.filter((k) => k === target)).toHaveLength(3);
+    for (let i = 1; i < keys.length; i++) expect(keys[i]).not.toBe(keys[i - 1]);
   });
 
   it('is empty when nothing is due', async () => {
