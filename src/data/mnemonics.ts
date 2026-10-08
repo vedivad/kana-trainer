@@ -21,7 +21,7 @@ const BASE: Record<string, string> = {
   す: 'A rope with a loop, for a **swi**ng.',
   せ: 'An open mouth with one fang showing: **say** “ah”.',
   そ: 'A zig-zag thread, **sew**n with one stitch.',
-  た: 'The left half is a “t”, the right half a squashed “a”: **ta**.',
+  た: 'A **ta**co stand: a cross-shaped sign on the left, two plates stacked on the right.',
   ち: 'A backwards 5 with a **chee**ky grin.',
   つ: 'One wave rolling to the right: **tsu**nami.',
   て: 'An arm reaching out with an open hand: 手, **te** (“hand”).',
