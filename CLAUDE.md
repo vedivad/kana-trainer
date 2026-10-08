@@ -95,6 +95,7 @@ Rules:
 - Small っ doubles the next consonant; before ch it becomes `tch` (まっちゃ → `matcha`, きって → `kitte`)
 - Long vowels are written literally: おう → `ou`, ええ → `ee`. Katakana ー repeats the previous vowel (コーヒー → `koohii`)
 - Extended katakana: fa, fi, fe, fo, ti, di, wi, we, vu
+- Loanword digraphs シェ she, チェ che, ジェ je (romanized for words; no cards of their own; see §3.4)
 
 **Homophones** (identical romaji): じ/ぢ, ず/づ, お/を, and their katakana equivalents. They also sound identical, so ぢ, づ, を (and ヂ, ヅ, ヲ) get **no listening cards**.
 
@@ -124,7 +125,9 @@ Rules:
 - Common, everyday words only.
 - Spread across all sets, so early learners (only a few rows learned) still have some eligible words. Include many short 2–3 kana words.
 - No particles. Avoid words where は/へ are read as wa/e. Avoid words where common pronunciation differs from the literal kana.
-- `scripts/validate-content.ts` and a Vitest test assert: every `romaji === toRomaji(kana)`, no duplicate ids, every kana character in every word exists in the content set or is っ/ッ/ー.
+- Words are split into units with `splitKana` (`engine/romaji.ts`), the same tokenizer `toRomaji` uses. Every unit must be a content kana, っ/ッ, ー, or one of the loanword digraphs シェ チェ ジェ (しぇ ちぇ じぇ in hiragana).
+- Loanword digraphs are single units for romaji but count as their two components for eligibility: a word containing シェ is eligible only when both シ and エ are learned.
+- `scripts/validate-content.ts` and a Vitest test assert: every `romaji === toRomaji(kana)`, no duplicate ids, every unit is valid as above, and a word's kana all belong to its `script`. Validation and eligibility both go through `requiredKanaIds` (`engine/words.ts`), so they cannot drift apart.
 
 ---
 
