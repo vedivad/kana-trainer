@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+/* Dark mode follows the `.dark` class on <html>, set by ui/theme.ts from the
+   user's setting ('system' resolves via prefers-color-scheme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-kana: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo',
+    sans-serif;
+}
+
+@layer base {
+  html {
+    @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-900 dark:text-stone-100;
+  }
+}

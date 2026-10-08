@@ -1,0 +1,504 @@
+# Kana Trainer — Project Spec
+
+A local-first PWA for learning hiragana and katakana with spaced repetition (FSRS), smart multiple-choice distractors, typed recall, word practice, stroke-order animation and handwriting practice.
+
+This file is the source of truth. Build in the phases at the bottom, in order. Each phase ends with its acceptance tests passing (`npm test`) before the next one starts.
+
+---
+
+## 1. Stack
+
+| Concern | Choice |
+|---|---|
+| App | React + TypeScript (strict) + Vite |
+| Styling | Tailwind CSS, light/dark mode via `prefers-color-scheme` + manual toggle |
+| PWA | `vite-plugin-pwa` (installable, fully offline after first load) |
+| Storage | Dexie (IndexedDB). No backend in v1. |
+| Scheduling | `ts-fsrs` — check the installed version's API before writing the wrapper |
+| Tests | Vitest (engine), Playwright optional later for UI smoke tests |
+| Stroke data | KanjiVG (CC BY-SA 3.0 — attribution required on the About screen) |
+| Audio | VOICEVOX, generated once at build time by a script; files committed to the repo |
+
+Do not add dependencies beyond these without a clear reason noted in the commit message.
+
+### Architecture rules
+- **`src/engine/` is pure.** No imports from Dexie, React or the DOM. Every function that depends on time takes `now: Date` as a parameter. Every function that uses randomness takes an `rng` parameter. This makes the engine fully unit-testable.
+- `src/db/` is the only place that touches IndexedDB.
+- UI components call engine functions and the db repository; they contain no scheduling or distractor logic.
+- All persisted records carry `id`, `updatedAt` and optional `deletedAt` (soft delete), so sync can be added later without migrations.
+
+### Suggested layout
+```
+src/
+  data/       kana.ts, sets.ts, confusables.ts, words.json
+  engine/     rng.ts, romaji.ts, scheduler.ts, rating.ts, mastery.ts,
+              session.ts, distractors.ts, words.ts, strokeGrader.ts
+  db/         schema.ts, repo.ts, exportImport.ts
+  ui/         screens/, components/
+scripts/      gen-audio.ts, build-strokes.ts, validate-content.ts
+public/       audio/, strokes/
+```
+
+---
+
+## 2. UI
+
+- English UI, clean and minimal. Kana are displayed very large (they are the content).
+- Light and dark themes.
+- Mobile-first layout; must be usable one-handed on a phone and comfortable on desktop.
+- Keyboard support on desktop: number keys 1–4 select multiple-choice options, Enter submits/continues.
+
+---
+
+## 3. Content
+
+### 3.1 Sets (same structure for both scripts)
+
+| # | Set | Hiragana |
+|---|---|---|
+| 1 | a-row | あ い う え お |
+| 2 | ka-row | か き く け こ |
+| 3 | sa-row | さ し す せ そ |
+| 4 | ta-row | た ち つ て と |
+| 5 | na-row | な に ぬ ね の |
+| 6 | ha-row | は ひ ふ へ ほ |
+| 7 | ma-row | ま み む め も |
+| 8 | ya-row | や ゆ よ |
+| 9 | ra-row | ら り る れ ろ |
+| 10 | wa-row | わ を ん |
+| 11 | ga-row | が ぎ ぐ げ ご |
+| 12 | za-row | ざ じ ず ぜ ぞ |
+| 13 | da-row | だ ぢ づ で ど |
+| 14 | ba-row | ば び ぶ べ ぼ |
+| 15 | pa-row | ぱ ぴ ぷ ぺ ぽ |
+| 16 | combos I | きゃ きゅ きょ しゃ しゅ しょ ちゃ ちゅ ちょ にゃ にゅ にょ |
+| 17 | combos II | ひゃ ひゅ ひょ みゃ みゅ みょ りゃ りゅ りょ |
+| 18 | combos III | ぎゃ ぎゅ ぎょ じゃ じゅ じょ びゃ びゅ びょ ぴゃ ぴゅ ぴょ |
+
+Katakana uses the same 18 sets plus:
+
+| 19 | extended (katakana only) | ファ フィ フェ フォ ティ ディ ウィ ウェ ヴ |
+
+Small っ/ッ and the long-vowel mark ー have no standalone cards. They are taught through word practice.
+
+Kana `kind`: `base` (sets 1–10), `voiced` (11–15), `combo` (16–18), `extended` (19).
+
+### 3.2 Romaji — strict Hepburn, ASCII only
+
+`src/engine/romaji.ts` exports `toRomaji(kana: string): string`, the single source of truth for every romaji string in the app, including word answers.
+
+Rules:
+- shi, chi, tsu, fu, ji, zu, n, o (for を)
+- じ and ぢ → `ji`; ず and づ → `zu`; を → `o`
+- Combinations: kya, sha, cha, ja, nya, hya, mya, rya, gya, bya, pya (and -u/-o)
+- ん → `n`, but `n'` before a vowel or y (かんい → `kan'i`)
+- Small っ doubles the next consonant; before ch it becomes `tch` (まっちゃ → `matcha`, きって → `kitte`)
+- Long vowels are written literally: おう → `ou`, ええ → `ee`. Katakana ー repeats the previous vowel (コーヒー → `koohii`)
+- Extended katakana: fa, fi, fe, fo, ti, di, wi, we, vu
+
+**Homophones** (identical romaji): じ/ぢ, ず/づ, お/を, and their katakana equivalents. They also sound identical, so ぢ, づ, を (and ヂ, ヅ, ヲ) get **no listening cards**.
+
+### 3.3 Typed answers
+Typed answers must match the strict Hepburn string exactly, after lowercasing and trimming whitespace. No alternative spellings are accepted.
+
+### 3.4 Word list (`src/data/words.json`)
+Draft this yourself as part of Phase 7. Target ~300 hiragana words and ~150 katakana words.
+
+```ts
+interface Word {
+  id: string;
+  kana: string;        // as it would be typed in kana
+  romaji: string;      // MUST equal toRomaji(kana)
+  meaning: string;     // short English gloss
+  kanji?: string;      // shown after answering, if the word is usually written in kanji
+  script: 'hiragana' | 'katakana';
+  category: string;
+}
+```
+
+Categories:
+- **Hiragana:** greetings and everyday phrases, food and drink, animals, household objects, body, family, nature and weather, colors, numbers, time and days, places, common verbs (dictionary form), common adjectives.
+- **Katakana:** loanwords — food, drinks, technology, sports, clothing, countries, everyday objects.
+
+Rules:
+- Common, everyday words only.
+- Spread across all sets, so early learners (only a few rows learned) still have some eligible words. Include many short 2–3 kana words.
+- No particles. Avoid words where は/へ are read as wa/e. Avoid words where common pronunciation differs from the literal kana.
+- `scripts/validate-content.ts` and a Vitest test assert: every `romaji === toRomaji(kana)`, no duplicate ids, every kana character in every word exists in the content set or is っ/ッ/ー.
+
+---
+
+## 4. Data model (Dexie)
+
+```ts
+type Script = 'hiragana' | 'katakana';
+type Mode = 'recognition' | 'recall' | 'listening' | 'typed' | 'writing';
+
+interface Kana {             // static, from src/data, not stored in DB
+  id: string;                // 'h-ka', 'k-kya', ...
+  char: string;
+  romaji: string;
+  script: Script;
+  setId: string;             // 'h-ka-row'
+  kind: 'base' | 'voiced' | 'combo' | 'extended';
+}
+
+interface CardRecord {
+  id: string;                // `${kanaId}:${mode}` (deterministic)
+  kanaId: string;
+  mode: Mode;
+  fsrs: SerializedFsrsCard;  // ts-fsrs card state, dates as ISO strings
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+interface ReviewLogRecord {
+  id: string;
+  cardId: string;
+  rating: 1 | 2 | 3 | 4;     // Again | Hard | Good | Easy
+  correct: boolean;
+  responseMs: number;
+  answer: string;            // what the user chose/typed
+  reviewedAt: string;
+  updatedAt: string;
+}
+
+interface ConfusionRecord {
+  id: string;
+  targetKanaId: string;
+  chosenKanaId: string;
+  mode: Mode;
+  at: string;
+  updatedAt: string;
+}
+
+interface IntroducedRecord { kanaId: string; at: string; updatedAt: string }
+interface SetUnlockRecord { setId: string; at: string; manual: boolean; updatedAt: string }
+interface WordAttemptRecord { id: string; wordId: string; correct: boolean; answer: string; at: string; updatedAt: string }
+
+interface Settings {
+  newCharsPerDay: number;        // default 5
+  maxReviewsPerDay: number;      // default 200
+  theme: 'system' | 'light' | 'dark';
+  audioEnabled: boolean;         // default true
+  autoplayAudio: boolean;        // default true (plays after answering)
+  katakanaUnlockedManually: boolean;
+}
+```
+
+Export/import: Settings screen exports all tables as one JSON file and can import it (replace-all, with a confirmation).
+
+---
+
+## 5. Scheduling
+
+### 5.1 FSRS config
+- `request_retention: 0.9`, fuzz enabled
+- Short-term learning steps: 1m, 10m; relearning step: 10m
+- Wrap ts-fsrs in `engine/scheduler.ts` so the rest of the app never imports it directly.
+
+### 5.2 Cards per character and mode unlocks
+A character is **introduced** when its intro screen is shown (char, romaji, audio, stroke animation). Its cards are then created when their unlock condition is met:
+
+| Mode | Prompt → answer | Unlocks when |
+|---|---|---|
+| recognition | kana → pick romaji (MC) | on introduction |
+| listening | audio → pick kana (MC) | on introduction (not for ぢ づ を ヂ ヅ ヲ) |
+| recall | romaji → pick kana (MC) | recognition stability ≥ 1 day |
+| typed | kana → type romaji | recognition stability ≥ 3 days |
+| writing | romaji → draw kana | recall stability ≥ 3 days; single kana only (no combos) |
+
+### 5.3 Rating rules (`engine/rating.ts`)
+- **Multiple choice** (recognition, recall, listening):
+  - wrong → Again
+  - correct and `responseMs ≤ threshold` → Good
+  - correct and slower → Hard
+  - Thresholds: recognition 3000 ms, listening 3500 ms, recall 4000 ms (constants in one config file). Never rate MC as Easy.
+- **Typed:**
+  - exact match → Good
+  - Levenshtein distance 1 → Hard, treated as correct, with the correct spelling shown
+  - otherwise → Again
+- **Writing:**
+  - all strokes correct first try → Good
+  - 1–2 strokes needed correction → Hard
+  - 3+ corrections or "show me" used → Again
+
+Every wrong MC answer writes a `ConfusionRecord`.
+
+### 5.4 Mastery (`engine/mastery.ts`)
+All values are derived from card state; never stored. Thresholds are constants in one config file.
+- **Card learned:** FSRS state is Review and stability ≥ 3 days.
+- **Character learned:** its recognition and recall cards are learned.
+- **Character mastered:** recognition and recall stability ≥ 14 days.
+- **Character score (0–100):** mean current retrievability of its existing cards. Used for the heatmap; gray if not introduced.
+- **Next set unlocks** when every character in the current set is learned, or on manual unlock (always available, with a short confirmation).
+- **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override in Settings.
+
+### 5.5 Session builder (`engine/session.ts`)
+Input: all cards, introduced chars, unlocked sets, settings, `now`, `rng`. Output: an ordered queue.
+
+1. Collect due cards (due ≤ now), sorted by lowest retrievability first, capped at `maxReviewsPerDay` minus reviews already done today.
+2. Add new characters: up to `newCharsPerDay` minus characters introduced today, taken in order from the earliest unlocked set with un-introduced characters. Each new character contributes an intro step followed by its newly created cards.
+3. Interleave new material through the due reviews rather than front-loading it.
+4. No two consecutive items for the same character, and no item for the same character within 3 positions when avoidable.
+5. In-session requeue: an Again (or a learning step under 10 minutes) re-inserts the card roughly 3–5 items later.
+
+---
+
+## 6. Distractor engine (`engine/distractors.ts`)
+
+`buildOptions(target, mode, ctx, rng, n = 4): Option[]`, where `ctx` contains introduced characters, active scripts and confusion counts.
+
+### 6.1 Candidate pool
+- Only **introduced** characters (never something the learner hasn't seen).
+- Same script as the target, plus the other script for cross-script look-alikes when both scripts are active (recall and listening modes only).
+- When both scripts are active, the prompt of recall and listening questions names the target script ("hiragana for 'he'").
+- Exclude the target itself.
+- **Homophone guard:** exclude any candidate whose answer string equals the target's answer string (covers じ/ぢ, ず/づ, お/を and kana→romaji duplicates). Option answer strings must be unique.
+- If fewer than `n − 1` candidates exist, reduce the option count (minimum 2 options).
+
+### 6.2 Selection
+1. **Close slots:** 1 if the target card is new/learning, 2 if it is in Review state. Sample without replacement from the close pool, weighted:
+   - visual confusable tier 1: weight 3
+   - visual confusable tier 2: weight 2
+   - sound confusable: weight 2
+   - dakuten/handakuten sibling: weight 2
+   - personal confusion: +1 per logged confusion in either direction, capped at +5, halving every 30 days
+2. **Same-set slot:** 1 random candidate from the target's set, if one is available and not already picked.
+3. **Fill** the remaining slots uniformly from the candidate pool.
+4. Shuffle option positions with Fisher–Yates.
+
+Pools by mode:
+- **recognition:** visual, dakuten, personal
+- **recall:** visual, sound, dakuten, personal, cross-script
+- **listening:** sound, dakuten, personal, plus visual tier 1 at half weight
+
+`engine/rng.ts` provides a seedable PRNG (e.g. mulberry32). Production seeds from time; tests use fixed seeds.
+
+### 6.3 Confusables (`src/data/confusables.ts`)
+Groups are symmetric: every member confuses with every other member in the group. Extend these if you find well-known pairs missing.
+
+**Hiragana — visual tier 1**
+- あ お
+- ぬ め
+- ね れ わ
+- る ろ
+- は ほ
+- さ ち
+- さ き
+- い り
+- こ に
+- ま も
+- し つ
+- く へ
+- け は
+
+**Hiragana — visual tier 2**
+- め の
+- ぬ ね
+- お む す
+- ら ち
+- う ら
+- た な
+- き ま
+- て そ
+- ゆ よ
+- ろ ち
+- い こ
+- ん そ
+- は ば ぱ (as shapes; also listed as dakuten siblings)
+
+**Katakana — visual tier 1**
+- シ ツ
+- ソ ン
+- シ ン
+- ク ケ タ
+- ワ ウ フ
+- ス ヌ
+- ナ メ
+- チ テ
+- ア マ
+- ユ コ
+- コ ロ
+- ル レ
+- ノ ソ
+
+**Katakana — visual tier 2**
+- ヲ ヨ
+- ラ ヲ
+- セ ヒ
+- ヤ セ
+- ム ス
+- エ ユ
+- ホ オ
+- ヘ ハ
+
+**Cross-script look-alikes**
+- へ ヘ
+- り リ
+- か カ
+- き キ
+- せ セ
+- も モ
+- や ヤ
+- べ ベ
+- ぺ ペ
+
+**Sound confusables** (both scripts, defined by romaji)
+- shi chi su tsu
+- hi shi
+- fu ho u
+- nu mu ru
+- ra da
+- o u
+- za ja
+- zu ju
+- ka kya; ko kyo; ku kyu (and the same for every combo against its plain counterpart, e.g. su shu, so sho, ru ryu)
+
+**Dakuten/handakuten siblings:** generated automatically from the content (か/が, は/ば/ぱ, しゃ/じゃ, …).
+
+---
+
+## 7. Screens
+
+1. **Home:**
+   - due count and new-character count, plus a "Start review" button
+   - a progress strip of sets (locked / in progress / learned / mastered)
+   - a "Word practice" entry button
+2. **Review session:**
+   - intro steps and question cards, with a progress bar
+   - instant feedback: a wrong answer highlights the correct option and plays the audio
+   - a failed writing card plays the stroke-order animation
+   - an end-of-session summary
+3. **Word practice:**
+   - shows a word built only from **learned** characters
+   - you type the strict-Hepburn romaji
+   - then it shows correct/incorrect, meaning, kanji (if any) and plays audio
+   - prefers words containing recently learned characters
+   - not FSRS-scheduled; attempts are logged
+4. **Character browser:**
+   - grid per script and set, shaded by character score
+   - tapping a character shows the large char, romaji, audio, stroke animation and a "Practice writing" button (free practice; doesn't affect FSRS)
+5. **Stats:**
+   - per-character mastery heatmap
+   - top 10 confusion pairs
+   - reviews per day and accuracy over time
+   - per-mode accuracy
+6. **Settings:**
+   - daily new characters and review cap
+   - theme, audio toggles
+   - manual katakana unlock
+   - export/import
+   - About screen with KanjiVG and VOICEVOX credits
+
+---
+
+## 8. Audio (`scripts/gen-audio.ts`)
+
+- Generated with a locally running VOICEVOX engine (Docker image, HTTP API: `audio_query` then `synthesis`). Output: compressed audio files in `public/audio/` named by kana id or word id.
+- Generate for every kana (except っ ッ ー) and every word.
+- Pick a VOICEVOX voice whose terms allow free use. Put the required credit (format `VOICEVOX:<voice name>`) on the About screen.
+- Single-kana TTS can sound odd. Produce a checklist file of generated clips for manual listening. Files placed in `public/audio/overrides/` take precedence.
+- Audio files are committed; the app has no runtime dependency on VOICEVOX.
+
+---
+
+## 9. Strokes and handwriting
+
+### 9.1 Data (`scripts/build-strokes.ts`)
+KanjiVG includes all hiragana and katakana. Files are named by zero-padded Unicode hex (e.g. `03042.svg` for あ), with a 109×109 viewBox. Strokes are **centerline** paths in stroke order. Convert them into compact JSON in `public/strokes/{kanaId}.json`: the list of stroke paths plus each stroke resampled to points.
+
+### 9.2 Animation
+Draw the strokes in order with an animated dash offset. There are replay and step-by-step controls.
+
+### 9.3 Writing grader (`engine/strokeGrader.ts`)
+Grade **stroke by stroke**, not the whole character.
+
+**Spike first:** check whether `hanzi-writer`'s quiz mode can be fed KanjiVG-derived kana data with acceptable effort. It expects outline strokes plus medians, and KanjiVG provides centerlines, so this may need outline generation. If it can, use it. Otherwise implement the matcher below.
+
+**Custom matcher:**
+1. Capture the user's stroke as pointer points on a square canvas.
+2. Resample both the user stroke and the expected centerline to 32 points, normalized to the character box.
+3. Accept the stroke if all of these hold:
+   - mean point distance is under a threshold (looser for short strokes such as dakuten)
+   - start-to-end direction is within 45° of the expected direction
+   - the stroke starts near the expected start
+4. A reversed direction counts as an error.
+5. On error, show a hint (flash the expected stroke) and let the user redraw it. Count corrections for the rating (§5.3).
+
+Tune the thresholds with tests against reference strokes plus noise, and against deliberately wrong strokes.
+
+---
+
+## 10. Build phases and acceptance
+
+Each phase is a separate commit (or a few). Do not start the next phase until the current phase's tests pass.
+
+**Phase 0 — Scaffold**
+- Set up Vite + React + TS strict + Tailwind + Vitest + ESLint + `vite-plugin-pwa`.
+- `npm run dev`, `npm test` and `npm run build` all work.
+
+**Phase 1 — Content and romaji**
+- Build the kana and sets data for both scripts, plus `toRomaji`.
+- Tests:
+  - every kana's `romaji === toRomaji(char)`
+  - homophone pairs are detected
+  - n' and っ rules (including `matcha`, `kitte`, `kan'i`)
+  - ー expansion (`koohii`)
+
+**Phase 2 — Scheduling engine**
+- Build the scheduler wrapper, rating, mastery and session builder.
+- Tests:
+  - rating thresholds
+  - mode unlock conditions
+  - set unlock logic
+  - new-per-day cap respected
+  - no back-to-back same character
+  - Again requeues within the session
+  - all of the above deterministic with a fixed `now` and seed
+
+**Phase 3 — Distractor engine**
+- Tests:
+  - never includes un-introduced characters
+  - never includes the target or a homophone of it
+  - option strings are unique
+  - close-slot counts depend on card state
+  - personal confusions raise selection frequency (statistical test over many seeded runs)
+  - graceful handling of small pools
+  - cross-script options only in recall/listening
+
+**Phase 4 — Persistence**
+- Build the Dexie schema and repository, and export/import.
+- Tests (with `fake-indexeddb`):
+  - round-trip export/import
+  - `updatedAt` set on every write
+
+**Phase 5 — Review UI**
+- Build the Home and Review session screens with intro steps and recognition/recall MC, plus keyboard shortcuts.
+- Manual check: a full session works on phone width and desktop.
+
+**Phase 6 — Audio and listening mode**
+- Write the generation script, generate the audio, add playback and listening cards.
+- Manual check: QA checklist produced.
+
+**Phase 7 — Typed mode and word practice**
+- Add typed cards, draft the word list (§3.4), and build the word practice screen.
+- Tests:
+  - the content validation test
+  - eligibility only returns words made of learned characters
+
+**Phase 8 — Strokes and writing**
+- Build the stroke data script, the browser animation, the grader spike and decision, writing cards, and free writing practice.
+- Tests: grader accepts reference strokes plus noise and rejects reversed or misplaced strokes.
+
+**Phase 9 — Stats, settings, polish**
+- Build the Stats screen, Settings, About/credits, PWA offline verification and the dark mode pass.
+
+### Stretch (after v1)
+- **Falling kana minigame:**
+  - kana fall from the top; you type the romaji to clear them before they land
+  - speed ramps up; later levels use words
+  - draws only from learned characters
+  - wrong answers feed `ConfusionRecord`; it does not affect FSRS
+- **Sync:** Supabase free tier or a small self-hosted API, using `updatedAt`/`deletedAt` for last-write-wins merging per record.
