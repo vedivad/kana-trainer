@@ -53,7 +53,7 @@ function Round({ controller, onExit, onAgain }: { controller: WordPracticeContro
         <div className="m-auto flex flex-col items-center gap-4 text-center">
           <p className="text-xl font-semibold">No words yet</p>
           <p className="text-stone-500 dark:text-stone-400">
-            Words appear once their characters are learned, which takes a few days of tests after learning a set.
+            Words appear as soon as you’ve learned your first set.
           </p>
           <Button onClick={onExit}>Back to home</Button>
         </div>

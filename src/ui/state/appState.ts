@@ -6,7 +6,6 @@ import {
   computeSetUnlocks,
   isCharMastered,
   isKatakanaUnlocked,
-  learnedKanaIds,
   setStatus,
 } from '../../engine/mastery.ts';
 import { LEARN } from '../../engine/config.ts';
@@ -110,7 +109,7 @@ export interface HomeState extends SyncedState {
   setsStartedToday: number;
   /** Whether any character of the active script has been introduced (Practice needs one). */
   hasLearned: boolean;
-  /** Words of the active script made only of learned characters (word practice). */
+  /** Words of the active script made only of introduced characters (word practice). */
   wordCount: number;
   /** Basic hiragana mastered, for the katakana switch's advice. */
   baseHiraganaMastered: number;
@@ -151,7 +150,7 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
       : null,
     setsStartedToday: setsStartedToday(s.introduced, now, s.script),
     hasLearned: kanaForScript(s.script).some((k) => introducedIds.has(k.id)),
-    wordCount: eligibleWords(wordsJson as Word[], learnedKanaIds(s.cardsByKana), s.script).length,
+    wordCount: eligibleWords(wordsJson as Word[], introducedIds, s.script).length,
     baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
     baseHiraganaTotal: baseHiragana.length,
     setStatuses: new Map(

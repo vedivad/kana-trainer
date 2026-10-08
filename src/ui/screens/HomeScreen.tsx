@@ -171,7 +171,7 @@ export function HomeScreen() {
         <p className="text-sm text-stone-500 dark:text-stone-400">
           {home.wordCount > 0
             ? `Read real words made of characters you’ve learned: ${home.wordCount} so far.`
-            : 'Words appear once their characters are learned, a few days of tests after learning a set.'}
+            : 'Words appear as soon as you’ve learned your first set.'}
         </p>
         <Button
           onClick={() => navigate('#/words')}

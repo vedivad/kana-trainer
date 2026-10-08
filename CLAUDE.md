@@ -130,7 +130,7 @@ Rules:
 - Spread across all sets, so early learners (only a few rows learned) still have some eligible words. Include many short 2–3 kana words.
 - No particles. Avoid words where は/へ are read as wa/e. Avoid words where common pronunciation differs from the literal kana.
 - Words are split into units with `splitKana` (`engine/romaji.ts`), the same tokenizer `toRomaji` uses. Every unit must be a content kana, っ/ッ, ー, or one of the loanword digraphs シェ チェ ジェ (しぇ ちぇ じぇ in hiragana).
-- Loanword digraphs are single units for romaji but count as their two components for eligibility: a word containing シェ is eligible only when both シ and エ are learned.
+- Loanword digraphs are single units for romaji but count as their two components for eligibility: a word containing シェ is eligible only when both シ and エ have been introduced.
 - `scripts/validate-content.ts` and a Vitest test assert: every `romaji === toRomaji(kana)`, no duplicate ids, every unit is valid as above, and a word's kana all belong to its `script`. Validation and eligibility both go through `requiredKanaIds` (`engine/words.ts`), so they cannot drift apart.
 
 As built (Phase 7): 553 words (376 hiragana, 177 katakana); `npm run validate:content` prints problems and how many words each set unlocks. Ids are `wh-<romaji>` / `wk-<romaji>` (apostrophes dropped), with a meaning suffix for homographs (`wh-hashi-bridge`, `wh-hashi-chopsticks`); they double as audio file names. Regular long vowels (おう, えい) are allowed: Hepburn writes them literally (`gakkou`, `tokei`), only irregular readings are avoided.
@@ -414,7 +414,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - a failed writing card plays the stroke-order animation
    - an end-of-session summary
 3. **Word practice:**
-   - shows a word built only from **learned** characters, in the active script
+   - shows a word built only from characters the learner has been taught (**introduced**), in the active script, so words are available right after a Learn session
    - you type the strict-Hepburn romaji
    - then it shows correct/incorrect, meaning, kanji (if any) and plays audio
    - prefers words containing recently learned characters (`pickWordRound`: weight 1 + 2 × characters introduced in the last 7 days)
@@ -542,7 +542,7 @@ Each phase is a separate commit (or a few). Do not start the next phase until th
 - Add typed cards, draft the word list (§3.4), and build the word practice screen.
 - Tests:
   - the content validation test
-  - eligibility only returns words made of learned characters
+  - eligibility only returns words made of introduced characters
 
 **Phase 8 — Strokes and writing**
 - Build the stroke data script, the browser animation, the grader spike and decision, writing cards, and free writing practice.

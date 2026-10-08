@@ -91,7 +91,7 @@ describe('word eligibility (real word list)', () => {
   const all = wordsJson as Word[];
   const learned = new Set([...SETS_BY_ID.get('h-a-row')!.kanaIds, ...SETS_BY_ID.get('h-ka-row')!.kanaIds]);
 
-  it('returns only words made entirely of learned characters, in the asked script', () => {
+  it('returns only words made entirely of the given (introduced) characters, in the asked script', () => {
     const eligible = eligibleWords(all, learned, 'hiragana');
     expect(eligible.length).toBeGreaterThan(0);
     for (const w of eligible) {

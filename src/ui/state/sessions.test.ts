@@ -360,7 +360,7 @@ describe('typed cards', () => {
 });
 
 describe('word practice', () => {
-  /** The a-row and ka-row learned (recognition and recall solid). */
+  /** The a-row and ka-row taught long ago (recognition and recall solid). */
   async function learnRows() {
     for (const id of [...A_ROW, ...SETS_BY_ID.get('h-ka-row')!.kanaIds]) {
       const solid = (mode: 'recognition' | 'recall') => ({ ...createCardRecord(id, mode, daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 8, dueInDays: 5 }) });
@@ -369,12 +369,22 @@ describe('word practice', () => {
   }
   const startW = (seed = 1) => WordPracticeController.start(db, { clock: steppingClock(), rng: mulberry32(seed), enabledModes: MODES });
 
-  it('is empty until characters are learned', async () => {
+  it('is empty until a set has been learned', async () => {
     expect((await startW()).getView().status).toBe('empty');
     expect((await loadHomeState(db, NOW, MODES)).wordCount).toBe(0);
   });
 
-  it('offers only words made of learned characters, logs every attempt, and changes no card', async () => {
+  it('offers words right after a Learn session, built only from the taught characters', async () => {
+    await play(await start('learn'));
+    const home = await loadHomeState(db, minutes(5), MODES);
+    expect(home.wordCount).toBe(5); // a-row only: あい, あお, いえ, いいえ, うえ…
+    const controller = await startW();
+    const view = controller.getView();
+    expect(view.status).toBe('active');
+    if (view.status === 'active') expect(requiredKanaIds(view.word.kana).every((id) => A_ROW.includes(id))).toBe(true);
+  });
+
+  it('offers only words made of taught characters, logs every attempt, and changes no card', async () => {
     await learnRows();
     expect((await loadHomeState(db, NOW, MODES)).wordCount).toBe(19);
     const cardsBefore = await getCards(db);

@@ -25,9 +25,9 @@ export function requiredKanaIds(kana: string): string[] {
   return [...ids];
 }
 
-/** A word is eligible when every kana it is made of is learned. */
-export function isWordEligible(word: Pick<Word, 'kana'>, learnedKanaIds: ReadonlySet<string>): boolean {
-  return requiredKanaIds(word.kana).every((id) => learnedKanaIds.has(id));
+/** A word is eligible when every kana it is made of is among `knownKanaIds` (the introduced ones). */
+export function isWordEligible(word: Pick<Word, 'kana'>, knownKanaIds: ReadonlySet<string>): boolean {
+  return requiredKanaIds(word.kana).every((id) => knownKanaIds.has(id));
 }
 
 /** Content checks for the word list (CLAUDE.md §3.4). Returns error messages; empty means valid. */
@@ -53,9 +53,9 @@ export function validateWords(words: readonly Word[]): string[] {
   return errors;
 }
 
-/** Words of a script built only from learned characters (§7.3). */
-export function eligibleWords(words: readonly Word[], learnedKanaIds: ReadonlySet<string>, script: Script): Word[] {
-  return words.filter((w) => w.script === script && isWordEligible(w, learnedKanaIds));
+/** Words of a script built only from characters the learner has been taught (introduced; §7.3). */
+export function eligibleWords(words: readonly Word[], knownKanaIds: ReadonlySet<string>, script: Script): Word[] {
+  return words.filter((w) => w.script === script && isWordEligible(w, knownKanaIds));
 }
 
 export interface WordRoundInput {
@@ -69,7 +69,7 @@ export interface WordRoundInput {
 
 /**
  * A round of word practice: up to WORDS.roundSize words sampled without
- * replacement, preferring words with recently learned characters: weight
+ * replacement, preferring words with recently introduced characters: weight
  * 1 + recentBonus × (characters introduced in the last recentDays days).
  */
 export function pickWordRound({ words, introduced, now, rng, size = WORDS.roundSize }: WordRoundInput): Word[] {

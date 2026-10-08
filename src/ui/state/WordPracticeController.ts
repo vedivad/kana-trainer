@@ -1,5 +1,4 @@
 import wordsJson from '../../data/words.json';
-import { learnedKanaIds } from '../../engine/mastery.ts';
 import { normalizeTypedAnswer, rateTyped } from '../../engine/rating.ts';
 import { eligibleWords, pickWordRound } from '../../engine/words.ts';
 import { addWordAttempt } from '../../db/repo.ts';
@@ -24,7 +23,7 @@ export interface WordResult {
 }
 
 export type WordView =
-  /** No word is made only of learned characters yet. */
+  /** No word is made only of introduced characters yet. */
   | { status: 'empty'; script: Script; audio: AudioPrefs }
   | {
       status: 'active';
@@ -38,8 +37,8 @@ export type WordView =
   | { status: 'done'; results: WordResult[]; audio: AudioPrefs };
 
 /**
- * A round of word practice (CLAUDE.md §7.3): words made only of learned
- * characters in the active script, recently learned ones preferred. Not
+ * A round of word practice (CLAUDE.md §7.3): words made only of characters
+ * the learner has been taught, in the active script, recently taught ones preferred. Not
  * scheduled; every attempt is logged.
  */
 export class WordPracticeController extends Observable<WordView> {
@@ -60,7 +59,8 @@ export class WordPracticeController extends Observable<WordView> {
 
   static async start(db: KanaDb, options: CoreOptions = {}): Promise<WordPracticeController> {
     const { core, state } = await SessionCore.load(db, options);
-    const eligible = eligibleWords(WORDS, learnedKanaIds(state.cardsByKana), state.script);
+    const known = new Set(state.introduced.map((r) => r.kanaId));
+    const eligible = eligibleWords(WORDS, known, state.script);
     const round = pickWordRound({ words: eligible, introduced: state.introduced, now: core.clock(), rng: core.rng });
     return new WordPracticeController(core, state.script, round);
   }
