@@ -480,7 +480,7 @@ As built (Phase 8): `npm run build:strokes` downloads KanjiVG `r20260714` once i
 ### 9.2 Animation
 Draw the strokes in order with an animated dash offset. There are replay and step-by-step controls.
 
-As built: `StrokeOrder` draws each stroke over a faint outline of the whole character, in the accent colour, settling to the text colour; timing is pure CSS (each stroke's animation is delayed until the previous one ends), and reduced motion shows the finished character. Shown on intro screens next to the printed character (stacked for combos), on the character page, and after a failed writing card.
+As built: `StrokeOrder` draws each stroke over a faint outline of the whole character, in the accent colour, settling to the text colour; timing is pure CSS (each stroke's animation is delayed until the previous one ends), and reduced motion shows the finished character. On intro screens and the character page (`CharacterView`), the printed character is shown by default; a "Stroke order · N" button (or S) swaps it in place, at the same size, for the animation without box or grid, with replay and step icon buttons while it's showing (the romaji and buttons don't move). After a failed writing card the boxed animation with Replay / Step is shown.
 
 ### 9.3 Writing grader (`engine/strokeGrader.ts`)
 Grade **stroke by stroke**, not the whole character.

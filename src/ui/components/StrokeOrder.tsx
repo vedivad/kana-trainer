@@ -23,11 +23,21 @@ export function StrokeOrder({
   className = 'w-32',
   autoplay = true,
   controls = true,
+  bare = false,
+  leading,
+  caption,
 }: {
   kanaId: string;
   className?: string;
   autoplay?: boolean;
-  controls?: boolean;
+  /** true: Replay / Step buttons and the stroke count; 'icons': small replay and step icon buttons. */
+  controls?: boolean | 'icons';
+  /** No box or guide lines: the strokes stand in for the printed character (CharacterView). */
+  bare?: boolean;
+  /** Shown before the icon controls, e.g. the toggle that opened the stroke order. */
+  leading?: ReactNode;
+  /** Between the drawing and the icon controls (CharacterView's romaji). */
+  caption?: ReactNode;
 }) {
   const data = useStrokes(kanaId);
   const strokes = data ? data.glyphs.flatMap((g, gi) => g.strokes.map((s) => ({ ...s, glyph: gi }))) : [];
@@ -54,16 +64,16 @@ export function StrokeOrder({
   const glyphCount = data?.glyphs.length ?? 1;
   const pathProps = { fill: 'none', strokeWidth: 5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className={`flex flex-col items-center ${bare ? 'gap-3' : 'gap-2'}`}>
       <svg
         viewBox={`0 0 ${STROKE_BOX * glyphCount} ${STROKE_BOX}`}
-        className={`${className} rounded-2xl bg-white text-stone-900 ring-1 ring-stone-200 dark:bg-stone-800 dark:text-stone-100 dark:ring-stone-700`}
+        className={`${className} text-stone-900 dark:text-stone-100 ${bare ? '' : 'rounded-2xl bg-white ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700'}`}
         style={{ aspectRatio: `${glyphCount} / 1` }}
         role="img"
         aria-label={`Stroke order, ${total} strokes`}
       >
         {/* Guide lines like practice paper. */}
-        {Array.from({ length: glyphCount }, (_, g) => (
+        {!bare && Array.from({ length: glyphCount }, (_, g) => (
           <g key={g} className="stroke-stone-200 dark:stroke-stone-700" strokeWidth={0.6} strokeDasharray="2 2">
             <line x1={(g + 0.5) * STROKE_BOX} y1={4} x2={(g + 0.5) * STROKE_BOX} y2={STROKE_BOX - 4} />
             <line x1={g * STROKE_BOX + 4} y1={STROKE_BOX / 2} x2={(g + 1) * STROKE_BOX - 4} y2={STROKE_BOX / 2} />
@@ -94,7 +104,19 @@ export function StrokeOrder({
           );
         })}
       </svg>
-      {controls && (
+      {caption}
+      {controls === 'icons' && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {leading}
+          <IconButton label="Replay the stroke order" onClick={replay} disabled={!data}>
+            <path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" />
+          </IconButton>
+          <IconButton label="Next stroke" onClick={step} disabled={!data}>
+            <path d="M5 12h14m-5-5 5 5-5 5" />
+          </IconButton>
+        </div>
+      )}
+      {controls === true && (
         <div className="flex items-center gap-2 text-sm">
           <ControlButton onClick={replay} disabled={!data}>
             Replay
@@ -122,6 +144,24 @@ function ControlButton({ onClick, disabled, children }: { onClick: () => void; d
       className="min-h-9 rounded-lg px-3 text-accent-700 ring-1 ring-accent-400/60 hover:bg-accent-100 disabled:opacity-50 dark:text-accent-400 dark:hover:bg-accent-900/40"
     >
       {children}
+    </button>
+  );
+}
+
+function IconButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled: boolean; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onMouseDown={(e) => e.preventDefault()}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="flex size-9 items-center justify-center rounded-full text-accent-700 ring-1 ring-accent-400/60 hover:bg-accent-100 disabled:opacity-50 dark:text-accent-400 dark:hover:bg-accent-900/40"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden className="size-4.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </svg>
     </button>
   );
 }

@@ -6,7 +6,7 @@ import { useClip } from '../audio.ts';
 import { BackHeader } from '../components/BackHeader.tsx';
 import { Button } from '../components/Button.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
-import { StrokeOrder } from '../components/StrokeOrder.tsx';
+import { CharacterView } from '../components/CharacterView.tsx';
 import { WritingPad } from '../components/WritingPad.tsx';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
 import { useStrokes } from '../strokes.ts';
@@ -34,12 +34,12 @@ export function CharacterScreen({ kanaId }: { kanaId: string }) {
         <FreeWriting kanaId={kana.id} romaji={kana.romaji} onDone={() => setWriting(false)} />
       ) : (
         <div className="flex flex-1 flex-col items-center gap-5 pt-4 text-center">
-          <p className="font-kana text-[8rem] leading-none whitespace-nowrap" lang="ja">
-            {kana.char}
-          </p>
-          <p className="text-4xl font-semibold tracking-wide">{kana.romaji}</p>
-          {audioEnabled && <SpeakerButton onPlay={replay} label={`Play ${kana.romaji}`} />}
-          <StrokeOrder kanaId={kana.id} className={single ? 'w-40' : 'w-64'} />
+          <CharacterView
+            kana={kana}
+            size="xl"
+            caption={<p className="text-4xl font-semibold tracking-wide">{kana.romaji}</p>}
+            actions={audioEnabled && <SpeakerButton onPlay={replay} label={`Play ${kana.romaji}`} />}
+          />
           {single && (
             <Button onClick={() => setWriting(true)} className="mt-auto w-full">
               Practice writing
