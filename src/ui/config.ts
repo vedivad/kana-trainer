@@ -7,12 +7,14 @@ import type { Mode } from '../types.ts';
  */
 export const ENABLED_MODES: ReadonlySet<Mode> = new Set<Mode>(['recognition', 'recall', 'listening', 'typed']);
 
-/** Pacing of clips that play by themselves (listening prompts, intros). */
-export const AUDIO_PACING = {
-  /** Silence between the end of the previous clip and the next prompt. */
-  gapMs: 900,
-  /** A prompt never starts sooner than this after its question appears. */
-  minDelayMs: 500,
-  /** Assumed remaining length of a clip whose duration isn't known yet. */
-  unknownRemainingMs: 1000,
+/**
+ * Session rhythm: audio never overlaps a screen change. A correct answer stays
+ * until its clip has finished, then `pauseMs`; a clip that plays by itself
+ * (listening prompt, intro) starts `pauseMs` after its screen appears.
+ */
+export const PACING = {
+  /** Silence around audio: after a clip before moving on, and before a prompt. */
+  pauseMs: 500,
+  /** How long a correct answer stays visible when no clip plays. */
+  feedbackHoldMs: 700,
 } as const;

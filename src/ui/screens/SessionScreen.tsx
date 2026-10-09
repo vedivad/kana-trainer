@@ -7,13 +7,13 @@ import { ProgressBar } from '../components/ProgressBar.tsx';
 import { QuestionStep } from '../components/QuestionStep.tsx';
 import { TypedQuestion } from '../components/TypedQuestion.tsx';
 import { SessionSummary } from '../components/SessionSummary.tsx';
-import { playClip } from '../audio.ts';
+import { isPlaying, playClip, whenFinished } from '../audio.ts';
+import { PACING } from '../config.ts';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import type { SessionController, SessionKind, SessionView } from '../state/sessionTypes.ts';
 import { startSession } from '../state/startSession.ts';
 
-const AUTO_ADVANCE_MS = 700;
 
 export function SessionScreen({ kind, sets }: { kind: SessionKind; sets?: readonly string[] }) {
   const [controller, setController] = useState<SessionController | null>(null);
@@ -90,10 +90,22 @@ function ActiveStep({
   const autoAdvance =
     (step.kind === 'question' && step.feedback?.correct === true) ||
     (step.kind === 'typed' && step.feedback?.correct === true && step.feedback.exact);
+  // If the answer's clip is playing, it finishes first (see PACING).
   useEffect(() => {
     if (!autoAdvance) return;
-    const timer = setTimeout(() => controller.next(), AUTO_ADVANCE_MS);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    if (isPlaying()) {
+      void whenFinished().then(() => {
+        if (!cancelled) timer = setTimeout(() => controller.next(), PACING.pauseMs);
+      });
+    } else {
+      timer = setTimeout(() => controller.next(), PACING.feedbackHoldMs);
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [autoAdvance, controller]);
 
   useEffect(() => {
