@@ -7,7 +7,7 @@ import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Mode } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { PracticeOptions, Sheet } from '../components/PracticeOptions.tsx';
-import { SetStrip, StatusLegend } from '../components/SetStrip.tsx';
+import { SetList, SetStrip, StatusLegend } from '../components/SetStrip.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
@@ -152,15 +152,23 @@ function Study() {
               disabled={home.wordCount === 0}
             />
           </div>
-
+          <Week home={home} />
         </div>
 
         <section className="flex flex-col gap-2.5 sm:mt-1 lg:mt-0 lg:rounded-3xl lg:bg-white lg:p-5 lg:ring-1 lg:ring-stone-200 lg:dark:bg-stone-800/60 lg:dark:ring-stone-700">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
             {SCRIPT_NAMES[script].english} progress
           </h2>
-          <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} compact />
-          <StatusLegend statuses={home.setStatuses} sets={setsForScript(script)} />
+          <div className="lg:hidden">
+            <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} compact />
+          </div>
+          <div className="hidden lg:block">
+            <SetList sets={setsForScript(script)} statuses={home.setStatuses} progress={home.setProgress} nextSetId={learnSet?.id} />
+          </div>
+          {/* Desktop rows explain themselves (name, bar, count); the chips need the legend. */}
+          <div className="lg:hidden">
+            <StatusLegend statuses={home.setStatuses} sets={setsForScript(script)} />
+          </div>
         </section>
       </div>
 
@@ -175,6 +183,52 @@ function Study() {
         </Sheet>
       )}
     </>
+  );
+}
+
+/** Desktop: the active script's last 7 days and characters learned (a preview of Stats). */
+function Week({ home }: { home: HomeState }) {
+  const total = home.week.reduce((sum, d) => sum + d.reviews, 0);
+  const correct = home.week.reduce((sum, d) => sum + d.correct, 0);
+  const today = home.week.at(-1)?.reviews ?? 0;
+  const max = Math.max(1, ...home.week.map((d) => d.reviews));
+  const { learned, mastered, total: chars } = home.charCounts;
+  return (
+    <section className="hidden flex-col gap-5 rounded-3xl bg-white p-5 ring-1 ring-stone-200 lg:flex dark:bg-stone-800/60 dark:ring-stone-700">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">This week</h2>
+      <dl className="grid grid-cols-4 gap-4">
+        <Figure label="Today" value={String(today)} detail="reviews" />
+        <Figure label="7 days" value={String(total)} detail="reviews" />
+        <Figure label="Accuracy" value={total > 0 ? `${Math.round((correct / total) * 100)}%` : '–'} detail="last 7 days" />
+        <Figure label="Learned" value={`${learned}/${chars}`} detail={`${mastered} mastered`} />
+      </dl>
+      <div className="flex items-end gap-2" aria-label={`Reviews per day: ${home.week.map((d) => d.reviews).join(', ')}`}>
+        {home.week.map((d, i) => (
+          <div key={d.day.getTime()} className="flex flex-1 flex-col items-center gap-1.5">
+            <div className="flex h-16 w-full items-end">
+              <div
+                className={`w-full rounded-t-md ${i === home.week.length - 1 ? 'bg-accent-600' : 'bg-accent-400/60 dark:bg-accent-500/50'}`}
+                style={{ height: `${Math.max(d.reviews > 0 ? 6 : 2, (d.reviews / max) * 100)}%` }}
+                title={`${d.reviews} reviews, ${d.correct} correct`}
+              />
+            </div>
+            <span className="text-xs text-stone-500 dark:text-stone-400">
+              {d.day.toLocaleDateString(undefined, { weekday: 'short' })}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Figure({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs text-stone-500 dark:text-stone-400">{label}</dt>
+      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="text-xs text-stone-500 dark:text-stone-400">{detail}</dd>
+    </div>
   );
 }
 

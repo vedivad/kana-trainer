@@ -101,3 +101,56 @@ export function StatusLegend({ sets, statuses }: { sets: readonly KanaSet[]; sta
     </ul>
   );
 }
+
+/** Desktop: every set as a row with its characters and how many are learned. */
+export function SetList({
+  sets,
+  statuses,
+  progress,
+  nextSetId,
+}: {
+  sets: readonly KanaSet[];
+  statuses: ReadonlyMap<string, SetStatus>;
+  progress: ReadonlyMap<string, { introduced: number; learned: number; total: number }>;
+  nextSetId: string | undefined;
+}) {
+  return (
+    <ul className="flex flex-col gap-1">
+      {sets.map((set) => {
+        const status = statuses.get(set.id) ?? 'locked';
+        const p = progress.get(set.id) ?? { introduced: 0, learned: 0, total: set.kanaIds.length };
+        const next = set.id === nextSetId;
+        return (
+          <li
+            key={set.id}
+            aria-label={`${set.name}, ${STATUS_LABELS[status]}, ${p.learned} of ${p.total} learned${next ? ', next to learn' : ''}`}
+            className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-1 py-1"
+          >
+            <span
+              className={`flex size-9 items-center justify-center rounded-lg font-kana text-base ring-1 ${STATUS_STYLES[status]} ${
+                next ? 'ring-2 ring-accent-600! dark:ring-accent-500!' : ''
+              }`}
+              lang="ja"
+            >
+              {getKana(set.kanaIds[0]!).char}
+            </span>
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="flex items-baseline gap-2 text-sm">
+                <span className={status === 'locked' ? 'text-stone-400 dark:text-stone-500' : 'font-medium'}>{set.name}</span>
+                {next && <span className="text-xs font-semibold text-accent-700 dark:text-accent-400">Next</span>}
+              </span>
+              {/* Learned, then introduced but not yet learned, of the whole set. */}
+              <span className="flex h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
+                <span className="bg-emerald-500" style={{ width: `${(p.learned / p.total) * 100}%` }} />
+                <span className="bg-amber-400 dark:bg-amber-600" style={{ width: `${((p.introduced - p.learned) / p.total) * 100}%` }} />
+              </span>
+            </span>
+            <span className="text-xs tabular-nums text-stone-500 dark:text-stone-400">
+              {p.learned}/{p.total}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
