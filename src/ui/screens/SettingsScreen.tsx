@@ -6,7 +6,6 @@ import type { Settings, Theme } from '../../types.ts';
 import { VOICE_CREDIT } from '../audio.ts';
 import { Button } from '../components/Button.tsx';
 import { Segmented, Stepper, Switch } from '../components/Controls.tsx';
-import { QuestionTypes } from '../components/PracticeOptions.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
@@ -52,7 +51,6 @@ function SettingsContent() {
     if (patch.theme) applyTheme(patch.theme);
     if (refreshHeader) shell.refreshHeader();
   };
-  const script = settings.activeScript;
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
@@ -75,10 +73,6 @@ function SettingsContent() {
             step={50}
             onChange={(maxReviewsPerDay) => void save({ maxReviewsPerDay })}
           />
-        </Card>
-
-        <Card title="Practice">
-          <QuestionTypes script={script} settings={settings} onChange={(practiceModes) => void save({ practiceModes })} />
         </Card>
 
         <Card title="Katakana">
