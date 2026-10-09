@@ -97,7 +97,7 @@ function Study() {
                 <Button onClick={startTest} className="w-full">
                   Start test <KeyHint>Enter</KeyHint>
                 </Button>
-                <TestFirst>Learn and practice are open too, but taking the test first keeps reviews from piling up.</TestFirst>
+                <TestFirst>Best done before learning or practice, so reviews don’t pile up.</TestFirst>
               </>
             )}
             {today === 'learn' && learnSet && (
@@ -137,7 +137,7 @@ function Study() {
               <Tile
                 title="Learn"
                 detail={learnSet ? learnSet.name : 'All started'}
-                description="Introduce the next set: a quick check of what you know, then the new characters."
+                description="A quick check, then the new characters."
                 extra={learnSet && <KanaRow text={setChars(learnSet)} />}
                 onClick={startLearn}
                 disabled={!learnSet}
@@ -146,7 +146,7 @@ function Study() {
               <Tile
                 title="Test"
                 detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'}
-                description="Your scheduled review across all sets. It opens by itself when cards are due."
+                description="Opens by itself when cards are due."
                 onClick={startTest}
                 disabled
               />
@@ -154,7 +154,7 @@ function Study() {
             <Tile
               title="Practice"
               detail={practiceDetail}
-              description="Free training on what you’ve learned, weakest first. It doesn’t change your schedule."
+              description="Weakest first. Doesn’t change your schedule."
               extra={<TypeChips modes={modes} kana={kana} />}
               onClick={startPractice}
               disabled={!home.hasLearned}
@@ -165,8 +165,8 @@ function Study() {
               detail={home.wordCount > 0 ? `${home.wordCount} to read` : 'After a set'}
               description={
                 home.wordCount > 0
-                  ? 'Read real words made only of characters you’ve learned, and hear them spoken.'
-                  : 'Words appear as soon as you’ve learned your first set.'
+                  ? 'Real words from characters you know, spoken aloud.'
+                  : 'Unlocks after your first set.'
               }
               onClick={() => navigate('#/words')}
               disabled={home.wordCount === 0}
@@ -233,7 +233,7 @@ function Tile({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 lg:min-h-32 lg:justify-start lg:gap-2 lg:rounded-3xl lg:p-5 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
+        className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 lg:min-h-0 lg:justify-start lg:gap-1.5 lg:rounded-3xl lg:px-5 lg:py-4 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
       >
         <span className="flex items-baseline gap-3">
           <span className={`font-semibold lg:text-lg ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
