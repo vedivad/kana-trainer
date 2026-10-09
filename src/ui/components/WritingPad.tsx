@@ -7,6 +7,7 @@ import {
   type StrokeMistake,
   type WritingFit,
   applyFit,
+  containFit,
   gradeStrokeInContext,
 } from '../../engine/strokeGrader.ts';
 import type { Glyph } from '../../types.ts';
@@ -105,7 +106,7 @@ export function WritingPad({
     if (!expected) return;
     const graded = gradeStrokeInContext(points, expected.points, accepted.current);
     const result = graded.result;
-    setFit(graded.fit);
+    setFit(containFit(graded.fit, glyph.strokes.map((s) => s.points)));
     if (result.ok) {
       accepted.current = [...accepted.current, { drawn: points, expected: expected.points }];
       setHint(null);

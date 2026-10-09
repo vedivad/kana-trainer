@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { KanaStrokes } from '../types.ts';
 import { type Point, distance, polylineLength, resample } from './geometry.ts';
 import { mulberry32 } from './rng.ts';
-import { type DrawnStroke, gradeStroke, gradeStrokeInContext } from './strokeGrader.ts';
+import { type DrawnStroke, applyFit, containFit, gradeStroke, gradeStrokeInContext } from './strokeGrader.ts';
 
 // Reference strokes: every single-character kana in public/strokes (built from KanjiVG).
 const FILES = import.meta.glob<KanaStrokes>('../../public/strokes/*.json', { eager: true, import: 'default' });
@@ -130,6 +130,35 @@ describe('gradeStrokeInContext', () => {
     expect(failures).toEqual([]);
   });
 
+  it('accepts a first stroke drawn at its own size (e.g. a longer tick)', () => {
+    const rng = mulberry32(21);
+    const failures: string[] = [];
+    for (const g of GLYPHS.filter((g) => g.strokes.length > 1)) {
+      // Short first strokes (ticks) vary a lot in size; long ones only a little.
+      const short = polylineLength(g.strokes[0]!) < 0.3;
+      for (const factor of short ? [0.6, 1.6, 2.2] : [0.8, 1.25]) {
+        const drawn = writeCharacter(g.strokes, rng);
+        const c = centroid(drawn[0]!);
+        drawn[0] = drawn[0]!.map(([x, y]): Point => [c[0] + (x - c[0]) * factor, c[1] + (y - c[1]) * factor]);
+        const r = gradeAll(drawn, g.strokes);
+        if (r.index >= 0) failures.push(`${g.id} first ×${factor}: stroke ${r.index + 1} ${r.mistake}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('places the next hint inside the box after a short first stroke drawn long (え)', () => {
+    const e = GLYPHS.find((g) => g.id === 'h-e')!.strokes;
+    const c = centroid(e[0]!);
+    const tick = e[0]!.map(([x, y]): Point => [c[0] + (x - c[0]) * 2.2, c[1] + (y - c[1]) * 2.2]);
+    const { result, fit } = gradeStrokeInContext(tick, e[0]!, []);
+    expect(result.ok).toBe(true);
+    const shown = containFit(fit, e);
+    const hint = e[1]!.map((p) => applyFit(shown, p));
+    expect(hint.every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1)).toBe(true);
+    expect(gradeStrokeInContext(e[1]!, e[1]!, [{ drawn: tick, expected: e[0]! }]).result.ok).toBe(true);
+  });
+
   it('rejects a later stroke in the wrong place relative to the earlier ones', () => {
     const accepted: string[] = [];
     for (const g of GLYPHS.filter((g) => g.strokes.length > 1)) {
@@ -162,5 +191,22 @@ describe('gradeStrokeInContext', () => {
       if (!alike && gradeAll([b, a, ...g.strokes.slice(2)], g.strokes).index > 1) accepted.push(g.id);
     }
     expect(accepted).toEqual([]);
+  });
+});
+
+describe('containFit', () => {
+  const square: Point[][] = [[[0.3, 0.3], [0.7, 0.7]]];
+  it('leaves a fit that already fits alone', () => {
+    expect(containFit({ scale: 1, offset: [0, 0] }, square)).toEqual({ scale: 1, offset: [0, 0] });
+  });
+  it('shifts a character that sticks out back inside', () => {
+    const fit = containFit({ scale: 1, offset: [0.4, 0] }, square);
+    expect(fit.scale).toBe(1);
+    expect(applyFit(fit, [0.7, 0.7])[0]).toBeCloseTo(0.96);
+  });
+  it('shrinks a character too big for the box', () => {
+    const fit = containFit({ scale: 3, offset: [-1, -1] }, square);
+    expect(applyFit(fit, [0.3, 0.3])[0]).toBeCloseTo(0.04);
+    expect(applyFit(fit, [0.7, 0.7])[0]).toBeCloseTo(0.96);
   });
 });

@@ -85,8 +85,10 @@ export interface DrawnStroke {
 
 /**
  * The scale and offset that best map the reference strokes onto the drawn
- * ones (least squares over corresponding resampled points). Null if the
- * strokes give no sense of size (e.g. a single point).
+ * ones (least squares over corresponding resampled points), within
+ * WRITING_FIT's range. It's only trusted as far as the evidence goes: with
+ * little reference length accepted, the mapping stays close to the reference
+ * size and place. Null if there's nothing to fit.
  */
 export function fitWriting(strokes: readonly DrawnStroke[]): WritingFit | null {
   const pairs = strokes.flatMap(({ drawn, expected }) => {
@@ -102,9 +104,12 @@ export function fitWriting(strokes: readonly DrawnStroke[]): WritingFit | null {
     num += (e[0] - e0[0]) * (d[0] - d0[0]) + (e[1] - e0[1]) * (d[1] - d0[1]);
     den += (e[0] - e0[0]) ** 2 + (e[1] - e0[1]) ** 2;
   }
-  if (den < 1e-6 || num <= 0) return null;
-  const scale = num / den;
-  return { scale, offset: [d0[0] - scale * e0[0], d0[1] - scale * e0[1]] };
+  const rawScale = den < 1e-6 || num <= 0 ? 1 : Math.min(WRITING_FIT.maxScale, Math.max(WRITING_FIT.minScale, num / den));
+  const rawOffset: Point = [d0[0] - rawScale * e0[0], d0[1] - rawScale * e0[1]];
+  // Blend the whole mapping between the reference (identity) and the fit by how much was written.
+  const evidence = strokes.reduce((sum, s) => sum + polylineLength(s.expected), 0);
+  const c = Math.min(1, evidence / WRITING_FIT.confidentLength);
+  return { scale: 1 - c + c * rawScale, offset: [c * rawOffset[0], c * rawOffset[1]] };
 }
 
 /** First stroke: size from the length ratio, place from the centroids (no earlier strokes to go by). */
@@ -117,12 +122,26 @@ function selfFit(drawn: readonly Point[], expected: readonly Point[]): WritingFi
   return { scale, offset: [dx - scale * ex, dy - scale * ey] };
 }
 
+/** How much bigger than the reference the strokes were drawn, by total length (placement can't fool it). */
+function lengthScale(strokes: readonly DrawnStroke[]): number {
+  const drawn = strokes.reduce((sum, s) => sum + polylineLength(resample(s.drawn, STROKE_POINTS)), 0);
+  const expected = strokes.reduce((sum, s) => sum + polylineLength(s.expected), 0);
+  return drawn / Math.max(expected, 1e-6);
+}
+
+/** How far the accepted strokes can be trusted about the writer's size (0..1, by reference length). */
+function confidence(strokes: readonly DrawnStroke[]): number {
+  return Math.min(1, strokes.reduce((sum, s) => sum + polylineLength(s.expected), 0) / WRITING_FIT.confidentLength);
+}
+
 /**
  * Grades a stroke relative to how the learner is writing this character
  * (§9.3), in two parts. Shape: the stroke, aligned to its own size and centre,
  * must match the reference shape and direction. Placement (from the second
- * stroke on): its size and centre must fit where the strokes accepted so far
- * put it. Returns the fit (reference → drawn) to draw the character with.
+ * stroke on): its centre must sit where the earlier strokes put it, given the
+ * writer's size (total drawn length vs. reference length, this stroke
+ * included), and its size must fit theirs once enough has been written.
+ * Returns the fit (reference → drawn) to show hints and strokes with.
  */
 export function gradeStrokeInContext(
   drawn: readonly Point[],
@@ -140,19 +159,51 @@ export function gradeStrokeInContext(
   );
   if (!shape.ok) return reject(shape.mistake);
 
-  if (before) {
+  if (previous.length > 0) {
+    // Size vs. the earlier strokes; the less they say, the wider the bounds.
+    const c = confidence(previous);
     const short = polylineLength(expected) < STROKE_GRADER.shortLength;
     const [lo, hi] = short ? WRITING_FIT.relativeScale.short : WRITING_FIT.relativeScale.normal;
-    const relative = own.scale / before.scale;
-    if (relative < lo! || relative > hi!) return reject('size');
+    const relative = own.scale / lengthScale(previous);
+    if (c > 0 && (relative < lo! ** (1 / c) || relative > hi! ** (1 / c))) return reject('size');
+
+    const current = { drawn, expected };
+    const scale = lengthScale([...previous, current]);
+    const earlierExpected = centroid(previous.flatMap((s) => resample(s.expected, STROKE_POINTS)));
+    const earlierDrawn = centroid(previous.flatMap((s) => resample(s.drawn, STROKE_POINTS)));
     const target = centroid(resample(expected, STROKE_POINTS));
-    const placed = centroid(resample(drawn, STROKE_POINTS).map((p) => invertFit(before, p)));
-    const earlier = centroid(previous.flatMap((s) => resample(s.expected, STROKE_POINTS)));
-    if (distance(placed, target) > WRITING_FIT.placeBase + WRITING_FIT.placePerDistance * distance(target, earlier)) {
-      return reject('place');
-    }
-  } else if (own.scale < WRITING_FIT.minScale || own.scale > WRITING_FIT.maxScale) {
+    const predicted: Point = [
+      earlierDrawn[0] + scale * (target[0] - earlierExpected[0]),
+      earlierDrawn[1] + scale * (target[1] - earlierExpected[1]),
+    ];
+    const placed = centroid(resample(drawn, STROKE_POINTS));
+    const off = distance(placed, predicted) / scale;
+    if (off > WRITING_FIT.placeBase + WRITING_FIT.placePerDistance * distance(target, earlierExpected)) return reject('place');
+  } else if (own.scale < 0.2 || own.scale > 5) {
+    // Only absurd sizes: a first stroke alone (often a short tick) varies a lot.
     return reject('size');
   }
   return { result: { ok: true }, fit: fitWriting([...previous, { drawn, expected }]) ?? before ?? own };
+}
+
+/**
+ * The fit adjusted so the whole character (all its reference strokes) stays
+ * inside the box with a margin: shifted in, and shrunk if it can't fit. For
+ * showing hints and strokes only; grading uses the fit as it is.
+ */
+export function containFit(fit: WritingFit, strokes: readonly (readonly Point[])[], margin = 0.04): WritingFit {
+  const points = strokes.flat();
+  if (points.length === 0) return fit;
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const room = 1 - 2 * margin;
+  const scale = Math.min(fit.scale, room / Math.max(maxX - minX, 1e-6), room / Math.max(maxY - minY, 1e-6));
+  // Keep the character's centre where the fit put it, then shift it inside.
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const centre: Point = [cx * fit.scale + fit.offset[0], cy * fit.scale + fit.offset[1]];
+  const clampCentre = (c: number, half: number) => Math.min(1 - margin - half, Math.max(margin + half, c));
+  const placed: Point = [clampCentre(centre[0], ((maxX - minX) * scale) / 2), clampCentre(centre[1], ((maxY - minY) * scale) / 2)];
+  return { scale, offset: [placed[0] - cx * scale, placed[1] - cy * scale] };
 }

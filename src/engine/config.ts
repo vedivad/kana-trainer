@@ -140,13 +140,19 @@ export const STROKE_GRADER = {
  * from the strokes accepted so far.
  */
 export const WRITING_FIT = {
-  /** The character as written vs. the reference. */
-  minScale: 0.35,
-  maxScale: 3,
+  /** The character as written vs. the reference (the fit never goes beyond this). */
+  minScale: 0.5,
+  maxScale: 2,
+  /**
+   * Reference stroke length (box units) accepted before the fitted size is fully
+   * trusted; until then it's pulled towards the reference size (a short first
+   * stroke, like え's tick, says little about how big the whole character is).
+   */
+  confidentLength: 1.2,
   /** A stroke's size vs. the rest of the character (short strokes like dakuten vary more). */
   relativeScale: { normal: [0.55, 1.8], short: [0.3, 3] },
   /** How far a stroke's centre may sit from where the earlier strokes put it... */
-  placeBase: 0.1,
+  placeBase: 0.11,
   /** ...plus this much per unit of distance from them (the fitted size extrapolates less precisely). */
-  placePerDistance: 0.2,
+  placePerDistance: 0.25,
 } as const;
