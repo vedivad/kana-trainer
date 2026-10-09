@@ -580,3 +580,6 @@ Each phase is a separate commit (or a few). Do not start the next phase until th
   - draws only from learned characters
   - wrong answers feed `ConfusionRecord`; it does not affect FSRS
 - **Sync:** Supabase free tier or a small self-hosted API, using `updatedAt`/`deletedAt` for last-write-wins merging per record.
+- **Alternative stroke forms:** accept well-known handwriting variants in writing (そ in two strokes, き/さ with the lower part joined, り in one stroke), e.g. as extra stroke sets per glyph that the grader tries alongside KanjiVG's textbook form.
+- **Shadowing:** hear a clip, record yourself (browser `MediaRecorder`), hear both back to compare; nothing stored, no scheduling.
+- **Sentence practice:** short kana sentences built from the word list, voiced with VOICEVOX. Needs rules first: particles は/へ/を read wa/e/o, spaced romaji, and a phone-friendly answer format (e.g. pick the meaning).
