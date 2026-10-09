@@ -110,3 +110,26 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Points per stroke, for stroke data (scripts/build-strokes.ts) and the writing grader (§9.3). */
 export const STROKE_POINTS = 32;
+
+/**
+ * Writing grader thresholds (§9.3), in character-box units (the box is 1×1).
+ * Tuned by strokeGrader.test.ts against reference strokes with noise and
+ * against reversed, misplaced and wrong strokes.
+ */
+export const STROKE_GRADER = {
+  /** Strokes shorter than this (dakuten ticks are ~0.1) get the looser thresholds. */
+  shortLength: 0.2,
+  /** Mean distance between matching points of the drawn and expected stroke. */
+  maxMeanDistance: { normal: 0.09, short: 0.11 },
+  /** How far the drawn stroke may start from the expected start. */
+  maxStartDistance: { normal: 0.15, short: 0.13 },
+  /** Start-to-end direction must be within this many degrees of the expected one. */
+  maxAngleDegrees: 45,
+  /** Strokes whose start and end are this close (relative to their length) curl back: no direction check. */
+  curledChordRatio: 0.35,
+  /** Closed loops (handakuten): judged by position and size only, starting anywhere. */
+  loopChordRatio: 0.15,
+  maxLoopCenterDistance: 0.08,
+  /** Drawn length relative to the expected length. */
+  lengthRatio: { min: 0.4, max: 2.5 },
+} as const;

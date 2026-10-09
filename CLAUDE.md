@@ -475,6 +475,8 @@ Grade **stroke by stroke**, not the whole character.
 
 **Spike first:** check whether `hanzi-writer`'s quiz mode can be fed KanjiVG-derived kana data with acceptable effort. It expects outline strokes plus medians, and KanjiVG provides centerlines, so this may need outline generation. If it can, use it. Otherwise implement the matcher below.
 
+**Spike result (Phase 8):** hanzi-writer works with KanjiVG-derived data (about 30 lines of conversion: scale to its 1024 box, generate outlines by thickening the centerlines) and its quiz accepted wobbly correct strokes and rejected reversed or misplaced ones. Not adopted, by decision: its matcher is internal (only the widget is exported), so the grader couldn't live in the pure engine or be unit-tested in `npm test` without a browser or simulated DOM; its filled-outline look would differ from the centerline stroke-order animation; and theme colours are fixed at creation. The custom matcher below is used instead.
+
 **Custom matcher:**
 1. Capture the user's stroke as pointer points on a square canvas.
 2. Resample both the user stroke and the expected centerline to 32 points, normalized to the character box.
