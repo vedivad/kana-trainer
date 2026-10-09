@@ -9,6 +9,7 @@ import {
   applyFit,
   containFit,
   gradeStrokeInContext,
+  selfFit,
 } from '../../engine/strokeGrader.ts';
 import type { Glyph } from '../../types.ts';
 import { STROKE_BOX } from '../strokes.ts';
@@ -67,6 +68,8 @@ export function WritingPad({
   /** Accepted strokes as drawn, and where/how big the learner is writing (hints and snapped strokes follow it). */
   const accepted = useRef<DrawnStroke[]>([]);
   const [fit, setFit] = useState<WritingFit>(IDENTITY_FIT);
+  /** Where each accepted stroke was drawn: it stays there, in its clean form, and never moves. */
+  const [placed, setPlaced] = useState<WritingFit[]>([]);
   const finished = done >= total || showMe;
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -109,6 +112,7 @@ export function WritingPad({
     setFit(containFit(graded.fit, glyph.strokes.map((s) => s.points)));
     if (result.ok) {
       accepted.current = [...accepted.current, { drawn: points, expected: expected.points }];
+      setPlaced((p) => [...p, selfFit(points, expected.points)]);
       setHint(null);
       const next = done + 1;
       setDone(next);
@@ -151,9 +155,19 @@ export function WritingPad({
           glyph.strokes.map((s, i) => (
             <path key={`t${i}`} d={s.d} {...pathProps} strokeWidth={5} className="stroke-stone-200 dark:stroke-stone-700" />
           ))}
-        {glyph.strokes.slice(0, done).map((s, i) => (
-          <path key={`d${i}`} d={s.d} {...pathProps} {...fitted} stroke="currentColor" />
-        ))}
+        {glyph.strokes.slice(0, done).map((s, i) => {
+          const own = placed[i] ?? fit;
+          return (
+            <path
+              key={`d${i}`}
+              d={s.d}
+              {...pathProps}
+              transform={`translate(${own.offset[0] * STROKE_BOX} ${own.offset[1] * STROKE_BOX}) scale(${own.scale})`}
+              strokeWidth={5 / own.scale}
+              stroke="currentColor"
+            />
+          );
+        })}
         {showMe &&
           glyph.strokes.slice(done).map((s, i) => {
             const ms = strokeMs(s.length);

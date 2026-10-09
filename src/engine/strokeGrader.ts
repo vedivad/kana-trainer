@@ -112,8 +112,12 @@ export function fitWriting(strokes: readonly DrawnStroke[]): WritingFit | null {
   return { scale: 1 - c + c * rawScale, offset: [c * rawOffset[0], c * rawOffset[1]] };
 }
 
-/** First stroke: size from the length ratio, place from the centroids (no earlier strokes to go by). */
-function selfFit(drawn: readonly Point[], expected: readonly Point[]): WritingFit {
+/**
+ * A single stroke's own size and place: size from the length ratio, place
+ * from the centroids. Used to judge shape, and to show an accepted stroke in
+ * its clean form exactly where it was drawn.
+ */
+export function selfFit(drawn: readonly Point[], expected: readonly Point[]): WritingFit {
   const d = resample(drawn, STROKE_POINTS);
   const e = resample(expected, STROKE_POINTS);
   const scale = polylineLength(d) / Math.max(polylineLength(e), 1e-6);
