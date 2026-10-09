@@ -132,15 +132,30 @@ function Study() {
             )}
           </section>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
             {today === 'test' ? (
-              <Tile title="Learn" detail={learnSet ? learnSet.name : 'All started'} onClick={startLearn} disabled={!learnSet} />
+              <Tile
+                title="Learn"
+                detail={learnSet ? learnSet.name : 'All started'}
+                description="Introduce the next set: a quick check of what you know, then the new characters."
+                extra={learnSet && <KanaRow text={setChars(learnSet)} />}
+                onClick={startLearn}
+                disabled={!learnSet}
+              />
             ) : (
-              <Tile title="Test" detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'} onClick={startTest} disabled />
+              <Tile
+                title="Test"
+                detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'}
+                description="Your scheduled review across all sets. It opens by itself when cards are due."
+                onClick={startTest}
+                disabled
+              />
             )}
             <Tile
               title="Practice"
               detail={practiceDetail}
+              description="Free training on what you’ve learned, weakest first. It doesn’t change your schedule."
+              extra={<TypeChips modes={modes} kana={kana} />}
               onClick={startPractice}
               disabled={!home.hasLearned}
               onOptions={() => setOptions(true)}
@@ -148,11 +163,15 @@ function Study() {
             <Tile
               title="Words"
               detail={home.wordCount > 0 ? `${home.wordCount} to read` : 'After a set'}
+              description={
+                home.wordCount > 0
+                  ? 'Read real words made only of characters you’ve learned, and hear them spoken.'
+                  : 'Words appear as soon as you’ve learned your first set.'
+              }
               onClick={() => navigate('#/words')}
               disabled={home.wordCount === 0}
             />
           </div>
-          <Week home={home} />
         </div>
 
         <section className="flex flex-col gap-2.5 sm:mt-1 lg:mt-0 lg:rounded-3xl lg:bg-white lg:p-5 lg:ring-1 lg:ring-stone-200 lg:dark:bg-stone-800/60 lg:dark:ring-stone-700">
@@ -186,62 +205,24 @@ function Study() {
   );
 }
 
-/** Desktop: the active script's last 7 days and characters learned (a preview of Stats). */
-function Week({ home }: { home: HomeState }) {
-  const total = home.week.reduce((sum, d) => sum + d.reviews, 0);
-  const correct = home.week.reduce((sum, d) => sum + d.correct, 0);
-  const today = home.week.at(-1)?.reviews ?? 0;
-  const max = Math.max(1, ...home.week.map((d) => d.reviews));
-  const { learned, mastered, total: chars } = home.charCounts;
-  return (
-    <section className="hidden flex-col gap-5 rounded-3xl bg-white p-5 ring-1 ring-stone-200 lg:flex dark:bg-stone-800/60 dark:ring-stone-700">
-      <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">This week</h2>
-      <dl className="grid grid-cols-4 gap-4">
-        <Figure label="Today" value={String(today)} detail="reviews" />
-        <Figure label="7 days" value={String(total)} detail="reviews" />
-        <Figure label="Accuracy" value={total > 0 ? `${Math.round((correct / total) * 100)}%` : '–'} detail="last 7 days" />
-        <Figure label="Learned" value={`${learned}/${chars}`} detail={`${mastered} mastered`} />
-      </dl>
-      <div className="flex items-end gap-2" aria-label={`Reviews per day: ${home.week.map((d) => d.reviews).join(', ')}`}>
-        {home.week.map((d, i) => (
-          <div key={d.day.getTime()} className="flex flex-1 flex-col items-center gap-1.5">
-            <div className="flex h-16 w-full items-end">
-              <div
-                className={`w-full rounded-t-md ${i === home.week.length - 1 ? 'bg-accent-600' : 'bg-accent-400/60 dark:bg-accent-500/50'}`}
-                style={{ height: `${Math.max(d.reviews > 0 ? 6 : 2, (d.reviews / max) * 100)}%` }}
-                title={`${d.reviews} reviews, ${d.correct} correct`}
-              />
-            </div>
-            <span className="text-xs text-stone-500 dark:text-stone-400">
-              {d.day.toLocaleDateString(undefined, { weekday: 'short' })}
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Figure({ label, value, detail }: { label: string; value: string; detail: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-stone-500 dark:text-stone-400">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-      <dd className="text-xs text-stone-500 dark:text-stone-400">{detail}</dd>
-    </div>
-  );
-}
-
-/** A secondary activity; Practice also has an options button. */
+/**
+ * A secondary activity. Phones: a compact tile (three across). Desktops: a
+ * full-width card with a description and details. Practice also has an
+ * options button.
+ */
 function Tile({
   title,
   detail,
+  description,
+  extra,
   onClick,
   disabled,
   onOptions,
 }: {
   title: string;
   detail: string;
+  description: string;
+  extra?: ReactNode;
   onClick: () => void;
   disabled?: boolean;
   onOptions?: () => void;
@@ -252,17 +233,22 @@ function Tile({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
+        className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 lg:min-h-32 lg:justify-start lg:gap-2 lg:rounded-3xl lg:p-5 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
       >
-        <span className={`font-semibold ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
-        <span className="font-kana text-xs text-stone-500 dark:text-stone-400">{detail}</span>
+        <span className="flex items-baseline gap-3">
+          <span className={`font-semibold lg:text-lg ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
+          <span className="hidden font-kana text-sm text-stone-500 lg:inline dark:text-stone-400">{detail}</span>
+        </span>
+        <span className="font-kana text-xs text-stone-500 lg:hidden dark:text-stone-400">{detail}</span>
+        <span className="hidden max-w-prose text-sm text-stone-600 lg:block dark:text-stone-300">{description}</span>
+        {extra && <span className="hidden lg:block">{extra}</span>}
       </button>
       {onOptions && (
         <button
           type="button"
           onClick={onOptions}
           aria-label={`${title} options`}
-          className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-700 dark:hover:text-stone-100"
+          className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 lg:top-4 lg:right-4 lg:size-10 dark:text-stone-400 dark:hover:bg-stone-700 dark:hover:text-stone-100"
         >
           <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
             <path d="M4 7h10m4 0h2M4 17h4m4 0h8" />
@@ -272,6 +258,27 @@ function Tile({
         </button>
       )}
     </div>
+  );
+}
+
+function KanaRow({ text }: { text: string }) {
+  return (
+    <span className="font-kana text-2xl tracking-wide" lang="ja">
+      {text}
+    </span>
+  );
+}
+
+/** The question types Practice uses, as small labels. */
+function TypeChips({ modes, kana }: { modes: readonly Mode[]; kana: string }) {
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {QUESTION_TYPES.filter((t) => modes.includes(t.mode)).map((t) => (
+        <span key={t.mode} className="rounded-lg bg-stone-100 px-2 py-0.5 font-kana text-sm text-stone-700 dark:bg-stone-700/70 dark:text-stone-200" lang="ja">
+          {t.label(kana)}
+        </span>
+      ))}
+    </span>
   );
 }
 

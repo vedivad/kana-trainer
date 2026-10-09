@@ -33,7 +33,6 @@ import {
 } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import wordsJson from '../../data/words.json';
-import { type DayActivity, activityByDay } from '../../engine/stats.ts';
 import { eligibleWords } from '../../engine/words.ts';
 import type { CardRecord, IntroducedRecord, Kana, KanaSet, Mode, Script, Settings, Word } from '../../types.ts';
 
@@ -120,22 +119,12 @@ export interface HomeState extends SyncedState {
   setStatuses: Map<string, SetStatus>;
   /** Per set of the active script: characters introduced and learned, of how many. */
   setProgress: Map<string, { introduced: number; learned: number; total: number }>;
-  /** The active script's reviews per day over the last 7 days (oldest first). */
-  week: DayActivity[];
-  /** The active script's characters learned and mastered (§5.4), of how many. */
-  charCounts: { learned: number; mastered: number; total: number };
 }
 
 export async function loadHomeState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<HomeState> {
   const s = await syncDerivedState(db, now, enabledModes);
   const since = new Date(now.getTime() - LEARN.slipWindowDays * 24 * 60 * 60 * 1000);
-  const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const [reviewLogs, confusions, weekLogs] = await Promise.all([
-    getReviewLogsSince(db, since),
-    getConfusionsSince(db, since),
-    getReviewLogsSince(db, weekStart),
-  ]);
-  const scriptKana = kanaForScript(s.script);
+  const [reviewLogs, confusions] = await Promise.all([getReviewLogsSince(db, since), getConfusionsSince(db, since)]);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   const learnSet = nextLearnSet(s.introduced, s.script);
   const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
@@ -181,16 +170,6 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
         },
       ]),
     ),
-    week: activityByDay(
-      weekLogs.filter((l) => KANA_BY_ID.get(l.cardId.split(':')[0]!)?.script === s.script),
-      now,
-      7,
-    ),
-    charCounts: {
-      learned: scriptKana.filter((k) => isCharLearned(s.cardsByKana.get(k.id))).length,
-      mastered: scriptKana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
-      total: scriptKana.length,
-    },
   };
 }
 
