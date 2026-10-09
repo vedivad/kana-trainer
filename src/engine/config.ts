@@ -107,3 +107,6 @@ export const DEFAULT_SETTINGS: Settings = {
   katakanaUnlockedManually: false,
   activeScript: 'hiragana',
 };
+
+/** Points per stroke, for stroke data (scripts/build-strokes.ts) and the writing grader (§9.3). */
+export const STROKE_POINTS = 32;

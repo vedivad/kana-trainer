@@ -203,8 +203,14 @@ export function HomeScreen() {
         <StatusLegend />
       </section>
 
-      {/* Required by the voice's terms of use; moves to the About screen in Phase 9. */}
-      <footer className="mt-4 text-center text-xs text-stone-400 dark:text-stone-500">Voice: {VOICE_CREDIT}</footer>
+      {/* Required by the voice's terms and KanjiVG's licence; moves to the About screen in Phase 9. */}
+      <footer className="mt-4 text-center text-xs text-stone-400 dark:text-stone-500">
+        Voice: {VOICE_CREDIT} · Stroke order:{' '}
+        <a href="https://kanjivg.tagaini.net/" className="underline" target="_blank" rel="noreferrer">
+          KanjiVG
+        </a>{' '}
+        (CC BY-SA 3.0)
+      </footer>
     </main>
   );
 }

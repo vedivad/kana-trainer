@@ -125,3 +125,25 @@ export interface Settings {
   /** The Home mode: each script is its own course with its own Test, Learn and Practice. */
   activeScript: Script;
 }
+
+/** One stroke of a glyph (public/strokes/<kanaId>.json, built from KanjiVG). */
+export interface Stroke {
+  /** SVG path data in KanjiVG's 109×109 box, for drawing and animation. */
+  d: string;
+  /** The centerline resampled to evenly spaced points, normalized to 0..1 (y down). */
+  points: [number, number][];
+  /** Length in the 109×109 box (paces the animation). */
+  length: number;
+}
+
+/** A single character's strokes in order. */
+export interface Glyph {
+  char: string;
+  strokes: Stroke[];
+}
+
+/** Stroke data for a kana: one glyph, or two for combos and extended katakana (き + small ゃ). */
+export interface KanaStrokes {
+  kanaId: string;
+  glyphs: Glyph[];
+}
