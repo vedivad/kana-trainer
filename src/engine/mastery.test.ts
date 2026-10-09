@@ -50,14 +50,16 @@ describe('learned and mastered', () => {
     expect(isCharMastered(undefined)).toBe(false);
   });
 
-  it('scores 0–100 from mean retrievability, null if not introduced', () => {
+  it('scores 0–100 from mean retrievability of reviewed cards, null if not introduced', () => {
     expect(charScore(false, undefined, NOW)).toBeNull();
     expect(charScore(true, {}, NOW)).toBe(0);
     const fresh = { recognition: fakeCard('h-a', 'recognition', { stability: 10, lastReviewDaysAgo: 0 }) };
     expect(charScore(true, fresh, NOW)).toBe(100);
     expect(charScore(true, fresh, daysFrom(NOW, 10))).toBe(90);
-    const mixed = { ...fresh, listening: fakeCard('h-a', 'listening', { state: 'New' }) };
-    expect(charScore(true, mixed, NOW)).toBe(50);
+    // A card not reviewed yet (a mode just unlocked) doesn't pull the score down.
+    const withNew = { ...fresh, listening: fakeCard('h-a', 'listening', { state: 'New' }) };
+    expect(charScore(true, withNew, NOW)).toBe(100);
+    expect(charScore(true, { listening: fakeCard('h-a', 'listening', { state: 'New' }) }, NOW)).toBe(0);
   });
 });
 

@@ -114,6 +114,9 @@ export class LearnSessionController extends Observable<SessionView> implements S
     this.applyAnswer(step, rating, option.correct, option.label, responseMs, optionIndex, option.correct ? undefined : option.kanaId);
   }
 
+  // Writing cards only appear in tests.
+  submitWriting(): void {}
+
   dontKnow(): void {
     if (this.step?.kind === 'check') this.nextCheck();
   }

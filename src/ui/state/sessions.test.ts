@@ -96,7 +96,13 @@ async function play(
       log.intros.push(step.kana.id);
       controller.continueIntro();
     } else if (step.feedback) controller.next();
-    else if (step.kind === 'typed') {
+    else if (step.kind === 'writing') {
+      const key = `${step.kana.id}:writing`;
+      const before = log.questions.filter((q) => q.key === key).length;
+      log.questions.push({ key });
+      const choice = answer(view, before);
+      controller.submitWriting({ corrections: choice === 'slow' ? 1 : 0, usedShowMe: choice === 'wrong' }, 8000);
+    } else if (step.kind === 'typed') {
       const key = `${step.kana.id}:typed`;
       const before = log.questions.filter((q) => q.key === key).length;
       log.questions.push({ key });
@@ -356,6 +362,67 @@ describe('typed cards', () => {
     controller.submitTyped(`${v.step.kana.romaji}x`, 1500); // one letter off
     const after = controller.getView();
     expect(after.status === 'active' && after.step.kind === 'typed' && after.step.feedback).toMatchObject({ correct: false, rating: 1 });
+  });
+});
+
+describe('writing cards', () => {
+  const WITH_WRITING = new Set(['recognition', 'recall', 'writing'] as const);
+  /** あ, い and う with solid recognition and recall cards (recall stability 8 days). */
+  async function introduceSolid(writingDueInDays?: number) {
+    for (const id of ['h-a', 'h-i', 'h-u']) {
+      const solid = (mode: 'recognition' | 'recall') => ({ ...createCardRecord(id, mode, daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 8, dueInDays: 5 }) });
+      const cards = [solid('recognition'), solid('recall')];
+      if (writingDueInDays !== undefined) {
+        cards.push({ ...createCardRecord(id, 'writing', daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 4, dueInDays: writingDueInDays }) });
+      }
+      await introduceKana(db, id, cards, daysFrom(NOW, -20));
+    }
+  }
+  const startW = (seed = 1, at = NOW) => startSession(db, { kind: 'test', clock: steppingClock(at), rng: mulberry32(seed), enabledModes: WITH_WRITING });
+
+  it('are created once recall is solid, due from the next day, for single kana only', async () => {
+    await introduceSolid();
+    await introduceKana(db, 'h-kya', [{ ...createCardRecord('h-kya', 'recall', daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 8, dueInDays: 5 }) }], daysFrom(NOW, -20));
+    const home = await loadHomeState(db, NOW, WITH_WRITING);
+    expect(home.dueCount).toBe(0);
+    const writing = (await getCards(db)).filter((c) => c.mode === 'writing');
+    expect(sorted(writing.map((c) => c.kanaId))).toEqual(['h-a', 'h-i', 'h-u']);
+    expect(new Set(writing.map((c) => c.fsrs.due))).toEqual(new Set([daysFrom(NOW, 1).toISOString().slice(0, 10) + 'T00:00:00.000Z']));
+  });
+
+  it('are graded by their corrections, and a "show me" card comes back', async () => {
+    await introduceSolid(-1);
+    const controller = await startW();
+    const outcomes = new Map<string, { corrections: number; usedShowMe: boolean }>([
+      ['h-a', { corrections: 0, usedShowMe: false }],
+      ['h-i', { corrections: 2, usedShowMe: false }],
+      ['h-u', { corrections: 0, usedShowMe: true }],
+    ]);
+    const asked: string[] = [];
+    for (let guard = 0; guard < 20; guard++) {
+      const view = controller.getView();
+      if (view.status === 'done') break;
+      const { step } = view;
+      if (step.kind !== 'writing') throw new Error(`unexpected step ${step.kind}`);
+      if (step.feedback) {
+        controller.next();
+        continue;
+      }
+      asked.push(step.kana.id);
+      // The second time round, う is written cleanly.
+      const outcome = asked.filter((id) => id === step.kana.id).length > 1 ? { corrections: 0, usedShowMe: false } : outcomes.get(step.kana.id)!;
+      controller.submitWriting(outcome, 9000);
+    }
+    await controller.flush();
+    expect(sorted(asked)).toEqual(['h-a', 'h-i', 'h-u', 'h-u']);
+    const logs = await getReviewLogs(db);
+    const byCard = (id: string) => logs.filter((l) => l.cardId === `${id}:writing`).map((l) => [l.rating, l.correct, l.answer]);
+    expect(byCard('h-a')).toEqual([[3, true, 'corrections: 0']]);
+    expect(byCard('h-i')).toEqual([[2, true, 'corrections: 2']]);
+    expect(byCard('h-u')).toEqual([
+      [1, false, 'show me'],
+      [3, true, 'corrections: 0'],
+    ]);
   });
 });
 

@@ -6,6 +6,7 @@ import { OverviewStep } from '../components/OverviewStep.tsx';
 import { ProgressBar } from '../components/ProgressBar.tsx';
 import { QuestionStep } from '../components/QuestionStep.tsx';
 import { TypedQuestion } from '../components/TypedQuestion.tsx';
+import { WritingQuestion } from '../components/WritingQuestion.tsx';
 import { SessionSummary } from '../components/SessionSummary.tsx';
 import { isPlaying, playClip, whenFinished } from '../audio.ts';
 import { PACING } from '../config.ts';
@@ -89,7 +90,8 @@ function ActiveStep({
   // A clean correct answer moves on by itself; misses and accepted typos wait for Continue.
   const autoAdvance =
     (step.kind === 'question' && step.feedback?.correct === true) ||
-    (step.kind === 'typed' && step.feedback?.correct === true && step.feedback.exact);
+    (step.kind === 'typed' && step.feedback?.correct === true && step.feedback.exact) ||
+    (step.kind === 'writing' && step.feedback?.correct === true && step.feedback.corrections === 0);
   // Moves on after the hold, and never before the answer's clip has finished (see PACING).
   useEffect(() => {
     if (!autoAdvance) return;
@@ -117,14 +119,14 @@ function ActiveStep({
         if (onControl) return;
         if (step.kind === 'intro') controller.continueIntro();
         else if (step.kind === 'overview') controller.continueOverview();
-        else if ((step.kind === 'question' || step.kind === 'typed') && step.feedback) controller.next();
+        else if ((step.kind === 'question' || step.kind === 'typed' || step.kind === 'writing') && step.feedback) controller.next();
         else if (step.kind === 'question' && step.selfCheck && !revealed) setRevealed(true);
         return;
       }
       if (e.key === 'r' || e.key === 'R') {
         // Replay: intros and listening prompts any time, other questions once answered.
-        const answered = (step.kind === 'question' || step.kind === 'typed') && step.feedback !== null;
-        const audible = step.kind === 'intro' || (step.kind === 'question' && (step.mode === 'listening' || answered));
+        const answered = (step.kind === 'question' || step.kind === 'typed' || step.kind === 'writing') && step.feedback !== null;
+        const audible = step.kind === 'intro' || answered || (step.kind === 'question' && step.mode === 'listening');
         if (audible && view.audio.enabled) playClip(step.kana.id);
         return;
       }
@@ -176,6 +178,15 @@ function ActiveStep({
           step={step}
           audio={view.audio}
           onSubmit={(answer) => controller.submitTyped(answer, elapsed())}
+          onContinue={() => controller.next()}
+        />
+      );
+    case 'writing':
+      return (
+        <WritingQuestion
+          step={step}
+          audio={view.audio}
+          onSubmit={(outcome) => controller.submitWriting(outcome, elapsed())}
           onContinue={() => controller.next()}
         />
       );

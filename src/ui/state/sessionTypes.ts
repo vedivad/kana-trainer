@@ -1,5 +1,5 @@
 import type { Option } from '../../engine/distractors.ts';
-import type { McMode } from '../../engine/rating.ts';
+import type { McMode, WritingOutcome } from '../../engine/rating.ts';
 import type { Kana, Rating } from '../../types.ts';
 
 /**
@@ -46,11 +46,27 @@ export interface TypedStep {
   feedback: TypedFeedback | null;
 }
 
+export interface WritingFeedback {
+  /** Strokes that needed a redraw. */
+  corrections: number;
+  usedShowMe: boolean;
+  correct: boolean;
+  rating: Rating;
+}
+
+/** A writing card: romaji shown, the kana drawn stroke by stroke. */
+export interface WritingStep {
+  kind: 'writing';
+  kana: Kana;
+  feedback: WritingFeedback | null;
+}
+
 export type OverviewStatus = 'known' | 'new' | 'earlier';
 
 export type Step =
   | QuestionStep
   | TypedStep
+  | WritingStep
   /**
    * Learn's quick check, in two passes: first type the romaji for each kana,
    * then pick the kana for each romaji typed correctly. No feedback, and
@@ -101,6 +117,8 @@ export interface SessionController {
   /** A typed answer (Learn's quick check). */
   submitTyped(answer: string, responseMs: number): void;
   selfRate(knewIt: boolean, responseMs: number): void;
+  /** A finished writing card. */
+  submitWriting(outcome: WritingOutcome, responseMs: number): void;
   next(): void;
   continueIntro(): void;
   dontKnow(): void;

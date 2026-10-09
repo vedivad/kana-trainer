@@ -1,7 +1,15 @@
 import { KANA_BY_ID, getKana } from '../../data/kana.ts';
 import { SETS_BY_ID } from '../../data/sets.ts';
 import { cardId, createCardRecord, practiceModes } from '../../engine/cards.ts';
-import { type McMode, normalizeTypedAnswer, rateMultipleChoice, rateTyped, typedConfusion } from '../../engine/rating.ts';
+import {
+  type McMode,
+  type WritingOutcome,
+  normalizeTypedAnswer,
+  rateMultipleChoice,
+  rateTyped,
+  rateWriting,
+  typedConfusion,
+} from '../../engine/rating.ts';
 import { RATING } from '../../engine/scheduler.ts';
 import { type SessionItem, buildPracticeSession, buildTestSession, requeue, shouldRequeue } from '../../engine/session.ts';
 import type { KanaDb } from '../../db/schema.ts';
@@ -11,6 +19,7 @@ import {
   type QuestionStep,
   type SessionController,
   type TypedStep,
+  type WritingStep,
   type SessionSummary,
   type SessionView,
   emptySummary,
@@ -25,7 +34,7 @@ const MC_MODES: ReadonlySet<Mode> = new Set<Mode>(['recognition', 'recall', 'lis
  */
 export class ReviewSessionController extends Observable<SessionView> implements SessionController {
   private index = 0;
-  private step: QuestionStep | TypedStep | null = null;
+  private step: QuestionStep | TypedStep | WritingStep | null = null;
   private pendingRequeue = false;
   /** How often each card already came back this session. */
   private readonly requeues = new Map<string, number>();
@@ -143,6 +152,18 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     this.render();
   }
 
+  /** A finished writing card: graded by its corrections (§5.3). */
+  submitWriting(outcome: WritingOutcome, responseMs: number): void {
+    const step = this.step;
+    if (step?.kind !== 'writing' || step.feedback) return;
+    const rating = rateWriting(outcome);
+    const correct = rating !== RATING.Again;
+    const answer = outcome.usedShowMe ? 'show me' : `corrections: ${outcome.corrections}`;
+    this.record(step.kana, 'writing', rating, correct, answer, responseMs, undefined);
+    this.step = { ...step, feedback: { ...outcome, correct, rating } };
+    this.render();
+  }
+
   // Learn-only actions.
   continueIntro(): void {}
   dontKnow(): void {}
@@ -194,6 +215,10 @@ export class ReviewSessionController extends Observable<SessionView> implements 
       if (!kana || item.kind !== 'card') continue;
       if (item.mode === 'typed') {
         this.step = { kind: 'typed', kana, feedback: null };
+        return;
+      }
+      if (item.mode === 'writing') {
+        this.step = { kind: 'writing', kana, feedback: null };
         return;
       }
       if (!MC_MODES.has(item.mode)) continue;

@@ -196,9 +196,14 @@ export function HomeScreen() {
       </Card>
 
       <section className="mt-2 flex flex-col gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          {SCRIPT_NAMES[script].english} progress
-        </h2>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            {SCRIPT_NAMES[script].english} progress
+          </h2>
+          <a href="#/characters" className="text-sm font-medium text-accent-700 hover:underline dark:text-accent-400">
+            Browse characters →
+          </a>
+        </div>
         <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} />
         <StatusLegend />
       </section>

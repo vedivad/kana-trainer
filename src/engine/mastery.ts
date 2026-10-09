@@ -26,10 +26,14 @@ export function isCharMastered(cards: CardsByMode | undefined): boolean {
   );
 }
 
-/** 0–100: mean current retrievability of the character's cards; null if not introduced (gray). */
+/**
+ * 0–100: mean current retrievability of the character's reviewed cards; null
+ * if not introduced (gray). Cards not reviewed yet (e.g. a mode just unlocked)
+ * have no retrievability and don't count, so unlocking a mode never lowers it.
+ */
 export function charScore(introduced: boolean, cards: CardsByMode | undefined, now: Date): number | null {
   if (!introduced) return null;
-  const list = Object.values(cards ?? {});
+  const list = Object.values(cards ?? {}).filter((c) => c.fsrs.state !== 'New' && c.fsrs.last_review !== undefined);
   if (list.length === 0) return 0;
   const mean = list.reduce((sum, c) => sum + retrievability(c.fsrs, now), 0) / list.length;
   return Math.round(mean * 100);

@@ -5,7 +5,9 @@ export type Route =
   | { name: 'home' }
   /** `sets`: custom practice of chosen sets. */
   | { name: 'session'; kind: SessionKind; sets?: string[] }
-  | { name: 'words' };
+  | { name: 'words' }
+  | { name: 'characters' }
+  | { name: 'character'; kanaId: string };
 
 const KINDS: readonly SessionKind[] = ['test', 'learn', 'practice'];
 
@@ -18,6 +20,9 @@ export function parseHash(hash: string): Route {
     return sets?.length ? { name: 'session', kind, sets } : { name: 'session', kind };
   }
   if (path === 'words') return { name: 'words' };
+  if (path === 'characters') return { name: 'characters' };
+  const character = /^characters\/([a-z]+-[a-z']+)$/.exec(path);
+  if (character) return { name: 'character', kanaId: character[1]! };
   return { name: 'home' };
 }
 

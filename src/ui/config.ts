@@ -3,9 +3,9 @@ import type { Mode } from '../types.ts';
 /**
  * Modes the UI can present. Cards for other modes are not created or
  * reviewed; enabling a mode later creates its missing cards for characters
- * already introduced (see syncDerivedState). Writing arrives in Phase 8.
+ * already introduced (see syncDerivedState).
  */
-export const ENABLED_MODES: ReadonlySet<Mode> = new Set<Mode>(['recognition', 'recall', 'listening', 'typed']);
+export const ENABLED_MODES: ReadonlySet<Mode> = new Set<Mode>(['recognition', 'recall', 'listening', 'typed', 'writing']);
 
 /**
  * Session rhythm: audio never overlaps a screen change, and every correct

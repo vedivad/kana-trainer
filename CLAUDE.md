@@ -241,7 +241,7 @@ All values are derived from card state; never stored. Thresholds are constants i
 - **Card learned:** FSRS state is Review and stability ≥ 3 days.
 - **Character learned:** its recognition and recall cards are learned.
 - **Character mastered:** recognition and recall stability ≥ 14 days.
-- **Character score (0–100):** mean current retrievability of its existing cards. Used for the heatmap; gray if not introduced.
+- **Character score (0–100):** mean current retrievability of its reviewed cards (cards not reviewed yet, e.g. a mode just unlocked, don't count, so unlocking never lowers the score). Used for the heatmap; gray if not introduced.
 - **Next set unlocks** when every character in the current set is learned. Unlocks are advice, not barriers: Learn may start the next set early (§5.5), which records a manual unlock.
 - **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override: switching to katakana mode before then asks for confirmation ("Katakana is easier once the basic hiragana are solid… Start katakana anyway?") and sets `katakanaUnlockedManually`.
 
@@ -407,7 +407,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - **Learn** card: the next set and "Learn <set>"; the advice line when applicable (§5.5)
    - **Practice** card, with a "Choose sets" picker for custom practice (§5.5)
    - nothing is disabled while a test is due; Learn and Practice show a "take the test first" line instead (§5.5)
-   - a display-only progress strip of the active script's sets (locked / not started / in progress / learned / mastered), with the next set to learn marked
+   - a display-only progress strip of the active script's sets (locked / not started / in progress / learned / mastered), with the next set to learn marked, and a "Browse characters" link (§7.4)
    - a "Word practice" entry button
 2. **Session (test / learn / practice):**
    - question cards with a progress bar; Learn adds the quick check, the overview and intro steps (§5.5)
@@ -424,6 +424,7 @@ Groups are symmetric: every member confuses with every other member in the group
 4. **Character browser:**
    - grid per script and set, shaded by character score
    - tapping a character shows the large char, romaji, audio, stroke animation and a "Practice writing" button (free practice; doesn't affect FSRS)
+   - as built (Phase 8): `#/characters` shows the active script (follows the toggle); tiles are tinted green by score (gray if not introduced). `#/characters/<kanaId>` plays the clip, shows the stroke order and, for single kana, "Practice writing": the writing pad with an optional trace outline (on by default), "Show me", "Write again"; nothing is saved.
 5. **Stats:**
    - per-character mastery heatmap
    - top 10 confusion pairs
@@ -467,8 +468,12 @@ As built (Phase 6):
 ### 9.1 Data (`scripts/build-strokes.ts`)
 KanjiVG includes all hiragana and katakana. Files are named by zero-padded Unicode hex (e.g. `03042.svg` for あ), with a 109×109 viewBox. Strokes are **centerline** paths in stroke order. Convert them into compact JSON in `public/strokes/{kanaId}.json`: the list of stroke paths plus each stroke resampled to points.
 
+As built (Phase 8): `npm run build:strokes` downloads KanjiVG `r20260714` once into `.cache/kanjivg/` and writes `public/strokes/<kanaId>.json` for every kana (217 files, ~470 KB): `{ kanaId, glyphs: [{ char, strokes: [{ d, points, length }] }] }`, where `d` is the centerline in the 109×109 box, `points` the same line resampled to `STROKE_POINTS` (32) points in 0..1 and `length` its length in the box. Combos and extended katakana have two glyphs (き + small ゃ). Textbook stroke forms only (KanjiVG's: き 4, さ 3, ふ 4, り 2, そ 1). `public/strokes/README.md` carries the CC BY-SA 3.0 notice; the credit is in Home's footer until the About screen exists.
+
 ### 9.2 Animation
 Draw the strokes in order with an animated dash offset. There are replay and step-by-step controls.
+
+As built: `StrokeOrder` draws each stroke over a faint outline of the whole character, in the accent colour, settling to the text colour; timing is pure CSS (each stroke's animation is delayed until the previous one ends), and reduced motion shows the finished character. Shown on intro screens next to the printed character (stacked for combos), on the character page, and after a failed writing card.
 
 ### 9.3 Writing grader (`engine/strokeGrader.ts`)
 Grade **stroke by stroke**, not the whole character.
@@ -488,6 +493,10 @@ Grade **stroke by stroke**, not the whole character.
 5. On error, show a hint (flash the expected stroke) and let the user redraw it. Count corrections for the rating (§5.3).
 
 Tune the thresholds with tests against reference strokes plus noise, and against deliberately wrong strokes.
+
+As built: `engine/strokeGrader.ts` (`gradeStroke(drawn, expected)` → ok or a named mistake: reversed, start, direction, shape, size, tooShort), thresholds in `STROKE_GRADER` (`engine/config.ts`). Strokes under 0.2 of the box (dakuten) get looser distance thresholds; strokes that curl back (start and end close) skip the direction check, where point-order comparison still catches reversal; closed loops (handakuten) are judged by position and size only, starting anywhere. Drawn length is measured after resampling, which smooths pointer jitter. Tests run every stroke of every single kana: references with human-like noise (shift, scale, rotation, wobble, uneven sampling) are all accepted, reversed and moved (25% of the box) strokes and other strokes of the same character are rejected; at 1.6× that noise 98% are still accepted.
+
+**Writing cards (as built):** "Write the hiragana" with the romaji; the pad (`WritingPad`) grades each stroke when the pointer lifts. An accepted stroke snaps to its clean form; a mistake flashes the expected stroke, marks its start with a dot, says briefly what was off ("Other way round", "Start at the dot") and the stroke is drawn again. Corrections count strokes that needed a redraw (§5.3). "Show me" ends the card as Again and shows the stroke order. A clean card auto-advances like other correct answers; otherwise Continue.
 
 ---
 

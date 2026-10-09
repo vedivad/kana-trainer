@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { db } from '../db/instance.ts';
 import { getSettings } from '../db/repo.ts';
 import { useRoute } from './router.ts';
+import { CharacterScreen } from './screens/CharacterScreen.tsx';
+import { CharactersScreen } from './screens/CharactersScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
@@ -22,6 +24,10 @@ export function App() {
       return <SessionScreen key={`${route.kind}:${route.sets?.join(',') ?? ''}`} kind={route.kind} sets={route.sets} />;
     case 'words':
       return <WordPracticeScreen />;
+    case 'characters':
+      return <CharactersScreen />;
+    case 'character':
+      return <CharacterScreen key={route.kanaId} kanaId={route.kanaId} />;
     case 'home':
       return <HomeScreen />;
   }

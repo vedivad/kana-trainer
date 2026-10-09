@@ -1,8 +1,9 @@
-import { KANA_BY_ID, kanaForScript } from '../../data/kana.ts';
+import { KANA_BY_ID, getKana, kanaForScript } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { type CardsByMode, createUnlockedCardRecord, indexCardsByKana, modesToCreate } from '../../engine/cards.ts';
 import {
   type SetStatus,
+  charScore,
   computeSetUnlocks,
   isCharMastered,
   isKatakanaUnlocked,
@@ -32,7 +33,7 @@ import {
 import type { KanaDb } from '../../db/schema.ts';
 import wordsJson from '../../data/words.json';
 import { eligibleWords } from '../../engine/words.ts';
-import type { CardRecord, IntroducedRecord, KanaSet, Mode, Script, Settings, Word } from '../../types.ts';
+import type { CardRecord, IntroducedRecord, Kana, KanaSet, Mode, Script, Settings, Word } from '../../types.ts';
 
 export interface SyncedState {
   settings: Settings;
@@ -95,7 +96,7 @@ export async function syncDerivedState(db: KanaDb, now: Date, enabledModes: Read
 }
 
 export interface HomeState extends SyncedState {
-  /** Cards of the active script a test would contain now; while > 0, Learn and Practice wait. */
+  /** Cards of the active script a test would contain now (Learn and Practice show a nudge while > 0). */
   dueCount: number;
   /** When the active script's next card becomes due (for "next test in …"), or null with no cards. */
   nextDueAt: Date | null;
@@ -156,5 +157,31 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
     setStatuses: new Map(
       setsForScript(s.script).map((set) => [set.id, setStatus(set, s.unlockedSetIds, introducedIds, s.cardsByKana)]),
     ),
+  };
+}
+
+export interface CharacterEntry {
+  kana: Kana;
+  /** 0–100, or null if not introduced yet (§5.4). */
+  score: number | null;
+}
+
+export interface CharactersState {
+  script: Script;
+  audio: { enabled: boolean };
+  sets: { set: KanaSet; entries: CharacterEntry[] }[];
+}
+
+/** The character browser (§7.4): every set of the active script, each character with its score. */
+export async function loadCharactersState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<CharactersState> {
+  const s = await syncDerivedState(db, now, enabledModes);
+  const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
+  return {
+    script: s.script,
+    audio: { enabled: s.settings.audioEnabled },
+    sets: setsForScript(s.script).map((set) => ({
+      set,
+      entries: set.kanaIds.map((id) => ({ kana: getKana(id), score: charScore(introducedIds.has(id), s.cardsByKana.get(id), now) })),
+    })),
   };
 }
