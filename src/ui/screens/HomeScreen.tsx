@@ -173,7 +173,7 @@ function Study() {
                   ? 'Real words from characters you know, spoken aloud.'
                   : 'Unlocks after your first set.'
               }
-              action="Read words"
+              action="Practice words"
               onClick={() => navigate('#/words')}
               disabled={home.wordCount === 0}
             />
