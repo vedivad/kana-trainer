@@ -23,11 +23,38 @@ export function SetStrip({
   sets,
   statuses,
   nextSetId,
+  compact = false,
 }: {
   sets: readonly KanaSet[];
   statuses: ReadonlyMap<string, SetStatus>;
   nextSetId: string | undefined;
+  /** Each set as its first kana only (names in the tooltip). */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <ul className="flex flex-wrap gap-1.5">
+        {sets.map((set) => {
+          const status = statuses.get(set.id) ?? 'locked';
+          const next = set.id === nextSetId;
+          const label = `${set.name}, ${STATUS_LABELS[status]}${next ? ', next to learn' : ''}`;
+          return (
+            <li
+              key={set.id}
+              aria-label={label}
+              title={label}
+              className={`flex size-9 items-center justify-center rounded-lg font-kana text-base ring-1 ${STATUS_STYLES[status]} ${
+                next ? 'ring-2 ring-accent-600! dark:ring-accent-500!' : ''
+              }`}
+              lang="ja"
+            >
+              {getKana(set.kanaIds[0]!).char}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   return (
     <ul className="flex flex-wrap gap-2">
       {sets.map((set) => {
@@ -38,7 +65,7 @@ export function SetStrip({
             key={set.id}
             aria-label={`${set.name}, ${STATUS_LABELS[status]}${next ? ', next to learn' : ''}`}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm ring-1 ${STATUS_STYLES[status]} ${
-              next ? 'ring-2 ring-accent-600 dark:ring-accent-500' : ''
+              next ? 'ring-2 ring-accent-600! dark:ring-accent-500!' : ''
             }`}
           >
             <span className="font-kana text-base" lang="ja">

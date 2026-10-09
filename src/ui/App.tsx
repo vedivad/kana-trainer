@@ -5,6 +5,8 @@ import { useRoute } from './router.ts';
 import { CharacterScreen } from './screens/CharacterScreen.tsx';
 import { CharactersScreen } from './screens/CharactersScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
+import { SettingsScreen } from './screens/SettingsScreen.tsx';
+import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
 import { applyScript, applyTheme } from './theme.ts';
@@ -26,6 +28,10 @@ export function App() {
       return <WordPracticeScreen />;
     case 'characters':
       return <CharactersScreen />;
+    case 'stats':
+      return <StatsScreen />;
+    case 'settings':
+      return <SettingsScreen />;
     case 'character':
       return <CharacterScreen key={route.kanaId} kanaId={route.kanaId} />;
     case 'home':

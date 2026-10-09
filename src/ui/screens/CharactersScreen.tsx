@@ -3,8 +3,7 @@ import { db } from '../../db/instance.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { navigate } from '../router.ts';
 import { type CharactersState, loadCharactersState } from '../state/appState.ts';
-import { applyScript } from '../theme.ts';
-import { BackHeader } from '../components/BackHeader.tsx';
+import { TabShell } from '../components/TabShell.tsx';
 
 /** Tile background: the character's score as a share of the "learned" green; gray if not introduced. */
 function scoreStyle(score: number | null) {
@@ -13,25 +12,28 @@ function scoreStyle(score: number | null) {
     : { backgroundColor: `color-mix(in oklab, var(--color-emerald-500) ${Math.max(8, score)}%, transparent)` };
 }
 
-/** Character browser (§7.4): every set of the active script, shaded by character score. */
 export function CharactersScreen() {
+  return (
+    <TabShell tab="characters">
+      <Characters />
+    </TabShell>
+  );
+}
+
+/** Character browser (§7.4): every set of the active script, shaded by character score. */
+function Characters() {
   const [state, setState] = useState<CharactersState | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    loadCharactersState(db, new Date(), ENABLED_MODES).then((s) => {
-      if (cancelled) return;
-      applyScript(s.script);
-      setState(s);
-    }, console.error);
+    loadCharactersState(db, new Date(), ENABLED_MODES).then((s) => !cancelled && setState(s), console.error);
     return () => {
       cancelled = true;
     };
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 pt-3 pb-8">
-      <BackHeader title={state ? `${state.script === 'hiragana' ? 'Hiragana' : 'Katakana'} characters` : 'Characters'} />
+    <>
       {!state ? (
         <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>
       ) : (
@@ -68,6 +70,6 @@ export function CharactersScreen() {
           ))}
         </>
       )}
-    </main>
+    </>
   );
 }

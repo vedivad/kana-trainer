@@ -1,0 +1,165 @@
+import { type ReactNode, useEffect, useState } from 'react';
+import { db } from '../../db/instance.ts';
+import { saveSettings } from '../../db/repo.ts';
+import type { Script } from '../../types.ts';
+import { ENABLED_MODES } from '../config.ts';
+import { SCRIPT_NAMES } from '../labels.ts';
+import { type ScriptState, loadScriptState } from '../state/appState.ts';
+import { applyScript } from '../theme.ts';
+import { Button } from './Button.tsx';
+
+export type Tab = 'study' | 'characters' | 'stats' | 'settings';
+
+const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
+  {
+    tab: 'study',
+    label: 'Study',
+    href: '#/',
+    icon: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z" />,
+  },
+  {
+    tab: 'characters',
+    label: 'Characters',
+    href: '#/characters',
+    icon: <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />,
+  },
+  { tab: 'stats', label: 'Stats', href: '#/stats', icon: <path d="M5 20V11m7 9V4m7 16v-6" /> },
+  {
+    tab: 'settings',
+    label: 'Settings',
+    href: '#/settings',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M5.6 18.4 7 17m10-10 1.4-1.4" />
+      </>
+    ),
+  },
+];
+
+/**
+ * The frame of the main screens: the title and script toggle on top, and the
+ * tabs (a bottom bar on phones, under the header on wider screens). Switching
+ * script remounts the content so each screen loads the new course.
+ */
+export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
+  const [state, setState] = useState<ScriptState | null>(null);
+  const [version, setVersion] = useState(0);
+  const [confirmKatakana, setConfirmKatakana] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadScriptState(db, new Date(), ENABLED_MODES).then((s) => {
+      if (cancelled) return;
+      applyScript(s.script);
+      setState(s);
+    }, console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+
+  const switchTo = async (target: Script, unlockKatakana = false) => {
+    if (!state || target === state.script) return;
+    if (target === 'katakana' && !state.katakanaUnlocked && !unlockKatakana) {
+      setConfirmKatakana(true);
+      return;
+    }
+    setConfirmKatakana(false);
+    // The look switches together with the content, once the new mode has loaded.
+    await saveSettings(db, unlockKatakana ? { activeScript: target, katakanaUnlockedManually: true } : { activeScript: target }, new Date());
+    setVersion((v) => v + 1);
+  };
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-8">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">Kana Trainer</h1>
+        {state && <ScriptToggle script={state.script} onSelect={(s) => void switchTo(s)} />}
+      </header>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-stone-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:static sm:mt-4 sm:border-0 sm:bg-transparent sm:pb-0 dark:border-stone-800 dark:bg-stone-900/95 sm:dark:bg-transparent"
+      >
+        <ul className="mx-auto flex max-w-lg sm:gap-1 sm:rounded-xl sm:bg-stone-200/70 sm:p-1 sm:dark:bg-stone-800">
+          {TABS.map((t) => {
+            const active = t.tab === tab;
+            return (
+              <li key={t.tab} className="flex-1">
+                <a
+                  href={t.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors sm:min-h-10 sm:flex-row sm:gap-2 sm:rounded-lg sm:text-sm ${
+                    active
+                      ? 'text-accent-700 sm:bg-white sm:shadow-sm dark:text-accent-400 sm:dark:bg-stone-700'
+                      : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    {t.icon}
+                  </svg>
+                  {t.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {confirmKatakana && state && (
+        <div
+          role="alertdialog"
+          aria-labelledby="katakana-title"
+          className="mt-4 flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-300 dark:bg-amber-900/30 dark:ring-amber-700"
+        >
+          <p id="katakana-title" className="font-medium">
+            Start katakana now?
+          </p>
+          <p className="text-sm text-stone-600 dark:text-stone-300">
+            Katakana is easier once the basic hiragana are solid. You’ve mastered {state.baseHiraganaMastered} of{' '}
+            {state.baseHiraganaTotal} so far. You can switch back and forth any time.
+          </p>
+          <div className="flex gap-3">
+            <Button variant="secondary" onClick={() => setConfirmKatakana(false)} className="flex-1">
+              Not yet
+            </Button>
+            <Button onClick={() => void switchTo('katakana', true)} className="flex-1" autoFocus>
+              Start katakana
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <main key={version} className="mt-4 flex flex-1 flex-col gap-4">
+        {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
+      </main>
+    </div>
+  );
+}
+
+function ScriptToggle({ script, onSelect }: { script: Script; onSelect: (script: Script) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Script" className="flex rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
+      {(['hiragana', 'katakana'] as const).map((s) => {
+        const active = s === script;
+        return (
+          <button
+            key={s}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={SCRIPT_NAMES[s].english}
+            onClick={() => onSelect(s)}
+            className={`min-h-10 rounded-lg px-3 font-kana text-sm transition-colors ${
+              active ? 'bg-accent-700 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
+            }`}
+            lang="ja"
+          >
+            {SCRIPT_NAMES[s].native}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

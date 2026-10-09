@@ -403,6 +403,10 @@ Groups are symmetric: every member confuses with every other member in the group
 
 ## 7. Screens
 
+**Navigation (as built, Phase 9 redesign):** the main screens share a frame (`TabShell`): the title and the ひらがな | カタカナ toggle (with the katakana confirmation) on top, and four tabs, Study · Characters · Stats · Settings, as a bottom bar on phones and under the header on wider screens. Switching script reloads the current tab. Sessions, word practice and a character's page are full-screen with their own back/close button.
+
+**Study (Home) as built:** a **Today** card with one main action (Enter starts it): the test when one is due (count, "Start test", one line saying Learn and Practice are open too but the test first keeps reviews from piling up), otherwise the next set to learn (with the advice line), otherwise "All caught up" with Practice. Below, three tiles: the other of Test/Learn (Test shows when it's next), Practice (its question types; an options button opens a sheet with the question types and "Choose sets") and Words (how many can be read). Then a compact progress row (one chip per set, the next one ringed, with a legend) and "Browse →" to Characters. Credits moved to Settings → About.
+
 1. **Home:**
    - the ひらがな | カタカナ mode toggle (§2); everything below follows the active mode
    - **Test** card: the due count and "Start test"; when nothing is due, when the next test will be ("next test in 9 min", "tomorrow")

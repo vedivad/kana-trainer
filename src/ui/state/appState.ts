@@ -185,3 +185,23 @@ export async function loadCharactersState(db: KanaDb, now: Date, enabledModes: R
     })),
   };
 }
+
+export interface ScriptState {
+  script: Script;
+  katakanaUnlocked: boolean;
+  /** Basic hiragana mastered, for the katakana switch's advice. */
+  baseHiraganaMastered: number;
+  baseHiraganaTotal: number;
+}
+
+/** What the script toggle needs (the tab shell's header). */
+export async function loadScriptState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<ScriptState> {
+  const s = await syncDerivedState(db, now, enabledModes);
+  const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
+  return {
+    script: s.script,
+    katakanaUnlocked: s.katakanaUnlocked,
+    baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
+    baseHiraganaTotal: baseHiragana.length,
+  };
+}
