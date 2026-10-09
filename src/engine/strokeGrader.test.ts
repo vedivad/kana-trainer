@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { KanaStrokes } from '../types.ts';
 import { type Point, distance, polylineLength, resample } from './geometry.ts';
 import { mulberry32 } from './rng.ts';
-import { type DrawnStroke, applyFit, containFit, gradeStroke, gradeStrokeInContext, writingFrame } from './strokeGrader.ts';
+import { type DrawnStroke, gradeStroke, gradeStrokeInContext } from './strokeGrader.ts';
 
 // Reference strokes: every single-character kana in public/strokes (built from KanjiVG).
 const FILES = import.meta.glob<KanaStrokes>('../../public/strokes/*.json', { eager: true, import: 'default' });
@@ -147,14 +147,33 @@ describe('gradeStrokeInContext', () => {
     expect(failures).toEqual([]);
   });
 
-  it('accepts え after a short first stroke drawn long, and keeps the shown character in the box', () => {
+  it('accepts え after a short first stroke drawn long', () => {
     const e = GLYPHS.find((g) => g.id === 'h-e')!.strokes;
     const c = centroid(e[0]!);
     const tick = e[0]!.map(([x, y]): Point => [c[0] + (x - c[0]) * 2.2, c[1] + (y - c[1]) * 2.2]);
     expect(gradeStrokeInContext(tick, e[0]!, []).ok).toBe(true);
     expect(gradeStrokeInContext(e[1]!, e[1]!, [{ drawn: tick, expected: e[0]! }]).ok).toBe(true);
-    const frame = writingFrame(tick, e[0]!, e);
-    expect(e.flat().map((p) => applyFit(frame, p)).every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1)).toBe(true);
+  });
+
+  it('after the first stroke snaps to the solution, grades later strokes against the snapped ones', () => {
+    // As the pad does it: the first stroke anywhere, later strokes drawn next to the snapped (solution) strokes.
+    const rng = mulberry32(31);
+    const failures: string[] = [];
+    let misplacedAccepted = 0;
+    for (const g of GLYPHS.filter((g) => g.strokes.length > 1)) {
+      const first = writeCharacter(g.strokes, rng)[0]!;
+      const snapped = (n: number): DrawnStroke[] => g.strokes.slice(0, n).map((s) => ({ drawn: s, expected: s }));
+      if (!gradeStrokeInContext(first, g.strokes[0]!, []).ok) failures.push(`${g.id}#1`);
+      for (let i = 1; i < g.strokes.length; i++) {
+        const drawn = humanize(g.strokes[i]!, rng);
+        if (!gradeStrokeInContext(drawn, g.strokes[i]!, snapped(i)).ok) failures.push(`${g.id}#${i + 1}`);
+      }
+      const last = g.strokes.length - 1;
+      const moved = g.strokes[last]!.map(([x, y]): Point => [x + 0.25, y]);
+      if (gradeStrokeInContext(moved, g.strokes[last]!, snapped(last)).ok) misplacedAccepted++;
+    }
+    expect(failures).toEqual([]);
+    expect(misplacedAccepted).toBe(0);
   });
 
   it('rejects a later stroke in the wrong place relative to the earlier ones', () => {
@@ -192,34 +211,3 @@ describe('gradeStrokeInContext', () => {
   });
 });
 
-describe('containFit', () => {
-  const square: Point[][] = [[[0.3, 0.3], [0.7, 0.7]]];
-  it('leaves a fit that already fits alone', () => {
-    expect(containFit({ scale: 1, offset: [0, 0] }, square)).toEqual({ scale: 1, offset: [0, 0] });
-  });
-  it('shifts a character that sticks out back inside', () => {
-    const fit = containFit({ scale: 1, offset: [0.4, 0] }, square);
-    expect(fit.scale).toBe(1);
-    expect(applyFit(fit, [0.7, 0.7])[0]).toBeCloseTo(0.96);
-  });
-  it('shrinks a character too big for the box', () => {
-    const fit = containFit({ scale: 3, offset: [-1, -1] }, square);
-    expect(applyFit(fit, [0.3, 0.3])[0]).toBeCloseTo(0.04);
-    expect(applyFit(fit, [0.7, 0.7])[0]).toBeCloseTo(0.96);
-  });
-});
-
-describe('writingFrame', () => {
-  const a = GLYPHS.find((g) => g.id === 'h-a')!.strokes;
-  it('shows the first stroke where it was drawn, at its size', () => {
-    const drawn = a[0]!.map(([x, y]): Point => [x * 1.2 - 0.05, y * 1.2 - 0.08]);
-    const frame = writingFrame(drawn, a[0]!, a);
-    expect(frame.scale).toBeCloseTo(1.2, 1);
-    const shown = a[0]!.map((p) => applyFit(frame, p));
-    expect(distance(centroid(shown), centroid(drawn))).toBeLessThan(0.01);
-  });
-  it('caps the size a lone stroke can set', () => {
-    const tiny = a[0]!.map(([x, y]): Point => [0.5 + (x - 0.5) * 0.2, 0.5 + (y - 0.5) * 0.2]);
-    expect(writingFrame(tiny, a[0]!, a).scale).toBe(0.5);
-  });
-});

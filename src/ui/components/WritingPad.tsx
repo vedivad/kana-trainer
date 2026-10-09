@@ -1,16 +1,7 @@
 import { type PointerEvent, type ReactNode, useRef, useState } from 'react';
 import type { Point } from '../../engine/geometry.ts';
 import type { WritingOutcome } from '../../engine/rating.ts';
-import {
-  type DrawnStroke,
-  IDENTITY_FIT,
-  type StrokeMistake,
-  type WritingFit,
-  applyFit,
-  containFit,
-  gradeStrokeInContext,
-  writingFrame,
-} from '../../engine/strokeGrader.ts';
+import { type DrawnStroke, type StrokeMistake, gradeStrokeInContext } from '../../engine/strokeGrader.ts';
 import type { Glyph } from '../../types.ts';
 import { STROKE_BOX } from '../strokes.ts';
 
@@ -36,8 +27,9 @@ interface Hint {
 
 /**
  * Draw a character stroke by stroke (§9.3). Each stroke is graded when the
- * pointer lifts; an accepted stroke snaps to its clean form, a mistake flashes
- * the expected stroke and marks its start, and the stroke is drawn again.
+ * pointer lifts; an accepted stroke snaps to its solution (where "Show me"
+ * draws it), a mistake flashes the expected stroke and marks its start, and
+ * the stroke is drawn again.
  * `trace` shows a faint outline (free practice); `showMe` draws the rest.
  */
 export function WritingPad({
@@ -65,11 +57,11 @@ export function WritingPad({
   const [drawing, setDrawing] = useState<Point[] | null>(null);
   const [hint, setHint] = useState<Hint | null>(null);
   const corrected = useRef(new Set<number>());
-  /** Accepted strokes as drawn (placement of later strokes is graded against them). */
+  /**
+   * Accepted strokes, in their solution position: that's where they're shown, so
+   * the learner draws the next ones relative to them (only the first is placed freely).
+   */
   const accepted = useRef<DrawnStroke[]>([]);
-  /** Where the clean character is shown: set by the first stroke, then fixed (see writingFrame). */
-  const allStrokes = glyph.strokes.map((s) => s.points);
-  const [frame, setFrame] = useState<WritingFit>(() => containFit(IDENTITY_FIT, allStrokes));
   const finished = done >= total || showMe;
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -109,8 +101,7 @@ export function WritingPad({
     if (!expected) return;
     const result = gradeStrokeInContext(points, expected.points, accepted.current);
     if (result.ok) {
-      if (accepted.current.length === 0) setFrame(writingFrame(points, expected.points, allStrokes));
-      accepted.current = [...accepted.current, { drawn: points, expected: expected.points }];
+      accepted.current = [...accepted.current, { drawn: expected.points, expected: expected.points }];
       setHint(null);
       const next = done + 1;
       setDone(next);
@@ -122,12 +113,8 @@ export function WritingPad({
   };
 
   const pathProps = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-  // The clean character in its frame (stroke width kept constant).
-  const fitted = {
-    transform: `translate(${frame.offset[0] * STROKE_BOX} ${frame.offset[1] * STROKE_BOX}) scale(${frame.scale})`,
-    strokeWidth: 5 / frame.scale,
-  };
-  const start = (stroke: { points: [number, number][] }) => applyFit(frame, stroke.points[0]!);
+  // Accepted strokes, hints and "Show me" all appear in the solution's position.
+  const fitted = { strokeWidth: 5 };
   const next = glyph.strokes[done];
   // "Show me": the remaining strokes draw themselves one after another.
   let delay = 0;
@@ -189,8 +176,8 @@ export function WritingPad({
               style={{ animation: `stroke-draw ${strokeMs(next.length)}ms ease-in-out both` }}
             />
             <circle
-              cx={start(next)[0] * STROKE_BOX}
-              cy={start(next)[1] * STROKE_BOX}
+              cx={next.points[0]![0] * STROKE_BOX}
+              cy={next.points[0]![1] * STROKE_BOX}
               r={3.5}
               className="fill-accent-600 dark:fill-accent-400"
             />
