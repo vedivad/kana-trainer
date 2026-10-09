@@ -49,11 +49,11 @@ export function whenFinished(): Promise<void> {
   return finished;
 }
 
-/** Plays `id` by itself one pause after the component mounts (if `play`), and returns a replay function. */
+/** Plays `id` by itself shortly after the component mounts (if `play`), and returns a replay function. */
 export function useClip(id: string, enabled: boolean, play: boolean): () => void {
   useEffect(() => {
     if (!enabled || !play) return;
-    const timer = setTimeout(() => playClip(id), PACING.pauseMs);
+    const timer = setTimeout(() => playClip(id), PACING.promptDelayMs);
     return () => clearTimeout(timer);
   }, [id, enabled, play]);
   return useCallback(() => {

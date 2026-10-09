@@ -90,21 +90,17 @@ function ActiveStep({
   const autoAdvance =
     (step.kind === 'question' && step.feedback?.correct === true) ||
     (step.kind === 'typed' && step.feedback?.correct === true && step.feedback.exact);
-  // If the answer's clip is playing, it finishes first (see PACING).
+  // Moves on after the hold, and never before the answer's clip has finished (see PACING).
   useEffect(() => {
     if (!autoAdvance) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
-    if (isPlaying()) {
-      void whenFinished().then(() => {
-        if (!cancelled) timer = setTimeout(() => controller.next(), PACING.pauseMs);
-      });
-    } else {
-      timer = setTimeout(() => controller.next(), PACING.feedbackHoldMs);
-    }
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const clipDone = isPlaying() ? whenFinished().then(() => wait(PACING.afterClipMs)) : Promise.resolve();
+    void Promise.all([wait(PACING.feedbackHoldMs), clipDone]).then(() => {
+      if (!cancelled) controller.next();
+    });
     return () => {
       cancelled = true;
-      clearTimeout(timer);
     };
   }, [autoAdvance, controller]);
 
