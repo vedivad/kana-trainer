@@ -442,7 +442,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - manual katakana unlock
    - export/import
    - About screen with KanjiVG and VOICEVOX credits
-   - as built (Phase 9): cards for Study (suggested new sets per day 1–5, daily review cap 50–500 in steps of 50), Katakana ("Unlock katakana early"; shown on and locked once unlocked by mastery; turning it off in katakana mode switches back to hiragana), Appearance (System / Light / Dark, applied at once), Audio (sound; play after every answer, else only after wrong ones), Your data (Export downloads `kana-trainer-<date>.json`; Import replaces everything after a confirmation listing what the file holds; Reset progress deletes all progress but keeps the settings, after a confirmation) and About. Changes save immediately; two columns on desktop.
+   - as built (Phase 9): cards for Study (suggested new sets per day 1–5, daily review cap 50–500 in steps of 50), Katakana ("Unlock katakana early"; shown on and locked once unlocked by mastery; turning it off in katakana mode switches back to hiragana), Appearance (System / Light / Dark, applied at once), Audio (sound; play after every answer, else only after wrong ones), Your data (Export downloads `kana-trainer-<date>.json`; Import replaces everything after a confirmation listing what the file holds; Reset progress deletes all progress but keeps the settings, after a confirmation) and About. Changes save immediately; one column (at most 42rem wide) on desktop.
 
 ---
 

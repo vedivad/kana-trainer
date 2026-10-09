@@ -53,79 +53,75 @@ function SettingsContent() {
   };
 
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-      <div className="flex flex-col gap-3 sm:gap-4 lg:gap-6">
-        <Card title="Study">
-          <Stepper
-            label="New sets per day"
-            description="A suggested pace. Learn shows a note once you’re past it; nothing is locked."
-            value={settings.newSetsPerDay}
-            min={1}
-            max={5}
-            onChange={(newSetsPerDay) => void save({ newSetsPerDay })}
-          />
-          <Stepper
-            label="Daily review cap"
-            description="The most cards a day’s tests will ask."
-            value={settings.maxReviewsPerDay}
-            min={50}
-            max={500}
-            step={50}
-            onChange={(maxReviewsPerDay) => void save({ maxReviewsPerDay })}
-          />
-        </Card>
-
-        <Card title="Katakana">
-          <Switch
-            label="Unlock katakana early"
-            description={
-              state.katakanaByMastery
-                ? 'Unlocked: you’ve mastered the basic hiragana.'
-                : 'Katakana unlocks by itself once the basic hiragana are mastered. Turn this on to start sooner.'
-            }
-            checked={state.katakanaByMastery || settings.katakanaUnlockedManually}
-            disabled={state.katakanaByMastery}
-            onChange={(on) =>
-              void save(
-                // Locking it again while in katakana mode goes back to hiragana.
-                on ? { katakanaUnlockedManually: true } : { katakanaUnlockedManually: false, activeScript: 'hiragana' },
-                true,
-              )
-            }
-          />
-        </Card>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:gap-4 lg:gap-6">
-        <Card title="Appearance">
-          <Segmented label="Theme" value={settings.theme} options={THEMES} onChange={(theme) => void save({ theme })} />
-        </Card>
-
-        <Card title="Audio">
-          <Switch
-            label="Sound"
-            description="Characters and words are spoken. Off also skips listening questions."
-            checked={settings.audioEnabled}
-            onChange={(audioEnabled) => void save({ audioEnabled })}
-          />
-          <Switch
-            label="Play after every answer"
-            description="Off: only after a wrong answer."
-            checked={settings.autoplayAudio}
-            disabled={!settings.audioEnabled}
-            onChange={(autoplayAudio) => void save({ autoplayAudio })}
-          />
-        </Card>
-
-        <YourData
-          onChanged={() => {
-            // New data (import) or none (reset): re-read the settings and the header's script.
-            setVersion((v) => v + 1);
-            shell.refreshHeader();
-          }}
+    <div className="flex w-full flex-col gap-3 sm:gap-4 lg:max-w-2xl lg:gap-5">
+      <Card title="Study">
+        <Stepper
+          label="New sets per day"
+          description="A suggested pace. Learn shows a note once you’re past it; nothing is locked."
+          value={settings.newSetsPerDay}
+          min={1}
+          max={5}
+          onChange={(newSetsPerDay) => void save({ newSetsPerDay })}
         />
-        <About />
-      </div>
+        <Stepper
+          label="Daily review cap"
+          description="The most cards a day’s tests will ask."
+          value={settings.maxReviewsPerDay}
+          min={50}
+          max={500}
+          step={50}
+          onChange={(maxReviewsPerDay) => void save({ maxReviewsPerDay })}
+        />
+      </Card>
+
+      <Card title="Katakana">
+        <Switch
+          label="Unlock katakana early"
+          description={
+            state.katakanaByMastery
+              ? 'Unlocked: you’ve mastered the basic hiragana.'
+              : 'Katakana unlocks by itself once the basic hiragana are mastered. Turn this on to start sooner.'
+          }
+          checked={state.katakanaByMastery || settings.katakanaUnlockedManually}
+          disabled={state.katakanaByMastery}
+          onChange={(on) =>
+            void save(
+              // Locking it again while in katakana mode goes back to hiragana.
+              on ? { katakanaUnlockedManually: true } : { katakanaUnlockedManually: false, activeScript: 'hiragana' },
+              true,
+            )
+          }
+        />
+      </Card>
+
+      <Card title="Appearance">
+        <Segmented label="Theme" value={settings.theme} options={THEMES} onChange={(theme) => void save({ theme })} />
+      </Card>
+
+      <Card title="Audio">
+        <Switch
+          label="Sound"
+          description="Characters and words are spoken. Off also skips listening questions."
+          checked={settings.audioEnabled}
+          onChange={(audioEnabled) => void save({ audioEnabled })}
+        />
+        <Switch
+          label="Play after every answer"
+          description="Off: only after a wrong answer."
+          checked={settings.autoplayAudio}
+          disabled={!settings.audioEnabled}
+          onChange={(autoplayAudio) => void save({ autoplayAudio })}
+        />
+      </Card>
+
+      <YourData
+        onChanged={() => {
+          // New data (import) or none (reset): re-read the settings and the header's script.
+          setVersion((v) => v + 1);
+          shell.refreshHeader();
+        }}
+      />
+      <About />
     </div>
   );
 }
