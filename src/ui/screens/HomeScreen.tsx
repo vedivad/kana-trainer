@@ -180,7 +180,7 @@ export function HomeScreen() {
             Choose sets
           </Button>
         </div>
-        {picking && <SetPicker onStart={(sets) => navigate(sessionHash('practice', sets))} />}
+        {picking && <SetPicker key={script} script={script} onStart={(sets) => navigate(sessionHash('practice', sets))} />}
       </Card>
 
       <Card>
@@ -258,76 +258,72 @@ function TestFirst({ children }: { children: ReactNode }) {
   );
 }
 
-const PICKED_KEY = 'kana-trainer:practice-sets';
+/** Picks are remembered per script, like everything else on Home. */
+const pickedKey = (script: Script) => `kana-trainer:practice-sets:${script}`;
 
-function loadPicked(): string[] {
+function loadPicked(script: Script): string[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(PICKED_KEY) ?? '[]') as unknown;
-    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string' && SETS_BY_ID.has(id)) : [];
+    const raw = JSON.parse(localStorage.getItem(pickedKey(script)) ?? '[]') as unknown;
+    return Array.isArray(raw)
+      ? raw.filter((id): id is string => typeof id === 'string' && SETS_BY_ID.get(id)?.script === script)
+      : [];
   } catch {
     return [];
   }
 }
 
-function savePicked(ids: readonly string[]): void {
+function savePicked(script: Script, ids: readonly string[]): void {
   try {
-    localStorage.setItem(PICKED_KEY, JSON.stringify(ids));
+    localStorage.setItem(pickedKey(script), JSON.stringify(ids));
   } catch {
     // Remembering the choice is a convenience only.
   }
 }
 
-/** Free practice of any sets, in either script, learned or not. */
-function SetPicker({ onStart }: { onStart: (setIds: string[]) => void }) {
-  const [picked, setPicked] = useState<string[]>(loadPicked);
-  const toggle = (id: string) =>
-    setPicked((current) => {
-      const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-      savePicked(next);
-      return next;
-    });
+/** Free practice of any sets of the active script, learned or not. */
+function SetPicker({ script, onStart }: { script: Script; onStart: (setIds: string[]) => void }) {
+  const [picked, setPicked] = useState<string[]>(() => loadPicked(script));
+  const update = (next: string[]) => {
+    savePicked(script, next);
+    setPicked(next);
+  };
+  const toggle = (id: string) => update(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const sets = setsForScript(script);
   // Course order, whatever order the sets were tapped in.
-  const ordered = [...SETS_BY_ID.keys()].filter((id) => picked.includes(id));
+  const ordered = sets.map((s) => s.id).filter((id) => picked.includes(id));
 
   return (
     <div className="flex flex-col gap-4 border-t border-stone-200 pt-4 dark:border-stone-700">
       <p className="text-sm text-stone-500 dark:text-stone-400">
-        Any sets, learned or not. Nothing here changes your schedule.
+        Any {SCRIPT_NAMES[script].english.toLowerCase()} sets, learned or not. Nothing here changes your schedule.
       </p>
-      {(['hiragana', 'katakana'] as const).map((script) => (
-        <fieldset key={script} className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-            {SCRIPT_NAMES[script].english}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {setsForScript(script).map((set) => {
-              const on = picked.includes(set.id);
-              return (
-                <button
-                  key={set.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(set.id)}
-                  title={setChars(set)}
-                  className={`min-h-10 rounded-xl px-3 text-sm ring-1 transition-colors ${
-                    on
-                      ? 'bg-accent-700 text-white ring-accent-700'
-                      : 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600'
-                  }`}
-                >
-                  <span className="font-kana" lang="ja">
-                    {getKana(set.kanaIds[0]!).char}
-                  </span>{' '}
-                  {set.name}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ))}
+      <div className="flex flex-wrap gap-2" role="group" aria-label={`${SCRIPT_NAMES[script].english} sets`}>
+        {sets.map((set) => {
+          const on = picked.includes(set.id);
+          return (
+            <button
+              key={set.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(set.id)}
+              title={setChars(set)}
+              className={`min-h-10 rounded-xl px-3 text-sm ring-1 transition-colors ${
+                on
+                  ? 'bg-accent-700 text-white ring-accent-700'
+                  : 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600'
+              }`}
+            >
+              <span className="font-kana" lang="ja">
+                {getKana(set.kanaIds[0]!).char}
+              </span>{' '}
+              {set.name}
+            </button>
+          );
+        })}
+      </div>
       <div className="flex gap-3">
         {picked.length > 0 && (
-          <Button variant="secondary" onClick={() => (setPicked([]), savePicked([]))} className="flex-1">
+          <Button variant="secondary" onClick={() => update([])} className="flex-1">
             Clear
           </Button>
         )}

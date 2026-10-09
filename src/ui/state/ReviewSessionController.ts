@@ -5,7 +5,7 @@ import { type McMode, normalizeTypedAnswer, rateMultipleChoice, rateTyped, typed
 import { RATING } from '../../engine/scheduler.ts';
 import { type SessionItem, buildPracticeSession, buildTestSession, requeue, shouldRequeue } from '../../engine/session.ts';
 import type { KanaDb } from '../../db/schema.ts';
-import type { Kana, Mode, Rating } from '../../types.ts';
+import type { Kana, KanaSet, Mode, Rating } from '../../types.ts';
 import { type CoreOptions, Observable, SessionCore } from './sessionCore.ts';
 import {
   type QuestionStep,
@@ -55,9 +55,11 @@ export class ReviewSessionController extends Observable<SessionView> implements 
     const mcModes = new Set([...state.reviewModes].filter((m) => MC_MODES.has(m)));
 
     if (options.kind === 'practice' && options.sets?.length) {
-      // Custom practice: any sets, taught or not. Characters without cards get
-      // in-memory ones (never saved); they count as seen for this session's options.
-      const sets = options.sets.map((id) => SETS_BY_ID.get(id)).filter((s) => s !== undefined);
+      // Custom practice: any sets of the active script, taught or not. Characters without
+      // cards get in-memory ones (never saved); they count as seen for this session's options.
+      const sets = options.sets
+        .map((id) => SETS_BY_ID.get(id))
+        .filter((s): s is KanaSet => s?.script === state.script);
       const kanaIds = sets.flatMap((s) => s.kanaIds);
       core.treatAsSeen(kanaIds);
       const existing = new Map(state.cards.map((c) => [c.id, c]));

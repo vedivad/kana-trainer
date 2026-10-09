@@ -557,13 +557,13 @@ describe('practice', () => {
 });
 
 describe('custom practice', () => {
-  it('practises chosen sets in either script, taught or not, and saves nothing but confusions', async () => {
+  it('practises chosen sets, taught or not, and saves nothing but confusions', async () => {
     await play(await start('learn')); // a-row taught
     const cardsBefore = await getCards(db);
     const logsBefore = (await getReviewLogs(db)).length;
     const confusionsBefore = (await getConfusions(db)).length;
 
-    const sets = ['h-ka-row', 'k-a-row'];
+    const sets = ['h-ka-row', 'h-sa-row'];
     const allowed = new Set(sets.flatMap((id) => SETS_BY_ID.get(id)!.kanaIds));
     const controller = await startSession(db, {
       kind: 'practice',
@@ -572,7 +572,7 @@ describe('custom practice', () => {
       rng: mulberry32(3),
       enabledModes: MODES,
     });
-    expect(controller.getView()).toMatchObject({ kind: 'practice', title: 'Practice · ka-row, a-row' });
+    expect(controller.getView()).toMatchObject({ kind: 'practice', title: 'Practice · ka-row, sa-row' });
 
     const options = new Set<string>();
     const wrongOnce = wrongOnceOn(() => true);
@@ -594,7 +594,21 @@ describe('custom practice', () => {
     expect(await getConfusions(db)).toHaveLength(confusionsBefore + 1);
   });
 
+  it('ignores sets of the other script', async () => {
+    const controller = await startSession(db, {
+      kind: 'practice',
+      sets: ['k-a-row', 'h-ka-row'],
+      clock: steppingClock(),
+      rng: mulberry32(2),
+      enabledModes: MODES,
+    });
+    expect(controller.getView()).toMatchObject({ title: 'Practice · ka-row' });
+    const log = await play(controller);
+    expect(log.questions.every((q) => q.key.startsWith('h-k'))).toBe(true);
+  });
+
   it('works before anything has been learned', async () => {
+    await saveSettings(db, { activeScript: 'katakana', katakanaUnlockedManually: true }, NOW);
     const controller = await startSession(db, {
       kind: 'practice',
       sets: ['k-ka-row'],

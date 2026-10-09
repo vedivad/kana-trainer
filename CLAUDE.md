@@ -272,9 +272,9 @@ There are three kinds of session. Each produces an ordered queue.
 **Practice** (free training; never touches scheduling):
 1. Up to 20 multiple-choice cards from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
 2. Answers update no card and write no review log. Wrong answers still write a `ConfusionRecord` and come back later in the session.
-3. **Choose sets:** the learner can instead pick any sets, in either script, learned or not (outside the course, for fun or other needs). Every character of the chosen sets is eligible in recognition, recall and listening (as in §5.2). Characters without cards get in-memory cards that are never saved, and count as introduced for that session's distractors only. Nothing is persisted except confusions. The choice is remembered in `localStorage`.
+3. **Choose sets:** the learner can instead pick any sets of the active script, learned or not (outside the course, for fun or other needs). Like everything on Home, the picker follows the script toggle; sets of the other script are ignored. Every character of the chosen sets is eligible in recognition, recall and listening (as in §5.2). Characters without cards get in-memory cards that are never saved, and count as introduced for that session's distractors only. Nothing is persisted except confusions. The choice is remembered per script in `localStorage`.
 
-**Script modes:** every session covers only the active script (`settings.activeScript`), except custom practice of chosen sets. The review cap is shared.
+**Script modes:** every session covers only the active script (`settings.activeScript`). The review cap is shared.
 
 **No gates (Home):** nothing is ever locked behind a test. While a test is due in the active script (anything due within today's review cap), the Learn and Practice cards each show one calm line encouraging the test first (it replaces the Learn advice): reviews before new material keep backlogs from building up, and practising right before a test makes it easier than it should be.
 
