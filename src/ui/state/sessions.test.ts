@@ -415,7 +415,7 @@ describe('writing cards', () => {
     }
     await controller.flush();
     expect(sorted(asked)).toEqual(['h-a', 'h-i', 'h-u', 'h-u']);
-    const logs = await getReviewLogs(db);
+    const logs = (await getReviewLogs(db)).sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt));
     const byCard = (id: string) => logs.filter((l) => l.cardId === `${id}:writing`).map((l) => [l.rating, l.correct, l.answer]);
     expect(byCard('h-a')).toEqual([[3, true, 'corrections: 0']]);
     expect(byCard('h-i')).toEqual([[2, true, 'corrections: 2']]);
@@ -620,6 +620,39 @@ describe('practice', () => {
     expect(await getCards(db)).toEqual(cardsBefore);
     expect(await getReviewLogs(db)).toHaveLength(logsBefore);
     expect(await getConfusions(db)).toHaveLength(confusionsBefore + 1);
+  });
+});
+
+describe('practice question types', () => {
+  const ALL = new Set(['recognition', 'recall', 'listening', 'typed', 'writing'] as const);
+  const startP = (seed = 1) =>
+    startSession(db, { kind: 'practice', clock: steppingClock(minutes(5)), rng: mulberry32(seed), enabledModes: ALL });
+
+  it('asks only the chosen types, writing and typing included, right after learning a set', async () => {
+    await play(await start('learn'));
+    await loadHomeState(db, minutes(5), ALL); // creates cards for modes the learn session didn't enable
+    const cardsBefore = await getCards(db);
+    const logsBefore = (await getReviewLogs(db)).length;
+
+    await saveSettings(db, { practiceModes: ['writing'] }, NOW);
+    const writing = await play(await startP());
+    expect(new Set(writing.questions.map((q) => q.key.split(':')[1]))).toEqual(new Set(['writing']));
+    expect(sorted(writing.questions.map((q) => q.key.split(':')[0]!))).toEqual(sorted(A_ROW));
+
+    await saveSettings(db, { practiceModes: ['typed', 'recognition'] }, NOW);
+    const typed = await play(await startP(2));
+    expect(new Set(typed.questions.map((q) => q.key.split(':')[1]))).toEqual(new Set(['typed', 'recognition']));
+
+    // Practice never touches scheduling: no new cards, no review logs.
+    expect(await getCards(db)).toEqual(cardsBefore);
+    expect(await getReviewLogs(db)).toHaveLength(logsBefore);
+  });
+
+  it('leaves out writing for combos and listening for homophones', async () => {
+    for (const id of ['h-kya', 'h-wo']) await introduceKana(db, id, [createCardRecord(id, 'recognition', NOW)], NOW);
+    await saveSettings(db, { practiceModes: ['writing', 'listening'] }, NOW);
+    const log = await play(await startP());
+    expect(sorted(log.questions.map((q) => q.key))).toEqual(['h-kya:listening', 'h-wo:writing']);
   });
 });
 

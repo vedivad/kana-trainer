@@ -1,7 +1,7 @@
-import { STROKE_GRADER, STROKE_POINTS } from './config.ts';
+import { STROKE_GRADER, STROKE_POINTS, WRITING_FIT } from './config.ts';
 import { type Point, distance, polylineLength, resample } from './geometry.ts';
 
-export type StrokeMistake = 'tooShort' | 'reversed' | 'direction' | 'start' | 'shape' | 'size';
+export type StrokeMistake = 'tooShort' | 'reversed' | 'direction' | 'start' | 'shape' | 'size' | 'place';
 
 export type StrokeResult = { ok: true } | { ok: false; mistake: StrokeMistake };
 
@@ -64,4 +64,95 @@ export function gradeStroke(drawn: readonly Point[], expected: readonly Point[])
     if (angle > g.maxAngleDegrees) return { ok: false, mistake: angle > 135 ? 'reversed' : 'direction' };
   }
   return { ok: true };
+}
+
+/** Where and how big the learner is writing: a reference point p maps to p × scale + offset. */
+export interface WritingFit {
+  scale: number;
+  offset: Point;
+}
+
+export const IDENTITY_FIT: WritingFit = { scale: 1, offset: [0, 0] };
+
+export const applyFit = (fit: WritingFit, [x, y]: Point): Point => [x * fit.scale + fit.offset[0], y * fit.scale + fit.offset[1]];
+const invertFit = (fit: WritingFit, [x, y]: Point): Point => [(x - fit.offset[0]) / fit.scale, (y - fit.offset[1]) / fit.scale];
+
+/** An accepted stroke: what was drawn and the reference stroke it matched. */
+export interface DrawnStroke {
+  drawn: readonly Point[];
+  expected: readonly Point[];
+}
+
+/**
+ * The scale and offset that best map the reference strokes onto the drawn
+ * ones (least squares over corresponding resampled points). Null if the
+ * strokes give no sense of size (e.g. a single point).
+ */
+export function fitWriting(strokes: readonly DrawnStroke[]): WritingFit | null {
+  const pairs = strokes.flatMap(({ drawn, expected }) => {
+    const d = resample(drawn, STROKE_POINTS);
+    return resample(expected, STROKE_POINTS).map((e, i) => [e, d[i]!] as const);
+  });
+  if (pairs.length === 0) return null;
+  const e0 = centroid(pairs.map(([e]) => e));
+  const d0 = centroid(pairs.map(([, d]) => d));
+  let num = 0;
+  let den = 0;
+  for (const [e, d] of pairs) {
+    num += (e[0] - e0[0]) * (d[0] - d0[0]) + (e[1] - e0[1]) * (d[1] - d0[1]);
+    den += (e[0] - e0[0]) ** 2 + (e[1] - e0[1]) ** 2;
+  }
+  if (den < 1e-6 || num <= 0) return null;
+  const scale = num / den;
+  return { scale, offset: [d0[0] - scale * e0[0], d0[1] - scale * e0[1]] };
+}
+
+/** First stroke: size from the length ratio, place from the centroids (no earlier strokes to go by). */
+function selfFit(drawn: readonly Point[], expected: readonly Point[]): WritingFit {
+  const d = resample(drawn, STROKE_POINTS);
+  const e = resample(expected, STROKE_POINTS);
+  const scale = polylineLength(d) / Math.max(polylineLength(e), 1e-6);
+  const [dx, dy] = centroid(d);
+  const [ex, ey] = centroid(e);
+  return { scale, offset: [dx - scale * ex, dy - scale * ey] };
+}
+
+/**
+ * Grades a stroke relative to how the learner is writing this character
+ * (§9.3), in two parts. Shape: the stroke, aligned to its own size and centre,
+ * must match the reference shape and direction. Placement (from the second
+ * stroke on): its size and centre must fit where the strokes accepted so far
+ * put it. Returns the fit (reference → drawn) to draw the character with.
+ */
+export function gradeStrokeInContext(
+  drawn: readonly Point[],
+  expected: readonly Point[],
+  previous: readonly DrawnStroke[],
+): { result: StrokeResult; fit: WritingFit } {
+  const before = previous.length > 0 ? fitWriting(previous) : null;
+  const reject = (mistake: StrokeMistake) => ({ result: { ok: false, mistake } as StrokeResult, fit: before ?? IDENTITY_FIT });
+  if (drawn.length < 2) return reject('tooShort');
+
+  const own = selfFit(drawn, expected);
+  const shape = gradeStroke(
+    drawn.map((p) => invertFit(own, p)),
+    expected,
+  );
+  if (!shape.ok) return reject(shape.mistake);
+
+  if (before) {
+    const short = polylineLength(expected) < STROKE_GRADER.shortLength;
+    const [lo, hi] = short ? WRITING_FIT.relativeScale.short : WRITING_FIT.relativeScale.normal;
+    const relative = own.scale / before.scale;
+    if (relative < lo! || relative > hi!) return reject('size');
+    const target = centroid(resample(expected, STROKE_POINTS));
+    const placed = centroid(resample(drawn, STROKE_POINTS).map((p) => invertFit(before, p)));
+    const earlier = centroid(previous.flatMap((s) => resample(s.expected, STROKE_POINTS)));
+    if (distance(placed, target) > WRITING_FIT.placeBase + WRITING_FIT.placePerDistance * distance(target, earlier)) {
+      return reject('place');
+    }
+  } else if (own.scale < WRITING_FIT.minScale || own.scale > WRITING_FIT.maxScale) {
+    return reject('size');
+  }
+  return { result: { ok: true }, fit: fitWriting([...previous, { drawn, expected }]) ?? before ?? own };
 }

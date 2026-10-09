@@ -106,6 +106,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoplayAudio: true,
   katakanaUnlockedManually: false,
   activeScript: 'hiragana',
+  practiceModes: ['recognition', 'recall', 'listening'],
 };
 
 /** Points per stroke, for stroke data (scripts/build-strokes.ts) and the writing grader (§9.3). */
@@ -132,4 +133,20 @@ export const STROKE_GRADER = {
   maxLoopCenterDistance: 0.08,
   /** Drawn length relative to the expected length. */
   lengthRatio: { min: 0.4, max: 2.5 },
+} as const;
+
+/**
+ * Writing in context (§9.3): the learner's own size and placement, inferred
+ * from the strokes accepted so far.
+ */
+export const WRITING_FIT = {
+  /** The character as written vs. the reference. */
+  minScale: 0.35,
+  maxScale: 3,
+  /** A stroke's size vs. the rest of the character (short strokes like dakuten vary more). */
+  relativeScale: { normal: [0.55, 1.8], short: [0.3, 3] },
+  /** How far a stroke's centre may sit from where the earlier strokes put it... */
+  placeBase: 0.1,
+  /** ...plus this much per unit of distance from them (the fitted size extrapolates less precisely). */
+  placePerDistance: 0.2,
 } as const;

@@ -124,6 +124,8 @@ export interface Settings {
   katakanaUnlockedManually: boolean;
   /** The Home mode: each script is its own course with its own Test, Learn and Practice. */
   activeScript: Script;
+  /** Question types in Practice (free training, so any type works for any introduced character). */
+  practiceModes: Mode[];
 }
 
 /** One stroke of a glyph (public/strokes/<kanaId>.json, built from KanjiVG). */

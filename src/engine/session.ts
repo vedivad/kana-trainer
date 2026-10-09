@@ -200,8 +200,8 @@ export interface PracticeInput {
 }
 
 /**
- * A practice session: up to PRACTICE.size multiple-choice cards from every
- * introduced character, sampled without replacement with weight
+ * A practice session: up to PRACTICE.size cards in the enabled modes
+ * (multiple choice if none are given), sampled without replacement with weight
  * base + weaknessFactor × (1 − retrievability) + confusionFactor × (personal
  * confusions of the character, capped), so weak and often-confused characters
  * come up most.
@@ -220,7 +220,7 @@ export function buildPracticeSession({
     for (const kanaId of key.split('|')) confusionByKana.set(kanaId, (confusionByKana.get(kanaId) ?? 0) + w);
   }
   const pool = cards
-    .filter((c) => live(c, enabledModes, script) && MC_MODES.has(c.mode))
+    .filter((c) => live(c, enabledModes, script) && (enabledModes !== undefined || MC_MODES.has(c.mode)))
     .map((card) => ({
       card,
       weight:

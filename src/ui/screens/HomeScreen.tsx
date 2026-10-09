@@ -4,7 +4,7 @@ import { SETS_BY_ID, setsForScript } from '../../data/sets.ts';
 import { db } from '../../db/instance.ts';
 import { saveSettings } from '../../db/repo.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
-import type { KanaSet, Script } from '../../types.ts';
+import type { KanaSet, Mode, Script, Settings } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { SetStrip, StatusLegend } from '../components/SetStrip.tsx';
 import { VOICE_CREDIT } from '../audio.ts';
@@ -74,6 +74,11 @@ export function HomeScreen() {
     // The look switches together with the content, once the new mode has loaded.
     await saveSettings(db, { activeScript: target }, new Date());
     reload();
+  };
+
+  const savePracticeModes = async (practiceModes: Mode[]) => {
+    setHome({ ...home, settings: { ...home.settings, practiceModes } });
+    await saveSettings(db, { practiceModes }, new Date());
   };
 
   const startKatakana = async () => {
@@ -160,12 +165,13 @@ export function HomeScreen() {
       <Card>
         <h2 className="text-lg font-semibold">Practice</h2>
         <p className="text-sm text-stone-500 dark:text-stone-400">
-          Questions from everything you’ve learned, weakest first. As often as you like; it doesn’t change your
-          schedule.
+          Questions from everything you’ve learned, weakest first, in the types you pick. As often as you like; it
+          doesn’t change your schedule.
         </p>
         {testDue && home.hasLearned && (
           <TestFirst>Practicing right before your test makes it a little easier than it should be.</TestFirst>
         )}
+        <QuestionTypes script={script} settings={home.settings} onChange={(practiceModes) => void savePracticeModes(practiceModes)} />
         <div className="flex gap-3">
           <Button onClick={startPractice} disabled={!home.hasLearned} variant="secondary" className="flex-1">
             Practice
@@ -259,6 +265,53 @@ function Advice({ advice }: { advice: LearnAdvice }) {
       : `${advice.previousSet.name} still has ${advice.slips === 1 ? 'a slip' : 'a few slips'}. A practice round first might help, or go ahead if you feel ready.`;
   return (
     <p className="border-l-2 border-accent-400 pl-3 text-sm text-stone-600 dark:border-accent-500 dark:text-stone-300">{text}</p>
+  );
+}
+
+const QUESTION_TYPES: { mode: Mode; label: (kana: string) => string; description: string }[] = [
+  { mode: 'recognition', label: (k) => `${k} → a`, description: 'Kana to romaji' },
+  { mode: 'recall', label: (k) => `a → ${k}`, description: 'Romaji to kana' },
+  { mode: 'listening', label: () => 'Listen', description: 'Sound to kana' },
+  { mode: 'typed', label: () => 'Type', description: 'Type the romaji' },
+  { mode: 'writing', label: () => 'Write', description: 'Draw the kana' },
+];
+
+/** Which question types Practice asks (settings.practiceModes); at least one stays on. */
+function QuestionTypes({ script, settings, onChange }: { script: Script; settings: Settings; onChange: (modes: Mode[]) => void }) {
+  const selected = settings.practiceModes;
+  const kana = script === 'hiragana' ? 'あ' : 'ア';
+  const toggle = (mode: Mode) =>
+    onChange(selected.includes(mode) ? selected.filter((m) => m !== mode) : QUESTION_TYPES.map((t) => t.mode).filter((m) => m === mode || selected.includes(m)));
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Question types</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Question types">
+        {QUESTION_TYPES.map(({ mode, label, description }) => {
+          const on = selected.includes(mode);
+          const noAudio = mode === 'listening' && !settings.audioEnabled;
+          return (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={on && !noAudio}
+              aria-label={description}
+              title={noAudio ? 'Audio is off' : description}
+              disabled={noAudio || (on && selected.length === 1)}
+              onClick={() => toggle(mode)}
+              className={`min-h-10 rounded-xl px-3 text-sm ring-1 transition-colors disabled:cursor-not-allowed ${
+                on && !noAudio
+                  ? 'bg-accent-700 text-white ring-accent-700'
+                  : 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 disabled:opacity-50 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600'
+              }`}
+            >
+              <span lang="ja" className="font-kana">
+                {label(kana)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

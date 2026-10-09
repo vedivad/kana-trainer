@@ -1,4 +1,4 @@
-import { KANA } from '../data/kana.ts';
+import { KANA, KANA_BY_ID } from '../data/kana.ts';
 import type { CardRecord, Kana, Mode } from '../types.ts';
 import { MODE_UNLOCK_STABILITY_DAYS } from './config.ts';
 import { listeningExcludedIds } from './homophones.ts';
@@ -63,9 +63,40 @@ export function eligibleModes(kana: Kana, cards: CardsByMode): Mode[] {
   return modes;
 }
 
-/** Multiple-choice modes a character can be practised in, whether or not it has cards (custom practice). */
+/** Every mode a character can be practised in, whether or not it has cards (practice ignores unlocks). */
 export function practiceModes(kana: Kana): Mode[] {
-  return LISTENING_EXCLUDED.has(kana.id) ? ['recognition', 'recall'] : ['recognition', 'recall', 'listening'];
+  const modes: Mode[] = ['recognition', 'recall'];
+  if (!LISTENING_EXCLUDED.has(kana.id)) modes.push('listening');
+  modes.push('typed');
+  if ([...kana.char].length === 1) modes.push('writing');
+  return modes;
+}
+
+/**
+ * Cards to practise these characters in these modes: the existing card, or an
+ * in-memory stand-in (never saved) that borrows the character's recognition
+ * state, so practice weighting treats it like the rest of the character.
+ */
+export function practiceCards(
+  kanaIds: readonly string[],
+  modes: ReadonlySet<Mode>,
+  cards: readonly CardRecord[],
+  now: Date,
+): CardRecord[] {
+  const byId = new Map(cards.filter((c) => !c.deletedAt).map((c) => [c.id, c]));
+  return kanaIds.flatMap((kanaId) => {
+    const kana = KANA_BY_ID.get(kanaId);
+    if (!kana) return [];
+    const recognition = byId.get(cardId(kanaId, 'recognition'));
+    return practiceModes(kana)
+      .filter((mode) => modes.has(mode))
+      .map((mode) => {
+        const existing = byId.get(cardId(kanaId, mode));
+        if (existing) return existing;
+        const card = createCardRecord(kanaId, mode, now);
+        return recognition ? { ...card, fsrs: { ...recognition.fsrs } } : card;
+      });
+  });
 }
 
 /** Modes an introduced character has unlocked but has no card for yet. */

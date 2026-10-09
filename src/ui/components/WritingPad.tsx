@@ -1,7 +1,14 @@
 import { type PointerEvent, type ReactNode, useRef, useState } from 'react';
 import type { Point } from '../../engine/geometry.ts';
 import type { WritingOutcome } from '../../engine/rating.ts';
-import { type StrokeMistake, gradeStroke } from '../../engine/strokeGrader.ts';
+import {
+  type DrawnStroke,
+  IDENTITY_FIT,
+  type StrokeMistake,
+  type WritingFit,
+  applyFit,
+  gradeStrokeInContext,
+} from '../../engine/strokeGrader.ts';
 import type { Glyph } from '../../types.ts';
 import { STROKE_BOX } from '../strokes.ts';
 
@@ -12,6 +19,7 @@ const MISTAKE_TEXT: Record<StrokeMistake, string> = {
   shape: 'Not quite. Follow the hint.',
   size: 'Not quite. Follow the hint.',
   tooShort: 'A little longer. Follow the hint.',
+  place: 'That one goes elsewhere. Follow the hint.',
 };
 
 /** Pointer moves closer than this (box units) are skipped. */
@@ -55,6 +63,9 @@ export function WritingPad({
   const [drawing, setDrawing] = useState<Point[] | null>(null);
   const [hint, setHint] = useState<Hint | null>(null);
   const corrected = useRef(new Set<number>());
+  /** Accepted strokes as drawn, and where/how big the learner is writing (hints and snapped strokes follow it). */
+  const accepted = useRef<DrawnStroke[]>([]);
+  const [fit, setFit] = useState<WritingFit>(IDENTITY_FIT);
   const finished = done >= total || showMe;
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -92,8 +103,11 @@ export function WritingPad({
     setDrawing(null);
     const expected = glyph.strokes[done];
     if (!expected) return;
-    const result = gradeStroke(points, expected.points);
+    const graded = gradeStrokeInContext(points, expected.points, accepted.current);
+    const result = graded.result;
+    setFit(graded.fit);
     if (result.ok) {
+      accepted.current = [...accepted.current, { drawn: points, expected: expected.points }];
       setHint(null);
       const next = done + 1;
       setDone(next);
@@ -105,6 +119,10 @@ export function WritingPad({
   };
 
   const pathProps = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  // Reference strokes drawn at the learner's size and place (stroke width kept constant).
+  const fitTransform = `translate(${fit.offset[0] * STROKE_BOX} ${fit.offset[1] * STROKE_BOX}) scale(${fit.scale})`;
+  const fitted = { transform: fitTransform, strokeWidth: 5 / fit.scale };
+  const start = (stroke: { points: [number, number][] }) => applyFit(fit, stroke.points[0]!);
   const next = glyph.strokes[done];
   // "Show me": the remaining strokes draw themselves one after another.
   let delay = 0;
@@ -133,7 +151,7 @@ export function WritingPad({
             <path key={`t${i}`} d={s.d} {...pathProps} strokeWidth={5} className="stroke-stone-200 dark:stroke-stone-700" />
           ))}
         {glyph.strokes.slice(0, done).map((s, i) => (
-          <path key={`d${i}`} d={s.d} {...pathProps} strokeWidth={5} stroke="currentColor" />
+          <path key={`d${i}`} d={s.d} {...pathProps} {...fitted} stroke="currentColor" />
         ))}
         {showMe &&
           glyph.strokes.slice(done).map((s, i) => {
@@ -145,7 +163,7 @@ export function WritingPad({
                 key={`s${i}`}
                 d={s.d}
                 {...pathProps}
-                strokeWidth={5}
+                {...fitted}
                 pathLength={1}
                 strokeDasharray="1 1"
                 className="stroke-anim stroke-accent-600 dark:stroke-accent-400"
@@ -159,15 +177,15 @@ export function WritingPad({
               key={`h${hint.key}`}
               d={next.d}
               {...pathProps}
-              strokeWidth={5}
+              {...fitted}
               pathLength={1}
               strokeDasharray="1 1"
               className="stroke-anim stroke-accent-400/70 dark:stroke-accent-500/70"
               style={{ animation: `stroke-draw ${strokeMs(next.length)}ms ease-in-out both` }}
             />
             <circle
-              cx={next.points[0]![0] * STROKE_BOX}
-              cy={next.points[0]![1] * STROKE_BOX}
+              cx={start(next)[0] * STROKE_BOX}
+              cy={start(next)[1] * STROKE_BOX}
               r={3.5}
               className="fill-accent-600 dark:fill-accent-400"
             />

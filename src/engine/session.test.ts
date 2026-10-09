@@ -208,7 +208,7 @@ describe('practice sessions', () => {
     expect(minSameCharDistance(q)).toBeGreaterThanOrEqual(SESSION.hardSameCharDistance);
   });
 
-  it('uses fewer questions when fewer cards exist, and skips deleted, disabled and non-MC cards', () => {
+  it('uses fewer questions when fewer cards exist, and skips deleted cards and modes not enabled', () => {
     const cards = [
       strong('h-a'),
       strong('h-i'),
@@ -216,8 +216,13 @@ describe('practice sessions', () => {
       strong('h-e', 'typed'),
       strong('h-o', 'listening'),
     ];
-    const q = buildPracticeSession({ cards, confusions: [], enabledModes: new Set(['recognition', 'recall', 'typed']), now: NOW, rng: mulberry32(1) });
+    const q = buildPracticeSession({ cards, confusions: [], enabledModes: new Set(['recognition', 'recall']), now: NOW, rng: mulberry32(1) });
     expect(q.map((i) => i.kanaId).sort()).toEqual(['h-a', 'h-i']);
+    // Any enabled mode can be practised, typed and writing included.
+    const withTyped = buildPracticeSession({ cards, confusions: [], enabledModes: new Set(['recognition', 'typed']), now: NOW, rng: mulberry32(1) });
+    expect(withTyped.map((i) => i.kanaId).sort()).toEqual(['h-a', 'h-e', 'h-i']);
+    // Without enabled modes given: multiple choice only.
+    expect(buildPracticeSession({ cards, confusions: [], now: NOW, rng: mulberry32(1) }).map((i) => i.kanaId).sort()).toEqual(['h-a', 'h-i', 'h-o']);
   });
 
   it('favours weak and often-confused characters (statistical)', () => {

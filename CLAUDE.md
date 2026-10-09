@@ -194,6 +194,7 @@ interface Settings {
   autoplayAudio: boolean;        // default true (plays after answering)
   katakanaUnlockedManually: boolean;
   activeScript: Script;          // default 'hiragana'; the Home mode (§2)
+  practiceModes: Mode[];         // default recognition, recall, listening; Practice's question types (§5.5)
 }
 ```
 
@@ -270,7 +271,8 @@ There are three kinds of session. Each produces an ordered queue.
    - Learning a set that isn't unlocked records a manual `SetUnlockRecord`.
 
 **Practice** (free training; never touches scheduling):
-1. Up to 20 multiple-choice cards from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
+0. **Question types** (`settings.practiceModes`, toggled in Home's Practice card; at least one stays on): any of kana → romaji, romaji → kana, listening (needs audio), typing and writing (single kana). Practice ignores mode unlocks: every introduced character can be practised in every chosen type; characters without a card for a type get an in-memory stand-in (never saved) that borrows the character's recognition state for weighting.
+1. Up to 20 cards in the chosen types from every introduced character, sampled without replacement, weighted towards weak cards (low retrievability) and characters in recent personal confusions (weights in `engine/config.ts`).
 2. Answers update no card and write no review log. Wrong answers still write a `ConfusionRecord` and come back later in the session.
 3. **Choose sets:** the learner can instead pick any sets of the active script, learned or not (outside the course, for fun or other needs). Like everything on Home, the picker follows the script toggle; sets of the other script are ignored. Every character of the chosen sets is eligible in recognition, recall and listening (as in §5.2). Characters without cards get in-memory cards that are never saved, and count as introduced for that session's distractors only. Nothing is persisted except confusions. The choice is remembered per script in `localStorage`.
 
@@ -495,6 +497,8 @@ Grade **stroke by stroke**, not the whole character.
 Tune the thresholds with tests against reference strokes plus noise, and against deliberately wrong strokes.
 
 As built: `engine/strokeGrader.ts` (`gradeStroke(drawn, expected)` → ok or a named mistake: reversed, start, direction, shape, size, tooShort), thresholds in `STROKE_GRADER` (`engine/config.ts`). Strokes under 0.2 of the box (dakuten) get looser distance thresholds; strokes that curl back (start and end close) skip the direction check, where point-order comparison still catches reversal; closed loops (handakuten) are judged by position and size only, starting anywhere. Drawn length is measured after resampling, which smooths pointer jitter. Tests run every stroke of every single kana: references with human-like noise (shift, scale, rotation, wobble, uneven sampling) are all accepted, reversed and moved (25% of the box) strokes and other strokes of the same character are rejected; at 1.6× that noise 98% are still accepted.
+
+**In context (as built after testing):** KanjiVG draws kana smaller than people write them, so absolute positions don't work (a correct そ written large and centred failed). `gradeStrokeInContext` judges each stroke relative to the learner's own writing: *shape* (the stroke aligned to its own size and centre must match shape and direction; reversal is caught here) and, from the second stroke on, *placement* (its size and centre vs. where a least-squares scale + offset fitted from the accepted strokes puts it; tolerance `WRITING_FIT.placeBase` plus `placePerDistance` × distance from the earlier strokes). The first stroke sets size and place. Hints, start dots and snapped strokes are drawn at the learner's fit. Tests write every single kana at 65–150 % size anywhere in the box (all accepted, 92 % even with heavy noise and distortion) and move the last stroke (20 % of the box: 98 % rejected).
 
 **Writing cards (as built):** "Write the hiragana" with the romaji; the pad (`WritingPad`) grades each stroke when the pointer lifts. An accepted stroke snaps to its clean form; a mistake flashes the expected stroke, marks its start with a dot, says briefly what was off ("Other way round", "Start at the dot") and the stroke is drawn again. Corrections count strokes that needed a redraw (§5.3). "Show me" ends the card as Again and shows the stroke order. A clean card auto-advances like other correct answers; otherwise Continue.
 

@@ -1,6 +1,6 @@
-import { KANA_BY_ID, getKana } from '../../data/kana.ts';
+import { KANA_BY_ID } from '../../data/kana.ts';
 import { SETS_BY_ID } from '../../data/sets.ts';
-import { cardId, createCardRecord, practiceModes } from '../../engine/cards.ts';
+import { practiceCards } from '../../engine/cards.ts';
 import {
   type McMode,
   type WritingOutcome,
@@ -61,46 +61,36 @@ export class ReviewSessionController extends Observable<SessionView> implements 
   ): Promise<ReviewSessionController> {
     const { core, state, confusions } = await SessionCore.load(db, options);
     const now = core.clock();
-    const mcModes = new Set([...state.reviewModes].filter((m) => MC_MODES.has(m)));
-
-    if (options.kind === 'practice' && options.sets?.length) {
-      // Custom practice: any sets of the active script, taught or not. Characters without
-      // cards get in-memory ones (never saved); they count as seen for this session's options.
-      const sets = options.sets
-        .map((id) => SETS_BY_ID.get(id))
-        .filter((s): s is KanaSet => s?.script === state.script);
-      const kanaIds = sets.flatMap((s) => s.kanaIds);
-      core.treatAsSeen(kanaIds);
-      const existing = new Map(state.cards.map((c) => [c.id, c]));
-      const cards = kanaIds.flatMap((id) =>
-        practiceModes(getKana(id))
-          .filter((m) => mcModes.has(m))
-          .map((m) => existing.get(cardId(id, m)) ?? createCardRecord(id, m, now)),
-      );
-      const queue = buildPracticeSession({ cards, confusions, enabledModes: mcModes, now, rng: core.rng });
-      const title = sets.length <= 2 ? `Practice · ${sets.map((s) => s.name).join(', ')}` : `Practice · ${sets.length} sets`;
+    if (options.kind === 'practice') {
+      // The question types chosen on Home, as far as available (listening needs audio).
+      const chosen = state.settings.practiceModes.filter((m) => state.reviewModes.has(m));
+      const modes = new Set<Mode>(chosen.length > 0 ? chosen : ['recognition']);
+      let kanaIds: string[];
+      let title = 'Practice';
+      if (options.sets?.length) {
+        // Chosen sets of the active script, taught or not: characters not introduced
+        // count as seen for this session's options (nothing is saved for them).
+        const sets = options.sets.map((id) => SETS_BY_ID.get(id)).filter((s): s is KanaSet => s?.script === state.script);
+        kanaIds = sets.flatMap((s) => s.kanaIds);
+        core.treatAsSeen(kanaIds);
+        title = sets.length <= 2 ? `Practice · ${sets.map((s) => s.name).join(', ')}` : `Practice · ${sets.length} sets`;
+      } else {
+        kanaIds = state.introduced.map((r) => r.kanaId).filter((id) => KANA_BY_ID.get(id)?.script === state.script);
+      }
+      const cards = practiceCards(kanaIds, modes, state.cards, now);
+      const queue = buildPracticeSession({ cards, confusions, enabledModes: modes, now, rng: core.rng });
       return new ReviewSessionController(core, 'practice', queue, title);
     }
 
-    const queue =
-      options.kind === 'test'
-        ? buildTestSession({
-            cards: state.cards,
-            settings: state.settings,
-            reviewsDoneToday: state.reviewsToday,
-            enabledModes: state.reviewModes,
-            script: state.script,
-            now,
-            rng: core.rng,
-          })
-        : buildPracticeSession({
-            cards: state.cards,
-            confusions,
-            enabledModes: mcModes,
-            script: state.script,
-            now,
-            rng: core.rng,
-          });
+    const queue = buildTestSession({
+      cards: state.cards,
+      settings: state.settings,
+      reviewsDoneToday: state.reviewsToday,
+      enabledModes: state.reviewModes,
+      script: state.script,
+      now,
+      rng: core.rng,
+    });
     return new ReviewSessionController(core, options.kind, queue, options.kind === 'test' ? 'Test' : 'Practice');
   }
 
