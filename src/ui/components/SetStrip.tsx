@@ -80,15 +80,24 @@ export function SetStrip({
   );
 }
 
-export function StatusLegend() {
+/** One line: only the statuses that occur, with how many sets have each. */
+export function StatusLegend({ sets, statuses }: { sets: readonly KanaSet[]; statuses: ReadonlyMap<string, SetStatus> }) {
+  const counts = new Map<SetStatus, number>();
+  for (const set of sets) {
+    const status = statuses.get(set.id) ?? 'locked';
+    counts.set(status, (counts.get(status) ?? 0) + 1);
+  }
+  const order: SetStatus[] = ['mastered', 'learned', 'in-progress', 'new', 'locked'];
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
-      {(Object.keys(STATUS_STYLES) as SetStatus[]).map((s) => (
-        <li key={s} className="flex items-center gap-1.5">
-          <span className={`inline-block size-3 rounded ring-1 ${STATUS_STYLES[s]}`} />
-          {STATUS_LABELS[s]}
-        </li>
-      ))}
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500 dark:text-stone-400">
+      {order
+        .filter((s) => counts.has(s))
+        .map((s) => (
+          <li key={s} className="flex items-center gap-1.5 whitespace-nowrap">
+            <span className={`inline-block size-3 rounded ring-1 ${STATUS_STYLES[s]}`} />
+            {counts.get(s)} {STATUS_LABELS[s].toLowerCase()}
+          </li>
+        ))}
     </ul>
   );
 }

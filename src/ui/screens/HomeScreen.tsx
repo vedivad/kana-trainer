@@ -79,90 +79,90 @@ function Study() {
     <>
       <EnterShortcut action={options ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : home.hasLearned ? startPractice : null} />
 
-      <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-700 dark:text-accent-400">Today</p>
-        {today === 'test' && (
-          <>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-semibold">Test</h2>
-                <p className="text-sm text-stone-500 dark:text-stone-400">
-                  {SCRIPT_NAMES[script].english} due for a check, across all your sets.
-                </p>
-              </div>
-              <p className="text-4xl font-semibold tabular-nums">{home.dueCount}</p>
-            </div>
-            <Button onClick={startTest} className="w-full">
-              Start test <KeyHint>Enter</KeyHint>
-            </Button>
-            <TestFirst>Learn and practice are open too, but taking the test first keeps reviews from piling up.</TestFirst>
-          </>
-        )}
-        {today === 'learn' && learnSet && (
-          <>
-            <div>
-              <h2 className="text-2xl font-semibold">
-                {home.finishing ? 'Finish ' : home.hasLearned ? 'Learn ' : 'Start with '}
-                {learnSet.name}
-              </h2>
-              <p className="mt-1 font-kana text-2xl tracking-wide" lang="ja">
-                {setChars(learnSet)}
-              </p>
-            </div>
-            {home.advice && <Advice advice={home.advice} />}
-            <Button onClick={startLearn} className="w-full">
-              Learn {learnSet.name} <KeyHint>Enter</KeyHint>
-            </Button>
-          </>
-        )}
-        {today === 'practice' && (
-          <>
-            <div>
-              <h2 className="text-2xl font-semibold">All caught up</h2>
-              <p className="text-sm text-stone-500 dark:text-stone-400">
-                {nextTest ? `Next test ${nextTest}. ` : ''}A practice round keeps things fresh.
-              </p>
-            </div>
-            <Button onClick={startPractice} className="w-full" disabled={!home.hasLearned}>
-              Practice <KeyHint>Enter</KeyHint>
-            </Button>
-          </>
-        )}
-      </section>
+      <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-3 sm:gap-4">
+          <section className="flex flex-col gap-3 rounded-3xl bg-white p-4 ring-1 ring-stone-200 sm:gap-4 sm:p-5 dark:bg-stone-800/60 dark:ring-stone-700">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent-700 dark:text-accent-400">Today</p>
+            {today === 'test' && (
+              <>
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl font-semibold">Test</h2>
+                    <p className="text-sm text-stone-500 dark:text-stone-400">
+                      {SCRIPT_NAMES[script].english} due for a check, across all your sets.
+                    </p>
+                  </div>
+                  <p className="text-4xl font-semibold tabular-nums">{home.dueCount}</p>
+                </div>
+                <Button onClick={startTest} className="w-full">
+                  Start test <KeyHint>Enter</KeyHint>
+                </Button>
+                <TestFirst>Learn and practice are open too, but taking the test first keeps reviews from piling up.</TestFirst>
+              </>
+            )}
+            {today === 'learn' && learnSet && (
+              <>
+                <div>
+                  <h2 className="text-2xl font-semibold">
+                    {home.finishing ? 'Finish ' : home.hasLearned ? 'Learn ' : 'Start with '}
+                    {learnSet.name}
+                  </h2>
+                  <p className="mt-1 font-kana text-2xl tracking-wide" lang="ja">
+                    {setChars(learnSet)}
+                  </p>
+                </div>
+                {home.advice && <Advice advice={home.advice} />}
+                <Button onClick={startLearn} className="w-full">
+                  Learn {learnSet.name} <KeyHint>Enter</KeyHint>
+                </Button>
+              </>
+            )}
+            {today === 'practice' && (
+              <>
+                <div>
+                  <h2 className="text-2xl font-semibold">All caught up</h2>
+                  <p className="text-sm text-stone-500 dark:text-stone-400">
+                    {nextTest ? `Next test ${nextTest}. ` : ''}A practice round keeps things fresh.
+                  </p>
+                </div>
+                <Button onClick={startPractice} className="w-full" disabled={!home.hasLearned}>
+                  Practice <KeyHint>Enter</KeyHint>
+                </Button>
+              </>
+            )}
+          </section>
 
-      <div className="grid grid-cols-3 gap-3">
-        {today === 'test' ? (
-          <Tile title="Learn" detail={learnSet ? learnSet.name : 'All started'} onClick={startLearn} disabled={!learnSet} />
-        ) : (
-          <Tile title="Test" detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'} onClick={startTest} disabled />
-        )}
-        <Tile
-          title="Practice"
-          detail={practiceDetail}
-          onClick={startPractice}
-          disabled={!home.hasLearned}
-          onOptions={() => setOptions(true)}
-        />
-        <Tile
-          title="Words"
-          detail={home.wordCount > 0 ? `${home.wordCount} to read` : 'After a set'}
-          onClick={() => navigate('#/words')}
-          disabled={home.wordCount === 0}
-        />
-      </div>
+          <div className="grid grid-cols-3 gap-3">
+            {today === 'test' ? (
+              <Tile title="Learn" detail={learnSet ? learnSet.name : 'All started'} onClick={startLearn} disabled={!learnSet} />
+            ) : (
+              <Tile title="Test" detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'} onClick={startTest} disabled />
+            )}
+            <Tile
+              title="Practice"
+              detail={practiceDetail}
+              onClick={startPractice}
+              disabled={!home.hasLearned}
+              onOptions={() => setOptions(true)}
+            />
+            <Tile
+              title="Words"
+              detail={home.wordCount > 0 ? `${home.wordCount} to read` : 'After a set'}
+              onClick={() => navigate('#/words')}
+              disabled={home.wordCount === 0}
+            />
+          </div>
 
-      <section className="mt-2 flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
+        </div>
+
+        <section className="flex flex-col gap-2.5 sm:mt-1 lg:mt-0 lg:rounded-3xl lg:bg-white lg:p-5 lg:ring-1 lg:ring-stone-200 lg:dark:bg-stone-800/60 lg:dark:ring-stone-700">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
             {SCRIPT_NAMES[script].english} progress
           </h2>
-          <a href="#/characters" className="text-sm font-medium text-accent-700 hover:underline dark:text-accent-400">
-            Browse →
-          </a>
-        </div>
-        <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} compact />
-        <StatusLegend />
-      </section>
+          <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} compact />
+          <StatusLegend statuses={home.setStatuses} sets={setsForScript(script)} />
+        </section>
+      </div>
 
       {options && (
         <Sheet title="Practice options" onClose={() => setOptions(false)}>
@@ -198,7 +198,7 @@ function Tile({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="flex h-full min-h-20 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
+        className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
       >
         <span className={`font-semibold ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
         <span className="font-kana text-xs text-stone-500 dark:text-stone-400">{detail}</span>

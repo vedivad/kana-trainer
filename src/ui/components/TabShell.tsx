@@ -71,69 +71,76 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
     setVersion((v) => v + 1);
   };
 
+  // Phones: header on top, tabs as a bottom bar. Tablets: tabs under the header.
+  // Desktops (lg): a sidebar with the title, toggle and tabs, and wide content.
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-8">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Kana Trainer</h1>
-        {state && <ScriptToggle script={state.script} onSelect={(s) => void switchTo(s)} />}
-      </header>
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:max-w-2xl sm:pb-8 lg:grid lg:max-w-6xl lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
+      <aside className="lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-6 lg:self-start">
+        <header className="flex items-center justify-between gap-3 lg:flex-col lg:items-start">
+          <h1 className="text-xl font-semibold">Kana Trainer</h1>
+          {state && <ScriptToggle script={state.script} onSelect={(s) => void switchTo(s)} />}
+        </header>
 
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-stone-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:static sm:mt-4 sm:border-0 sm:bg-transparent sm:pb-0 dark:border-stone-800 dark:bg-stone-900/95 sm:dark:bg-transparent"
-      >
-        <ul className="mx-auto flex max-w-lg sm:gap-1 sm:rounded-xl sm:bg-stone-200/70 sm:p-1 sm:dark:bg-stone-800">
-          {TABS.map((t) => {
-            const active = t.tab === tab;
-            return (
-              <li key={t.tab} className="flex-1">
-                <a
-                  href={t.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors sm:min-h-10 sm:flex-row sm:gap-2 sm:rounded-lg sm:text-sm ${
-                    active
-                      ? 'text-accent-700 sm:bg-white sm:shadow-sm dark:text-accent-400 sm:dark:bg-stone-700'
-                      : 'text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'
-                  }`}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                    {t.icon}
-                  </svg>
-                  {t.label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {confirmKatakana && state && (
-        <div
-          role="alertdialog"
-          aria-labelledby="katakana-title"
-          className="mt-4 flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-300 dark:bg-amber-900/30 dark:ring-amber-700"
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-stone-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:static sm:mt-4 sm:border-0 sm:bg-transparent sm:pb-0 lg:mt-0 dark:border-stone-800 dark:bg-stone-900/95 sm:dark:bg-transparent"
         >
-          <p id="katakana-title" className="font-medium">
-            Start katakana now?
-          </p>
-          <p className="text-sm text-stone-600 dark:text-stone-300">
-            Katakana is easier once the basic hiragana are solid. You’ve mastered {state.baseHiraganaMastered} of{' '}
-            {state.baseHiraganaTotal} so far. You can switch back and forth any time.
-          </p>
-          <div className="flex gap-3">
-            <Button variant="secondary" onClick={() => setConfirmKatakana(false)} className="flex-1">
-              Not yet
-            </Button>
-            <Button onClick={() => void switchTo('katakana', true)} className="flex-1" autoFocus>
-              Start katakana
-            </Button>
-          </div>
-        </div>
-      )}
+          <ul className="mx-auto flex max-w-lg sm:max-w-none sm:gap-1 sm:rounded-xl sm:bg-stone-200/70 sm:p-1 lg:flex-col lg:bg-transparent lg:p-0 sm:dark:bg-stone-800 lg:dark:bg-transparent">
+            {TABS.map((t) => {
+              const active = t.tab === tab;
+              return (
+                <li key={t.tab} className="flex-1">
+                  <a
+                    href={t.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors sm:min-h-10 sm:flex-row sm:gap-2 sm:rounded-lg sm:text-sm lg:min-h-11 lg:justify-start lg:px-3 lg:text-base ${
+                      active
+                        ? 'text-accent-700 sm:bg-white sm:shadow-sm dark:text-accent-400 sm:dark:bg-stone-700 lg:bg-stone-200/70 lg:shadow-none lg:dark:bg-stone-800'
+                        : 'text-stone-500 hover:text-stone-800 lg:hover:bg-stone-200/50 dark:text-stone-400 dark:hover:text-stone-100 lg:dark:hover:bg-stone-800/60'
+                    }`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                      {t.icon}
+                    </svg>
+                    {t.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </aside>
 
-      <main key={version} className="mt-4 flex flex-1 flex-col gap-4">
-        {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
-      </main>
+      <div className="flex flex-1 flex-col">
+
+        {confirmKatakana && state && (
+          <div
+            role="alertdialog"
+            aria-labelledby="katakana-title"
+            className="mt-3 flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 lg:mt-0 lg:mb-4 ring-1 ring-amber-300 dark:bg-amber-900/30 dark:ring-amber-700"
+          >
+            <p id="katakana-title" className="font-medium">
+              Start katakana now?
+            </p>
+            <p className="text-sm text-stone-600 dark:text-stone-300">
+              Katakana is easier once the basic hiragana are solid. You’ve mastered {state.baseHiraganaMastered} of{' '}
+              {state.baseHiraganaTotal} so far. You can switch back and forth any time.
+            </p>
+            <div className="flex gap-3">
+              <Button variant="secondary" onClick={() => setConfirmKatakana(false)} className="flex-1">
+                Not yet
+              </Button>
+              <Button onClick={() => void switchTo('katakana', true)} className="flex-1" autoFocus>
+                Start katakana
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <main key={version} className="mt-3 flex flex-1 flex-col gap-3 sm:mt-4 sm:gap-4 lg:mt-0">
+          {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
+        </main>
+      </div>
     </div>
   );
 }
