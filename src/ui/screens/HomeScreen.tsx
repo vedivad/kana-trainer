@@ -139,6 +139,7 @@ function Study() {
                 detail={learnSet ? learnSet.name : 'All started'}
                 description="A quick check, then the new characters."
                 extra={learnSet && <KanaRow text={setChars(learnSet)} />}
+                action={learnSet ? `Learn ${learnSet.name}` : 'Nothing to learn'}
                 onClick={startLearn}
                 disabled={!learnSet}
               />
@@ -147,6 +148,7 @@ function Study() {
                 title="Test"
                 detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'}
                 description="Opens by itself when cards are due."
+                action={nextTest ? `Next test ${nextTest}` : 'Start test'}
                 onClick={startTest}
                 disabled
               />
@@ -156,6 +158,7 @@ function Study() {
               detail={practiceDetail}
               description="Weakest first. Doesn’t change your schedule."
               extra={<TypeChips modes={modes} kana={kana} />}
+              action="Start practice"
               onClick={startPractice}
               disabled={!home.hasLearned}
               onOptions={() => setOptions(true)}
@@ -168,6 +171,7 @@ function Study() {
                   ? 'Real words from characters you know, spoken aloud.'
                   : 'Unlocks after your first set.'
               }
+              action="Read words"
               onClick={() => navigate('#/words')}
               disabled={home.wordCount === 0}
             />
@@ -206,15 +210,16 @@ function Study() {
 }
 
 /**
- * A secondary activity. Phones: a compact tile (three across). Desktops: a
- * full-width card with a description and details. Practice also has an
- * options button.
+ * A secondary activity. Phones: a compact tile (three across) that starts it
+ * when tapped. Desktops: a card with a description and its own buttons.
+ * Practice also has options (question types, chosen sets).
  */
 function Tile({
   title,
   detail,
   description,
   extra,
+  action,
   onClick,
   disabled,
   onOptions,
@@ -223,41 +228,66 @@ function Tile({
   detail: string;
   description: string;
   extra?: ReactNode;
+  /** The desktop button's label. */
+  action: string;
   onClick: () => void;
   disabled?: boolean;
   onOptions?: () => void;
 }) {
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={disabled}
-        className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 lg:min-h-0 lg:justify-start lg:gap-1.5 lg:rounded-3xl lg:px-5 lg:py-4 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
-      >
-        <span className="flex items-baseline gap-3">
-          <span className={`font-semibold lg:text-lg ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
-          <span className="hidden font-kana text-sm text-stone-500 lg:inline dark:text-stone-400">{detail}</span>
-        </span>
-        <span className="font-kana text-xs text-stone-500 lg:hidden dark:text-stone-400">{detail}</span>
-        <span className="hidden max-w-prose text-sm text-stone-600 lg:block dark:text-stone-300">{description}</span>
-        {extra && <span className="hidden lg:block">{extra}</span>}
-      </button>
-      {onOptions && (
+    <>
+      <div className="relative lg:hidden">
         <button
           type="button"
-          onClick={onOptions}
-          aria-label={`${title} options`}
-          className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 lg:top-4 lg:right-4 lg:size-10 dark:text-stone-400 dark:hover:bg-stone-700 dark:hover:text-stone-100"
+          onClick={onClick}
+          disabled={disabled}
+          className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
         >
-          <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
-            <path d="M4 7h10m4 0h2M4 17h4m4 0h8" />
-            <circle cx="16" cy="7" r="2" />
-            <circle cx="10" cy="17" r="2" />
-          </svg>
+          <span className={`font-semibold ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
+          <span className="font-kana text-xs text-stone-500 dark:text-stone-400">{detail}</span>
         </button>
-      )}
-    </div>
+        {onOptions && (
+          <button
+            type="button"
+            onClick={onOptions}
+            aria-label={`${title} options`}
+            className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-700 dark:hover:text-stone-100"
+          >
+            <OptionsIcon />
+          </button>
+        )}
+      </div>
+
+      <section className="hidden flex-col gap-1.5 rounded-3xl bg-white px-5 py-4 ring-1 ring-stone-200 lg:flex dark:bg-stone-800/60 dark:ring-stone-700">
+        <div className="flex items-baseline gap-3">
+          <h3 className={`text-lg font-semibold ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</h3>
+          <span className="font-kana text-sm text-stone-500 dark:text-stone-400">{detail}</span>
+        </div>
+        <p className="text-sm text-stone-600 dark:text-stone-300">{description}</p>
+        {extra}
+        <div className="mt-2 flex gap-2">
+          <Button variant="secondary" onClick={onClick} disabled={disabled} className="min-h-10! px-4 text-sm">
+            {action}
+          </Button>
+          {onOptions && (
+            <Button variant="ghost" onClick={onOptions} className="min-h-10! px-3 text-sm">
+              <OptionsIcon />
+              Options
+            </Button>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function OptionsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+      <path d="M4 7h10m4 0h2M4 17h4m4 0h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </svg>
   );
 }
 
