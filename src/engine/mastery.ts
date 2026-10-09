@@ -2,7 +2,7 @@ import { kanaForScript } from '../data/kana.ts';
 import { setsForScript } from '../data/sets.ts';
 import type { CardRecord, KanaSet, Script, SetUnlockRecord, Settings } from '../types.ts';
 import type { CardsByMode } from './cards.ts';
-import { LEARNED_STABILITY_DAYS, MASTERED_STABILITY_DAYS } from './config.ts';
+import { LEARNED_STABILITY_DAYS, MASTERED_STABILITY_DAYS, SCORE_FULL_STABILITY_DAYS } from './config.ts';
 import { retrievability } from './scheduler.ts';
 
 // Everything here is derived from card state and never stored (§5.4).
@@ -27,16 +27,21 @@ export function isCharMastered(cards: CardsByMode | undefined): boolean {
 }
 
 /**
- * 0–100: mean current retrievability of the character's reviewed cards; null
- * if not introduced (gray). Cards not reviewed yet (e.g. a mode just unlocked)
- * have no retrievability and don't count, so unlocking a mode never lowers it.
+ * 0–100: how solid the character is, for the heatmap; null if not introduced
+ * (gray). Per reviewed card: stability on a log scale (full at
+ * SCORE_FULL_STABILITY_DAYS: about 40 when learned at 3 days, 80 when
+ * mastered at 14), times its current retrievability, so a character left
+ * unreviewed for long fades. Averaged over the reviewed cards; cards not
+ * reviewed yet (e.g. a mode just unlocked) don't count, so unlocking a mode
+ * never lowers it.
  */
 export function charScore(introduced: boolean, cards: CardsByMode | undefined, now: Date): number | null {
   if (!introduced) return null;
   const list = Object.values(cards ?? {}).filter((c) => c.fsrs.state !== 'New' && c.fsrs.last_review !== undefined);
   if (list.length === 0) return 0;
-  const mean = list.reduce((sum, c) => sum + retrievability(c.fsrs, now), 0) / list.length;
-  return Math.round(mean * 100);
+  const full = Math.log1p(SCORE_FULL_STABILITY_DAYS);
+  const strength = (c: (typeof list)[number]) => Math.min(1, Math.log1p(c.fsrs.stability) / full) * retrievability(c.fsrs, now);
+  return Math.round((list.reduce((sum, c) => sum + strength(c), 0) / list.length) * 100);
 }
 
 /** Ids of every learned character (§5.4), e.g. for word eligibility. */

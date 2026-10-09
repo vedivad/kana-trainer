@@ -50,12 +50,23 @@ describe('learned and mastered', () => {
     expect(isCharMastered(undefined)).toBe(false);
   });
 
-  it('scores 0–100 from mean retrievability of reviewed cards, null if not introduced', () => {
+  it('scores 0–100 by how solid the character is, null if not introduced', () => {
     expect(charScore(false, undefined, NOW)).toBeNull();
     expect(charScore(true, {}, NOW)).toBe(0);
-    const fresh = { recognition: fakeCard('h-a', 'recognition', { stability: 10, lastReviewDaysAgo: 0 }) };
+    const solid = (stability: number) => ({ recognition: fakeCard('h-a', 'recognition', { stability, lastReviewDaysAgo: 0 }) });
+    // Just learned, learned, mastered, fully solid: clearly different, rising.
+    const scores = [1, 3, 14, 30, 90].map((s) => charScore(true, solid(s), NOW)!);
+    expect(scores).toEqual([...scores].sort((a, b) => a - b));
+    expect(scores[0]).toBeLessThan(25);
+    expect(scores[1]).toBeGreaterThan(35);
+    expect(scores[1]).toBeLessThan(45);
+    expect(scores[2]).toBeGreaterThan(75);
+    expect(scores[3]).toBe(100);
+    expect(scores[4]).toBe(100);
+    // Left unreviewed, it fades.
+    expect(charScore(true, solid(10), daysFrom(NOW, 30))!).toBeLessThan(charScore(true, solid(10), NOW)!);
+    const fresh = solid(30);
     expect(charScore(true, fresh, NOW)).toBe(100);
-    expect(charScore(true, fresh, daysFrom(NOW, 10))).toBe(90);
     // A card not reviewed yet (a mode just unlocked) doesn't pull the score down.
     const withNew = { ...fresh, listening: fakeCard('h-a', 'listening', { state: 'New' }) };
     expect(charScore(true, withNew, NOW)).toBe(100);

@@ -54,6 +54,8 @@ export const CLOSE_SLOTS = { review: 2, other: 1 } as const;
 /** §5.4 */
 export const LEARNED_STABILITY_DAYS = 3;
 export const MASTERED_STABILITY_DAYS = 14;
+/** Character score (§5.4): the stability (days) at which a card counts as fully solid (100). */
+export const SCORE_FULL_STABILITY_DAYS = 30;
 
 /** §5.5 */
 export const SESSION = {

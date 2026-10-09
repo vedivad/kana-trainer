@@ -242,7 +242,7 @@ All values are derived from card state; never stored. Thresholds are constants i
 - **Card learned:** FSRS state is Review and stability ≥ 3 days.
 - **Character learned:** its recognition and recall cards are learned.
 - **Character mastered:** recognition and recall stability ≥ 14 days.
-- **Character score (0–100):** mean current retrievability of its reviewed cards (cards not reviewed yet, e.g. a mode just unlocked, don't count, so unlocking never lowers the score). Used for the heatmap; gray if not introduced.
+- **Character score (0–100):** how solid the character is. Per reviewed card, stability on a log scale (full at `SCORE_FULL_STABILITY_DAYS` = 30: about 40 when learned at 3 days, 80 when mastered at 14) times its current retrievability, so it fades when left unreviewed; averaged over the reviewed cards (cards not reviewed yet, e.g. a mode just unlocked, don't count). Retrievability alone was near 100 % right after any review, so every practised character looked the same. Used for the heatmap (a pale-to-full green with a "Just started → Solid" legend); gray if not introduced.
 - **Next set unlocks** when every character in the current set is learned. Unlocks are advice, not barriers: Learn may start the next set early (§5.5), which records a manual unlock.
 - **Katakana unlocks** when all hiragana sets 1–10 are mastered, or by manual override: switching to katakana mode before then asks for confirmation ("Katakana is easier once the basic hiragana are solid… Start katakana anyway?") and sets `katakanaUnlockedManually`.
 
