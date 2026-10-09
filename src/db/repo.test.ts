@@ -16,6 +16,7 @@ import {
   getWordAttempts,
   introduceKana,
   recordReview,
+  resetProgress,
   saveCards,
   saveSettings,
   softDelete,
@@ -153,5 +154,17 @@ describe('word attempts', () => {
     const a = await addWordAttempt(db, { wordId: 'w-1', correct: false, answer: 'x' }, NOW);
     expect(a.id).toBeTruthy();
     expect(await getWordAttempts(db)).toEqual([a]);
+  });
+});
+
+describe('resetProgress', () => {
+  it('deletes all progress and keeps the settings', async () => {
+    await saveSettings(db, { newSetsPerDay: 3, activeScript: 'katakana' }, NOW);
+    await introduceKana(db, 'h-a', [createCardRecord('h-a', 'recognition', NOW)], NOW);
+    await unlockSets(db, ['h-a-row'], false, NOW);
+    await addWordAttempt(db, { wordId: 'wh-ai', correct: true, answer: 'ai' }, NOW);
+    await resetProgress(db);
+    for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
+    expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });
   });
 });

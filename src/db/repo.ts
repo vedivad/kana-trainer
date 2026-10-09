@@ -10,7 +10,7 @@ import type {
   Settings,
   WordAttemptRecord,
 } from '../types.ts';
-import { type KanaDb, SETTINGS_ID, type SettingsRecord, type TableName } from './schema.ts';
+import { type KanaDb, SETTINGS_ID, type SettingsRecord, type TableName, TABLE_NAMES } from './schema.ts';
 
 // The only module (with exportImport.ts) that touches IndexedDB. Every write
 // stamps updatedAt with the caller's `now`; reads skip soft-deleted records.
@@ -171,4 +171,18 @@ export async function getWordAttempts(db: KanaDb): Promise<WordAttemptRecord[]> 
 /** Soft-deletes a record so the deletion can sync later. */
 export async function softDelete(db: KanaDb, table: TableName, key: string, now: Date): Promise<void> {
   await db.table(table).update(key, { deletedAt: iso(now), updatedAt: iso(now) });
+}
+
+// ---- Reset ----
+
+/**
+ * Deletes all progress (cards, reviews, confusions, introductions, unlocks,
+ * word attempts) and keeps the settings. A deliberate fresh start, so the
+ * records are removed rather than soft-deleted.
+ */
+export async function resetProgress(db: KanaDb): Promise<void> {
+  const tables = TABLE_NAMES.filter((t) => t !== 'settings').map((t) => db.table(t));
+  await db.transaction('rw', tables, async () => {
+    for (const table of tables) await table.clear();
+  });
 }

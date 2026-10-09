@@ -4,6 +4,7 @@ import { saveSettings } from '../../db/repo.ts';
 import type { Script } from '../../types.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { SCRIPT_NAMES } from '../labels.ts';
+import { ShellContext } from '../shell.ts';
 import { type ScriptState, loadScriptState } from '../state/appState.ts';
 import { applyScript } from '../theme.ts';
 import { Button } from './Button.tsx';
@@ -45,6 +46,7 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
 export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const [state, setState] = useState<ScriptState | null>(null);
   const [version, setVersion] = useState(0);
+  const [headerVersion, setHeaderVersion] = useState(0);
   const [confirmKatakana, setConfirmKatakana] = useState(false);
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [version]);
+  }, [version, headerVersion]);
 
   const switchTo = async (target: Script, unlockKatakana = false) => {
     if (!state || target === state.script) return;
@@ -138,7 +140,9 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
         )}
 
         <main key={version} className="mt-3 flex flex-1 flex-col gap-3 sm:mt-4 sm:gap-4 lg:mt-0">
-          {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
+          <ShellContext.Provider value={{ reload: () => setVersion((v) => v + 1), refreshHeader: () => setHeaderVersion((v) => v + 1) }}>
+            {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
+          </ShellContext.Provider>
         </main>
       </div>
     </div>

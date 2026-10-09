@@ -218,3 +218,17 @@ export async function loadScriptState(db: KanaDb, now: Date, enabledModes: Reado
     baseHiraganaTotal: baseHiragana.length,
   };
 }
+
+export interface SettingsState {
+  settings: Settings;
+  /** Katakana unlocked by mastering the basic hiragana (the early-unlock switch is moot then). */
+  katakanaByMastery: boolean;
+}
+
+export async function loadSettingsState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<SettingsState> {
+  const s = await syncDerivedState(db, now, enabledModes);
+  return {
+    settings: s.settings,
+    katakanaByMastery: isKatakanaUnlocked(s.cardsByKana, { ...s.settings, katakanaUnlockedManually: false }),
+  };
+}
