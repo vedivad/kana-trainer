@@ -134,7 +134,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center sm:items-center" role="presentation">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-stone-950/40" />
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-stone-950/60" />
       <div
         ref={panel}
         role="dialog"
@@ -166,12 +166,16 @@ export function PracticeOptions({
   settings,
   onModesChange,
   onStartSets,
+  showTypes = true,
 }: {
   script: Script;
   settings: Settings;
   onModesChange: (modes: Mode[]) => void;
   onStartSets: (setIds: string[]) => void;
+  /** Off where the question types are already on screen (the desktop Practice card). */
+  showTypes?: boolean;
 }) {
+  if (!showTypes) return <SetPicker key={script} script={script} onStart={onStartSets} />;
   return (
     <>
       <QuestionTypes script={script} settings={settings} onChange={onModesChange} />

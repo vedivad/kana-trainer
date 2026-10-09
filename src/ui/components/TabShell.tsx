@@ -74,7 +74,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   // Phones: header on top, tabs as a bottom bar. Tablets: tabs under the header.
   // Desktops (lg): a sidebar with the title, toggle and tabs, and wide content.
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:max-w-2xl sm:pb-8 lg:grid lg:max-w-6xl lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:max-w-2xl sm:pb-8 lg:grid lg:max-w-6xl lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
       <aside className="lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-6 lg:self-start">
         <header className="flex items-center justify-between gap-3 lg:flex-col lg:items-start">
           <h1 className="text-xl font-semibold">Kana Trainer</h1>

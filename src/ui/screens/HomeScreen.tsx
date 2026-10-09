@@ -6,7 +6,7 @@ import { saveSettings } from '../../db/repo.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Mode } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
-import { PracticeOptions, Sheet } from '../components/PracticeOptions.tsx';
+import { PracticeOptions, QuestionTypes, Sheet } from '../components/PracticeOptions.tsx';
 import { SetList, SetStrip, StatusLegend } from '../components/SetStrip.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
@@ -36,7 +36,8 @@ export function HomeScreen() {
 function Study() {
   const [home, setHome] = useState<HomeState | null>(null);
   const [version, setVersion] = useState(0);
-  const [options, setOptions] = useState(false);
+  /** Phones: question types and sets together; desktops: custom practice (sets) only. */
+  const [options, setOptions] = useState<'all' | 'custom' | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,9 +78,9 @@ function Study() {
 
   return (
     <>
-      <EnterShortcut action={options ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : home.hasLearned ? startPractice : null} />
+      <EnterShortcut action={options !== null ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : home.hasLearned ? startPractice : null} />
 
-      <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
         <div className="flex flex-col gap-3 sm:gap-4">
           <section className="flex flex-col gap-3 rounded-3xl bg-white p-4 ring-1 ring-stone-200 sm:gap-4 sm:p-5 dark:bg-stone-800/60 dark:ring-stone-700">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent-700 dark:text-accent-400">Today</p>
@@ -157,11 +158,12 @@ function Study() {
               title="Practice"
               detail={practiceDetail}
               description="Weakest first. Doesn’t change your schedule."
-              extra={<TypeChips modes={modes} kana={kana} />}
+              extra={<QuestionTypes script={script} settings={home.settings} onChange={(m) => void savePracticeModes(m)} />}
               action="Start practice"
               onClick={startPractice}
               disabled={!home.hasLearned}
-              onOptions={() => setOptions(true)}
+              onOptions={() => setOptions('all')}
+              secondary={{ label: 'Custom practice', onClick: () => setOptions('custom') }}
             />
             <Tile
               title="Words"
@@ -196,12 +198,13 @@ function Study() {
       </div>
 
       {options && (
-        <Sheet title="Practice options" onClose={() => setOptions(false)}>
+        <Sheet title={options === 'all' ? 'Practice options' : 'Custom practice'} onClose={() => setOptions(null)}>
           <PracticeOptions
             script={script}
             settings={home.settings}
             onModesChange={(m) => void savePracticeModes(m)}
             onStartSets={(sets) => navigate(sessionHash('practice', sets))}
+            showTypes={options === 'all'}
           />
         </Sheet>
       )}
@@ -223,6 +226,7 @@ function Tile({
   onClick,
   disabled,
   onOptions,
+  secondary,
 }: {
   title: string;
   detail: string;
@@ -232,7 +236,10 @@ function Tile({
   action: string;
   onClick: () => void;
   disabled?: boolean;
+  /** Phones: an options icon on the tile. */
   onOptions?: () => void;
+  /** Desktops: a second button next to the main one. */
+  secondary?: { label: string; onClick: () => void };
 }) {
   return (
     <>
@@ -266,13 +273,12 @@ function Tile({
         <p className="text-sm text-stone-600 dark:text-stone-300">{description}</p>
         {extra}
         <div className="mt-2 flex gap-2">
-          <Button variant="secondary" onClick={onClick} disabled={disabled} className="min-h-10! px-4 text-sm">
+          <Button variant="secondary" onClick={onClick} disabled={disabled} className="min-h-10! flex-1 px-4 text-sm">
             {action}
           </Button>
-          {onOptions && (
-            <Button variant="ghost" onClick={onOptions} className="min-h-10! px-3 text-sm">
-              <OptionsIcon />
-              Options
+          {secondary && (
+            <Button variant="secondary" onClick={secondary.onClick} className="min-h-10! flex-1 px-4 text-sm">
+              {secondary.label}
             </Button>
           )}
         </div>
@@ -295,19 +301,6 @@ function KanaRow({ text }: { text: string }) {
   return (
     <span className="font-kana text-2xl tracking-wide" lang="ja">
       {text}
-    </span>
-  );
-}
-
-/** The question types Practice uses, as small labels. */
-function TypeChips({ modes, kana }: { modes: readonly Mode[]; kana: string }) {
-  return (
-    <span className="flex flex-wrap gap-1.5">
-      {QUESTION_TYPES.filter((t) => modes.includes(t.mode)).map((t) => (
-        <span key={t.mode} className="rounded-lg bg-stone-100 px-2 py-0.5 font-kana text-sm text-stone-700 dark:bg-stone-700/70 dark:text-stone-200" lang="ja">
-          {t.label(kana)}
-        </span>
-      ))}
     </span>
   );
 }
