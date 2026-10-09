@@ -9,7 +9,7 @@ import {
   applyFit,
   containFit,
   gradeStrokeInContext,
-  selfFit,
+  writingFrame,
 } from '../../engine/strokeGrader.ts';
 import type { Glyph } from '../../types.ts';
 import { STROKE_BOX } from '../strokes.ts';
@@ -65,11 +65,11 @@ export function WritingPad({
   const [drawing, setDrawing] = useState<Point[] | null>(null);
   const [hint, setHint] = useState<Hint | null>(null);
   const corrected = useRef(new Set<number>());
-  /** Accepted strokes as drawn, and where/how big the learner is writing (hints and snapped strokes follow it). */
+  /** Accepted strokes as drawn (placement of later strokes is graded against them). */
   const accepted = useRef<DrawnStroke[]>([]);
-  const [fit, setFit] = useState<WritingFit>(IDENTITY_FIT);
-  /** Where each accepted stroke was drawn: it stays there, in its clean form, and never moves. */
-  const [placed, setPlaced] = useState<WritingFit[]>([]);
+  /** Where the clean character is shown: set by the first stroke, then fixed (see writingFrame). */
+  const allStrokes = glyph.strokes.map((s) => s.points);
+  const [frame, setFrame] = useState<WritingFit>(() => containFit(IDENTITY_FIT, allStrokes));
   const finished = done >= total || showMe;
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -107,12 +107,10 @@ export function WritingPad({
     setDrawing(null);
     const expected = glyph.strokes[done];
     if (!expected) return;
-    const graded = gradeStrokeInContext(points, expected.points, accepted.current);
-    const result = graded.result;
-    setFit(containFit(graded.fit, glyph.strokes.map((s) => s.points)));
+    const result = gradeStrokeInContext(points, expected.points, accepted.current);
     if (result.ok) {
+      if (accepted.current.length === 0) setFrame(writingFrame(points, expected.points, allStrokes));
       accepted.current = [...accepted.current, { drawn: points, expected: expected.points }];
-      setPlaced((p) => [...p, selfFit(points, expected.points)]);
       setHint(null);
       const next = done + 1;
       setDone(next);
@@ -124,10 +122,12 @@ export function WritingPad({
   };
 
   const pathProps = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-  // Reference strokes drawn at the learner's size and place (stroke width kept constant).
-  const fitTransform = `translate(${fit.offset[0] * STROKE_BOX} ${fit.offset[1] * STROKE_BOX}) scale(${fit.scale})`;
-  const fitted = { transform: fitTransform, strokeWidth: 5 / fit.scale };
-  const start = (stroke: { points: [number, number][] }) => applyFit(fit, stroke.points[0]!);
+  // The clean character in its frame (stroke width kept constant).
+  const fitted = {
+    transform: `translate(${frame.offset[0] * STROKE_BOX} ${frame.offset[1] * STROKE_BOX}) scale(${frame.scale})`,
+    strokeWidth: 5 / frame.scale,
+  };
+  const start = (stroke: { points: [number, number][] }) => applyFit(frame, stroke.points[0]!);
   const next = glyph.strokes[done];
   // "Show me": the remaining strokes draw themselves one after another.
   let delay = 0;
@@ -153,21 +153,11 @@ export function WritingPad({
         </g>
         {trace &&
           glyph.strokes.map((s, i) => (
-            <path key={`t${i}`} d={s.d} {...pathProps} strokeWidth={5} className="stroke-stone-200 dark:stroke-stone-700" />
+            <path key={`t${i}`} d={s.d} {...pathProps} {...fitted} className="stroke-stone-200 dark:stroke-stone-700" />
           ))}
-        {glyph.strokes.slice(0, done).map((s, i) => {
-          const own = placed[i] ?? fit;
-          return (
-            <path
-              key={`d${i}`}
-              d={s.d}
-              {...pathProps}
-              transform={`translate(${own.offset[0] * STROKE_BOX} ${own.offset[1] * STROKE_BOX}) scale(${own.scale})`}
-              strokeWidth={5 / own.scale}
-              stroke="currentColor"
-            />
-          );
-        })}
+        {glyph.strokes.slice(0, done).map((s, i) => (
+          <path key={`d${i}`} d={s.d} {...pathProps} {...fitted} stroke="currentColor" />
+        ))}
         {showMe &&
           glyph.strokes.slice(done).map((s, i) => {
             const ms = strokeMs(s.length);

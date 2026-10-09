@@ -84,35 +84,6 @@ export interface DrawnStroke {
 }
 
 /**
- * The scale and offset that best map the reference strokes onto the drawn
- * ones (least squares over corresponding resampled points), within
- * WRITING_FIT's range. It's only trusted as far as the evidence goes: with
- * little reference length accepted, the mapping stays close to the reference
- * size and place. Null if there's nothing to fit.
- */
-export function fitWriting(strokes: readonly DrawnStroke[]): WritingFit | null {
-  const pairs = strokes.flatMap(({ drawn, expected }) => {
-    const d = resample(drawn, STROKE_POINTS);
-    return resample(expected, STROKE_POINTS).map((e, i) => [e, d[i]!] as const);
-  });
-  if (pairs.length === 0) return null;
-  const e0 = centroid(pairs.map(([e]) => e));
-  const d0 = centroid(pairs.map(([, d]) => d));
-  let num = 0;
-  let den = 0;
-  for (const [e, d] of pairs) {
-    num += (e[0] - e0[0]) * (d[0] - d0[0]) + (e[1] - e0[1]) * (d[1] - d0[1]);
-    den += (e[0] - e0[0]) ** 2 + (e[1] - e0[1]) ** 2;
-  }
-  const rawScale = den < 1e-6 || num <= 0 ? 1 : Math.min(WRITING_FIT.maxScale, Math.max(WRITING_FIT.minScale, num / den));
-  const rawOffset: Point = [d0[0] - rawScale * e0[0], d0[1] - rawScale * e0[1]];
-  // Blend the whole mapping between the reference (identity) and the fit by how much was written.
-  const evidence = strokes.reduce((sum, s) => sum + polylineLength(s.expected), 0);
-  const c = Math.min(1, evidence / WRITING_FIT.confidentLength);
-  return { scale: 1 - c + c * rawScale, offset: [c * rawOffset[0], c * rawOffset[1]] };
-}
-
-/**
  * A single stroke's own size and place: size from the length ratio, place
  * from the centroids. Used to judge shape, and to show an accepted stroke in
  * its clean form exactly where it was drawn.
@@ -145,15 +116,14 @@ function confidence(strokes: readonly DrawnStroke[]): number {
  * stroke on): its centre must sit where the earlier strokes put it, given the
  * writer's size (total drawn length vs. reference length, this stroke
  * included), and its size must fit theirs once enough has been written.
- * Returns the fit (reference → drawn) to show hints and strokes with.
+ * (What's shown is separate: see writingFrame.)
  */
 export function gradeStrokeInContext(
   drawn: readonly Point[],
   expected: readonly Point[],
   previous: readonly DrawnStroke[],
-): { result: StrokeResult; fit: WritingFit } {
-  const before = previous.length > 0 ? fitWriting(previous) : null;
-  const reject = (mistake: StrokeMistake) => ({ result: { ok: false, mistake } as StrokeResult, fit: before ?? IDENTITY_FIT });
+): StrokeResult {
+  const reject = (mistake: StrokeMistake): StrokeResult => ({ ok: false, mistake });
   if (drawn.length < 2) return reject('tooShort');
 
   const own = selfFit(drawn, expected);
@@ -187,7 +157,7 @@ export function gradeStrokeInContext(
     // Only absurd sizes: a first stroke alone (often a short tick) varies a lot.
     return reject('size');
   }
-  return { result: { ok: true }, fit: fitWriting([...previous, { drawn, expected }]) ?? before ?? own };
+  return { ok: true };
 }
 
 /**
@@ -210,4 +180,23 @@ export function containFit(fit: WritingFit, strokes: readonly (readonly Point[])
   const clampCentre = (c: number, half: number) => Math.min(1 - margin - half, Math.max(margin + half, c));
   const placed: Point = [clampCentre(centre[0], ((maxX - minX) * scale) / 2), clampCentre(centre[1], ((maxY - minY) * scale) / 2)];
   return { scale, offset: [placed[0] - cx * scale, placed[1] - cy * scale] };
+}
+
+/**
+ * Where the character is shown while it's written (§9.3): set by the first
+ * accepted stroke, whose clean form appears where it was drawn, at its size
+ * (within WRITING_FIT's range, since a lone tick says little), with the whole
+ * character kept inside the box. Every later stroke, hint and "Show me" uses
+ * this frame, so the clean character keeps its proportions and never drifts.
+ */
+export function writingFrame(
+  firstDrawn: readonly Point[],
+  firstExpected: readonly Point[],
+  allStrokes: readonly (readonly Point[])[],
+): WritingFit {
+  const own = selfFit(firstDrawn, firstExpected);
+  const scale = Math.min(WRITING_FIT.maxScale, Math.max(WRITING_FIT.minScale, own.scale));
+  const [dx, dy] = centroid(resample(firstDrawn, STROKE_POINTS));
+  const [ex, ey] = centroid(resample(firstExpected, STROKE_POINTS));
+  return containFit({ scale, offset: [dx - scale * ex, dy - scale * ey] }, allStrokes);
 }

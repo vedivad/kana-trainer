@@ -140,12 +140,12 @@ export const STROKE_GRADER = {
  * from the strokes accepted so far.
  */
 export const WRITING_FIT = {
-  /** The character as written vs. the reference (the fit never goes beyond this). */
+  /** The shown character vs. the reference: the first stroke's size, within this range. */
   minScale: 0.5,
   maxScale: 2,
   /**
-   * Reference stroke length (box units) accepted before the fitted size is fully
-   * trusted; until then it's pulled towards the reference size (a short first
+   * Reference stroke length (box units) written before a stroke's size is held
+   * against the earlier ones; until then the bounds are wider (a short first
    * stroke, like え's tick, says little about how big the whole character is).
    */
   confidentLength: 1.2,
