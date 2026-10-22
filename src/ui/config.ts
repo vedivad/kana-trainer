@@ -19,3 +19,13 @@ export const PACING = {
   /** A clip that plays by itself (listening prompt, intro) starts this long after its screen appears. */
   promptDelayMs: 500,
 } as const;
+
+/** The Stats screen (§7.5). */
+export const STATS = {
+  /** Days shown in the activity charts. */
+  days: 30,
+  /** Accuracy over time is averaged over this many days, so a day with a few reviews doesn't swing it. */
+  accuracyWindowDays: 7,
+  /** Confusion pairs listed. */
+  topPairs: 10,
+} as const;

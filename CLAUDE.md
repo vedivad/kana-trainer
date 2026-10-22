@@ -436,6 +436,7 @@ Groups are symmetric: every member confuses with every other member in the group
    - top 10 confusion pairs
    - reviews per day and accuracy over time
    - per-mode accuracy
+   - as built (Phase 9): everything follows the script toggle. Four tiles (learned, mastered, reviews and accuracy over the last 30 days); **Activity**: reviews per day and accuracy as a 7-day rolling average, stacked over the same 30 days (one axis each), hover/tap/focus a day for its numbers; **Question types**: all-time accuracy per mode; **Characters**: a compact score heatmap per set (same tint as the browser, tiles link to the character); **Mixed up most**: the top 10 confusion pairs (both directions, all sources) in course order. Pure functions in `engine/stats.ts`, ranges in `STATS` (`ui/config.ts`); charts are plain HTML/SVG in the accent colour, no chart library.
 6. **Settings:**
    - suggested new sets per day and review cap
    - theme, audio toggles

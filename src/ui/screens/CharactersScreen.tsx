@@ -1,26 +1,11 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { navigate } from '../router.ts';
 import { type CharactersState, loadCharactersState } from '../state/appState.ts';
+import { ScoreLegend } from '../components/ScoreLegend.tsx';
 import { TabShell } from '../components/TabShell.tsx';
-
-/** Tile background: the character's score as a share of the "learned" green; gray if not introduced. */
-/**
- * Tile tint: from a pale green (just started) to full green (solid). On a dark
- * background a faint green barely shows, so dark mode starts higher.
- */
-const shade = (score: number) => 15 + score * 0.85;
-const shadeDark = (score: number) => 30 + score * 0.7;
-const TINT =
-  'bg-[color-mix(in_oklab,var(--color-emerald-600)_var(--tint),transparent)] dark:bg-[color-mix(in_oklab,var(--color-emerald-500)_var(--tint-dark),transparent)]';
-
-function scoreStyle(score: number | null) {
-  return score === null ? undefined : ({ '--tint': `${shade(score)}%`, '--tint-dark': `${shadeDark(score)}%` } as CSSProperties);
-}
-
-/** Light text once the green is strong enough to need it. */
-const strongTint = (score: number) => shade(score) >= 60;
+import { scoreStyle, scoreTileClass } from '../scoreTint.ts';
 
 export function CharactersScreen() {
   return (
@@ -64,11 +49,7 @@ function Characters() {
                         onClick={() => navigate(`#/characters/${kana.id}`)}
                         title={score === null ? 'Not learned yet' : `Score ${score}`}
                         style={scoreStyle(score)}
-                        className={`flex w-full flex-col items-center rounded-xl py-2 ring-1 transition-colors hover:ring-accent-400 ${
-                          score === null
-                            ? 'bg-stone-100 text-stone-400 ring-stone-200 dark:bg-stone-800/60 dark:text-stone-500 dark:ring-stone-700'
-                            : `${TINT} ${strongTint(score) ? 'text-white ring-emerald-700/40' : 'text-stone-900 ring-emerald-600/30 dark:text-stone-100'}`
-                        }`}
+                        className={`flex w-full flex-col items-center rounded-xl py-2 ring-1 transition-colors hover:ring-accent-400 ${scoreTileClass(score)}`}
                       >
                         <span className="font-kana text-2xl leading-tight" lang="ja">
                           {kana.char}
@@ -84,26 +65,5 @@ function Characters() {
         </>
       )}
     </>
-  );
-}
-
-/** The tint scale, from not learned via just started to solid. */
-function ScoreLegend() {
-  return (
-    <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
-      <span className="flex items-center gap-1.5">
-        <span className="inline-block size-3 rounded bg-stone-100 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700" />
-        Not learned
-      </span>
-      <span className="flex items-center gap-1.5">
-        Just started
-        <span
-          aria-hidden
-          className="inline-block h-3 w-24 rounded bg-[linear-gradient(to_right,color-mix(in_oklab,var(--color-emerald-600)_var(--from),transparent),var(--color-emerald-600))] dark:bg-[linear-gradient(to_right,color-mix(in_oklab,var(--color-emerald-500)_var(--from-dark),transparent),var(--color-emerald-500))]"
-          style={{ '--from': `${shade(0)}%`, '--from-dark': `${shadeDark(0)}%` } as CSSProperties}
-        />
-        Solid
-      </span>
-    </div>
   );
 }

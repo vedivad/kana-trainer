@@ -21,10 +21,23 @@ import {
   setsStartedToday,
 } from '../../engine/session.ts';
 import {
+  type ConfusionPair,
+  type DayTrend,
+  type ModeAccuracy,
+  type Progress,
+  accuracyByMode,
+  activityTrend,
+  logsForScript,
+  progressOf,
+  topConfusionPairs,
+} from '../../engine/stats.ts';
+import {
   countReviewsToday,
   getCards,
+  getConfusions,
   getConfusionsSince,
   getIntroduced,
+  getReviewLogs,
   getReviewLogsSince,
   getSetUnlocks,
   getSettings,
@@ -34,6 +47,8 @@ import {
 import type { KanaDb } from '../../db/schema.ts';
 import wordsJson from '../../data/words.json';
 import { eligibleWords } from '../../engine/words.ts';
+import { STATS } from '../config.ts';
+import { QUESTION_TYPES } from '../labels.ts';
 import type { CardRecord, IntroducedRecord, Kana, KanaSet, Mode, Script, Settings, Word } from '../../types.ts';
 
 export interface SyncedState {
@@ -188,14 +203,51 @@ export interface CharactersState {
 /** The character browser (§7.4): every set of the active script, each character with its score. */
 export async function loadCharactersState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<CharactersState> {
   const s = await syncDerivedState(db, now, enabledModes);
+  return { script: s.script, audio: { enabled: s.settings.audioEnabled }, sets: scoredSets(s, now) };
+}
+
+function scoredSets(s: SyncedState, now: Date): CharactersState['sets'] {
+  const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
+  return setsForScript(s.script).map((set) => ({
+    set,
+    entries: set.kanaIds.map((id) => ({ kana: getKana(id), score: charScore(introducedIds.has(id), s.cardsByKana.get(id), now) })),
+  }));
+}
+
+export interface StatsState {
+  script: Script;
+  /** Characters of the active script introduced, learned and mastered. */
+  progress: Progress;
+  /** The heatmap: every set of the active script, each character with its score. */
+  sets: CharactersState['sets'];
+  /** The last STATS.days days: reviews, correct answers and the rolling accuracy. */
+  days: DayTrend[];
+  /** All-time accuracy per question type, in the order of the Practice toggles. */
+  modes: ModeAccuracy[];
+  /** The most frequent mix-ups (confusion records of tests, lessons and practice). */
+  pairs: ConfusionPair[];
+}
+
+/** Stats (§7.5), all for the active script. */
+export async function loadStatsState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<StatsState> {
+  const s = await syncDerivedState(db, now, enabledModes);
+  const [allLogs, confusions] = await Promise.all([getReviewLogs(db), getConfusions(db)]);
+  const logs = logsForScript(allLogs, s.script);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   return {
     script: s.script,
-    audio: { enabled: s.settings.audioEnabled },
-    sets: setsForScript(s.script).map((set) => ({
-      set,
-      entries: set.kanaIds.map((id) => ({ kana: getKana(id), score: charScore(introducedIds.has(id), s.cardsByKana.get(id), now) })),
-    })),
+    progress: progressOf(
+      kanaForScript(s.script).map((k) => k.id),
+      introducedIds,
+      s.cardsByKana,
+    ),
+    sets: scoredSets(s, now),
+    days: activityTrend(logs, now, STATS.days, STATS.accuracyWindowDays),
+    modes: accuracyByMode(
+      logs,
+      QUESTION_TYPES.map((t) => t.mode),
+    ),
+    pairs: topConfusionPairs(confusions, s.script, STATS.topPairs),
   };
 }
 
