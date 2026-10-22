@@ -73,19 +73,31 @@ export interface WordRoundInput {
  * 1 + recentBonus × (characters introduced in the last recentDays days).
  */
 export function pickWordRound({ words, introduced, now, rng, size = WORDS.roundSize }: WordRoundInput): Word[] {
+  return pickRecentWeighted(words, (w) => requiredKanaIds(w.kana), introduced, now, rng, size);
+}
+
+/** Samples up to `size` items without replacement, weighted towards recently introduced characters (as pickWordRound). */
+export function pickRecentWeighted<T>(
+  items: readonly T[],
+  kanaIdsOf: (item: T) => readonly string[],
+  introduced: readonly IntroducedRecord[],
+  now: Date,
+  rng: Rng,
+  size: number,
+): T[] {
   const since = now.getTime() - WORDS.recentDays * 24 * 60 * 60 * 1000;
   const recent = new Set(introduced.filter((r) => new Date(r.at).getTime() >= since).map((r) => r.kanaId));
-  const pool = words.map((word) => ({
-    word,
-    weight: 1 + WORDS.recentBonus * requiredKanaIds(word.kana).filter((id) => recent.has(id)).length,
+  const pool = items.map((item) => ({
+    item,
+    weight: 1 + WORDS.recentBonus * kanaIdsOf(item).filter((id) => recent.has(id)).length,
   }));
-  const round: Word[] = [];
+  const round: T[] = [];
   while (round.length < size && pool.length > 0) {
     const total = pool.reduce((sum, x) => sum + x.weight, 0);
     let r = rng() * total;
     let i = 0;
     while (i < pool.length - 1 && (r -= pool[i]!.weight) >= 0) i++;
-    round.push(pool.splice(i, 1)[0]!.word);
+    round.push(pool.splice(i, 1)[0]!.item);
   }
   return round;
 }

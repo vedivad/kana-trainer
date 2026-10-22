@@ -1,0 +1,1098 @@
+[
+  {
+    "id": "sh-001",
+    "kana": "なつ は あつい",
+    "romaji": "natsu wa atsui",
+    "meaning": "Summer is hot.",
+    "kanji": "夏は暑い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-002",
+    "kana": "えき は ちかい",
+    "romaji": "eki wa chikai",
+    "meaning": "The station is close.",
+    "kanji": "駅は近い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-003",
+    "kana": "あさ は ねむい",
+    "romaji": "asa wa nemui",
+    "meaning": "I’m sleepy in the morning.",
+    "kanji": "朝は眠い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-004",
+    "kana": "この かさ は おもい",
+    "romaji": "kono kasa wa omoi",
+    "meaning": "This umbrella is heavy.",
+    "kanji": "この傘は重い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-005",
+    "kana": "うみ に いきます",
+    "romaji": "umi ni ikimasu",
+    "meaning": "I’m going to the sea.",
+    "kanji": "海に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-006",
+    "kana": "ねこ は いま ねて います",
+    "romaji": "neko wa ima nete imasu",
+    "meaning": "The cat is sleeping now.",
+    "kanji": "猫は今寝ています。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-007",
+    "kana": "あした くうこう へ いきます",
+    "romaji": "ashita kuukou e ikimasu",
+    "meaning": "I’m going to the airport tomorrow.",
+    "kanji": "明日空港へ行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-008",
+    "kana": "やま は たかい",
+    "romaji": "yama wa takai",
+    "meaning": "The mountain is tall.",
+    "kanji": "山は高い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-009",
+    "kana": "ふゆ は さむい",
+    "romaji": "fuyu wa samui",
+    "meaning": "Winter is cold.",
+    "kanji": "冬は寒い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-010",
+    "kana": "この みせ は やすい",
+    "romaji": "kono mise wa yasui",
+    "meaning": "This shop is cheap.",
+    "kanji": "この店は安い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-011",
+    "kana": "あね は やさしい",
+    "romaji": "ane wa yasashii",
+    "meaning": "My older sister is kind.",
+    "kanji": "姉は優しい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-012",
+    "kana": "やま に いきます",
+    "romaji": "yama ni ikimasu",
+    "meaning": "I’m going to the mountains.",
+    "kanji": "山に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-013",
+    "kana": "あさ はやく おきます",
+    "romaji": "asa hayaku okimasu",
+    "meaning": "I get up early in the morning.",
+    "kanji": "朝早く起きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-014",
+    "kana": "あした は やすみます",
+    "romaji": "ashita wa yasumimasu",
+    "meaning": "I’ll take tomorrow off.",
+    "kanji": "明日は休みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-015",
+    "kana": "そら は あおい",
+    "romaji": "sora wa aoi",
+    "meaning": "The sky is blue.",
+    "kanji": "空は青い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-016",
+    "kana": "うみ は ひろい",
+    "romaji": "umi wa hiroi",
+    "meaning": "The sea is wide.",
+    "kanji": "海は広い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-017",
+    "kana": "この へや は あかるい",
+    "romaji": "kono heya wa akarui",
+    "meaning": "This room is bright.",
+    "kanji": "この部屋は明るい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-018",
+    "kana": "うち に かえります",
+    "romaji": "uchi ni kaerimasu",
+    "meaning": "I’m going home.",
+    "kanji": "うちに帰ります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-019",
+    "kana": "よる はやく ねます",
+    "romaji": "yoru hayaku nemasu",
+    "meaning": "I go to bed early at night.",
+    "kanji": "夜早く寝ます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-020",
+    "kana": "いぬ と あるきます",
+    "romaji": "inu to arukimasu",
+    "meaning": "I walk with the dog.",
+    "kanji": "犬と歩きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-021",
+    "kana": "あるいて えき に いきます",
+    "romaji": "aruite eki ni ikimasu",
+    "meaning": "I walk to the station.",
+    "kanji": "歩いて駅に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-022",
+    "kana": "ねこ は かわいい",
+    "romaji": "neko wa kawaii",
+    "meaning": "Cats are cute.",
+    "kanji": "猫はかわいい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-023",
+    "kana": "みかん は あまい",
+    "romaji": "mikan wa amai",
+    "meaning": "Mandarins are sweet.",
+    "kanji": "みかんは甘い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-024",
+    "kana": "ほん を よみます",
+    "romaji": "hon o yomimasu",
+    "meaning": "I read a book.",
+    "kanji": "本を読みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-025",
+    "kana": "はな を みます",
+    "romaji": "hana o mimasu",
+    "meaning": "I look at the flowers.",
+    "kanji": "花を見ます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-026",
+    "kana": "ほし を みます",
+    "romaji": "hoshi o mimasu",
+    "meaning": "I look at the stars.",
+    "kanji": "星を見ます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-027",
+    "kana": "こうえん を はしります",
+    "romaji": "kouen o hashirimasu",
+    "meaning": "I run in the park.",
+    "kanji": "公園を走ります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-028",
+    "kana": "なまえ を かきます",
+    "romaji": "namae o kakimasu",
+    "meaning": "I write my name.",
+    "kanji": "名前を書きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-029",
+    "kana": "うた を うたいます",
+    "romaji": "uta o utaimasu",
+    "meaning": "I sing a song.",
+    "kanji": "歌を歌います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-030",
+    "kana": "さかな を かいます",
+    "romaji": "sakana o kaimasu",
+    "meaning": "I buy fish.",
+    "kanji": "魚を買います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-031",
+    "kana": "くすり を のみます",
+    "romaji": "kusuri o nomimasu",
+    "meaning": "I take medicine.",
+    "kanji": "薬を飲みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-032",
+    "kana": "て を あらいます",
+    "romaji": "te o araimasu",
+    "meaning": "I wash my hands.",
+    "kanji": "手を洗います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-033",
+    "kana": "はこ を あけます",
+    "romaji": "hako o akemasu",
+    "meaning": "I open the box.",
+    "kanji": "箱を開けます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-034",
+    "kana": "いす に すわります",
+    "romaji": "isu ni suwarimasu",
+    "meaning": "I sit on the chair.",
+    "kanji": "椅子に座ります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-035",
+    "kana": "らいねん にほん へ いきます",
+    "romaji": "rainen nihon e ikimasu",
+    "meaning": "I’m going to Japan next year.",
+    "kanji": "来年日本へ行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-036",
+    "kana": "わたし は おさけ を のみません",
+    "romaji": "watashi wa osake o nomimasen",
+    "meaning": "I don’t drink alcohol.",
+    "kanji": "私はお酒を飲みません。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-037",
+    "kana": "つくえ の うえ に ほん が あります",
+    "romaji": "tsukue no ue ni hon ga arimasu",
+    "meaning": "There’s a book on the desk.",
+    "kanji": "机の上に本があります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-038",
+    "kana": "えき の まえ に ぎんこう が あります",
+    "romaji": "eki no mae ni ginkou ga arimasu",
+    "meaning": "There’s a bank in front of the station.",
+    "kanji": "駅の前に銀行があります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-039",
+    "kana": "にわ に いぬ が います",
+    "romaji": "niwa ni inu ga imasu",
+    "meaning": "There’s a dog in the garden.",
+    "kanji": "庭に犬がいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-040",
+    "kana": "いけ に さかな が います",
+    "romaji": "ike ni sakana ga imasu",
+    "meaning": "There are fish in the pond.",
+    "kanji": "池に魚がいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-041",
+    "kana": "いぬ と ねこ が います",
+    "romaji": "inu to neko ga imasu",
+    "meaning": "I have a dog and a cat.",
+    "kanji": "犬と猫がいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-042",
+    "kana": "かぎ を なくしました",
+    "romaji": "kagi o nakushimashita",
+    "meaning": "I lost my key.",
+    "kanji": "鍵をなくしました。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-043",
+    "kana": "にほんご が よく わかりません",
+    "romaji": "nihongo ga yoku wakarimasen",
+    "meaning": "I don’t understand Japanese well.",
+    "kanji": "日本語がよく分かりません。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-044",
+    "kana": "あめ が ふって います",
+    "romaji": "ame ga futte imasu",
+    "meaning": "It’s raining.",
+    "kanji": "雨が降っています。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-045",
+    "kana": "ゆき が ふって います",
+    "romaji": "yuki ga futte imasu",
+    "meaning": "It’s snowing.",
+    "kanji": "雪が降っています。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-046",
+    "kana": "はる に さくら が さきます",
+    "romaji": "haru ni sakura ga sakimasu",
+    "meaning": "Cherry blossoms bloom in spring.",
+    "kanji": "春に桜が咲きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-047",
+    "kana": "おなか が すきました",
+    "romaji": "onaka ga sukimashita",
+    "meaning": "I’m hungry.",
+    "kanji": "お腹が空きました。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-048",
+    "kana": "じかん が ありません",
+    "romaji": "jikan ga arimasen",
+    "meaning": "I don’t have time.",
+    "kanji": "時間がありません。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-049",
+    "kana": "みず を のみます",
+    "romaji": "mizu o nomimasu",
+    "meaning": "I drink water.",
+    "kanji": "水を飲みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-050",
+    "kana": "しちじ に おきます",
+    "romaji": "shichiji ni okimasu",
+    "meaning": "I get up at seven.",
+    "kanji": "七時に起きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-051",
+    "kana": "これ は ほん です",
+    "romaji": "kore wa hon desu",
+    "meaning": "This is a book.",
+    "kanji": "これは本です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-052",
+    "kana": "それ は わたし の かさ です",
+    "romaji": "sore wa watashi no kasa desu",
+    "meaning": "That is my umbrella.",
+    "kanji": "それは私の傘です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-053",
+    "kana": "あれ は がっこう です",
+    "romaji": "are wa gakkou desu",
+    "meaning": "That over there is a school.",
+    "kanji": "あれは学校です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-054",
+    "kana": "これ は なん です か",
+    "romaji": "kore wa nan desu ka",
+    "meaning": "What is this?",
+    "kanji": "これは何ですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-055",
+    "kana": "ここ は どこ です か",
+    "romaji": "koko wa doko desu ka",
+    "meaning": "Where are we?",
+    "kanji": "ここはどこですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-056",
+    "kana": "えき は どこ です か",
+    "romaji": "eki wa doko desu ka",
+    "meaning": "Where is the station?",
+    "kanji": "駅はどこですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-057",
+    "kana": "わたし は がくせい です",
+    "romaji": "watashi wa gakusei desu",
+    "meaning": "I am a student.",
+    "kanji": "私は学生です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-058",
+    "kana": "はは は せんせい です",
+    "romaji": "haha wa sensei desu",
+    "meaning": "My mother is a teacher.",
+    "kanji": "母は先生です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-059",
+    "kana": "あの ひと は だれ です か",
+    "romaji": "ano hito wa dare desu ka",
+    "meaning": "Who is that person?",
+    "kanji": "あの人は誰ですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-060",
+    "kana": "いま なんじ です か",
+    "romaji": "ima nanji desu ka",
+    "meaning": "What time is it now?",
+    "kanji": "今何時ですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-061",
+    "kana": "おなまえ は なん です か",
+    "romaji": "onamae wa nan desu ka",
+    "meaning": "What is your name?",
+    "kanji": "お名前は何ですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-062",
+    "kana": "いくら です か",
+    "romaji": "ikura desu ka",
+    "meaning": "How much is it?",
+    "kanji": "いくらですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-063",
+    "kana": "この すし は おいしい です",
+    "romaji": "kono sushi wa oishii desu",
+    "meaning": "This sushi is delicious.",
+    "kanji": "この寿司はおいしいです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-064",
+    "kana": "にほんご は むずかしい です",
+    "romaji": "nihongo wa muzukashii desu",
+    "meaning": "Japanese is difficult.",
+    "kanji": "日本語は難しいです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-065",
+    "kana": "にほんご は たのしい です",
+    "romaji": "nihongo wa tanoshii desu",
+    "meaning": "Japanese is fun.",
+    "kanji": "日本語は楽しいです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-066",
+    "kana": "この くつ は やすい です",
+    "romaji": "kono kutsu wa yasui desu",
+    "meaning": "These shoes are cheap.",
+    "kanji": "この靴は安いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-067",
+    "kana": "この へや は しずか です",
+    "romaji": "kono heya wa shizuka desu",
+    "meaning": "This room is quiet.",
+    "kanji": "この部屋は静かです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-068",
+    "kana": "この まち は きれい です",
+    "romaji": "kono machi wa kirei desu",
+    "meaning": "This town is pretty.",
+    "kanji": "この町はきれいです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-069",
+    "kana": "はは は げんき です",
+    "romaji": "haha wa genki desu",
+    "meaning": "My mother is well.",
+    "kanji": "母は元気です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-070",
+    "kana": "ちち は いそがしい です",
+    "romaji": "chichi wa isogashii desu",
+    "meaning": "My father is busy.",
+    "kanji": "父は忙しいです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-071",
+    "kana": "わたし は え が へた です",
+    "romaji": "watashi wa e ga heta desu",
+    "meaning": "I’m bad at drawing.",
+    "kanji": "私は絵が下手です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-072",
+    "kana": "かぜ が つよい です",
+    "romaji": "kaze ga tsuyoi desu",
+    "meaning": "The wind is strong.",
+    "kanji": "風が強いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-073",
+    "kana": "あき は すずしい です",
+    "romaji": "aki wa suzushii desu",
+    "meaning": "Autumn is cool.",
+    "kanji": "秋は涼しいです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-074",
+    "kana": "あたま が いたい です",
+    "romaji": "atama ga itai desu",
+    "meaning": "I have a headache.",
+    "kanji": "頭が痛いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-075",
+    "kana": "わたし は ねこ が すき です",
+    "romaji": "watashi wa neko ga suki desu",
+    "meaning": "I like cats.",
+    "kanji": "私は猫が好きです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-076",
+    "kana": "わたし は いぬ が すき です",
+    "romaji": "watashi wa inu ga suki desu",
+    "meaning": "I like dogs.",
+    "kanji": "私は犬が好きです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-077",
+    "kana": "おとうと は やさい が きらい です",
+    "romaji": "otouto wa yasai ga kirai desu",
+    "meaning": "My younger brother doesn’t like vegetables.",
+    "kanji": "弟は野菜が嫌いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-078",
+    "kana": "なに が すき です か",
+    "romaji": "nani ga suki desu ka",
+    "meaning": "What do you like?",
+    "kanji": "何が好きですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-079",
+    "kana": "あまい もの が すき です",
+    "romaji": "amai mono ga suki desu",
+    "meaning": "I like sweet things.",
+    "kanji": "甘いものが好きです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-080",
+    "kana": "こうえん に こども が います",
+    "romaji": "kouen ni kodomo ga imasu",
+    "meaning": "There are children in the park.",
+    "kanji": "公園に子供がいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-081",
+    "kana": "ともだち に てがみ を かきます",
+    "romaji": "tomodachi ni tegami o kakimasu",
+    "meaning": "I write a letter to a friend.",
+    "kanji": "友達に手紙を書きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-082",
+    "kana": "みせ で やさい を かいます",
+    "romaji": "mise de yasai o kaimasu",
+    "meaning": "I buy vegetables at the shop.",
+    "kanji": "店で野菜を買います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-083",
+    "kana": "うみ で およぎます",
+    "romaji": "umi de oyogimasu",
+    "meaning": "I swim in the sea.",
+    "kanji": "海で泳ぎます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-084",
+    "kana": "がっこう で にほんご を ならいます",
+    "romaji": "gakkou de nihongo o naraimasu",
+    "meaning": "I learn Japanese at school.",
+    "kanji": "学校で日本語を習います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-085",
+    "kana": "でんわ を かけます",
+    "romaji": "denwa o kakemasu",
+    "meaning": "I make a phone call.",
+    "kanji": "電話をかけます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-086",
+    "kana": "どこ へ いきます か",
+    "romaji": "doko e ikimasu ka",
+    "meaning": "Where are you going?",
+    "kanji": "どこへ行きますか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-087",
+    "kana": "ともだち と えいが を みます",
+    "romaji": "tomodachi to eiga o mimasu",
+    "meaning": "I watch a movie with a friend.",
+    "kanji": "友達と映画を見ます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-088",
+    "kana": "わたし も がくせい です",
+    "romaji": "watashi mo gakusei desu",
+    "meaning": "I’m a student too.",
+    "kanji": "私も学生です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-089",
+    "kana": "あした も あめ です",
+    "romaji": "ashita mo ame desu",
+    "meaning": "It will rain tomorrow too.",
+    "kanji": "明日も雨です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-090",
+    "kana": "きのう は あめ でした",
+    "romaji": "kinou wa ame deshita",
+    "meaning": "It rained yesterday.",
+    "kanji": "昨日は雨でした。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-091",
+    "kana": "きのう ともだち に あいました",
+    "romaji": "kinou tomodachi ni aimashita",
+    "meaning": "I met a friend yesterday.",
+    "kanji": "昨日友達に会いました。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-092",
+    "kana": "その えいが は おもしろかった です",
+    "romaji": "sono eiga wa omoshirokatta desu",
+    "meaning": "That movie was interesting.",
+    "kanji": "その映画は面白かったです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-093",
+    "kana": "きのう は さむかった です",
+    "romaji": "kinou wa samukatta desu",
+    "meaning": "It was cold yesterday.",
+    "kanji": "昨日は寒かったです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-094",
+    "kana": "そら に にじ が でて います",
+    "romaji": "sora ni niji ga dete imasu",
+    "meaning": "There’s a rainbow in the sky.",
+    "kanji": "空に虹が出ています。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-095",
+    "kana": "のど が かわきました",
+    "romaji": "nodo ga kawakimashita",
+    "meaning": "I’m thirsty.",
+    "kanji": "喉が渇きました。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-096",
+    "kana": "すこし まって ください",
+    "romaji": "sukoshi matte kudasai",
+    "meaning": "Please wait a moment.",
+    "kanji": "少し待ってください。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-097",
+    "kana": "ゆっくり はなして ください",
+    "romaji": "yukkuri hanashite kudasai",
+    "meaning": "Please speak slowly.",
+    "kanji": "ゆっくり話してください。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-098",
+    "kana": "もう いちど おねがい します",
+    "romaji": "mou ichido onegai shimasu",
+    "meaning": "One more time, please.",
+    "kanji": "もう一度お願いします。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-099",
+    "kana": "これ を ください",
+    "romaji": "kore o kudasai",
+    "meaning": "I’ll take this, please.",
+    "kanji": "これをください。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-100",
+    "kana": "みず を ください",
+    "romaji": "mizu o kudasai",
+    "meaning": "Water, please.",
+    "kanji": "水をください。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-101",
+    "kana": "あした は にちようび です",
+    "romaji": "ashita wa nichiyoubi desu",
+    "meaning": "Tomorrow is Sunday.",
+    "kanji": "明日は日曜日です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-102",
+    "kana": "この かばん は たかい です",
+    "romaji": "kono kaban wa takai desu",
+    "meaning": "This bag is expensive.",
+    "kanji": "このかばんは高いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-103",
+    "kana": "なつ が いちばん すき です",
+    "romaji": "natsu ga ichiban suki desu",
+    "meaning": "I like summer best.",
+    "kanji": "夏が一番好きです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-104",
+    "kana": "にほん の たべもの が すき です",
+    "romaji": "nihon no tabemono ga suki desu",
+    "meaning": "I like Japanese food.",
+    "kanji": "日本の食べ物が好きです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-105",
+    "kana": "かばん の なか に かぎ が あります",
+    "romaji": "kaban no naka ni kagi ga arimasu",
+    "meaning": "The key is in the bag.",
+    "kanji": "かばんの中に鍵があります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-106",
+    "kana": "まいにち ごはん を たべます",
+    "romaji": "mainichi gohan o tabemasu",
+    "meaning": "I eat rice every day.",
+    "kanji": "毎日ご飯を食べます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-107",
+    "kana": "よる しんぶん を よみます",
+    "romaji": "yoru shinbun o yomimasu",
+    "meaning": "I read the newspaper at night.",
+    "kanji": "夜新聞を読みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-108",
+    "kana": "ばんごはん に すし を たべます",
+    "romaji": "bangohan ni sushi o tabemasu",
+    "meaning": "I have sushi for dinner.",
+    "kanji": "晩ご飯に寿司を食べます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-109",
+    "kana": "こうえん で あそびます",
+    "romaji": "kouen de asobimasu",
+    "meaning": "I play in the park.",
+    "kanji": "公園で遊びます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-110",
+    "kana": "はし で ごはん を たべます",
+    "romaji": "hashi de gohan o tabemasu",
+    "meaning": "I eat with chopsticks.",
+    "kanji": "箸でご飯を食べます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-111",
+    "kana": "かぞく と ばんごはん を たべます",
+    "romaji": "kazoku to bangohan o tabemasu",
+    "meaning": "I have dinner with my family.",
+    "kanji": "家族と晩ご飯を食べます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-112",
+    "kana": "おとうと と あそびます",
+    "romaji": "otouto to asobimasu",
+    "meaning": "I play with my younger brother.",
+    "kanji": "弟と遊びます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-113",
+    "kana": "にく も さかな も たべます",
+    "romaji": "niku mo sakana mo tabemasu",
+    "meaning": "I eat both meat and fish.",
+    "kanji": "肉も魚も食べます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-114",
+    "kana": "あさごはん を たべました",
+    "romaji": "asagohan o tabemashita",
+    "meaning": "I ate breakfast.",
+    "kanji": "朝ご飯を食べました。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-115",
+    "kana": "ちち は いしゃ です",
+    "romaji": "chichi wa isha desu",
+    "meaning": "My father is a doctor.",
+    "kanji": "父は医者です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-116",
+    "kana": "きょう は げつようび です",
+    "romaji": "kyou wa getsuyoubi desu",
+    "meaning": "Today is Monday.",
+    "kanji": "今日は月曜日です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-117",
+    "kana": "きょう は さむい です",
+    "romaji": "kyou wa samui desu",
+    "meaning": "It’s cold today.",
+    "kanji": "今日は寒いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-118",
+    "kana": "きょう は あつい です",
+    "romaji": "kyou wa atsui desu",
+    "meaning": "It’s hot today.",
+    "kanji": "今日は暑いです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-119",
+    "kana": "でんしゃ は べんり です",
+    "romaji": "densha wa benri desu",
+    "meaning": "Trains are convenient.",
+    "kanji": "電車は便利です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-120",
+    "kana": "きょうだい が います か",
+    "romaji": "kyoudai ga imasu ka",
+    "meaning": "Do you have brothers or sisters?",
+    "kanji": "兄弟がいますか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-121",
+    "kana": "あさ おちゃ を のみます",
+    "romaji": "asa ocha o nomimasu",
+    "meaning": "I drink tea in the morning.",
+    "kanji": "朝お茶を飲みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-122",
+    "kana": "としょかん で ほん を かります",
+    "romaji": "toshokan de hon o karimasu",
+    "meaning": "I borrow books at the library.",
+    "kanji": "図書館で本を借ります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-123",
+    "kana": "だいがく で べんきょう します",
+    "romaji": "daigaku de benkyou shimasu",
+    "meaning": "I study at university.",
+    "kanji": "大学で勉強します。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-124",
+    "kana": "かいしゃ で はたらきます",
+    "romaji": "kaisha de hatarakimasu",
+    "meaning": "I work at a company.",
+    "kanji": "会社で働きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-125",
+    "kana": "でんしゃ で がっこう に いきます",
+    "romaji": "densha de gakkou ni ikimasu",
+    "meaning": "I go to school by train.",
+    "kanji": "電車で学校に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-126",
+    "kana": "しゃしん を とります",
+    "romaji": "shashin o torimasu",
+    "meaning": "I take photos.",
+    "kanji": "写真を撮ります。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-127",
+    "kana": "ちゃわん を あらいます",
+    "romaji": "chawan o araimasu",
+    "meaning": "I wash the rice bowls.",
+    "kanji": "茶碗を洗います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-128",
+    "kana": "しゅくだい を わすれました",
+    "romaji": "shukudai o wasuremashita",
+    "meaning": "I forgot my homework.",
+    "kanji": "宿題を忘れました。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-129",
+    "kana": "しょうゆ を とって ください",
+    "romaji": "shouyu o totte kudasai",
+    "meaning": "Please pass the soy sauce.",
+    "kanji": "醤油を取ってください。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-130",
+    "kana": "りょうしん と すんで います",
+    "romaji": "ryoushin to sunde imasu",
+    "meaning": "I live with my parents.",
+    "kanji": "両親と住んでいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-131",
+    "kana": "りょこう は たのしかった です",
+    "romaji": "ryokou wa tanoshikatta desu",
+    "meaning": "The trip was fun.",
+    "kanji": "旅行は楽しかったです。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-132",
+    "kana": "びょういん は どこ です か",
+    "romaji": "byouin wa doko desu ka",
+    "meaning": "Where is the hospital?",
+    "kanji": "病院はどこですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-133",
+    "kana": "たんじょうび は いつ です か",
+    "romaji": "tanjoubi wa itsu desu ka",
+    "meaning": "When is your birthday?",
+    "kanji": "誕生日はいつですか。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-134",
+    "kana": "あね は うた が じょうず です",
+    "romaji": "ane wa uta ga jouzu desu",
+    "meaning": "My older sister is good at singing.",
+    "kanji": "姉は歌が上手です。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-135",
+    "kana": "ぎゅうにゅう を のみます",
+    "romaji": "gyuunyuu o nomimasu",
+    "meaning": "I drink milk.",
+    "kanji": "牛乳を飲みます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-136",
+    "kana": "じゅうじ に ねます",
+    "romaji": "juuji ni nemasu",
+    "meaning": "I go to bed at ten.",
+    "kanji": "十時に寝ます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-137",
+    "kana": "びょういん で くすり を もらいました",
+    "romaji": "byouin de kusuri o moraimashita",
+    "meaning": "I got medicine at the hospital.",
+    "kanji": "病院で薬をもらいました。",
+    "script": "hiragana"
+  }
+]

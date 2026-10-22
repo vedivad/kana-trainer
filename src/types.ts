@@ -33,6 +33,16 @@ export interface Word {
   category: string;
 }
 
+/** A reading sentence (§10, Phase 10). */
+export interface Sentence {
+  id: string; // 'sh-001' (hiragana) / 'sk-001' (katakana mode, with loanwords); also the audio file name
+  kana: string; // words separated by single spaces
+  romaji: string; // MUST equal sentenceRomaji(kana): each word's toRomaji, standalone は/へ/を as wa/e/o
+  meaning: string; // English translation
+  kanji: string; // the sentence as it's usually written, shown after answering
+  script: Script; // the mode it belongs to; katakana sentences mix in hiragana
+}
+
 // ---- Persisted records (CLAUDE.md §4). Defined here so the pure engine can
 // use them without importing src/db. Every record carries updatedAt and an
 // optional deletedAt (soft delete) for future sync. IntroducedRecord and

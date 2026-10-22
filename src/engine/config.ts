@@ -92,6 +92,18 @@ export const LEARN = {
 } as const;
 
 /** Word practice (§7.3): not scheduled; rounds of a few words. */
+/** Sentence reading (Phase 10). */
+export const SENTENCES = {
+  roundSize: 10,
+  /** Words per sentence. */
+  minWords: 3,
+  maxWords: 7,
+  /** Options in "listen and pick" (fewer when not enough sentences are readable). */
+  options: 4,
+  /** Distractors are drawn from this many of the most similar readable sentences. */
+  similarPool: 6,
+} as const;
+
 export const WORDS = {
   roundSize: 10,
   /** Characters introduced within this many days count as recently learned. */
