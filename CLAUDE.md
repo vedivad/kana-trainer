@@ -30,6 +30,8 @@ Do not add dependencies beyond these without a clear reason noted in the commit 
 ### Dev servers
 Port 5173 is reserved for the user’s own dev server. When you start a dev or preview server for checks, use `--port 5180 --strictPort`, and always stop it when the check is done; never leave servers running at the end of a turn.
 
+`npm run app` builds and serves the production build on port 4173 (strict), the address the user installs the app from as a web app (Helium: Cast, save and share → Install page as app). Its data belongs to that address, separate from the dev server's, so never use 4173 for checks.
+
 ### Suggested layout
 ```
 src/
