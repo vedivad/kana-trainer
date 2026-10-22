@@ -9,6 +9,7 @@ import { Segmented, Stepper, Switch } from '../components/Controls.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
+import { promptInstall, useInstallState } from '../install.ts';
 import { useShell } from '../shell.ts';
 import { type SettingsState, loadSettingsState } from '../state/appState.ts';
 import { applyTheme } from '../theme.ts';
@@ -121,6 +122,7 @@ function SettingsContent() {
           shell.refreshHeader();
         }}
       />
+      <Install />
       <About />
     </div>
   );
@@ -238,6 +240,29 @@ function YourData({ onChanged }: { onChanged: () => void }) {
         </Sheet>
       )}
     </section>
+  );
+}
+
+/**
+ * Installing as an app: the browser's dialog where there is one (Chromium),
+ * instructions in Safari; nothing when installed or the browser can't.
+ */
+function Install() {
+  const state = useInstallState();
+  if (state === 'installed' || state === 'unavailable') return null;
+  return (
+    <Card title="Install">
+      <p className="text-sm text-stone-500 dark:text-stone-400">
+        Install Kana Trainer as an app: its own window and icon, and it works offline. Your progress stays on this device.
+      </p>
+      {state === 'prompt' && (
+        <Button variant="secondary" onClick={() => void promptInstall()} className="self-start">
+          Install app
+        </Button>
+      )}
+      {state === 'ios' && <p className="text-sm">Tap Share, then Add to Home Screen.</p>}
+      {state === 'mac-safari' && <p className="text-sm">In Safari, choose File, then Add to Dock.</p>}
+    </Card>
   );
 }
 

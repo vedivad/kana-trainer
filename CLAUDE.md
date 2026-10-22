@@ -445,7 +445,9 @@ Groups are symmetric: every member confuses with every other member in the group
    - manual katakana unlock
    - export/import
    - About screen with KanjiVG and VOICEVOX credits
-   - as built (Phase 9): cards for Study (suggested new sets per day 1–5, daily review cap 50–500 in steps of 50), Katakana ("Unlock katakana early"; shown on and locked once unlocked by mastery; turning it off in katakana mode switches back to hiragana), Appearance (System / Light / Dark, applied at once), Audio (sound; play after every answer, else only after wrong ones), Your data (Export downloads `kana-trainer-<date>.json`; Import replaces everything after a confirmation listing what the file holds; Reset progress deletes all progress but keeps the settings, after a confirmation) and About. Changes save immediately; one column (at most 42rem wide) on desktop.
+   - as built (Phase 9): cards for Study (suggested new sets per day 1–5, daily review cap 50–500 in steps of 50), Katakana ("Unlock katakana early"; shown on and locked once unlocked by mastery; turning it off in katakana mode switches back to hiragana), Appearance (System / Light / Dark, applied at once), Audio (sound; play after every answer, else only after wrong ones), Your data (Export downloads `kana-trainer-<date>.json`; Import replaces everything after a confirmation listing what the file holds; Reset progress deletes all progress but keeps the settings, after a confirmation), Install (only while the browser can install the app: Chromium's install dialog from a button, or Safari's steps on iPhone/iPad and Mac; hidden in the installed app; `ui/install.ts`) and About. Changes save immediately; one column (at most 42rem wide) on desktop.
+   - **Keeping the data:** after a Learn session that introduced something, the app asks the browser for persistent storage (`db/persist.ts`), so stored progress isn't deleted when the disk runs low. Chromium and Safari decide silently; Firefox asks once.
+   - **Icons:** `icon.svg` plus PNGs rendered from it (192, 512, a full-bleed maskable 512 and a 180 `apple-touch-icon`).
 
 ---
 

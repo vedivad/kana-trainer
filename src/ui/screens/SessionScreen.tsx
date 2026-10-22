@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
+import { requestPersistentStorage } from '../../db/persist.ts';
 import { CheckStep } from '../components/CheckStep.tsx';
 import { IntroStep } from '../components/IntroStep.tsx';
 import { OverviewStep } from '../components/OverviewStep.tsx';
@@ -49,6 +50,12 @@ export function SessionScreen({ kind, sets }: { kind: SessionKind; sets?: readon
 function Session({ controller }: { controller: SessionController }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   const exit = () => void controller.flush().then(() => navigate('#/'));
+  const learnedSomething = view.status === 'done' && view.kind === 'learn' && view.summary.introduced > 0;
+
+  // Once there's progress to lose, ask the browser to keep the data (Firefox asks the learner, once).
+  useEffect(() => {
+    if (learnedSomething) requestPersistentStorage().catch(console.error);
+  }, [learnedSomething]);
 
   return (
     <Shell onExit={exit} title={view.title} progress={view.status === 'active' ? view : undefined}>
