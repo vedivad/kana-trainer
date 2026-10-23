@@ -1,6 +1,6 @@
 # Audio QA checklist
 
-Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-10-08.
+Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-10-23.
 
 Listen to every clip and tick it off. If one sounds wrong, put a replacement at
 `public/audio/overrides/<id>.mp3` and run `npm run gen:audio -- --manifest-only`; overrides take precedence.
@@ -798,3 +798,224 @@ None: the engine read every clip as its expected romaji.
 | [ ] | `wk-keesu` | ケース | keesu | keesu | [audio/wk-keesu.mp3](../public/audio/wk-keesu.mp3) |
 | [ ] | `wk-shiisoo` | シーソー | shiisoo | shiisoo | [audio/wk-shiisoo.mp3](../public/audio/wk-shiisoo.mp3) |
 | [ ] | `wk-akusesu` | アクセス | akusesu | akusesu | [audio/wk-akusesu.mp3](../public/audio/wk-akusesu.mp3) |
+
+## Hiragana sentences
+
+| ✓ | id | shown | romaji | engine reading | file |
+|---|---|---|---|---|---|
+| [ ] | `sh-001` | なつ は あつい (夏は暑い。) | natsuwaatsui | natsuwaatsui | [audio/sh-001.mp3](../public/audio/sh-001.mp3) |
+| [ ] | `sh-002` | うみ に いきます (海に行きます。) | uminiikimasu | uminiikimasu | [audio/sh-002.mp3](../public/audio/sh-002.mp3) |
+| [ ] | `sh-003` | うち に いました (うちにいました。) | uchiniimashita | uchiniimashita | [audio/sh-003.mp3](../public/audio/sh-003.mp3) |
+| [ ] | `sh-004` | やま は たかい (山は高い。) | yamawatakai | yamawatakai | [audio/sh-004.mp3](../public/audio/sh-004.mp3) |
+| [ ] | `sh-005` | ふゆ は さむい (冬は寒い。) | fuyuwasamui | fuyuwasamui | [audio/sh-005.mp3](../public/audio/sh-005.mp3) |
+| [ ] | `sh-006` | この みせ は やすい (この店は安い。) | konomisewayasui | konomisewayasui | [audio/sh-006.mp3](../public/audio/sh-006.mp3) |
+| [ ] | `sh-007` | あね は やさしい (姉は優しい。) | anewayasashii | anewayasashii | [audio/sh-007.mp3](../public/audio/sh-007.mp3) |
+| [ ] | `sh-008` | やま に いきます (山に行きます。) | yamaniikimasu | yamaniikimasu | [audio/sh-008.mp3](../public/audio/sh-008.mp3) |
+| [ ] | `sh-009` | あさ はやく おきます (朝早く起きます。) | asahayakuokimasu | asahayakuokimasu | [audio/sh-009.mp3](../public/audio/sh-009.mp3) |
+| [ ] | `sh-010` | あした は やすみます (明日は休みます。) | ashitawayasumimasu | ashitawayasumimasu | [audio/sh-010.mp3](../public/audio/sh-010.mp3) |
+| [ ] | `sh-011` | そら は あおい (空は青い。) | sorawaaoi | sorawaaoi | [audio/sh-011.mp3](../public/audio/sh-011.mp3) |
+| [ ] | `sh-012` | うみ は ひろい (海は広い。) | umiwahiroi | umiwahiroi | [audio/sh-012.mp3](../public/audio/sh-012.mp3) |
+| [ ] | `sh-013` | うち に かえります (うちに帰ります。) | uchinikaerimasu | uchinikaerimasu | [audio/sh-013.mp3](../public/audio/sh-013.mp3) |
+| [ ] | `sh-014` | よる はやく ねます (夜早く寝ます。) | yoruhayakunemasu | yoruhayakunemasu | [audio/sh-014.mp3](../public/audio/sh-014.mp3) |
+| [ ] | `sh-015` | いぬ と あるきます (犬と歩きます。) | inutoarukimasu | inutoarukimasu | [audio/sh-015.mp3](../public/audio/sh-015.mp3) |
+| [ ] | `sh-016` | ねこ は かわいい (猫はかわいい。) | nekowakawaii | nekowakawaii | [audio/sh-016.mp3](../public/audio/sh-016.mp3) |
+| [ ] | `sh-017` | ほん を よみます (本を読みます。) | honoyomimasu | honoyomimasu | [audio/sh-017.mp3](../public/audio/sh-017.mp3) |
+| [ ] | `sh-018` | はな を みます (花を見ます。) | hanaomimasu | hanaomimasu | [audio/sh-018.mp3](../public/audio/sh-018.mp3) |
+| [ ] | `sh-019` | こうえん を はしります (公園を走ります。) | kouenohashirimasu | kooenohashirimasu | [audio/sh-019.mp3](../public/audio/sh-019.mp3) |
+| [ ] | `sh-020` | なまえ を かきます (名前を書きます。) | namaeokakimasu | namaeokakimasu | [audio/sh-020.mp3](../public/audio/sh-020.mp3) |
+| [ ] | `sh-021` | うた を うたいます (歌を歌います。) | utaoutaimasu | utaoutaimasu | [audio/sh-021.mp3](../public/audio/sh-021.mp3) |
+| [ ] | `sh-022` | さかな を かいます (魚を買います。) | sakanaokaimasu | sakanaokaimasu | [audio/sh-022.mp3](../public/audio/sh-022.mp3) |
+| [ ] | `sh-023` | くすり を のみます (薬を飲みます。) | kusurionomimasu | kusurionomimasu | [audio/sh-023.mp3](../public/audio/sh-023.mp3) |
+| [ ] | `sh-024` | て を あらいます (手を洗います。) | teoaraimasu | teoaraimasu | [audio/sh-024.mp3](../public/audio/sh-024.mp3) |
+| [ ] | `sh-025` | いす に すわります (椅子に座ります。) | isunisuwarimasu | isunisuwarimasu | [audio/sh-025.mp3](../public/audio/sh-025.mp3) |
+| [ ] | `sh-026` | かんこく から きました (韓国から来ました。) | kankokukarakimashita | kankokukarakimashita | [audio/sh-026.mp3](../public/audio/sh-026.mp3) |
+| [ ] | `sh-027` | あした なに を します か (明日何をしますか。) | ashitananioshimasuka | ashitananioshimasuka | [audio/sh-027.mp3](../public/audio/sh-027.mp3) |
+| [ ] | `sh-028` | きのう なに を しました か (昨日何をしましたか。) | kinounanioshimashitaka | kinoonanioshimashitaka | [audio/sh-028.mp3](../public/audio/sh-028.mp3) |
+| [ ] | `sh-029` | なつやすみ に にほん に いきました (夏休みに日本に行きました。) | natsuyasumininihonniikimashita | natsuyasumininihonniikimashita | [audio/sh-029.mp3](../public/audio/sh-029.mp3) |
+| [ ] | `sh-030` | らいねん にほん へ いきます (来年日本へ行きます。) | rainennihoneikimasu | rainennihoneikimasu | [audio/sh-030.mp3](../public/audio/sh-030.mp3) |
+| [ ] | `sh-031` | からあげ ひとつ おねがい します (唐揚げ一つお願いします。) | karaagehitotsuonegaishimasu | karaagehitotsuonegaishimasu | [audio/sh-031.mp3](../public/audio/sh-031.mp3) |
+| [ ] | `sh-032` | おかいけい おねがい します (お会計お願いします。) | okaikeionegaishimasu | okaikeeonegaishimasu | [audio/sh-032.mp3](../public/audio/sh-032.mp3) |
+| [ ] | `sh-033` | よく おんがく を ききます (よく音楽を聞きます。) | yokuongakuokikimasu | yokuongakuokikimasu | [audio/sh-033.mp3](../public/audio/sh-033.mp3) |
+| [ ] | `sh-034` | つくえ の うえ に ほん が あります (机の上に本があります。) | tsukuenouenihongaarimasu | tsukuenouenihongaarimasu | [audio/sh-034.mp3](../public/audio/sh-034.mp3) |
+| [ ] | `sh-035` | えき の まえ に ぎんこう が あります (駅の前に銀行があります。) | ekinomaeniginkougaarimasu | ekinomaeniginkoogaarimasu | [audio/sh-035.mp3](../public/audio/sh-035.mp3) |
+| [ ] | `sh-036` | にわ に いぬ が います (庭に犬がいます。) | niwaniinugaimasu | niwaniinugaimasu | [audio/sh-036.mp3](../public/audio/sh-036.mp3) |
+| [ ] | `sh-037` | ひと が たくさん います ね (人がたくさんいますね。) | hitogatakusanimasune | hitogatakusanimasune | [audio/sh-037.mp3](../public/audio/sh-037.mp3) |
+| [ ] | `sh-038` | あめ が ふって います (雨が降っています。) | amegafutteimasu | amegafutteimasu | [audio/sh-038.mp3](../public/audio/sh-038.mp3) |
+| [ ] | `sh-039` | ゆき が ふって います (雪が降っています。) | yukigafutteimasu | yukigafutteimasu | [audio/sh-039.mp3](../public/audio/sh-039.mp3) |
+| [ ] | `sh-040` | おなか が すきました (お腹が空きました。) | onakagasukimashita | onakagasukimashita | [audio/sh-040.mp3](../public/audio/sh-040.mp3) |
+| [ ] | `sh-041` | にほんご が よく わかりません (日本語がよく分かりません。) | nihongogayokuwakarimasen | nihongogayokuwakarimasen | [audio/sh-041.mp3](../public/audio/sh-041.mp3) |
+| [ ] | `sh-042` | ぜんぜん おさけ を のみません (全然お酒を飲みません。) | zenzenosakeonomimasen | zenzenosakeonomimasen | [audio/sh-042.mp3](../public/audio/sh-042.mp3) |
+| [ ] | `sh-043` | なんじ に おきます か (何時に起きますか。) | nanjiniokimasuka | nanjiniokimasuka | [audio/sh-043.mp3](../public/audio/sh-043.mp3) |
+| [ ] | `sh-044` | たいてい しちじ に おきます (大抵七時に起きます。) | taiteishichijiniokimasu | taiteeshichijiniokimasu | [audio/sh-044.mp3](../public/audio/sh-044.mp3) |
+| [ ] | `sh-045` | ろくじ ごろ うち に かえります (六時ごろうちに帰ります。) | rokujigorouchinikaerimasu | rokujigorouchinikaerimasu | [audio/sh-045.mp3](../public/audio/sh-045.mp3) |
+| [ ] | `sh-046` | わたし は がくせい です (私は学生です。) | watashiwagakuseidesu | watashiwagakuseedesu | [audio/sh-046.mp3](../public/audio/sh-046.mp3) |
+| [ ] | `sh-047` | はは は せんせい です (母は先生です。) | hahawasenseidesu | hahawasenseedesu | [audio/sh-047.mp3](../public/audio/sh-047.mp3) |
+| [ ] | `sh-048` | あね は ぎんこういん です (姉は銀行員です。) | anewaginkouindesu | anewaginkooindesu | [audio/sh-048.mp3](../public/audio/sh-048.mp3) |
+| [ ] | `sh-049` | おしごと は なん です か (お仕事は何ですか。) | oshigotowanandesuka | oshigotowanandesuka | [audio/sh-049.mp3](../public/audio/sh-049.mp3) |
+| [ ] | `sh-050` | おなまえ は なん です か (お名前は何ですか。) | onamaewanandesuka | onamaewanandesuka | [audio/sh-050.mp3](../public/audio/sh-050.mp3) |
+| [ ] | `sh-051` | おくに は どちら です か (お国はどちらですか。) | okuniwadochiradesuka | okuniwadochiradesuka | [audio/sh-051.mp3](../public/audio/sh-051.mp3) |
+| [ ] | `sh-052` | うち は どこ です か (うちはどこですか。) | uchiwadokodesuka | uchiwadokodesuka | [audio/sh-052.mp3](../public/audio/sh-052.mp3) |
+| [ ] | `sh-053` | なんさい です か (何歳ですか。) | nansaidesuka | nansaidesuka | [audio/sh-053.mp3](../public/audio/sh-053.mp3) |
+| [ ] | `sh-054` | おげんき です か (お元気ですか。) | ogenkidesuka | ogenkidesuka | [audio/sh-054.mp3](../public/audio/sh-054.mp3) |
+| [ ] | `sh-055` | はい げんき です (はい、元気です。) | haigenkidesu | haigenkidesu | [audio/sh-055.mp3](../public/audio/sh-055.mp3) |
+| [ ] | `sh-056` | どうぞ よろしく おねがい します (どうぞよろしくお願いします。) | douzoyoroshikuonegaishimasu | doozoyoroshikuonegaishimasu | [audio/sh-056.mp3](../public/audio/sh-056.mp3) |
+| [ ] | `sh-057` | どうも ありがとう ございます (どうもありがとうございます。) | doumoarigatougozaimasu | doomoarigatoogozaimasu | [audio/sh-057.mp3](../public/audio/sh-057.mp3) |
+| [ ] | `sh-058` | いま なんじ です か (今何時ですか。) | imananjidesuka | imananjidesuka | [audio/sh-058.mp3](../public/audio/sh-058.mp3) |
+| [ ] | `sh-059` | いちじ はん です (一時半です。) | ichijihandesu | ichijihandesu | [audio/sh-059.mp3](../public/audio/sh-059.mp3) |
+| [ ] | `sh-060` | ごご さんじ です (午後三時です。) | gogosanjidesu | gogosanjidesu | [audio/sh-060.mp3](../public/audio/sh-060.mp3) |
+| [ ] | `sh-061` | ごぜん くじ です (午前九時です。) | gozenkujidesu | gozenkujidesu | [audio/sh-061.mp3](../public/audio/sh-061.mp3) |
+| [ ] | `sh-062` | あした は やすみ です (明日は休みです。) | ashitawayasumidesu | ashitawayasumidesu | [audio/sh-062.mp3](../public/audio/sh-062.mp3) |
+| [ ] | `sh-063` | これ は いくら です か (これはいくらですか。) | korewaikuradesuka | korewaikuradesuka | [audio/sh-063.mp3](../public/audio/sh-063.mp3) |
+| [ ] | `sh-064` | この ほん は いくら です か (この本はいくらですか。) | konohonwaikuradesuka | konohonwaikuradesuka | [audio/sh-064.mp3](../public/audio/sh-064.mp3) |
+| [ ] | `sh-065` | それ は さんぜん えん です (それは三千円です。) | sorewasanzenendesu | sorewasanzenendesu | [audio/sh-065.mp3](../public/audio/sh-065.mp3) |
+| [ ] | `sh-066` | これ を ください (これをください。) | koreokudasai | koreokudasai | [audio/sh-066.mp3](../public/audio/sh-066.mp3) |
+| [ ] | `sh-067` | これ は なん です か (これは何ですか。) | korewanandesuka | korewanandesuka | [audio/sh-067.mp3](../public/audio/sh-067.mp3) |
+| [ ] | `sh-068` | それ は わたし の かさ です (それは私の傘です。) | sorewawatashinokasadesu | sorewawatashinokasadesu | [audio/sh-068.mp3](../public/audio/sh-068.mp3) |
+| [ ] | `sh-069` | なん の ほん です か (何の本ですか。) | nannohondesuka | nannohondesuka | [audio/sh-069.mp3](../public/audio/sh-069.mp3) |
+| [ ] | `sh-070` | みず を ください (水をください。) | mizuokudasai | mizuokudasai | [audio/sh-070.mp3](../public/audio/sh-070.mp3) |
+| [ ] | `sh-071` | おすすめ は なん です か (おすすめは何ですか。) | osusumewanandesuka | osusumewanandesuka | [audio/sh-071.mp3](../public/audio/sh-071.mp3) |
+| [ ] | `sh-072` | こちら へ どうぞ (こちらへどうぞ。) | kochiraedouzo | kochiraedoozo | [audio/sh-072.mp3](../public/audio/sh-072.mp3) |
+| [ ] | `sh-073` | この うどん は おいしい です (このうどんはおいしいです。) | konoudonwaoishiidesu | konoudonwaoishiidesu | [audio/sh-073.mp3](../public/audio/sh-073.mp3) |
+| [ ] | `sh-074` | とても おいしかった です (とてもおいしかったです。) | totemooishikattadesu | totemooishikattadesu | [audio/sh-074.mp3](../public/audio/sh-074.mp3) |
+| [ ] | `sh-075` | ときどき えいが を みます (時々映画を見ます。) | tokidokieigaomimasu | tokidokieegaomimasu | [audio/sh-075.mp3](../public/audio/sh-075.mp3) |
+| [ ] | `sh-076` | うち で えいが を みます (うちで映画を見ます。) | uchideeigaomimasu | uchideeegaomimasu | [audio/sh-076.mp3](../public/audio/sh-076.mp3) |
+| [ ] | `sh-077` | だいがく で にほんご を はなします (大学で日本語を話します。) | daigakudenihongoohanashimasu | daigakudenihongoohanashimasu | [audio/sh-077.mp3](../public/audio/sh-077.mp3) |
+| [ ] | `sh-078` | だれ が きます か (誰が来ますか。) | daregakimasuka | daregakimasuka | [audio/sh-078.mp3](../public/audio/sh-078.mp3) |
+| [ ] | `sh-079` | どこ に も いきません でした (どこにも行きませんでした。) | dokonimoikimasendeshita | dokonimoikimasendeshita | [audio/sh-079.mp3](../public/audio/sh-079.mp3) |
+| [ ] | `sh-080` | きのう ともだち に あいました (昨日友達に会いました。) | kinoutomodachiniaimashita | kinootomodachiniaimashita | [audio/sh-080.mp3](../public/audio/sh-080.mp3) |
+| [ ] | `sh-081` | どこ へ いきます か (どこへ行きますか。) | dokoeikimasuka | dokoeikimasuka | [audio/sh-081.mp3](../public/audio/sh-081.mp3) |
+| [ ] | `sh-082` | ともだち と えいが を みます (友達と映画を見ます。) | tomodachitoeigaomimasu | tomodachitoeegaomimasu | [audio/sh-082.mp3](../public/audio/sh-082.mp3) |
+| [ ] | `sh-083` | えき は どこ です か (駅はどこですか。) | ekiwadokodesuka | ekiwadokodesuka | [audio/sh-083.mp3](../public/audio/sh-083.mp3) |
+| [ ] | `sh-084` | きのう は さむかった です (昨日は寒かったです。) | kinouwasamukattadesu | kinoowasamukattadesu | [audio/sh-084.mp3](../public/audio/sh-084.mp3) |
+| [ ] | `sh-085` | にほん は あつかった です (日本は暑かったです。) | nihonwaatsukattadesu | nihonwaatsukattadesu | [audio/sh-085.mp3](../public/audio/sh-085.mp3) |
+| [ ] | `sh-086` | うみ は きれい でした (海はきれいでした。) | umiwakireideshita | umiwakireideshita | [audio/sh-086.mp3](../public/audio/sh-086.mp3) |
+| [ ] | `sh-087` | てんき は よくなかった です (天気はよくなかったです。) | tenkiwayokunakattadesu | tenkiwayokunakattadesu | [audio/sh-087.mp3](../public/audio/sh-087.mp3) |
+| [ ] | `sh-088` | その えいが は おもしろかった です (その映画は面白かったです。) | sonoeigawaomoshirokattadesu | sonoeegawaomoshirokattadesu | [audio/sh-088.mp3](../public/audio/sh-088.mp3) |
+| [ ] | `sh-089` | この ほん は つまらない です (この本はつまらないです。) | konohonwatsumaranaidesu | konohonwatsumaranaidesu | [audio/sh-089.mp3](../public/audio/sh-089.mp3) |
+| [ ] | `sh-090` | この へや は しずか です (この部屋は静かです。) | konoheyawashizukadesu | konoheyawashizukadesu | [audio/sh-090.mp3](../public/audio/sh-090.mp3) |
+| [ ] | `sh-091` | わたし の とけい は ふるい です (私の時計は古いです。) | watashinotokeiwafuruidesu | watashinotokeewafuruidesu | [audio/sh-091.mp3](../public/audio/sh-091.mp3) |
+| [ ] | `sh-092` | この くつ は やすい です (この靴は安いです。) | konokutsuwayasuidesu | konokutsuwayasuidesu | [audio/sh-092.mp3](../public/audio/sh-092.mp3) |
+| [ ] | `sh-093` | たかい とけい です ね (高い時計ですね。) | takaitokeidesune | takaitokeedesune | [audio/sh-093.mp3](../public/audio/sh-093.mp3) |
+| [ ] | `sh-094` | きれいな まち です ね (きれいな町ですね。) | kireinamachidesune | kireinamachidesune | [audio/sh-094.mp3](../public/audio/sh-094.mp3) |
+| [ ] | `sh-095` | おおきい へや です ね (大きい部屋ですね。) | ookiiheyadesune | ookiiheyadesune | [audio/sh-095.mp3](../public/audio/sh-095.mp3) |
+| [ ] | `sh-096` | かわいい ねこ です ね (かわいい猫ですね。) | kawaiinekodesune | kawaiinekodesune | [audio/sh-096.mp3](../public/audio/sh-096.mp3) |
+| [ ] | `sh-097` | にほんご は むずかしい です (日本語は難しいです。) | nihongowamuzukashiidesu | nihongowamuzukashiidesu | [audio/sh-097.mp3](../public/audio/sh-097.mp3) |
+| [ ] | `sh-098` | にほんご は たのしい です (日本語は楽しいです。) | nihongowatanoshiidesu | nihongowatanoshiidesu | [audio/sh-098.mp3](../public/audio/sh-098.mp3) |
+| [ ] | `sh-099` | ちち は いそがしい です (父は忙しいです。) | chichiwaisogashiidesu | chichiwaisogashiidesu | [audio/sh-099.mp3](../public/audio/sh-099.mp3) |
+| [ ] | `sh-100` | はは は げんき です (母は元気です。) | hahawagenkidesu | hahawagenkidesu | [audio/sh-100.mp3](../public/audio/sh-100.mp3) |
+| [ ] | `sh-101` | わたし は ねこ が すき です (私は猫が好きです。) | watashiwanekogasukidesu | watashiwanekogasukidesu | [audio/sh-101.mp3](../public/audio/sh-101.mp3) |
+| [ ] | `sh-102` | わたし は いぬ が すき です (私は犬が好きです。) | watashiwainugasukidesu | watashiwainugasukidesu | [audio/sh-102.mp3](../public/audio/sh-102.mp3) |
+| [ ] | `sh-103` | どんな のみもの が すき です か (どんな飲み物が好きですか。) | donnanomimonogasukidesuka | donnanomimonogasukidesuka | [audio/sh-103.mp3](../public/audio/sh-103.mp3) |
+| [ ] | `sh-104` | なに が すき です か (何が好きですか。) | nanigasukidesuka | nanigasukidesuka | [audio/sh-104.mp3](../public/audio/sh-104.mp3) |
+| [ ] | `sh-105` | さかな が だいすき です (魚が大好きです。) | sakanagadaisukidesu | sakanagadaisukidesu | [audio/sh-105.mp3](../public/audio/sh-105.mp3) |
+| [ ] | `sh-106` | にく も すき です (肉も好きです。) | nikumosukidesu | nikumosukidesu | [audio/sh-106.mp3](../public/audio/sh-106.mp3) |
+| [ ] | `sh-107` | にく と やさい が すき です (肉と野菜が好きです。) | nikutoyasaigasukidesu | nikutoyasaigasukidesu | [audio/sh-107.mp3](../public/audio/sh-107.mp3) |
+| [ ] | `sh-108` | おとうと は やさい が きらい です (弟は野菜が嫌いです。) | otoutowayasaigakiraidesu | otootowayasaigakiraidesu | [audio/sh-108.mp3](../public/audio/sh-108.mp3) |
+| [ ] | `sh-109` | にほん の えいが が すき です (日本の映画が好きです。) | nihonnoeigagasukidesu | nihonnoeigagasukidesu | [audio/sh-109.mp3](../public/audio/sh-109.mp3) |
+| [ ] | `sh-110` | かぜ が つよい です (風が強いです。) | kazegatsuyoidesu | kazegatsuyoidesu | [audio/sh-110.mp3](../public/audio/sh-110.mp3) |
+| [ ] | `sh-111` | あたま が いたい です (頭が痛いです。) | atamagaitaidesu | atamagaitaidesu | [audio/sh-111.mp3](../public/audio/sh-111.mp3) |
+| [ ] | `sh-112` | のど が かわきました (喉が渇きました。) | nodogakawakimashita | nodogakawakimashita | [audio/sh-112.mp3](../public/audio/sh-112.mp3) |
+| [ ] | `sh-113` | すこし まって ください (少し待ってください。) | sukoshimattekudasai | sukoshimattekudasai | [audio/sh-113.mp3](../public/audio/sh-113.mp3) |
+| [ ] | `sh-114` | ゆっくり はなして ください (ゆっくり話してください。) | yukkurihanashitekudasai | yukkurihanashitekudasai | [audio/sh-114.mp3](../public/audio/sh-114.mp3) |
+| [ ] | `sh-115` | もう いちど おねがい します (もう一度お願いします。) | mouichidoonegaishimasu | mooichidoonegaishimasu | [audio/sh-115.mp3](../public/audio/sh-115.mp3) |
+| [ ] | `sh-116` | でんわばんごう は なんばん です か (電話番号は何番ですか。) | denwabangouwananbandesuka | denwabangoowananbandesuka | [audio/sh-116.mp3](../public/audio/sh-116.mp3) |
+| [ ] | `sh-117` | あした は にちようび です (明日は日曜日です。) | ashitawanichiyoubidesu | ashitawanichiyoobidesu | [audio/sh-117.mp3](../public/audio/sh-117.mp3) |
+| [ ] | `sh-118` | その かばん は いくら です か (そのかばんはいくらですか。) | sonokabanwaikuradesuka | sonokabanwaikuradesuka | [audio/sh-118.mp3](../public/audio/sh-118.mp3) |
+| [ ] | `sh-119` | あの ぼうし は いくら です か (あの帽子はいくらですか。) | anoboushiwaikuradesuka | anobooshiwaikuradesuka | [audio/sh-119.mp3](../public/audio/sh-119.mp3) |
+| [ ] | `sh-120` | これ は わたし の かばん です (これは私のかばんです。) | korewawatashinokabandesu | korewawatashinokabandesu | [audio/sh-120.mp3](../public/audio/sh-120.mp3) |
+| [ ] | `sh-121` | べつべつ で おねがい します (別々でお願いします。) | betsubetsudeonegaishimasu | betsubetsudeonegaishimasu | [audio/sh-121.mp3](../public/audio/sh-121.mp3) |
+| [ ] | `sh-122` | あまり にく を たべません (あまり肉を食べません。) | amarinikuotabemasen | amarinikuotabemasen | [audio/sh-122.mp3](../public/audio/sh-122.mp3) |
+| [ ] | `sh-123` | どこ で ひるごはん を たべます か (どこで昼ご飯を食べますか。) | dokodehirugohanotabemasuka | dokodehirugohanotabemasuka | [audio/sh-123.mp3](../public/audio/sh-123.mp3) |
+| [ ] | `sh-124` | にちようび に ともだち と あそびます (日曜日に友達と遊びます。) | nichiyoubinitomodachitoasobimasu | nichiyoobinitomodachitoasobimasu | [audio/sh-124.mp3](../public/audio/sh-124.mp3) |
+| [ ] | `sh-125` | げつようび に えいが を みました (月曜日に映画を見ました。) | getsuyoubinieigaomimashita | getsuyoobinieegaomimashita | [audio/sh-125.mp3](../public/audio/sh-125.mp3) |
+| [ ] | `sh-126` | あさごはん を たべません でした (朝ご飯を食べませんでした。) | asagohanotabemasendeshita | asagohanotabemasendeshita | [audio/sh-126.mp3](../public/audio/sh-126.mp3) |
+| [ ] | `sh-127` | かぞく と ばんごはん を たべます (家族と晩ご飯を食べます。) | kazokutobangohanotabemasu | kazokutobangohanotabemasu | [audio/sh-127.mp3](../public/audio/sh-127.mp3) |
+| [ ] | `sh-128` | はし で ごはん を たべます (箸でご飯を食べます。) | hashidegohanotabemasu | hashidegohanotabemasu | [audio/sh-128.mp3](../public/audio/sh-128.mp3) |
+| [ ] | `sh-129` | にく も さかな も たべます (肉も魚も食べます。) | nikumosakanamotabemasu | nikumosakanamotabemasu | [audio/sh-129.mp3](../public/audio/sh-129.mp3) |
+| [ ] | `sh-130` | かばん の なか に かぎ が あります (かばんの中に鍵があります。) | kabannonakanikagigaarimasu | kabannonakanikagigaarimasu | [audio/sh-130.mp3](../public/audio/sh-130.mp3) |
+| [ ] | `sh-131` | たべもの は とても おいしかった です (食べ物はとてもおいしかったです。) | tabemonowatotemooishikattadesu | tabemonowatotemooishikattadesu | [audio/sh-131.mp3](../public/audio/sh-131.mp3) |
+| [ ] | `sh-132` | この かばん は たかい です (このかばんは高いです。) | konokabanwatakaidesu | konokabanwatakaidesu | [audio/sh-132.mp3](../public/audio/sh-132.mp3) |
+| [ ] | `sh-133` | どんな たべもの が すき です か (どんな食べ物が好きですか。) | donnatabemonogasukidesuka | donnatabemonogasukidesuka | [audio/sh-133.mp3](../public/audio/sh-133.mp3) |
+| [ ] | `sh-134` | なつ が いちばん すき です (夏が一番好きです。) | natsugaichibansukidesu | natsugaichibansukidesu | [audio/sh-134.mp3](../public/audio/sh-134.mp3) |
+| [ ] | `sh-135` | ちち は いしゃ です (父は医者です。) | chichiwaishadesu | chichiwaishadesu | [audio/sh-135.mp3](../public/audio/sh-135.mp3) |
+| [ ] | `sh-136` | ちゅうごく から きました (中国から来ました。) | chuugokukarakimashita | chuugokukarakimashita | [audio/sh-136.mp3](../public/audio/sh-136.mp3) |
+| [ ] | `sh-137` | しゅみ は どくしょ です (趣味は読書です。) | shumiwadokushodesu | shumiwadokushodesu | [audio/sh-137.mp3](../public/audio/sh-137.mp3) |
+| [ ] | `sh-138` | しゅみ は おんがく です (趣味は音楽です。) | shumiwaongakudesu | shumiwaongakudesu | [audio/sh-138.mp3](../public/audio/sh-138.mp3) |
+| [ ] | `sh-139` | ごしゅみ は なん です か (ご趣味は何ですか。) | goshumiwanandesuka | goshumiwanandesuka | [audio/sh-139.mp3](../public/audio/sh-139.mp3) |
+| [ ] | `sh-140` | きょう は なんようび です か (今日は何曜日ですか。) | kyouwanan'youbidesuka | kyoowananyoobidesuka | [audio/sh-140.mp3](../public/audio/sh-140.mp3) |
+| [ ] | `sh-141` | きょう は きんようび です (今日は金曜日です。) | kyouwakin'youbidesu | kyoowakinyoobidesu | [audio/sh-141.mp3](../public/audio/sh-141.mp3) |
+| [ ] | `sh-142` | きょう は なんにち です か (今日は何日ですか。) | kyouwanannichidesuka | kyoowanannichidesuka | [audio/sh-142.mp3](../public/audio/sh-142.mp3) |
+| [ ] | `sh-143` | おちゃ を ふたつ ください (お茶を二つください。) | ochaofutatsukudasai | ochaofutatsukudasai | [audio/sh-143.mp3](../public/audio/sh-143.mp3) |
+| [ ] | `sh-144` | わたし は まいにち おちゃ を のみます (私は毎日お茶を飲みます。) | watashiwamainichiochaonomimasu | watashiwamainichiochaonomimasu | [audio/sh-144.mp3](../public/audio/sh-144.mp3) |
+| [ ] | `sh-145` | たいてい としょかん で べんきょう します (大抵図書館で勉強します。) | taiteitoshokandebenkyoushimasu | taiteetoshokandebenkyooshimasu | [audio/sh-145.mp3](../public/audio/sh-145.mp3) |
+| [ ] | `sh-146` | しゃしん を とります (写真を撮ります。) | shashinotorimasu | shashinotorimasu | [audio/sh-146.mp3](../public/audio/sh-146.mp3) |
+| [ ] | `sh-147` | でんしゃ に のります (電車に乗ります。) | denshaninorimasu | denshaninorimasu | [audio/sh-147.mp3](../public/audio/sh-147.mp3) |
+| [ ] | `sh-148` | しゅうまつ どこ に いきました か (週末どこに行きましたか。) | shuumatsudokoniikimashitaka | shuumatsudokoniikimashitaka | [audio/sh-148.mp3](../public/audio/sh-148.mp3) |
+| [ ] | `sh-149` | でんしゃ で がっこう に いきます (電車で学校に行きます。) | denshadegakkouniikimasu | denshadegakkooniikimasu | [audio/sh-149.mp3](../public/audio/sh-149.mp3) |
+| [ ] | `sh-150` | きょうだい が います か (兄弟がいますか。) | kyoudaigaimasuka | kyoodaigaimasuka | [audio/sh-150.mp3](../public/audio/sh-150.mp3) |
+| [ ] | `sh-151` | きょう は さむい です (今日は寒いです。) | kyouwasamuidesu | kyoowasamuidesu | [audio/sh-151.mp3](../public/audio/sh-151.mp3) |
+| [ ] | `sh-152` | きょう は さむくない です (今日は寒くないです。) | kyouwasamukunaidesu | kyoowasamukunaidesu | [audio/sh-152.mp3](../public/audio/sh-152.mp3) |
+| [ ] | `sh-153` | きょう は あつい です (今日は暑いです。) | kyouwaatsuidesu | kyoowaatsuidesu | [audio/sh-153.mp3](../public/audio/sh-153.mp3) |
+| [ ] | `sh-154` | とうきょう は とても にぎやか です (東京はとても賑やかです。) | toukyouwatotemonigiyakadesu | tookyoowatotemonigiyakadesu | [audio/sh-154.mp3](../public/audio/sh-154.mp3) |
+| [ ] | `sh-155` | しゅみ は りょうり です (趣味は料理です。) | shumiwaryouridesu | shumiwaryooridesu | [audio/sh-155.mp3](../public/audio/sh-155.mp3) |
+| [ ] | `sh-156` | りょこう は たのしかった です (旅行は楽しかったです。) | ryokouwatanoshikattadesu | ryokoowatanoshikattadesu | [audio/sh-156.mp3](../public/audio/sh-156.mp3) |
+| [ ] | `sh-157` | わたし は がくせい じゃ ない です (私は学生じゃないです。) | watashiwagakuseijanaidesu | watashiwagakuseejanaidesu | [audio/sh-157.mp3](../public/audio/sh-157.mp3) |
+| [ ] | `sh-158` | にじゅうきゅう さい です (二十九歳です。) | nijuukyuusaidesu | nijuukyuusaidesu | [audio/sh-158.mp3](../public/audio/sh-158.mp3) |
+| [ ] | `sh-159` | おたんじょうび は いつ です か (お誕生日はいつですか。) | otanjoubiwaitsudesuka | otanjoobiwaitsudesuka | [audio/sh-159.mp3](../public/audio/sh-159.mp3) |
+| [ ] | `sh-160` | ちち の たんじょうび は ろくがつ はつか です (父の誕生日は六月二十日です。) | chichinotanjoubiwarokugatsuhatsukadesu | chichinotanjoobiwarokugatsuhatsukadesu | [audio/sh-160.mp3](../public/audio/sh-160.mp3) |
+| [ ] | `sh-161` | じゃあ これ ください (じゃあ、これください。) | jaakorekudasai | jaakorekudasai | [audio/sh-161.mp3](../public/audio/sh-161.mp3) |
+| [ ] | `sh-162` | じゅういちじ に ねます (十一時に寝ます。) | juuichijininemasu | juuichijininemasu | [audio/sh-162.mp3](../public/audio/sh-162.mp3) |
+| [ ] | `sh-163` | この まち は しずか じゃ ない です (この町は静かじゃないです。) | konomachiwashizukajanaidesu | konomachiwashizukajanaidesu | [audio/sh-163.mp3](../public/audio/sh-163.mp3) |
+| [ ] | `sh-164` | さかな は すき じゃ ない です (魚は好きじゃないです。) | sakanawasukijanaidesu | sakanawasukijanaidesu | [audio/sh-164.mp3](../public/audio/sh-164.mp3) |
+| [ ] | `sh-165` | あまり すき じゃ ない です (あまり好きじゃないです。) | amarisukijanaidesu | amarisukijanaidesu | [audio/sh-165.mp3](../public/audio/sh-165.mp3) |
+
+## Katakana sentences
+
+| ✓ | id | shown | romaji | engine reading | file |
+|---|---|---|---|---|---|
+| [ ] | `sk-001` | サッカー が だいすき です (サッカーが大好きです。) | sakkaagadaisukidesu | sakkaagadaisukidesu | [audio/sk-001.mp3](../public/audio/sk-001.mp3) |
+| [ ] | `sk-002` | スイス から きました (スイスから来ました。) | suisukarakimashita | suisukarakimashita | [audio/sk-002.mp3](../public/audio/sk-002.mp3) |
+| [ ] | `sk-003` | にほんご の テスト は いつ です か (日本語のテストはいつですか。) | nihongonotesutowaitsudesuka | nihongonotesutowaitsudesuka | [audio/sk-003.mp3](../public/audio/sk-003.mp3) |
+| [ ] | `sk-004` | テニス を します (テニスをします。) | tenisuoshimasu | tenisuoshimasu | [audio/sk-004.mp3](../public/audio/sk-004.mp3) |
+| [ ] | `sk-005` | しゅうまつ テニス を します (週末テニスをします。) | shuumatsutenisuoshimasu | shuumatsutenisuoshimasu | [audio/sk-005.mp3](../public/audio/sk-005.mp3) |
+| [ ] | `sk-006` | しゅみ は テニス です (趣味はテニスです。) | shumiwatenisudesu | shumiwatenisudesu | [audio/sk-006.mp3](../public/audio/sk-006.mp3) |
+| [ ] | `sk-007` | コーヒー を のみます (コーヒーを飲みます。) | koohiionomimasu | koohiionomimasu | [audio/sk-007.mp3](../public/audio/sk-007.mp3) |
+| [ ] | `sk-008` | まいにち コーヒー を のみます (毎日コーヒーを飲みます。) | mainichikoohiionomimasu | mainichikoohiionomimasu | [audio/sk-008.mp3](../public/audio/sk-008.mp3) |
+| [ ] | `sk-009` | わたし は コーヒー が すき です (私はコーヒーが好きです。) | watashiwakoohiigasukidesu | watashiwakoohiigasukidesu | [audio/sk-009.mp3](../public/audio/sk-009.mp3) |
+| [ ] | `sk-010` | メール を かきます (メールを書きます。) | meeruokakimasu | meeruokakimasu | [audio/sk-010.mp3](../public/audio/sk-010.mp3) |
+| [ ] | `sk-011` | カレー を たべました (カレーを食べました。) | kareeotabemashita | kareeotabemashita | [audio/sk-011.mp3](../public/audio/sk-011.mp3) |
+| [ ] | `sk-012` | この カメラ は たかい です (このカメラは高いです。) | konokamerawatakaidesu | konokamerawatakaidesu | [audio/sk-012.mp3](../public/audio/sk-012.mp3) |
+| [ ] | `sk-013` | コーラ を ふたつ ください (コーラを二つください。) | kooraofutatsukudasai | kooraofutatsukudasai | [audio/sk-013.mp3](../public/audio/sk-013.mp3) |
+| [ ] | `sk-014` | アイスクリーム を ひとつ ください (アイスクリームを一つください。) | aisukuriimuohitotsukudasai | aisukuriimuohitotsukudasai | [audio/sk-014.mp3](../public/audio/sk-014.mp3) |
+| [ ] | `sk-015` | ホテル は あたらしかった です (ホテルは新しかったです。) | hoteruwaatarashikattadesu | hoteruwaatarashikattadesu | [audio/sk-015.mp3](../public/audio/sk-015.mp3) |
+| [ ] | `sk-016` | ホテル は おおきくなかった です (ホテルは大きくなかったです。) | hoteruwaookikunakattadesu | hoteruwaookikunakattadesu | [audio/sk-016.mp3](../public/audio/sk-016.mp3) |
+| [ ] | `sk-017` | スイス の ホテル は たかい です (スイスのホテルは高いです。) | suisunohoteruwatakaidesu | suisunohoteruwatakaidesu | [audio/sk-017.mp3](../public/audio/sk-017.mp3) |
+| [ ] | `sk-018` | レストラン で ひるごはん を たべます (レストランで昼ご飯を食べます。) | resutorandehirugohanotabemasu | resutorandehirugohanotabemasu | [audio/sk-018.mp3](../public/audio/sk-018.mp3) |
+| [ ] | `sk-019` | レストラン に いきました (レストランに行きました。) | resutoranniikimashita | resutoranniikimashita | [audio/sk-019.mp3](../public/audio/sk-019.mp3) |
+| [ ] | `sk-020` | ラーメン が すき です (ラーメンが好きです。) | raamengasukidesu | raamengasukidesu | [audio/sk-020.mp3](../public/audio/sk-020.mp3) |
+| [ ] | `sk-021` | フランス から きました (フランスから来ました。) | furansukarakimashita | furansukarakimashita | [audio/sk-021.mp3](../public/audio/sk-021.mp3) |
+| [ ] | `sk-022` | レストラン は しずか じゃ なかった です (レストランは静かじゃなかったです。) | resutoranwashizukajanakattadesu | resutoranwashizukajanakattadesu | [audio/sk-022.mp3](../public/audio/sk-022.mp3) |
+| [ ] | `sk-023` | ゲーム を します (ゲームをします。) | geemuoshimasu | geemuoshimasu | [audio/sk-023.mp3](../public/audio/sk-023.mp3) |
+| [ ] | `sk-024` | わたし は エンジニア です (私はエンジニアです。) | watashiwaenjiniadesu | watashiwaenjiniadesu | [audio/sk-024.mp3](../public/audio/sk-024.mp3) |
+| [ ] | `sk-025` | ドイツ から きました (ドイツから来ました。) | doitsukarakimashita | doitsukarakimashita | [audio/sk-025.mp3](../public/audio/sk-025.mp3) |
+| [ ] | `sk-026` | その カレンダー は いくら です か (そのカレンダーはいくらですか。) | sonokarendaawaikuradesuka | sonokarendaawaikuradesuka | [audio/sk-026.mp3](../public/audio/sk-026.mp3) |
+| [ ] | `sk-027` | カード で いい です か (カードでいいですか。) | kaadodeiidesuka | kaadodeiidesuka | [audio/sk-027.mp3](../public/audio/sk-027.mp3) |
+| [ ] | `sk-028` | ドイツ の くるま は たかい です (ドイツの車は高いです。) | doitsunokurumawatakaidesu | doitsunokurumawatakaidesu | [audio/sk-028.mp3](../public/audio/sk-028.mp3) |
+| [ ] | `sk-029` | ときどき ビール を のみます (時々ビールを飲みます。) | tokidokibiiruonomimasu | tokidokibiiruonomimasu | [audio/sk-029.mp3](../public/audio/sk-029.mp3) |
+| [ ] | `sk-030` | ぜんぜん ビール を のみません (全然ビールを飲みません。) | zenzenbiiruonomimasen | zenzenbiiruonomimasen | [audio/sk-030.mp3](../public/audio/sk-030.mp3) |
+| [ ] | `sk-031` | テレビ を みます (テレビを見ます。) | terebiomimasu | terebiomimasu | [audio/sk-031.mp3](../public/audio/sk-031.mp3) |
+| [ ] | `sk-032` | よる テレビ を みます (夜テレビを見ます。) | yoruterebiomimasu | yoruterebiomimasu | [audio/sk-032.mp3](../public/audio/sk-032.mp3) |
+| [ ] | `sk-033` | ビール は あまり すき じゃ ない です (ビールはあまり好きじゃないです。) | biiruwaamarisukijanaidesu | biiruwaamarisukijanaidesu | [audio/sk-033.mp3](../public/audio/sk-033.mp3) |
+| [ ] | `sk-034` | なまビール を みっつ ください (生ビールを三つください。) | namabiiruomittsukudasai | namabiiruomittsukudasai | [audio/sk-034.mp3](../public/audio/sk-034.mp3) |
+| [ ] | `sk-035` | にほん の テレビ は おもしろい です (日本のテレビは面白いです。) | nihonnoterebiwaomoshiroidesu | nihonnoterebiwaomoshiroidesu | [audio/sk-035.mp3](../public/audio/sk-035.mp3) |
+| [ ] | `sk-036` | プール で およぎます (プールで泳ぎます。) | puurudeoyogimasu | puurudeoyogimasu | [audio/sk-036.mp3](../public/audio/sk-036.mp3) |
+| [ ] | `sk-037` | スーパー で やさい を かいます (スーパーで野菜を買います。) | suupaadeyasaiokaimasu | suupaadeyasaiokaimasu | [audio/sk-037.mp3](../public/audio/sk-037.mp3) |
+| [ ] | `sk-038` | どんな スポーツ が すき です か (どんなスポーツが好きですか。) | donnasupootsugasukidesuka | donnasupootsugasukidesuka | [audio/sk-038.mp3](../public/audio/sk-038.mp3) |
+| [ ] | `sk-039` | この パソコン は あたらしい です (このパソコンは新しいです。) | konopasokonwaatarashiidesu | konopasokonwaatarashiidesu | [audio/sk-039.mp3](../public/audio/sk-039.mp3) |
+| [ ] | `sk-040` | サラダ と パスタ を おねがい します (サラダとパスタをお願いします。) | saradatopasutaoonegaishimasu | saradatopasutaoonegaishimasu | [audio/sk-040.mp3](../public/audio/sk-040.mp3) |
+| [ ] | `sk-041` | なつやすみ に スペイン に いきました (夏休みにスペインに行きました。) | natsuyasuminisupeinniikimashita | natsuyasuminisupeinniikimashita | [audio/sk-041.mp3](../public/audio/sk-041.mp3) |
+| [ ] | `sk-042` | しゅみ は キャンプ です (趣味はキャンプです。) | shumiwakyanpudesu | shumiwakyanpudesu | [audio/sk-042.mp3](../public/audio/sk-042.mp3) |
+| [ ] | `sk-043` | あの シャツ は いくら です か (あのシャツはいくらですか。) | anoshatsuwaikuradesuka | anoshatsuwaikuradesuka | [audio/sk-043.mp3](../public/audio/sk-043.mp3) |
+| [ ] | `sk-044` | ジュース を のみます (ジュースを飲みます。) | juusuonomimasu | juusuonomimasu | [audio/sk-044.mp3](../public/audio/sk-044.mp3) |
+| [ ] | `sk-045` | カフェ で コーヒー を のみます (カフェでコーヒーを飲みます。) | kafedekoohiionomimasu | kafedekoohiionomimasu | [audio/sk-045.mp3](../public/audio/sk-045.mp3) |
+| [ ] | `sk-046` | カフェ で ハンバーガー を たべます (カフェでハンバーガーを食べます。) | kafedehanbaagaaotabemasu | kafedehanbaagaaotabemasu | [audio/sk-046.mp3](../public/audio/sk-046.mp3) |

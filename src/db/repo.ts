@@ -6,6 +6,7 @@ import type {
   IntroducedRecord,
   Rating,
   ReviewLogRecord,
+  SentenceAttemptRecord,
   SetUnlockRecord,
   Settings,
   WordAttemptRecord,
@@ -166,6 +167,22 @@ export async function getWordAttempts(db: KanaDb): Promise<WordAttemptRecord[]> 
   return live(await db.wordAttempts.toArray());
 }
 
+// ---- Sentence reading ----
+
+export async function addSentenceAttempt(
+  db: KanaDb,
+  attempt: Pick<SentenceAttemptRecord, 'sentenceId' | 'mode' | 'correct' | 'answer'>,
+  now: Date,
+): Promise<SentenceAttemptRecord> {
+  const record: SentenceAttemptRecord = stamp({ id: crypto.randomUUID(), ...attempt, at: iso(now) }, now);
+  await db.sentenceAttempts.add(record);
+  return record;
+}
+
+export async function getSentenceAttempts(db: KanaDb): Promise<SentenceAttemptRecord[]> {
+  return live(await db.sentenceAttempts.toArray());
+}
+
 // ---- Soft delete ----
 
 /** Soft-deletes a record so the deletion can sync later. */
@@ -177,7 +194,7 @@ export async function softDelete(db: KanaDb, table: TableName, key: string, now:
 
 /**
  * Deletes all progress (cards, reviews, confusions, introductions, unlocks,
- * word attempts) and keeps the settings. A deliberate fresh start, so the
+ * word and sentence attempts) and keeps the settings. A deliberate fresh start, so the
  * records are removed rather than soft-deleted.
  */
 export async function resetProgress(db: KanaDb): Promise<void> {

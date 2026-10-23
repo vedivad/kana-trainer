@@ -8,6 +8,7 @@ import { HomeScreen } from './screens/HomeScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
+import { SentencePracticeScreen } from './screens/SentencePracticeScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
 import { applyScript, applyTheme } from './theme.ts';
 
@@ -26,6 +27,8 @@ export function App() {
       return <SessionScreen key={`${route.kind}:${route.sets?.join(',') ?? ''}`} kind={route.kind} sets={route.sets} />;
     case 'words':
       return <WordPracticeScreen />;
+    case 'sentences':
+      return <SentencePracticeScreen />;
     case 'characters':
       return <CharactersScreen />;
     case 'stats':

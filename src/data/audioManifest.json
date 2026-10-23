@@ -5392,6 +5392,1483 @@
       "hash": "7a84a3cb73cc2f81",
       "reading": "akusesu",
       "override": false
+    },
+    "sh-001": {
+      "file": "audio/sh-001.mp3",
+      "text": "夏は暑い。",
+      "hash": "564a37f3a9ff30dc",
+      "reading": "natsuwaatsui",
+      "override": false
+    },
+    "sh-002": {
+      "file": "audio/sh-002.mp3",
+      "text": "海に行きます。",
+      "hash": "616707b2c1be15ea",
+      "reading": "uminiikimasu",
+      "override": false
+    },
+    "sh-003": {
+      "file": "audio/sh-003.mp3",
+      "text": "うちにいました。",
+      "hash": "dc57f3faff58db84",
+      "reading": "uchiniimashita",
+      "override": false
+    },
+    "sh-004": {
+      "file": "audio/sh-004.mp3",
+      "text": "山は高い。",
+      "hash": "9b46a9e74b906d7e",
+      "reading": "yamawatakai",
+      "override": false
+    },
+    "sh-005": {
+      "file": "audio/sh-005.mp3",
+      "text": "冬は寒い。",
+      "hash": "5abc9a7f0e91724c",
+      "reading": "fuyuwasamui",
+      "override": false
+    },
+    "sh-006": {
+      "file": "audio/sh-006.mp3",
+      "text": "この店は安い。",
+      "hash": "729f73d7b853c671",
+      "reading": "konomisewayasui",
+      "override": false
+    },
+    "sh-007": {
+      "file": "audio/sh-007.mp3",
+      "text": "姉は優しい。",
+      "hash": "ddcb426f4d4bff10",
+      "reading": "anewayasashii",
+      "override": false
+    },
+    "sh-008": {
+      "file": "audio/sh-008.mp3",
+      "text": "山に行きます。",
+      "hash": "8be20d866edfedc0",
+      "reading": "yamaniikimasu",
+      "override": false
+    },
+    "sh-009": {
+      "file": "audio/sh-009.mp3",
+      "text": "朝早く起きます。",
+      "hash": "5c7781f5357b4aaa",
+      "reading": "asahayakuokimasu",
+      "override": false
+    },
+    "sh-010": {
+      "file": "audio/sh-010.mp3",
+      "text": "明日は休みます。",
+      "hash": "017ba1f2ea6b6d8d",
+      "reading": "ashitawayasumimasu",
+      "override": false
+    },
+    "sh-011": {
+      "file": "audio/sh-011.mp3",
+      "text": "空は青い。",
+      "hash": "aefd5cf6b7662daa",
+      "reading": "sorawaaoi",
+      "override": false
+    },
+    "sh-012": {
+      "file": "audio/sh-012.mp3",
+      "text": "海は広い。",
+      "hash": "f2c3afa9308b0dbf",
+      "reading": "umiwahiroi",
+      "override": false
+    },
+    "sh-013": {
+      "file": "audio/sh-013.mp3",
+      "text": "うちに帰ります。",
+      "hash": "f6d12f590079ed04",
+      "reading": "uchinikaerimasu",
+      "override": false
+    },
+    "sh-014": {
+      "file": "audio/sh-014.mp3",
+      "text": "夜早く寝ます。",
+      "hash": "d90ff8fbfebc0507",
+      "reading": "yoruhayakunemasu",
+      "override": false
+    },
+    "sh-015": {
+      "file": "audio/sh-015.mp3",
+      "text": "犬と歩きます。",
+      "hash": "13d22ec7d2798e81",
+      "reading": "inutoarukimasu",
+      "override": false
+    },
+    "sh-016": {
+      "file": "audio/sh-016.mp3",
+      "text": "猫はかわいい。",
+      "hash": "bd7b609a725afbfa",
+      "reading": "nekowakawaii",
+      "override": false
+    },
+    "sh-017": {
+      "file": "audio/sh-017.mp3",
+      "text": "本を読みます。",
+      "hash": "1060d531a8dfe7ec",
+      "reading": "honoyomimasu",
+      "override": false
+    },
+    "sh-018": {
+      "file": "audio/sh-018.mp3",
+      "text": "花を見ます。",
+      "hash": "e9d3c7cfb99472dc",
+      "reading": "hanaomimasu",
+      "override": false
+    },
+    "sh-019": {
+      "file": "audio/sh-019.mp3",
+      "text": "公園を走ります。",
+      "hash": "daef06bce1c5f4fc",
+      "reading": "kooenohashirimasu",
+      "override": false
+    },
+    "sh-020": {
+      "file": "audio/sh-020.mp3",
+      "text": "名前を書きます。",
+      "hash": "1b98263357e1f797",
+      "reading": "namaeokakimasu",
+      "override": false
+    },
+    "sh-021": {
+      "file": "audio/sh-021.mp3",
+      "text": "歌を歌います。",
+      "hash": "82e3697bad19d94d",
+      "reading": "utaoutaimasu",
+      "override": false
+    },
+    "sh-022": {
+      "file": "audio/sh-022.mp3",
+      "text": "魚を買います。",
+      "hash": "b933a07dbd4411d4",
+      "reading": "sakanaokaimasu",
+      "override": false
+    },
+    "sh-023": {
+      "file": "audio/sh-023.mp3",
+      "text": "薬を飲みます。",
+      "hash": "d75bc6cb03621dbe",
+      "reading": "kusurionomimasu",
+      "override": false
+    },
+    "sh-024": {
+      "file": "audio/sh-024.mp3",
+      "text": "手を洗います。",
+      "hash": "6dd418ac8031a8c6",
+      "reading": "teoaraimasu",
+      "override": false
+    },
+    "sh-025": {
+      "file": "audio/sh-025.mp3",
+      "text": "椅子に座ります。",
+      "hash": "dd6d6ed3c148986c",
+      "reading": "isunisuwarimasu",
+      "override": false
+    },
+    "sh-026": {
+      "file": "audio/sh-026.mp3",
+      "text": "韓国から来ました。",
+      "hash": "842f40f63711e7a0",
+      "reading": "kankokukarakimashita",
+      "override": false
+    },
+    "sh-027": {
+      "file": "audio/sh-027.mp3",
+      "text": "明日何をしますか。",
+      "hash": "5f7a643b1f7eec1d",
+      "reading": "ashitananioshimasuka",
+      "override": false
+    },
+    "sh-028": {
+      "file": "audio/sh-028.mp3",
+      "text": "昨日何をしましたか。",
+      "hash": "23cefce179040837",
+      "reading": "kinoonanioshimashitaka",
+      "override": false
+    },
+    "sh-029": {
+      "file": "audio/sh-029.mp3",
+      "text": "なつやすみににほんにいきました",
+      "hash": "25e65de43c8e4c7c",
+      "reading": "natsuyasumininihonniikimashita",
+      "override": false
+    },
+    "sh-030": {
+      "file": "audio/sh-030.mp3",
+      "text": "らいねんにほんへいきます",
+      "hash": "db518a645e0fb0dc",
+      "reading": "rainennihoneikimasu",
+      "override": false
+    },
+    "sh-031": {
+      "file": "audio/sh-031.mp3",
+      "text": "唐揚げ一つお願いします。",
+      "hash": "7dacf0c936c4b088",
+      "reading": "karaagehitotsuonegaishimasu",
+      "override": false
+    },
+    "sh-032": {
+      "file": "audio/sh-032.mp3",
+      "text": "お会計お願いします。",
+      "hash": "cbd4caec84bb83d3",
+      "reading": "okaikeeonegaishimasu",
+      "override": false
+    },
+    "sh-033": {
+      "file": "audio/sh-033.mp3",
+      "text": "よく音楽を聞きます。",
+      "hash": "a849cb7dbb76096f",
+      "reading": "yokuongakuokikimasu",
+      "override": false
+    },
+    "sh-034": {
+      "file": "audio/sh-034.mp3",
+      "text": "机の上に本があります。",
+      "hash": "71b67481672c3452",
+      "reading": "tsukuenouenihongaarimasu",
+      "override": false
+    },
+    "sh-035": {
+      "file": "audio/sh-035.mp3",
+      "text": "駅の前に銀行があります。",
+      "hash": "e6e1a3560d5e1762",
+      "reading": "ekinomaeniginkoogaarimasu",
+      "override": false
+    },
+    "sh-036": {
+      "file": "audio/sh-036.mp3",
+      "text": "庭に犬がいます。",
+      "hash": "29cebba211251099",
+      "reading": "niwaniinugaimasu",
+      "override": false
+    },
+    "sh-037": {
+      "file": "audio/sh-037.mp3",
+      "text": "人がたくさんいますね。",
+      "hash": "514bce63d07bb2c9",
+      "reading": "hitogatakusanimasune",
+      "override": false
+    },
+    "sh-038": {
+      "file": "audio/sh-038.mp3",
+      "text": "雨が降っています。",
+      "hash": "ff01d5693fe50c1e",
+      "reading": "amegafutteimasu",
+      "override": false
+    },
+    "sh-039": {
+      "file": "audio/sh-039.mp3",
+      "text": "雪が降っています。",
+      "hash": "7fac1a8fc8eb0bbe",
+      "reading": "yukigafutteimasu",
+      "override": false
+    },
+    "sh-040": {
+      "file": "audio/sh-040.mp3",
+      "text": "おなかがすきました",
+      "hash": "aed8528407d913a3",
+      "reading": "onakagasukimashita",
+      "override": false
+    },
+    "sh-041": {
+      "file": "audio/sh-041.mp3",
+      "text": "日本語がよく分かりません。",
+      "hash": "3792ada7c0d81f7c",
+      "reading": "nihongogayokuwakarimasen",
+      "override": false
+    },
+    "sh-042": {
+      "file": "audio/sh-042.mp3",
+      "text": "全然お酒を飲みません。",
+      "hash": "f44c98ffe2f47a65",
+      "reading": "zenzenosakeonomimasen",
+      "override": false
+    },
+    "sh-043": {
+      "file": "audio/sh-043.mp3",
+      "text": "何時に起きますか。",
+      "hash": "f79d6c15f11649b8",
+      "reading": "nanjiniokimasuka",
+      "override": false
+    },
+    "sh-044": {
+      "file": "audio/sh-044.mp3",
+      "text": "大抵七時に起きます。",
+      "hash": "48c0c3a5d504353b",
+      "reading": "taiteeshichijiniokimasu",
+      "override": false
+    },
+    "sh-045": {
+      "file": "audio/sh-045.mp3",
+      "text": "六時ごろうちに帰ります。",
+      "hash": "7733f989c6c70bf1",
+      "reading": "rokujigorouchinikaerimasu",
+      "override": false
+    },
+    "sh-046": {
+      "file": "audio/sh-046.mp3",
+      "text": "私は学生です。",
+      "hash": "15f26183735e3563",
+      "reading": "watashiwagakuseedesu",
+      "override": false
+    },
+    "sh-047": {
+      "file": "audio/sh-047.mp3",
+      "text": "母は先生です。",
+      "hash": "9a0f45b75af38e0b",
+      "reading": "hahawasenseedesu",
+      "override": false
+    },
+    "sh-048": {
+      "file": "audio/sh-048.mp3",
+      "text": "姉は銀行員です。",
+      "hash": "2dae672043630a29",
+      "reading": "anewaginkooindesu",
+      "override": false
+    },
+    "sh-049": {
+      "file": "audio/sh-049.mp3",
+      "text": "おしごとはなんですか",
+      "hash": "4a5f1bcbd4b51640",
+      "reading": "oshigotowanandesuka",
+      "override": false
+    },
+    "sh-050": {
+      "file": "audio/sh-050.mp3",
+      "text": "おなまえはなんですか",
+      "hash": "ccb0b027ce7730c7",
+      "reading": "onamaewanandesuka",
+      "override": false
+    },
+    "sh-051": {
+      "file": "audio/sh-051.mp3",
+      "text": "お国はどちらですか。",
+      "hash": "17f4254fbc1fac66",
+      "reading": "okuniwadochiradesuka",
+      "override": false
+    },
+    "sh-052": {
+      "file": "audio/sh-052.mp3",
+      "text": "うちはどこですか。",
+      "hash": "c463f6e5cb45489f",
+      "reading": "uchiwadokodesuka",
+      "override": false
+    },
+    "sh-053": {
+      "file": "audio/sh-053.mp3",
+      "text": "何歳ですか。",
+      "hash": "276d9b6121e92172",
+      "reading": "nansaidesuka",
+      "override": false
+    },
+    "sh-054": {
+      "file": "audio/sh-054.mp3",
+      "text": "お元気ですか。",
+      "hash": "fb6b79ce9f595f36",
+      "reading": "ogenkidesuka",
+      "override": false
+    },
+    "sh-055": {
+      "file": "audio/sh-055.mp3",
+      "text": "はい、元気です。",
+      "hash": "be2f3437fa6a8741",
+      "reading": "haigenkidesu",
+      "override": false
+    },
+    "sh-056": {
+      "file": "audio/sh-056.mp3",
+      "text": "どうぞよろしくお願いします。",
+      "hash": "42ea2f7d07ecf715",
+      "reading": "doozoyoroshikuonegaishimasu",
+      "override": false
+    },
+    "sh-057": {
+      "file": "audio/sh-057.mp3",
+      "text": "どうもありがとうございます。",
+      "hash": "b53645c1af004105",
+      "reading": "doomoarigatoogozaimasu",
+      "override": false
+    },
+    "sh-058": {
+      "file": "audio/sh-058.mp3",
+      "text": "今何時ですか。",
+      "hash": "c777db60d74f1117",
+      "reading": "imananjidesuka",
+      "override": false
+    },
+    "sh-059": {
+      "file": "audio/sh-059.mp3",
+      "text": "一時半です。",
+      "hash": "4fd2b0fd1c68c2eb",
+      "reading": "ichijihandesu",
+      "override": false
+    },
+    "sh-060": {
+      "file": "audio/sh-060.mp3",
+      "text": "午後三時です。",
+      "hash": "0dab77eb4b8c59c2",
+      "reading": "gogosanjidesu",
+      "override": false
+    },
+    "sh-061": {
+      "file": "audio/sh-061.mp3",
+      "text": "午前九時です。",
+      "hash": "6db86e54714c7735",
+      "reading": "gozenkujidesu",
+      "override": false
+    },
+    "sh-062": {
+      "file": "audio/sh-062.mp3",
+      "text": "明日は休みです。",
+      "hash": "32592501204779a2",
+      "reading": "ashitawayasumidesu",
+      "override": false
+    },
+    "sh-063": {
+      "file": "audio/sh-063.mp3",
+      "text": "これはいくらですか。",
+      "hash": "c91fa3018b854be9",
+      "reading": "korewaikuradesuka",
+      "override": false
+    },
+    "sh-064": {
+      "file": "audio/sh-064.mp3",
+      "text": "この本はいくらですか。",
+      "hash": "22ad4b7cb6884e34",
+      "reading": "konohonwaikuradesuka",
+      "override": false
+    },
+    "sh-065": {
+      "file": "audio/sh-065.mp3",
+      "text": "それは三千円です。",
+      "hash": "4c3ca919dbc34230",
+      "reading": "sorewasanzenendesu",
+      "override": false
+    },
+    "sh-066": {
+      "file": "audio/sh-066.mp3",
+      "text": "これをください。",
+      "hash": "39c5dae854df7c6f",
+      "reading": "koreokudasai",
+      "override": false
+    },
+    "sh-067": {
+      "file": "audio/sh-067.mp3",
+      "text": "これはなんですか",
+      "hash": "c36ac49bd3d0e263",
+      "reading": "korewanandesuka",
+      "override": false
+    },
+    "sh-068": {
+      "file": "audio/sh-068.mp3",
+      "text": "それは私の傘です。",
+      "hash": "43fc00b9916034c7",
+      "reading": "sorewawatashinokasadesu",
+      "override": false
+    },
+    "sh-069": {
+      "file": "audio/sh-069.mp3",
+      "text": "なんのほんですか",
+      "hash": "3c92a852628bf8fe",
+      "reading": "nannohondesuka",
+      "override": false
+    },
+    "sh-070": {
+      "file": "audio/sh-070.mp3",
+      "text": "水をください。",
+      "hash": "dcf50799d623e5e3",
+      "reading": "mizuokudasai",
+      "override": false
+    },
+    "sh-071": {
+      "file": "audio/sh-071.mp3",
+      "text": "おすすめはなんですか",
+      "hash": "714132ac3aec0c1b",
+      "reading": "osusumewanandesuka",
+      "override": false
+    },
+    "sh-072": {
+      "file": "audio/sh-072.mp3",
+      "text": "こちらへどうぞ。",
+      "hash": "e13f47d9688ae536",
+      "reading": "kochiraedoozo",
+      "override": false
+    },
+    "sh-073": {
+      "file": "audio/sh-073.mp3",
+      "text": "このうどんはおいしいです。",
+      "hash": "21d9cb98f9c911b4",
+      "reading": "konoudonwaoishiidesu",
+      "override": false
+    },
+    "sh-074": {
+      "file": "audio/sh-074.mp3",
+      "text": "とてもおいしかったです。",
+      "hash": "d406bd7bad3d8568",
+      "reading": "totemooishikattadesu",
+      "override": false
+    },
+    "sh-075": {
+      "file": "audio/sh-075.mp3",
+      "text": "時々映画を見ます。",
+      "hash": "82d4d7ec4cc65ea3",
+      "reading": "tokidokieegaomimasu",
+      "override": false
+    },
+    "sh-076": {
+      "file": "audio/sh-076.mp3",
+      "text": "うちで映画を見ます。",
+      "hash": "93f187dbc57c034a",
+      "reading": "uchideeegaomimasu",
+      "override": false
+    },
+    "sh-077": {
+      "file": "audio/sh-077.mp3",
+      "text": "大学で日本語を話します。",
+      "hash": "3963294ab82c5aaa",
+      "reading": "daigakudenihongoohanashimasu",
+      "override": false
+    },
+    "sh-078": {
+      "file": "audio/sh-078.mp3",
+      "text": "誰が来ますか。",
+      "hash": "d1d15ceff4136830",
+      "reading": "daregakimasuka",
+      "override": false
+    },
+    "sh-079": {
+      "file": "audio/sh-079.mp3",
+      "text": "どこにも行きませんでした。",
+      "hash": "311d7d3aa019a313",
+      "reading": "dokonimoikimasendeshita",
+      "override": false
+    },
+    "sh-080": {
+      "file": "audio/sh-080.mp3",
+      "text": "昨日友達に会いました。",
+      "hash": "73eef147c6f17249",
+      "reading": "kinootomodachiniaimashita",
+      "override": false
+    },
+    "sh-081": {
+      "file": "audio/sh-081.mp3",
+      "text": "どこへ行きますか。",
+      "hash": "3ca8d1cac28f3208",
+      "reading": "dokoeikimasuka",
+      "override": false
+    },
+    "sh-082": {
+      "file": "audio/sh-082.mp3",
+      "text": "友達と映画を見ます。",
+      "hash": "674a7bd73200373e",
+      "reading": "tomodachitoeegaomimasu",
+      "override": false
+    },
+    "sh-083": {
+      "file": "audio/sh-083.mp3",
+      "text": "駅はどこですか。",
+      "hash": "c5d65de5ba88a1f5",
+      "reading": "ekiwadokodesuka",
+      "override": false
+    },
+    "sh-084": {
+      "file": "audio/sh-084.mp3",
+      "text": "昨日は寒かったです。",
+      "hash": "ea4bdc9fc52e69bf",
+      "reading": "kinoowasamukattadesu",
+      "override": false
+    },
+    "sh-085": {
+      "file": "audio/sh-085.mp3",
+      "text": "にほんはあつかったです",
+      "hash": "6a223bd98c3767ba",
+      "reading": "nihonwaatsukattadesu",
+      "override": false
+    },
+    "sh-086": {
+      "file": "audio/sh-086.mp3",
+      "text": "海はきれいでした。",
+      "hash": "51c2430975320909",
+      "reading": "umiwakireideshita",
+      "override": false
+    },
+    "sh-087": {
+      "file": "audio/sh-087.mp3",
+      "text": "天気はよくなかったです。",
+      "hash": "ff4f6efa565e360f",
+      "reading": "tenkiwayokunakattadesu",
+      "override": false
+    },
+    "sh-088": {
+      "file": "audio/sh-088.mp3",
+      "text": "その映画は面白かったです。",
+      "hash": "1a89ab38ddd18fd1",
+      "reading": "sonoeegawaomoshirokattadesu",
+      "override": false
+    },
+    "sh-089": {
+      "file": "audio/sh-089.mp3",
+      "text": "この本はつまらないです。",
+      "hash": "202aa0dc9703ee6c",
+      "reading": "konohonwatsumaranaidesu",
+      "override": false
+    },
+    "sh-090": {
+      "file": "audio/sh-090.mp3",
+      "text": "この部屋は静かです。",
+      "hash": "f1efe9de22c199c0",
+      "reading": "konoheyawashizukadesu",
+      "override": false
+    },
+    "sh-091": {
+      "file": "audio/sh-091.mp3",
+      "text": "私の時計は古いです。",
+      "hash": "4c8a8d144f75835f",
+      "reading": "watashinotokeewafuruidesu",
+      "override": false
+    },
+    "sh-092": {
+      "file": "audio/sh-092.mp3",
+      "text": "この靴は安いです。",
+      "hash": "b3e362732947d770",
+      "reading": "konokutsuwayasuidesu",
+      "override": false
+    },
+    "sh-093": {
+      "file": "audio/sh-093.mp3",
+      "text": "高い時計ですね。",
+      "hash": "321dde02c214c872",
+      "reading": "takaitokeedesune",
+      "override": false
+    },
+    "sh-094": {
+      "file": "audio/sh-094.mp3",
+      "text": "きれいな町ですね。",
+      "hash": "9a5934a1137ea4d0",
+      "reading": "kireinamachidesune",
+      "override": false
+    },
+    "sh-095": {
+      "file": "audio/sh-095.mp3",
+      "text": "大きい部屋ですね。",
+      "hash": "f67c25ba57692c84",
+      "reading": "ookiiheyadesune",
+      "override": false
+    },
+    "sh-096": {
+      "file": "audio/sh-096.mp3",
+      "text": "かわいい猫ですね。",
+      "hash": "bf0f8d26a26c097d",
+      "reading": "kawaiinekodesune",
+      "override": false
+    },
+    "sh-097": {
+      "file": "audio/sh-097.mp3",
+      "text": "日本語は難しいです。",
+      "hash": "e7bba3852c053133",
+      "reading": "nihongowamuzukashiidesu",
+      "override": false
+    },
+    "sh-098": {
+      "file": "audio/sh-098.mp3",
+      "text": "日本語は楽しいです。",
+      "hash": "52db66ca3f19d418",
+      "reading": "nihongowatanoshiidesu",
+      "override": false
+    },
+    "sh-099": {
+      "file": "audio/sh-099.mp3",
+      "text": "父は忙しいです。",
+      "hash": "497f72b75fd594cb",
+      "reading": "chichiwaisogashiidesu",
+      "override": false
+    },
+    "sh-100": {
+      "file": "audio/sh-100.mp3",
+      "text": "母は元気です。",
+      "hash": "7027dc29e0133c2e",
+      "reading": "hahawagenkidesu",
+      "override": false
+    },
+    "sh-101": {
+      "file": "audio/sh-101.mp3",
+      "text": "私は猫が好きです。",
+      "hash": "6451e5c55f28216a",
+      "reading": "watashiwanekogasukidesu",
+      "override": false
+    },
+    "sh-102": {
+      "file": "audio/sh-102.mp3",
+      "text": "私は犬が好きです。",
+      "hash": "bf7427ea12f6e0c5",
+      "reading": "watashiwainugasukidesu",
+      "override": false
+    },
+    "sh-103": {
+      "file": "audio/sh-103.mp3",
+      "text": "どんな飲み物が好きですか。",
+      "hash": "29bfdf16de0b70f7",
+      "reading": "donnanomimonogasukidesuka",
+      "override": false
+    },
+    "sh-104": {
+      "file": "audio/sh-104.mp3",
+      "text": "何が好きですか。",
+      "hash": "1ddfbb07a95a23d2",
+      "reading": "nanigasukidesuka",
+      "override": false
+    },
+    "sh-105": {
+      "file": "audio/sh-105.mp3",
+      "text": "魚が大好きです。",
+      "hash": "4414b5634e8a0f9d",
+      "reading": "sakanagadaisukidesu",
+      "override": false
+    },
+    "sh-106": {
+      "file": "audio/sh-106.mp3",
+      "text": "肉も好きです。",
+      "hash": "683148cadb41b8dd",
+      "reading": "nikumosukidesu",
+      "override": false
+    },
+    "sh-107": {
+      "file": "audio/sh-107.mp3",
+      "text": "肉と野菜が好きです。",
+      "hash": "db62e392571b44e2",
+      "reading": "nikutoyasaigasukidesu",
+      "override": false
+    },
+    "sh-108": {
+      "file": "audio/sh-108.mp3",
+      "text": "弟は野菜が嫌いです。",
+      "hash": "6ae8470398eaf48d",
+      "reading": "otootowayasaigakiraidesu",
+      "override": false
+    },
+    "sh-109": {
+      "file": "audio/sh-109.mp3",
+      "text": "にほんのえいががすきです",
+      "hash": "64d078dba87239a9",
+      "reading": "nihonnoeigagasukidesu",
+      "override": false
+    },
+    "sh-110": {
+      "file": "audio/sh-110.mp3",
+      "text": "風が強いです。",
+      "hash": "776e44b0c237ceb2",
+      "reading": "kazegatsuyoidesu",
+      "override": false
+    },
+    "sh-111": {
+      "file": "audio/sh-111.mp3",
+      "text": "頭が痛いです。",
+      "hash": "43ace4cdd3617d7c",
+      "reading": "atamagaitaidesu",
+      "override": false
+    },
+    "sh-112": {
+      "file": "audio/sh-112.mp3",
+      "text": "喉が渇きました。",
+      "hash": "13723871dd0459d7",
+      "reading": "nodogakawakimashita",
+      "override": false
+    },
+    "sh-113": {
+      "file": "audio/sh-113.mp3",
+      "text": "少し待ってください。",
+      "hash": "1ecae15a112071db",
+      "reading": "sukoshimattekudasai",
+      "override": false
+    },
+    "sh-114": {
+      "file": "audio/sh-114.mp3",
+      "text": "ゆっくり話してください。",
+      "hash": "9bbc335463d0809d",
+      "reading": "yukkurihanashitekudasai",
+      "override": false
+    },
+    "sh-115": {
+      "file": "audio/sh-115.mp3",
+      "text": "もう一度お願いします。",
+      "hash": "a4288fcb95be5fda",
+      "reading": "mooichidoonegaishimasu",
+      "override": false
+    },
+    "sh-116": {
+      "file": "audio/sh-116.mp3",
+      "text": "電話番号は何番ですか。",
+      "hash": "97077dd666a298f3",
+      "reading": "denwabangoowananbandesuka",
+      "override": false
+    },
+    "sh-117": {
+      "file": "audio/sh-117.mp3",
+      "text": "明日は日曜日です。",
+      "hash": "01c2266fbffc8f28",
+      "reading": "ashitawanichiyoobidesu",
+      "override": false
+    },
+    "sh-118": {
+      "file": "audio/sh-118.mp3",
+      "text": "そのかばんはいくらですか。",
+      "hash": "309f4b962570565b",
+      "reading": "sonokabanwaikuradesuka",
+      "override": false
+    },
+    "sh-119": {
+      "file": "audio/sh-119.mp3",
+      "text": "あの帽子はいくらですか。",
+      "hash": "633ab9d59b49c8bf",
+      "reading": "anobooshiwaikuradesuka",
+      "override": false
+    },
+    "sh-120": {
+      "file": "audio/sh-120.mp3",
+      "text": "これは私のかばんです。",
+      "hash": "bd8480f5b9491f7e",
+      "reading": "korewawatashinokabandesu",
+      "override": false
+    },
+    "sh-121": {
+      "file": "audio/sh-121.mp3",
+      "text": "別々でお願いします。",
+      "hash": "e8c1bb951066df66",
+      "reading": "betsubetsudeonegaishimasu",
+      "override": false
+    },
+    "sh-122": {
+      "file": "audio/sh-122.mp3",
+      "text": "あまり肉を食べません。",
+      "hash": "695835808d39cf8c",
+      "reading": "amarinikuotabemasen",
+      "override": false
+    },
+    "sh-123": {
+      "file": "audio/sh-123.mp3",
+      "text": "どこで昼ご飯を食べますか。",
+      "hash": "2fac100a11209e68",
+      "reading": "dokodehirugohanotabemasuka",
+      "override": false
+    },
+    "sh-124": {
+      "file": "audio/sh-124.mp3",
+      "text": "日曜日に友達と遊びます。",
+      "hash": "b2698e9c6ee4f951",
+      "reading": "nichiyoobinitomodachitoasobimasu",
+      "override": false
+    },
+    "sh-125": {
+      "file": "audio/sh-125.mp3",
+      "text": "月曜日に映画を見ました。",
+      "hash": "9bba8a3aaa05e41f",
+      "reading": "getsuyoobinieegaomimashita",
+      "override": false
+    },
+    "sh-126": {
+      "file": "audio/sh-126.mp3",
+      "text": "朝ご飯を食べませんでした。",
+      "hash": "34d9b42aa6dbf81a",
+      "reading": "asagohanotabemasendeshita",
+      "override": false
+    },
+    "sh-127": {
+      "file": "audio/sh-127.mp3",
+      "text": "家族と晩ご飯を食べます。",
+      "hash": "fb0e338846b56c30",
+      "reading": "kazokutobangohanotabemasu",
+      "override": false
+    },
+    "sh-128": {
+      "file": "audio/sh-128.mp3",
+      "text": "箸でご飯を食べます。",
+      "hash": "02c4516c06e87bf0",
+      "reading": "hashidegohanotabemasu",
+      "override": false
+    },
+    "sh-129": {
+      "file": "audio/sh-129.mp3",
+      "text": "肉も魚も食べます。",
+      "hash": "5d375ce7e384f628",
+      "reading": "nikumosakanamotabemasu",
+      "override": false
+    },
+    "sh-130": {
+      "file": "audio/sh-130.mp3",
+      "text": "かばんの中に鍵があります。",
+      "hash": "944ecf729f5eb0c2",
+      "reading": "kabannonakanikagigaarimasu",
+      "override": false
+    },
+    "sh-131": {
+      "file": "audio/sh-131.mp3",
+      "text": "食べ物はとてもおいしかったです。",
+      "hash": "1e2cab5c10f33174",
+      "reading": "tabemonowatotemooishikattadesu",
+      "override": false
+    },
+    "sh-132": {
+      "file": "audio/sh-132.mp3",
+      "text": "このかばんは高いです。",
+      "hash": "075335886f21fd9b",
+      "reading": "konokabanwatakaidesu",
+      "override": false
+    },
+    "sh-133": {
+      "file": "audio/sh-133.mp3",
+      "text": "どんな食べ物が好きですか。",
+      "hash": "1ffee78d606d64bd",
+      "reading": "donnatabemonogasukidesuka",
+      "override": false
+    },
+    "sh-134": {
+      "file": "audio/sh-134.mp3",
+      "text": "夏が一番好きです。",
+      "hash": "d2f1a6a06e462f63",
+      "reading": "natsugaichibansukidesu",
+      "override": false
+    },
+    "sh-135": {
+      "file": "audio/sh-135.mp3",
+      "text": "父は医者です。",
+      "hash": "6841ee4f3ad8fd52",
+      "reading": "chichiwaishadesu",
+      "override": false
+    },
+    "sh-136": {
+      "file": "audio/sh-136.mp3",
+      "text": "中国から来ました。",
+      "hash": "b4dc0925c7dcf998",
+      "reading": "chuugokukarakimashita",
+      "override": false
+    },
+    "sh-137": {
+      "file": "audio/sh-137.mp3",
+      "text": "趣味は読書です。",
+      "hash": "6293353ba2fb3513",
+      "reading": "shumiwadokushodesu",
+      "override": false
+    },
+    "sh-138": {
+      "file": "audio/sh-138.mp3",
+      "text": "趣味は音楽です。",
+      "hash": "f67da1414071d2bf",
+      "reading": "shumiwaongakudesu",
+      "override": false
+    },
+    "sh-139": {
+      "file": "audio/sh-139.mp3",
+      "text": "ごしゅみはなんですか",
+      "hash": "08875be3a1740a58",
+      "reading": "goshumiwanandesuka",
+      "override": false
+    },
+    "sh-140": {
+      "file": "audio/sh-140.mp3",
+      "text": "今日は何曜日ですか。",
+      "hash": "fedc5274d677f7a4",
+      "reading": "kyoowananyoobidesuka",
+      "override": false
+    },
+    "sh-141": {
+      "file": "audio/sh-141.mp3",
+      "text": "今日は金曜日です。",
+      "hash": "a3d31ff1fe483214",
+      "reading": "kyoowakinyoobidesu",
+      "override": false
+    },
+    "sh-142": {
+      "file": "audio/sh-142.mp3",
+      "text": "今日は何日ですか。",
+      "hash": "07df778c15c0f8ec",
+      "reading": "kyoowanannichidesuka",
+      "override": false
+    },
+    "sh-143": {
+      "file": "audio/sh-143.mp3",
+      "text": "お茶を二つください。",
+      "hash": "d8079dfe81725537",
+      "reading": "ochaofutatsukudasai",
+      "override": false
+    },
+    "sh-144": {
+      "file": "audio/sh-144.mp3",
+      "text": "私は毎日お茶を飲みます。",
+      "hash": "d7620bdaf4d32810",
+      "reading": "watashiwamainichiochaonomimasu",
+      "override": false
+    },
+    "sh-145": {
+      "file": "audio/sh-145.mp3",
+      "text": "大抵図書館で勉強します。",
+      "hash": "c2223f9635e284ca",
+      "reading": "taiteetoshokandebenkyooshimasu",
+      "override": false
+    },
+    "sh-146": {
+      "file": "audio/sh-146.mp3",
+      "text": "写真を撮ります。",
+      "hash": "cfe1a1a0d34a3bc5",
+      "reading": "shashinotorimasu",
+      "override": false
+    },
+    "sh-147": {
+      "file": "audio/sh-147.mp3",
+      "text": "電車に乗ります。",
+      "hash": "cd81c8c416ede3a5",
+      "reading": "denshaninorimasu",
+      "override": false
+    },
+    "sh-148": {
+      "file": "audio/sh-148.mp3",
+      "text": "週末どこに行きましたか。",
+      "hash": "5c1e2447a27533c5",
+      "reading": "shuumatsudokoniikimashitaka",
+      "override": false
+    },
+    "sh-149": {
+      "file": "audio/sh-149.mp3",
+      "text": "電車で学校に行きます。",
+      "hash": "f76d124284135d21",
+      "reading": "denshadegakkooniikimasu",
+      "override": false
+    },
+    "sh-150": {
+      "file": "audio/sh-150.mp3",
+      "text": "兄弟がいますか。",
+      "hash": "f1c304b047090d22",
+      "reading": "kyoodaigaimasuka",
+      "override": false
+    },
+    "sh-151": {
+      "file": "audio/sh-151.mp3",
+      "text": "今日は寒いです。",
+      "hash": "1427ea7ce7973e67",
+      "reading": "kyoowasamuidesu",
+      "override": false
+    },
+    "sh-152": {
+      "file": "audio/sh-152.mp3",
+      "text": "今日は寒くないです。",
+      "hash": "b956b4cf977cdf90",
+      "reading": "kyoowasamukunaidesu",
+      "override": false
+    },
+    "sh-153": {
+      "file": "audio/sh-153.mp3",
+      "text": "今日は暑いです。",
+      "hash": "e017f4a8a86cf779",
+      "reading": "kyoowaatsuidesu",
+      "override": false
+    },
+    "sh-154": {
+      "file": "audio/sh-154.mp3",
+      "text": "東京はとても賑やかです。",
+      "hash": "8a50471fcc576d8d",
+      "reading": "tookyoowatotemonigiyakadesu",
+      "override": false
+    },
+    "sh-155": {
+      "file": "audio/sh-155.mp3",
+      "text": "趣味は料理です。",
+      "hash": "47f71a49380daefe",
+      "reading": "shumiwaryooridesu",
+      "override": false
+    },
+    "sh-156": {
+      "file": "audio/sh-156.mp3",
+      "text": "旅行は楽しかったです。",
+      "hash": "60d8f49b4450d5ce",
+      "reading": "ryokoowatanoshikattadesu",
+      "override": false
+    },
+    "sh-157": {
+      "file": "audio/sh-157.mp3",
+      "text": "私は学生じゃないです。",
+      "hash": "c780c4753ebc8c2b",
+      "reading": "watashiwagakuseejanaidesu",
+      "override": false
+    },
+    "sh-158": {
+      "file": "audio/sh-158.mp3",
+      "text": "二十九歳です。",
+      "hash": "f9100c9061536376",
+      "reading": "nijuukyuusaidesu",
+      "override": false
+    },
+    "sh-159": {
+      "file": "audio/sh-159.mp3",
+      "text": "お誕生日はいつですか。",
+      "hash": "c96a942cab86a24b",
+      "reading": "otanjoobiwaitsudesuka",
+      "override": false
+    },
+    "sh-160": {
+      "file": "audio/sh-160.mp3",
+      "text": "父の誕生日は六月二十日です。",
+      "hash": "c969528a25e17dcd",
+      "reading": "chichinotanjoobiwarokugatsuhatsukadesu",
+      "override": false
+    },
+    "sh-161": {
+      "file": "audio/sh-161.mp3",
+      "text": "じゃあ、これください。",
+      "hash": "741b35b5d096b54b",
+      "reading": "jaakorekudasai",
+      "override": false
+    },
+    "sh-162": {
+      "file": "audio/sh-162.mp3",
+      "text": "十一時に寝ます。",
+      "hash": "59443a1d7a6f22e9",
+      "reading": "juuichijininemasu",
+      "override": false
+    },
+    "sh-163": {
+      "file": "audio/sh-163.mp3",
+      "text": "この町は静かじゃないです。",
+      "hash": "47b5fddb24c2d4ba",
+      "reading": "konomachiwashizukajanaidesu",
+      "override": false
+    },
+    "sh-164": {
+      "file": "audio/sh-164.mp3",
+      "text": "魚は好きじゃないです。",
+      "hash": "7496bb416fd9142d",
+      "reading": "sakanawasukijanaidesu",
+      "override": false
+    },
+    "sh-165": {
+      "file": "audio/sh-165.mp3",
+      "text": "あまり好きじゃないです。",
+      "hash": "244d22ac93542c56",
+      "reading": "amarisukijanaidesu",
+      "override": false
+    },
+    "sk-001": {
+      "file": "audio/sk-001.mp3",
+      "text": "サッカーが大好きです。",
+      "hash": "de1e3aa6f257f2e8",
+      "reading": "sakkaagadaisukidesu",
+      "override": false
+    },
+    "sk-002": {
+      "file": "audio/sk-002.mp3",
+      "text": "スイスから来ました。",
+      "hash": "0b7b2fc0155a0e4e",
+      "reading": "suisukarakimashita",
+      "override": false
+    },
+    "sk-003": {
+      "file": "audio/sk-003.mp3",
+      "text": "日本語のテストはいつですか。",
+      "hash": "3668db8af343fdbb",
+      "reading": "nihongonotesutowaitsudesuka",
+      "override": false
+    },
+    "sk-004": {
+      "file": "audio/sk-004.mp3",
+      "text": "テニスをします。",
+      "hash": "95ee96ec72aa666d",
+      "reading": "tenisuoshimasu",
+      "override": false
+    },
+    "sk-005": {
+      "file": "audio/sk-005.mp3",
+      "text": "週末テニスをします。",
+      "hash": "4b23216e0dad5707",
+      "reading": "shuumatsutenisuoshimasu",
+      "override": false
+    },
+    "sk-006": {
+      "file": "audio/sk-006.mp3",
+      "text": "趣味はテニスです。",
+      "hash": "9d429a0c71f6a299",
+      "reading": "shumiwatenisudesu",
+      "override": false
+    },
+    "sk-007": {
+      "file": "audio/sk-007.mp3",
+      "text": "コーヒーを飲みます。",
+      "hash": "0b80ead0364adadb",
+      "reading": "koohiionomimasu",
+      "override": false
+    },
+    "sk-008": {
+      "file": "audio/sk-008.mp3",
+      "text": "毎日コーヒーを飲みます。",
+      "hash": "aa3683dd27df513b",
+      "reading": "mainichikoohiionomimasu",
+      "override": false
+    },
+    "sk-009": {
+      "file": "audio/sk-009.mp3",
+      "text": "私はコーヒーが好きです。",
+      "hash": "7a7f0a316a57c0ea",
+      "reading": "watashiwakoohiigasukidesu",
+      "override": false
+    },
+    "sk-010": {
+      "file": "audio/sk-010.mp3",
+      "text": "メールを書きます。",
+      "hash": "fbe14df9757997bf",
+      "reading": "meeruokakimasu",
+      "override": false
+    },
+    "sk-011": {
+      "file": "audio/sk-011.mp3",
+      "text": "カレーを食べました。",
+      "hash": "f70a981c1708f96d",
+      "reading": "kareeotabemashita",
+      "override": false
+    },
+    "sk-012": {
+      "file": "audio/sk-012.mp3",
+      "text": "このカメラは高いです。",
+      "hash": "0d8a3af6ebd6aea8",
+      "reading": "konokamerawatakaidesu",
+      "override": false
+    },
+    "sk-013": {
+      "file": "audio/sk-013.mp3",
+      "text": "コーラを二つください。",
+      "hash": "d77c6d1557b043db",
+      "reading": "kooraofutatsukudasai",
+      "override": false
+    },
+    "sk-014": {
+      "file": "audio/sk-014.mp3",
+      "text": "アイスクリームを一つください。",
+      "hash": "1da3662d8e28b250",
+      "reading": "aisukuriimuohitotsukudasai",
+      "override": false
+    },
+    "sk-015": {
+      "file": "audio/sk-015.mp3",
+      "text": "ホテルは新しかったです。",
+      "hash": "276055c79c73197e",
+      "reading": "hoteruwaatarashikattadesu",
+      "override": false
+    },
+    "sk-016": {
+      "file": "audio/sk-016.mp3",
+      "text": "ホテルは大きくなかったです。",
+      "hash": "5f45569754987c25",
+      "reading": "hoteruwaookikunakattadesu",
+      "override": false
+    },
+    "sk-017": {
+      "file": "audio/sk-017.mp3",
+      "text": "スイスのホテルは高いです。",
+      "hash": "d29b751aea033662",
+      "reading": "suisunohoteruwatakaidesu",
+      "override": false
+    },
+    "sk-018": {
+      "file": "audio/sk-018.mp3",
+      "text": "レストランで昼ご飯を食べます。",
+      "hash": "6bdf86a42ecdae5b",
+      "reading": "resutorandehirugohanotabemasu",
+      "override": false
+    },
+    "sk-019": {
+      "file": "audio/sk-019.mp3",
+      "text": "レストランに行きました。",
+      "hash": "4b6122b034bc032a",
+      "reading": "resutoranniikimashita",
+      "override": false
+    },
+    "sk-020": {
+      "file": "audio/sk-020.mp3",
+      "text": "ラーメンが好きです。",
+      "hash": "b6ba3230a8809393",
+      "reading": "raamengasukidesu",
+      "override": false
+    },
+    "sk-021": {
+      "file": "audio/sk-021.mp3",
+      "text": "フランスから来ました。",
+      "hash": "d814fac5eaceebfb",
+      "reading": "furansukarakimashita",
+      "override": false
+    },
+    "sk-022": {
+      "file": "audio/sk-022.mp3",
+      "text": "レストランは静かじゃなかったです。",
+      "hash": "0684a42b082bd2f4",
+      "reading": "resutoranwashizukajanakattadesu",
+      "override": false
+    },
+    "sk-023": {
+      "file": "audio/sk-023.mp3",
+      "text": "ゲームをします。",
+      "hash": "9e9f483e3880ec29",
+      "reading": "geemuoshimasu",
+      "override": false
+    },
+    "sk-024": {
+      "file": "audio/sk-024.mp3",
+      "text": "私はエンジニアです。",
+      "hash": "d02cce280efc442b",
+      "reading": "watashiwaenjiniadesu",
+      "override": false
+    },
+    "sk-025": {
+      "file": "audio/sk-025.mp3",
+      "text": "ドイツから来ました。",
+      "hash": "2594e100e407fa5b",
+      "reading": "doitsukarakimashita",
+      "override": false
+    },
+    "sk-026": {
+      "file": "audio/sk-026.mp3",
+      "text": "そのカレンダーはいくらですか。",
+      "hash": "cac096c63633b67c",
+      "reading": "sonokarendaawaikuradesuka",
+      "override": false
+    },
+    "sk-027": {
+      "file": "audio/sk-027.mp3",
+      "text": "カードでいいですか。",
+      "hash": "9b317d56304cc0fd",
+      "reading": "kaadodeiidesuka",
+      "override": false
+    },
+    "sk-028": {
+      "file": "audio/sk-028.mp3",
+      "text": "ドイツの車は高いです。",
+      "hash": "de4cbc809334e5be",
+      "reading": "doitsunokurumawatakaidesu",
+      "override": false
+    },
+    "sk-029": {
+      "file": "audio/sk-029.mp3",
+      "text": "時々ビールを飲みます。",
+      "hash": "894ba1a5bd19771b",
+      "reading": "tokidokibiiruonomimasu",
+      "override": false
+    },
+    "sk-030": {
+      "file": "audio/sk-030.mp3",
+      "text": "全然ビールを飲みません。",
+      "hash": "add4f820e5ab8ba0",
+      "reading": "zenzenbiiruonomimasen",
+      "override": false
+    },
+    "sk-031": {
+      "file": "audio/sk-031.mp3",
+      "text": "テレビを見ます。",
+      "hash": "b5fb124a9f75e970",
+      "reading": "terebiomimasu",
+      "override": false
+    },
+    "sk-032": {
+      "file": "audio/sk-032.mp3",
+      "text": "夜テレビを見ます。",
+      "hash": "e664a477c69ca798",
+      "reading": "yoruterebiomimasu",
+      "override": false
+    },
+    "sk-033": {
+      "file": "audio/sk-033.mp3",
+      "text": "ビールはあまり好きじゃないです。",
+      "hash": "c32589e45c6d0a85",
+      "reading": "biiruwaamarisukijanaidesu",
+      "override": false
+    },
+    "sk-034": {
+      "file": "audio/sk-034.mp3",
+      "text": "生ビールを三つください。",
+      "hash": "2fc5c14bb4830aaa",
+      "reading": "namabiiruomittsukudasai",
+      "override": false
+    },
+    "sk-035": {
+      "file": "audio/sk-035.mp3",
+      "text": "にほんのテレビはおもしろいです",
+      "hash": "aeddb8ec2783bde1",
+      "reading": "nihonnoterebiwaomoshiroidesu",
+      "override": false
+    },
+    "sk-036": {
+      "file": "audio/sk-036.mp3",
+      "text": "プールで泳ぎます。",
+      "hash": "463e913d76293deb",
+      "reading": "puurudeoyogimasu",
+      "override": false
+    },
+    "sk-037": {
+      "file": "audio/sk-037.mp3",
+      "text": "スーパーで野菜を買います。",
+      "hash": "2ca3ce442d546c11",
+      "reading": "suupaadeyasaiokaimasu",
+      "override": false
+    },
+    "sk-038": {
+      "file": "audio/sk-038.mp3",
+      "text": "どんなスポーツが好きですか。",
+      "hash": "f9277891b3ffedba",
+      "reading": "donnasupootsugasukidesuka",
+      "override": false
+    },
+    "sk-039": {
+      "file": "audio/sk-039.mp3",
+      "text": "このパソコンは新しいです。",
+      "hash": "e417373ec0030de2",
+      "reading": "konopasokonwaatarashiidesu",
+      "override": false
+    },
+    "sk-040": {
+      "file": "audio/sk-040.mp3",
+      "text": "サラダとパスタをお願いします。",
+      "hash": "364ae355ee731648",
+      "reading": "saradatopasutaoonegaishimasu",
+      "override": false
+    },
+    "sk-041": {
+      "file": "audio/sk-041.mp3",
+      "text": "夏休みにスペインに行きました。",
+      "hash": "f09578405a7c4613",
+      "reading": "natsuyasuminisupeinniikimashita",
+      "override": false
+    },
+    "sk-042": {
+      "file": "audio/sk-042.mp3",
+      "text": "趣味はキャンプです。",
+      "hash": "d82061047d21f578",
+      "reading": "shumiwakyanpudesu",
+      "override": false
+    },
+    "sk-043": {
+      "file": "audio/sk-043.mp3",
+      "text": "あのシャツはいくらですか。",
+      "hash": "5ebee62df99d748f",
+      "reading": "anoshatsuwaikuradesuka",
+      "override": false
+    },
+    "sk-044": {
+      "file": "audio/sk-044.mp3",
+      "text": "ジュースを飲みます。",
+      "hash": "68d8f9eede4e9dfe",
+      "reading": "juusuonomimasu",
+      "override": false
+    },
+    "sk-045": {
+      "file": "audio/sk-045.mp3",
+      "text": "カフェでコーヒーを飲みます。",
+      "hash": "f5ab82ba8df06f83",
+      "reading": "kafedekoohiionomimasu",
+      "override": false
+    },
+    "sk-046": {
+      "file": "audio/sk-046.mp3",
+      "text": "カフェでハンバーガーを食べます。",
+      "hash": "000c6e2f6f83f9aa",
+      "reading": "kafedehanbaagaaotabemasu",
+      "override": false
     }
   }
 }

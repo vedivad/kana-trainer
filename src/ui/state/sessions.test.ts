@@ -9,6 +9,7 @@ import {
   getConfusions,
   getIntroduced,
   getReviewLogs,
+  getSentenceAttempts,
   getSetUnlocks,
   getWordAttempts,
   introduceKana,
@@ -16,6 +17,9 @@ import {
 } from '../../db/repo.ts';
 import { type KanaDb, openDb } from '../../db/schema.ts';
 import { requiredKanaIds } from '../../engine/words.ts';
+import { sentenceKanaIds } from '../../engine/sentences.ts';
+import { setsForScript } from '../../data/sets.ts';
+import { SentencePracticeController } from './SentencePracticeController.ts';
 import { WordPracticeController } from './WordPracticeController.ts';
 import { loadHomeState } from './appState.ts';
 import type { SessionController, SessionKind, SessionView } from './sessionTypes.ts';
@@ -743,5 +747,105 @@ describe('loadHomeState', () => {
     const home = await loadHomeState(db, NOW, MODES);
     expect(home).toMatchObject({ setsStartedToday: 1, learnSet: { id: 'h-ka-row' }, finishing: false });
     expect(home.settings.newSetsPerDay).toBe(1);
+  });
+});
+
+describe('sentence reading', () => {
+  /** The first `n` hiragana sets, taught long ago. */
+  async function learnSets(n: number) {
+    for (const set of setsForScript('hiragana').slice(0, n)) {
+      for (const id of set.kanaIds) {
+        const solid = (mode: 'recognition' | 'recall') => ({ ...createCardRecord(id, mode, daysFrom(NOW, -20)), fsrs: fakeFsrs({ stability: 8, dueInDays: 5 }) });
+        await introduceKana(db, id, [solid('recognition'), solid('recall')], daysFrom(NOW, -20));
+      }
+    }
+  }
+  const startS = (seed = 1, hasClip = (_id: string) => true) =>
+    SentencePracticeController.start(db, { clock: steppingClock(), rng: mulberry32(seed), enabledModes: MODES, hasClip });
+
+  /** Answers every item: typed ones with `type(romaji)`, heard ones by picking `listen(item)`. Returns the feedback per item. */
+  async function playRound(
+    controller: SentencePracticeController,
+    type: (romaji: string) => string = (r) => r,
+    listen: (target: string, options: string[]) => string = (t) => t,
+  ) {
+    const feedback: { romaji: string; typed: string; particleSlip: boolean; correct: boolean }[] = [];
+    for (let guard = 0; guard < 50; guard++) {
+      const v = controller.getView();
+      if (v.status !== 'active') break;
+      if (v.feedback) {
+        feedback.push({ romaji: v.item.sentence.romaji, typed: v.feedback.answer, particleSlip: v.feedback.particleSlip, correct: v.feedback.correct });
+        controller.next();
+      } else if (v.item.mode === 'type') controller.submit(type(v.item.sentence.romaji));
+      else controller.pick(listen(v.item.sentence.id, v.item.options.map((o) => o.id)));
+    }
+    await controller.flush();
+    return { view: controller.getView(), feedback };
+  }
+
+  it('is empty until a sentence is readable, naming the set that unlocks the first one', async () => {
+    const view = (await startS()).getView();
+    expect(view).toMatchObject({ status: 'empty', script: 'hiragana' });
+    if (view.status === 'empty') expect(view.unlockSet?.name).toBe('ha-row');
+  });
+
+  it('offers only readable sentences, mixes typing and listening, logs every attempt and changes no card', async () => {
+    await learnSets(13);
+    const known = new Set(setsForScript('hiragana').slice(0, 13).flatMap((s) => s.kanaIds));
+    const cardsBefore = await getCards(db);
+    const controller = await startS(3);
+    const seen: { id: string; mode: string }[] = [];
+    for (let guard = 0; guard < 50; guard++) {
+      const v = controller.getView();
+      if (v.status !== 'active') break;
+      if (v.feedback) {
+        expect(v.feedback.correct).toBe(true);
+        controller.next();
+        continue;
+      }
+      const { item } = v;
+      expect(sentenceKanaIds(item.sentence.kana).every((id) => known.has(id)), item.sentence.kana).toBe(true);
+      seen.push({ id: item.sentence.id, mode: item.mode });
+      if (item.mode === 'type') controller.submit(item.sentence.romaji.replace(/ /g, '').toUpperCase() + '.');
+      else {
+        expect(item.options.map((o) => o.id)).toContain(item.sentence.id);
+        expect(item.options.length).toBeGreaterThanOrEqual(2);
+        for (const o of item.options) expect(sentenceKanaIds(o.kana).every((id) => known.has(id)), o.kana).toBe(true);
+        controller.pick(item.sentence.id);
+      }
+    }
+    await controller.flush();
+    expect(seen).toHaveLength(10);
+    expect(new Set(seen.map((s) => s.mode))).toEqual(new Set(['type', 'listen']));
+    const attempts = (await getSentenceAttempts(db)).sort((a, b) => a.at.localeCompare(b.at));
+    expect(attempts.map((a) => [a.sentenceId, a.mode, a.correct])).toEqual(seen.map((s) => [s.id, s.mode, true]));
+    expect(await getCards(db)).toEqual(cardsBefore);
+  });
+
+  it('only types when sentences have no clip or audio is off', async () => {
+    await learnSets(13);
+    const noClips = (await playRound(await startS(3, () => false))).view;
+    expect(noClips.status === 'done' && noClips.results.every((r) => r.mode === 'type')).toBe(true);
+    await saveSettings(db, { audioEnabled: false }, NOW);
+    const silent = (await playRound(await startS(3))).view;
+    expect(silent.status === 'done' && silent.results.every((r) => r.mode === 'type')).toBe(true);
+  });
+
+  it('grades wrong answers, flags particles typed as spelled, and logs what was answered', async () => {
+    await learnSets(13);
+    // Particles typed as spelled where there are any, else a wrong word.
+    const slip = (r: string) => r.replace(/\bwa\b/g, 'ha').replace(/\bo\b/g, 'wo').replace(/\be\b/g, 'he');
+    const { view, feedback } = await playRound(
+      await startS(3, () => false),
+      (r) => (slip(r) !== r ? slip(r) : `${r} nope`),
+    );
+    expect(view.status === 'done' && view.results.every((r) => !r.correct)).toBe(true);
+    for (const f of feedback) expect(f.particleSlip, f.romaji).toBe(slip(f.romaji) !== f.romaji);
+    expect(feedback.some((f) => f.particleSlip)).toBe(true);
+
+    const picked = await playRound(await startS(3), (r) => `${r} nope`, (target, options) => options.find((o) => o !== target)!);
+    expect(picked.view.status === 'done' && picked.view.results.every((r) => !r.correct)).toBe(true);
+    const attempts = await getSentenceAttempts(db);
+    for (const a of attempts.filter((x) => x.mode === 'listen')) expect(a.answer).not.toBe(a.sentenceId);
   });
 });

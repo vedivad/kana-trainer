@@ -45,11 +45,13 @@ import {
   unlockSets,
 } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
+import sentencesJson from '../../data/sentences.json';
 import wordsJson from '../../data/words.json';
+import { eligibleSentences } from '../../engine/sentences.ts';
 import { eligibleWords } from '../../engine/words.ts';
 import { STATS } from '../config.ts';
 import { QUESTION_TYPES } from '../labels.ts';
-import type { CardRecord, IntroducedRecord, Kana, KanaSet, Mode, Script, Settings, Word } from '../../types.ts';
+import type { CardRecord, IntroducedRecord, Kana, KanaSet, Mode, Script, Sentence, Settings, Word } from '../../types.ts';
 
 export interface SyncedState {
   settings: Settings;
@@ -128,6 +130,8 @@ export interface HomeState extends SyncedState {
   hasLearned: boolean;
   /** Words of the active script made only of introduced characters (word practice). */
   wordCount: number;
+  /** Sentences of the active mode made only of introduced characters (reading). */
+  sentenceCount: number;
   /** Basic hiragana mastered, for the katakana switch's advice. */
   baseHiraganaMastered: number;
   baseHiraganaTotal: number;
@@ -170,6 +174,7 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
     setsStartedToday: setsStartedToday(s.introduced, now, s.script),
     hasLearned: kanaForScript(s.script).some((k) => introducedIds.has(k.id)),
     wordCount: eligibleWords(wordsJson as Word[], introducedIds, s.script).length,
+    sentenceCount: eligibleSentences(sentencesJson as Sentence[], introducedIds, s.script).length,
     baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
     baseHiraganaTotal: baseHiragana.length,
     setStatuses: new Map(

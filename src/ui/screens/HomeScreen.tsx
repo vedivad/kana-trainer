@@ -13,6 +13,7 @@ import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
+import { lastReadingHash } from '../reading.ts';
 import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
 
@@ -167,16 +168,27 @@ function Study() {
               secondary={{ label: 'Custom practice', onClick: () => setOptions('custom') }}
             />
             <Tile
-              title="Words"
-              detail={home.wordCount > 0 ? `${home.wordCount} to read` : 'After a set'}
+              title="Reading"
+              detail={
+                home.wordCount === 0
+                  ? 'After a set'
+                  : home.sentenceCount > 0
+                    ? `${home.wordCount} words · ${home.sentenceCount} sentences`
+                    : `${home.wordCount} words`
+              }
+              shortDetail={home.wordCount > 0 ? `${home.wordCount} words` : 'After a set'}
               description={
-                home.wordCount > 0
-                  ? 'Real words from characters you know, spoken aloud.'
-                  : 'Unlocks after your first set.'
+                home.wordCount === 0
+                  ? 'Unlocks after your first set.'
+                  : home.sentenceCount > 0
+                    ? 'Words and sentences from characters you know, spoken aloud.'
+                    : 'Real words from characters you know. Sentences follow as you learn more.'
               }
               action="Practice words"
-              onClick={() => navigate('#/words')}
+              onClick={() => navigate(lastReadingHash())}
+              onAction={() => navigate('#/words')}
               disabled={home.wordCount === 0}
+              secondary={{ label: 'Read sentences', onClick: () => navigate('#/sentences'), disabled: home.sentenceCount === 0 }}
             />
           </div>
         </div>
@@ -221,26 +233,33 @@ function Study() {
 function Tile({
   title,
   detail,
+  shortDetail = detail,
   description,
   extra,
   action,
   onClick,
+  onAction = onClick,
   disabled,
   onOptions,
   secondary,
 }: {
   title: string;
   detail: string;
+  /** Phones: a shorter detail for the small tile. */
+  shortDetail?: string;
   description: string;
   extra?: ReactNode;
   /** The desktop button's label. */
   action: string;
+  /** Phones: tapping the tile. */
   onClick: () => void;
+  /** Desktops: the main button (default: as tapping the tile). */
+  onAction?: () => void;
   disabled?: boolean;
   /** Phones: an options icon on the tile. */
   onOptions?: () => void;
   /** Desktops: a second button next to the main one. */
-  secondary?: { label: string; onClick: () => void };
+  secondary?: { label: string; onClick: () => void; disabled?: boolean };
 }) {
   return (
     <>
@@ -252,7 +271,7 @@ function Tile({
           className="flex h-full min-h-18 w-full flex-col items-start justify-between gap-2 rounded-2xl bg-white p-3 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 disabled:cursor-not-allowed disabled:hover:ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700 dark:disabled:hover:ring-stone-700"
         >
           <span className={`font-semibold ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</span>
-          <span className="font-kana text-xs text-stone-500 dark:text-stone-400">{detail}</span>
+          <span className="font-kana text-xs text-stone-500 dark:text-stone-400">{shortDetail}</span>
         </button>
         {onOptions && (
           <button
@@ -274,11 +293,11 @@ function Tile({
         <p className="text-sm text-stone-600 dark:text-stone-300">{description}</p>
         {extra}
         <div className="mt-2 flex gap-2">
-          <Button variant="secondary" onClick={onClick} disabled={disabled} className="min-h-10! flex-1 px-4 text-sm">
+          <Button variant="secondary" onClick={onAction} disabled={disabled} className="min-h-10! flex-1 px-4 text-sm">
             {action}
           </Button>
           {secondary && (
-            <Button variant="secondary" onClick={secondary.onClick} className="min-h-10! flex-1 px-4 text-sm">
+            <Button variant="secondary" onClick={secondary.onClick} disabled={secondary.disabled} className="min-h-10! flex-1 px-4 text-sm">
               {secondary.label}
             </Button>
           )}

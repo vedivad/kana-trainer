@@ -3,6 +3,7 @@ import type {
   ConfusionRecord,
   IntroducedRecord,
   ReviewLogRecord,
+  SentenceAttemptRecord,
   SetUnlockRecord,
   WordAttemptRecord,
 } from '../types.ts';
@@ -18,6 +19,7 @@ export interface ExportTables {
   introduced: IntroducedRecord[];
   setUnlocks: SetUnlockRecord[];
   wordAttempts: WordAttemptRecord[];
+  sentenceAttempts: SentenceAttemptRecord[];
   settings: SettingsRecord[];
 }
 
@@ -36,10 +38,14 @@ const PRIMARY_KEYS: Record<TableName, string> = {
   introduced: 'kanaId',
   setUnlocks: 'setId',
   wordAttempts: 'id',
+  sentenceAttempts: 'id',
   settings: 'id',
 };
 
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
+
+/** Tables added after the first export format: files made before them simply have none. */
+const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts']);
 
 export class ImportError extends Error {
   override name = 'ImportError';
@@ -80,6 +86,7 @@ export function parseExport(json: string): ExportFile {
   if (!isObject(data.tables)) throw new ImportError('The export has no tables.');
 
   for (const table of TABLE_NAMES) {
+    if (data.tables[table] === undefined && ADDED_LATER.has(table)) data.tables[table] = [];
     const records = data.tables[table];
     if (!Array.isArray(records)) throw new ImportError(`The export is missing the "${table}" table.`);
     records.forEach((r: unknown, i) => {

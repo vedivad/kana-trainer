@@ -8,13 +8,14 @@
 //
 // The engine's raw output is cached in .cache/audio, so changing PROCESSING
 // (scripts/audio/lib.ts) re-encodes without the engine.
+// Clips: every kana, word and sentence.
 // Output: public/audio/<id>.mp3, src/data/audioManifest.json, docs/audio-checklist.md.
 // The app has no runtime dependency on VOICEVOX.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { KANA } from '../src/data/kana.ts';
 import { toRomaji } from '../src/engine/romaji.ts';
-import type { Word } from '../src/types.ts';
+import type { Sentence, Word } from '../src/types.ts';
 import {
   type ClipEntry,
   PROCESSING,
@@ -31,6 +32,7 @@ const OVERRIDES_DIR = join(ROOT, 'public/audio/overrides');
 const MANIFEST = join(ROOT, 'src/data/audioManifest.json');
 const CHECKLIST = join(ROOT, 'docs/audio-checklist.md');
 const WORDS = join(ROOT, 'src/data/words.json');
+const SENTENCES = join(ROOT, 'src/data/sentences.json');
 
 const args = new Set(process.argv.slice(2));
 const engineArg = process.argv.find((a) => a.startsWith('--engine='));
@@ -73,6 +75,7 @@ function jobs(): Job[] {
     }),
   );
   const words: Word[] = existsSync(WORDS) ? JSON.parse(readFileSync(WORDS, 'utf8')) : [];
+  const sentences: Sentence[] = existsSync(SENTENCES) ? JSON.parse(readFileSync(SENTENCES, 'utf8')) : [];
   return [
     ...kana,
     // Words are synthesized from their kanji when they have one, so the engine
@@ -85,6 +88,18 @@ function jobs(): Job[] {
         candidates: w.kanji ? [w.kanji, w.kana] : [w.kana],
         matches: wordReadingMatches,
         group: w.script === 'hiragana' ? 'Hiragana words' : 'Katakana words',
+      }),
+    ),
+    // Sentences likewise, from their written form; the reading check compares
+    // the whole sentence (particles read wa/e/o, as in the romaji).
+    ...sentences.map(
+      (s): Job => ({
+        id: s.id,
+        display: `${s.kana} (${s.kanji})`,
+        romaji: s.romaji.replace(/ /g, ''),
+        candidates: [s.kanji, s.kana.replace(/ /g, '')],
+        matches: wordReadingMatches,
+        group: s.script === 'hiragana' ? 'Hiragana sentences' : 'Katakana sentences',
       }),
     ),
   ];

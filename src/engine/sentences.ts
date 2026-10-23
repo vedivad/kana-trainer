@@ -1,4 +1,4 @@
-import type { IntroducedRecord, Script, Sentence } from '../types.ts';
+import type { IntroducedRecord, KanaSet, Script, Sentence } from '../types.ts';
 import { SENTENCES } from './config.ts';
 import { rateTyped } from './rating.ts';
 import { type Rng, shuffle } from './rng.ts';
@@ -160,20 +160,26 @@ function matchWords(typed: string, expected: readonly string[]): SentenceWordRes
   return words;
 }
 
+const typos = (words: readonly SentenceWordResult[] | null) => (words ? words.filter((w) => w.typo).length : Infinity);
+
 /**
  * Type it: spacing doesn't matter, and each word gets the typed answers' typo
  * leniency. Particles must be wa/e/o; typing them as spelled is wrong, but
- * flagged so the UI can explain.
+ * flagged so the UI can explain. That includes an answer that would only pass
+ * by counting the spelled particle as a typo of the word next to it
+ * ("namae wo" read as "namaew o").
  */
 export function gradeSentence(answer: string, sentence: Pick<Sentence, 'kana' | 'romaji'>): SentenceGrade {
   const typed = normalizeSentenceAnswer(answer);
+  if (typed === '') return { correct: false, exact: false, words: null, particleSlip: false };
   const expected = sentence.romaji.split(' ');
-  const words = typed === '' ? null : matchWords(typed, expected);
-  if (words) return { correct: true, exact: words.every((w) => !w.typo), words, particleSlip: false };
+  const words = matchWords(typed, expected);
 
   const kanaWords = sentenceWords(sentence.kana);
   const spelled = expected.map((r, i) => PARTICLES[kanaWords[i]!]?.spelled ?? r);
-  const particleSlip = typed !== '' && spelled.some((r, i) => r !== expected[i]) && matchWords(typed, spelled) !== null;
+  const asSpelled = spelled.some((r, i) => r !== expected[i]) ? matchWords(typed, spelled) : null;
+  const particleSlip = typos(asSpelled) < typos(words);
+  if (words && !particleSlip) return { correct: true, exact: typos(words) === 0, words, particleSlip: false };
   return { correct: false, exact: false, words: null, particleSlip };
 }
 
@@ -211,4 +217,25 @@ export function buildSentenceOptions(target: Sentence, pool: readonly Sentence[]
   const similar = ranked.slice(0, SENTENCES.similarPool).map((r) => r.s);
   const distractors = shuffle(rng, similar).slice(0, n - 1);
   return shuffle(rng, [target, ...distractors]);
+}
+
+/**
+ * The first set (in course order) after which some sentence of the mode
+ * becomes readable, for "Sentences unlock with …". Null if one is readable
+ * already, or none would be by learning the mode's sets alone.
+ */
+export function firstSentenceSet(
+  sentences: readonly Sentence[],
+  knownKanaIds: ReadonlySet<string>,
+  script: Script,
+  sets: readonly KanaSet[],
+): KanaSet | null {
+  const ofScript = sentences.filter((s) => s.script === script);
+  if (ofScript.some((s) => isSentenceEligible(s, knownKanaIds))) return null;
+  const known = new Set(knownKanaIds);
+  for (const set of sets) {
+    for (const id of set.kanaIds) known.add(id);
+    if (ofScript.some((s) => isSentenceEligible(s, known))) return set;
+  }
+  return null;
 }

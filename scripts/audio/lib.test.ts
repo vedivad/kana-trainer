@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KANA, getKana } from '../../src/data/kana.ts';
-import type { Word } from '../../src/types.ts';
+import type { Sentence, Word } from '../../src/types.ts';
 import {
   type ClipEntry,
   buildChecklist,
@@ -80,6 +80,13 @@ describe('recording helpers', () => {
     const word: Word = { id: 'wh-inu', kana: 'いぬ', romaji: 'inu', meaning: 'dog', kanji: '犬', script: 'hiragana', category: 'animals' };
     expect(recordItems([], [word])).toEqual([
       { ids: ['wh-inu'], group: 'Hiragana words', display: 'いぬ', romaji: 'inu', meaning: 'dog', kanji: '犬' },
+    ]);
+  });
+
+  it('lists sentences with their meaning and written form', () => {
+    const sentence: Sentence = { id: 'sh-001', kana: 'そら は あおい', romaji: 'sora wa aoi', meaning: 'The sky is blue.', kanji: '空は青い。', script: 'hiragana' };
+    expect(recordItems([], [], [sentence])).toEqual([
+      { ids: ['sh-001'], group: 'Hiragana sentences', display: 'そら は あおい', romaji: 'sora wa aoi', meaning: 'The sky is blue.', kanji: '空は青い。' },
     ]);
   });
 

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { setsForScript } from '../data/sets.ts';
 import type { Sentence } from '../types.ts';
 import { mulberry32 } from './rng.ts';
 import {
   buildSentenceOptions,
   eligibleSentences,
+  firstSentenceSet,
   gradeSentence,
   normalizeSentenceAnswer,
   sentenceKanaIds,
@@ -43,6 +45,21 @@ describe('sentenceKanaIds and eligibility', () => {
     const known = new Set(sentenceKanaIds('そら は あおい'));
     expect(eligibleSentences(list, known, 'hiragana').map((s) => s.id)).toEqual(['sh-001']);
     expect(eligibleSentences(list, known, 'katakana')).toEqual([]);
+  });
+});
+
+describe('firstSentenceSet', () => {
+  const list = [sentence('sh-001', 'そら は あおい'), sentence('sh-002', 'これ は ほん です')];
+  const sets = setsForScript('hiragana');
+
+  it('names the set after which the first sentence becomes readable', () => {
+    // そら は あおい needs a-row, sa-row, ra-row (そ ら), ha-row (は): readable after ra-row.
+    expect(firstSentenceSet(list, new Set(), 'hiragana', sets)?.name).toBe('ra-row');
+  });
+
+  it('is null once one is readable, or when the mode has none', () => {
+    expect(firstSentenceSet(list, new Set(sentenceKanaIds('そら は あおい')), 'hiragana', sets)).toBeNull();
+    expect(firstSentenceSet(list, new Set(), 'katakana', setsForScript('katakana'))).toBeNull();
   });
 });
 
@@ -92,6 +109,12 @@ describe('gradeSentence (type it)', () => {
     expect(gradeSentence('watashi ha neko ga suki desu', s)).toMatchObject({ correct: false, particleSlip: true });
     expect(gradeSentence('hon wo yomimasu', sentence('sh-002', 'ほん を よみます'))).toMatchObject({ correct: false, particleSlip: true });
     expect(gradeSentence('watashi wa inu ga suki desu', s)).toMatchObject({ correct: false, particleSlip: false });
+    // Not hidden as a typo of the word before it ("namaew o").
+    const name = sentence('sh-003', 'なまえ を かきます');
+    expect(gradeSentence('namae wo kakimasu', name)).toMatchObject({ correct: false, particleSlip: true });
+    expect(gradeSentence('namaewokakimasu', name)).toMatchObject({ correct: false, particleSlip: true });
+    // A real typo next to a particle is still just a typo.
+    expect(gradeSentence('namae o kakimasy', name)).toMatchObject({ correct: true, exact: false, particleSlip: false });
   });
 
   it('treats an empty answer and missing words as wrong', () => {

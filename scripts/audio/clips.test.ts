@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import manifest from '../../src/data/audioManifest.json';
 import { KANA } from '../../src/data/kana.ts';
+import sentences from '../../src/data/sentences.json';
 
 const PUBLIC = join(import.meta.dirname, '../../public');
 
@@ -15,6 +16,17 @@ describe('audio clips', () => {
       const path = join(PUBLIC, clip!.file);
       expect(existsSync(path), path).toBe(true);
       expect(statSync(path).size, path).toBeGreaterThan(1000);
+    }
+  });
+
+  it('has a clip on disk for every sentence, read as its romaji', () => {
+    const clips: Record<string, { file: string; reading: string | null; override: boolean }> = manifest.clips;
+    const norm = (s: string) => s.replace(/['\s]/g, '').replace(/ou/g, 'oo').replace(/ei/g, 'ee');
+    for (const s of sentences) {
+      const clip = clips[s.id];
+      expect(clip, s.id).toBeDefined();
+      expect(existsSync(join(PUBLIC, clip!.file)), s.id).toBe(true);
+      if (!clip!.override) expect(norm(clip!.reading ?? ''), s.id).toBe(norm(s.romaji));
     }
   });
 

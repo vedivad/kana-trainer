@@ -123,6 +123,21 @@ export interface WordAttemptRecord {
   deletedAt?: string;
 }
 
+/** Sentence reading: type the romaji, or hear it and pick the sentence. */
+export type SentenceMode = 'type' | 'listen';
+
+export interface SentenceAttemptRecord {
+  id: string;
+  sentenceId: string;
+  mode: SentenceMode;
+  correct: boolean;
+  /** What was typed (normalized), or the id of the sentence picked. */
+  answer: string;
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 export type Theme = 'system' | 'light' | 'dark';
 
 export interface Settings {

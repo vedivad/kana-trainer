@@ -12,7 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import { join } from 'node:path';
 import { KANA } from '../src/data/kana.ts';
-import type { Word } from '../src/types.ts';
+import type { Sentence, Word } from '../src/types.ts';
 import { PROCESSING, VOICE, recordItems } from './audio/lib.ts';
 import { ROOT, processRecording } from './audio/render.ts';
 
@@ -21,7 +21,8 @@ const OVERRIDES = join(ROOT, 'public/audio/overrides');
 const TAKES = join(ROOT, '.cache/recordings');
 const MANIFEST = join(ROOT, 'src/data/audioManifest.json');
 const WORDS: Word[] = JSON.parse(readFileSync(join(ROOT, 'src/data/words.json'), 'utf8'));
-const ITEMS = recordItems(KANA, WORDS);
+const SENTENCES: Sentence[] = JSON.parse(readFileSync(join(ROOT, 'src/data/sentences.json'), 'utf8'));
+const ITEMS = recordItems(KANA, WORDS, SENTENCES);
 const ITEM_BY_ID = new Map(ITEMS.map((item) => [item.ids[0]!, item]));
 const MAX_UPLOAD = 10 * 1024 * 1024;
 const TAKE_NAME = /^[a-z0-9-]+-\d+\.mp3$/;

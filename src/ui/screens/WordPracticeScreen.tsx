@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
 import { playClip } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
-import { ProgressBar } from '../components/ProgressBar.tsx';
+import { ReadingHeader } from '../components/ReadingHeader.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
@@ -36,20 +36,7 @@ function Round({ controller, onExit, onAgain }: { controller: WordPracticeContro
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   return (
     <>
-      <header className="mb-2 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          aria-label="End word practice"
-          className="-ml-2 flex size-11 items-center justify-center rounded-full text-2xl text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
-        >
-          ×
-        </button>
-        <div className="flex flex-1 flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Word practice</p>
-          {view.status === 'active' && <ProgressBar value={view.position} max={view.total} />}
-        </div>
-      </header>
+      <ReadingHeader tab="words" onExit={onExit} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />
       {view.status === 'empty' && (
         <div className="m-auto flex flex-col items-center gap-4 text-center">
           <p className="text-xl font-semibold">No words yet</p>

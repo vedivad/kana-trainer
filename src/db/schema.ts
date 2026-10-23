@@ -4,6 +4,7 @@ import type {
   ConfusionRecord,
   IntroducedRecord,
   ReviewLogRecord,
+  SentenceAttemptRecord,
   SetUnlockRecord,
   Settings,
   WordAttemptRecord,
@@ -25,6 +26,7 @@ export type KanaDb = Dexie & {
   introduced: EntityTable<IntroducedRecord, 'kanaId'>;
   setUnlocks: EntityTable<SetUnlockRecord, 'setId'>;
   wordAttempts: EntityTable<WordAttemptRecord, 'id'>;
+  sentenceAttempts: EntityTable<SentenceAttemptRecord, 'id'>;
   settings: EntityTable<SettingsRecord, 'id'>;
 };
 
@@ -35,6 +37,7 @@ export const TABLE_NAMES = [
   'introduced',
   'setUnlocks',
   'wordAttempts',
+  'sentenceAttempts',
   'settings',
 ] as const;
 
@@ -52,6 +55,8 @@ export function openDb(name = 'kana-trainer'): KanaDb {
     wordAttempts: 'id, wordId, at, updatedAt',
     settings: 'id',
   });
+  // Phase 10: sentence reading.
+  db.version(2).stores({ sentenceAttempts: 'id, sentenceId, at, updatedAt' });
 
   // Safety net for the "updatedAt on every write" rule: repo functions stamp
   // records with their `now`; any write that doesn't still gets a fresh one.

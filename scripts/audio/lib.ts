@@ -1,7 +1,7 @@
 // Pure helpers for scripts/gen-audio.ts (unit-tested in lib.test.ts).
 import { createHash } from 'node:crypto';
 import { hiraganaToKatakana } from '../../src/engine/script.ts';
-import type { Kana, Word } from '../../src/types.ts';
+import type { Kana, Sentence, Word } from '../../src/types.ts';
 
 /**
  * The voice (CLAUDE.md §8), picked by ear in the audition. Free for commercial and
@@ -169,18 +169,18 @@ export function recordingFilters(peakDb: number): string {
   ].join(',');
 }
 
-/** Something to record: a kana pair (one clip for あ and ア) or a word. */
+/** Something to record: a kana pair (one clip for あ and ア), a word or a sentence. */
 export interface RecordItem {
   /** Every clip id the take is saved under. */
   ids: string[];
-  group: 'Kana' | 'Hiragana words' | 'Katakana words';
+  group: 'Kana' | 'Hiragana words' | 'Katakana words' | 'Hiragana sentences' | 'Katakana sentences';
   display: string;
   romaji: string;
   meaning?: string;
   kanji?: string;
 }
 
-export function recordItems(kana: readonly Kana[], words: readonly Word[]): RecordItem[] {
+export function recordItems(kana: readonly Kana[], words: readonly Word[], sentences: readonly Sentence[] = []): RecordItem[] {
   const byId = new Map(kana.map((k) => [k.id, k]));
   const kanaItems: RecordItem[] = [];
   for (const k of kana) {
@@ -201,5 +201,15 @@ export function recordItems(kana: readonly Kana[], words: readonly Word[]): Reco
       ...(w.kanji ? { kanji: w.kanji } : {}),
     }),
   );
-  return [...kanaItems, ...wordItems];
+  const sentenceItems = sentences.map(
+    (s): RecordItem => ({
+      ids: [s.id],
+      group: s.script === 'hiragana' ? 'Hiragana sentences' : 'Katakana sentences',
+      display: s.kana,
+      romaji: s.romaji,
+      meaning: s.meaning,
+      kanji: s.kanji,
+    }),
+  );
+  return [...kanaItems, ...wordItems, ...sentenceItems];
 }
