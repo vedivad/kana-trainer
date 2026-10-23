@@ -13,8 +13,9 @@ describe('sentence list content (Phase 10)', () => {
     expect(validateSentences(sentences)).toEqual([]);
   });
 
-  it('has about 120 hiragana sentences', () => {
+  it('has about 120 hiragana sentences and some with loanwords for katakana mode', () => {
     expect(sentences.filter((s) => s.script === 'hiragana').length).toBeGreaterThanOrEqual(110);
+    expect(sentences.filter((s) => s.script === 'katakana').length).toBeGreaterThanOrEqual(30);
   });
 
   it('uses every particle from the spec, and no は/へ inside a word read as wa/e', () => {

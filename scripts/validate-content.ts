@@ -28,8 +28,10 @@ for (const script of ['hiragana', 'katakana'] as const) {
 
   const ofScript = sentences.filter((x) => x.script === script);
   if (ofScript.length === 0) continue;
+  // Katakana-mode sentences mix in hiragana, which is taught first.
+  const hiragana = script === 'katakana' ? setsForScript('hiragana').flatMap((x) => x.kanaIds) : [];
   const sentenceSteps = sets.map((s, i) => {
-    const learned = new Set(sets.slice(0, i + 1).flatMap((x) => x.kanaIds));
+    const learned = new Set([...hiragana, ...sets.slice(0, i + 1).flatMap((x) => x.kanaIds)]);
     return `${s.name} ${ofScript.filter((x) => isSentenceEligible(x, learned)).length}`;
   });
   console.log(`${script}: ${ofScript.length} sentences. Readable after each set: ${sentenceSteps.join(', ')}`);
