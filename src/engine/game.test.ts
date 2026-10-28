@@ -13,6 +13,7 @@ import {
   fallSecondsAt,
   matchingIds,
   maxWordUnitsAt,
+  spawnSecondsAt,
   newGame,
   tick,
   typeChar,
@@ -203,10 +204,28 @@ describe('falling', () => {
     expect(step.state.fallers).toHaveLength(1);
   });
 
-  it('speeds up with the level, within limits', () => {
+  it('speeds up with the level, within limits, and eases off when words join', () => {
     expect(fallSecondsAt(1)).toBe(GAME.fallSeconds);
     expect(fallSecondsAt(3)).toBeLessThan(fallSecondsAt(2));
     expect(fallSecondsAt(100)).toBe(GAME.minFallSeconds);
+    const words = GAME.wordsFromLevel;
+    expect(fallSecondsAt(words)).toBeGreaterThan(fallSecondsAt(words - 1));
+    expect(fallSecondsAt(words)).toBe(fallSecondsAt(GAME.wordsPace));
+    expect(fallSecondsAt(words + 2)).toBeLessThan(fallSecondsAt(words));
+    expect(spawnSecondsAt(words)).toBeGreaterThan(spawnSecondsAt(words - 1));
+    expect(maxWordUnitsAt(words + GAME.wordLengthEvery - 1)).toBe(GAME.wordStartLength);
+    expect(maxWordUnitsAt(words + GAME.wordLengthEvery)).toBe(GAME.wordStartLength + 1);
+  });
+
+  it('waits longer for the next item after a word', () => {
+    const word = WORDS.find((w) => w.id === 'wh-kasa')!;
+    const p = poolOf(['ka', 'sa'], [word]);
+    // Only the word can come (the kana are already falling).
+    const busy = [faller('ka', 0.5, 0), faller('sa', 0.5, 4)];
+    const rng = () => 0;
+    const after = tick({ ...newGame(), level: GAME.wordsFromLevel, fallers: busy, spawnIn: 0.01 }, 0.02, p, rng).state;
+    expect(after.fallers.at(-1)!.kind).toBe('word');
+    expect(after.spawnIn).toBeCloseTo(spawnSecondsAt(GAME.wordsFromLevel) * (1 + GAME.wordSpawnPerKana));
   });
 
   it('brings in words only from their level, short ones first, in the inner lanes and slower', () => {

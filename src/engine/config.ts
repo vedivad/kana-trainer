@@ -132,11 +132,20 @@ export const GAME = {
   emptySpawnSeconds: 0.5,
   /** Words join at this level, as this share of new items. */
   wordsFromLevel: 5,
-  wordShare: 0.35,
-  /** Longest word (in kana) at wordsFromLevel; one more per level after. */
+  wordShare: 0.3,
+  /**
+   * Words and speed together were too much: when words join, the pace drops
+   * back to this level's and then climbs this much per level.
+   */
+  wordsPace: 2,
+  wordsPacePerLevel: 0.5,
+  /** Longest word (in kana) at wordsFromLevel; one more every wordLengthEvery levels. */
   wordStartLength: 3,
-  /** Words take longer to type: fall time × (1 + this per kana after the first). */
+  wordLengthEvery: 2,
+  /** Words take longer to type: fall time × (1 + this per kana after the first)... */
   wordSlowdownPerKana: 0.25,
+  /** ...and the next item waits × (1 + this per kana after the first). */
+  wordSpawnPerKana: 0.3,
   /** Points per kana cleared, times the level. */
   points: 10,
 } as const;

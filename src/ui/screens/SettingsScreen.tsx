@@ -101,13 +101,13 @@ function SettingsContent() {
 
       <Card title="Audio">
         <Switch
-          label="Sound"
-          description="Characters and words are spoken. Off also skips listening questions."
+          label="Voice"
+          description="Characters, words and sentences are spoken. Off also skips listening questions."
           checked={settings.audioEnabled}
           onChange={(audioEnabled) => void save({ audioEnabled })}
         />
         <Switch
-          label="Play after every answer"
+          label="Speak after every answer"
           description="Off: only after a wrong answer."
           checked={settings.autoplayAudio}
           disabled={!settings.audioEnabled}
@@ -115,9 +115,8 @@ function SettingsContent() {
         />
         <Switch
           label="Sound effects"
-          description="Short sounds for right and wrong answers, and in the game."
+          description="Short sounds for right and wrong answers, and in the game. Separate from the voice."
           checked={settings.soundEffects}
-          disabled={!settings.audioEnabled}
           onChange={(soundEffects) => void save({ soundEffects })}
         />
       </Card>

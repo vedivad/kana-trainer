@@ -2,7 +2,6 @@ import { type ChangeEvent, type ReactNode, type RefObject, useEffect, useRef, us
 import { db } from '../../db/instance.ts';
 import { GAME } from '../../engine/config.ts';
 import { type Faller, matchingIds } from '../../engine/game.ts';
-import { playClip } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { navigate } from '../router.ts';
 import { sfx } from '../sfx.ts';
@@ -128,22 +127,20 @@ function Game({ controller, onExit }: { controller: GameController; onExit: () =
         <p className="min-w-16 text-right text-xl font-semibold tabular-nums" aria-label={`Score ${game.score}`}>
           {game.score}
         </p>
-        {view.audio.enabled && (
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => controller.setEffects(!view.audio.effects)}
-            aria-label="Sound effects"
-            aria-pressed={view.audio.effects}
-            title={view.audio.effects ? 'Sound effects on' : 'Sound effects off'}
-            className="flex size-11 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-              {view.audio.effects ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 6 6m0-6-6 6" />}
-            </svg>
-          </button>
-        )}
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => controller.setEffects(!view.audio.effects)}
+          aria-label="Sound effects"
+          aria-pressed={view.audio.effects}
+          title={view.audio.effects ? 'Sound effects on' : 'Sound effects off'}
+          className="flex size-11 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            {view.audio.effects ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 6 6m0-6-6 6" />}
+          </svg>
+        </button>
         {/* Hidden rather than removed when not playing, so the score doesn't move. */}
         {status !== 'over' && (
           <button
@@ -364,18 +361,11 @@ function GameOver({ view, onExit, onAgain }: { view: Extract<GameView, { status:
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Got past you</h2>
           <ul className="flex flex-wrap gap-2">
             {missed.map((f) => (
-              <li key={f.refId}>
-                <button
-                  type="button"
-                  onClick={() => view.audio.enabled && playClip(f.refId)}
-                  className="flex items-baseline gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-stone-200 hover:ring-accent-400 dark:bg-stone-800 dark:ring-stone-700"
-                  aria-label={`${f.text}, ${f.romaji}${view.audio.enabled ? ', play' : ''}`}
-                >
-                  <span className="font-kana text-2xl" lang="ja">
-                    {f.text}
-                  </span>
-                  <span className="text-stone-500 dark:text-stone-400">{f.romaji}</span>
-                </button>
+              <li key={f.refId} className="flex items-baseline gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+                <span className="font-kana text-2xl" lang="ja">
+                  {f.text}
+                </span>
+                <span className="text-stone-500 dark:text-stone-400">{f.romaji}</span>
               </li>
             ))}
           </ul>

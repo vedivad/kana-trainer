@@ -128,12 +128,15 @@ export function newGame(): GameState {
   };
 }
 
-const atLevel = (base: number, factor: number, min: number, level: number) => Math.max(min, base * factor ** (level - 1));
-export const fallSecondsAt = (level: number) => atLevel(GAME.fallSeconds, GAME.fallFactor, GAME.minFallSeconds, level);
-export const spawnSecondsAt = (level: number) => atLevel(GAME.spawnSeconds, GAME.spawnFactor, GAME.minSpawnSeconds, level);
+/** How fast a level plays: the level itself until words join, then back to GAME.wordsPace, climbing slowly. */
+export const paceAt = (level: number) =>
+  level < GAME.wordsFromLevel ? level : GAME.wordsPace + (level - GAME.wordsFromLevel) * GAME.wordsPacePerLevel;
+const atPace = (base: number, factor: number, min: number, level: number) => Math.max(min, base * factor ** (paceAt(level) - 1));
+export const fallSecondsAt = (level: number) => atPace(GAME.fallSeconds, GAME.fallFactor, GAME.minFallSeconds, level);
+export const spawnSecondsAt = (level: number) => atPace(GAME.spawnSeconds, GAME.spawnFactor, GAME.minSpawnSeconds, level);
 /** Longest word (in kana units) that can fall at a level; 0 before words join. */
 export const maxWordUnitsAt = (level: number) =>
-  level < GAME.wordsFromLevel ? 0 : GAME.wordStartLength + level - GAME.wordsFromLevel;
+  level < GAME.wordsFromLevel ? 0 : GAME.wordStartLength + Math.floor((level - GAME.wordsFromLevel) / GAME.wordLengthEvery);
 
 export const wordUnits = (word: Pick<Word, 'kana'>) => splitKana(word.kana).length;
 
@@ -163,7 +166,10 @@ export function tick(state: GameState, dt: number, pool: GamePool, rng: Rng): Ga
   if (spawnIn <= 0) {
     const spawned = spawn(s, pool, rng);
     // No free lane or nothing to pick: try again shortly.
-    s = spawned ? { ...spawned, spawnIn: spawnSecondsAt(s.level) } : { ...s, spawnIn: 0.1 };
+    // A word takes longer to type, so the next item waits longer.
+    const added = spawned?.fallers.at(-1);
+    const wait = spawnSecondsAt(s.level) * (added ? 1 + GAME.wordSpawnPerKana * (added.units - 1) : 1);
+    s = spawned ? { ...spawned, spawnIn: wait } : { ...s, spawnIn: 0.1 };
   }
   return { state: s, events };
 }

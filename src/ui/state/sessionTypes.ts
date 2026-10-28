@@ -92,7 +92,7 @@ export interface AudioPrefs {
   enabled: boolean;
   /** Play the answer's clip after a correct answer too (wrong answers always play). */
   autoplay: boolean;
-  /** Sound effects (right, wrong, the game); only with `enabled`. */
+  /** Sound effects (right, wrong, the game); independent of the voice (`enabled`). */
   effects: boolean;
 }
 
