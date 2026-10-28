@@ -853,8 +853,14 @@ describe('sentence reading', () => {
 });
 
 describe('falling-kana game', () => {
-  const startG = (played: string[] = []) =>
-    GameController.start(db, { clock: steppingClock(), rng: mulberry32(5), enabledModes: MODES, play: (id) => played.push(id) });
+  const startG = (played: string[] = [], effects: string[] = []) =>
+    GameController.start(db, {
+      clock: steppingClock(),
+      rng: mulberry32(5),
+      enabledModes: MODES,
+      play: (id) => played.push(id),
+      sfx: { play: (e) => effects.push(e), unlock: () => {} },
+    });
 
   /** Advances until something is falling. */
   function untilFalling(controller: GameController) {
@@ -874,7 +880,8 @@ describe('falling-kana game', () => {
     for (const id of A_ROW) await introduceKana(db, id, [createCardRecord(id, 'recognition', minutes(-60))], minutes(-60));
     await introduceKana(db, 'h-ka', [], minutes(-60));
     const played: string[] = [];
-    const controller = await startG(played);
+    const effects: string[] = [];
+    const controller = await startG(played, effects);
     // (Loading creates h-ka's cards, introduced without any; that's the app's sync, not the game.)
     const cardsBefore = await getCards(db);
     expect(controller.getView()).toMatchObject({ status: 'ready', best: null });
@@ -909,6 +916,10 @@ describe('falling-kana game', () => {
     v = controller.getView();
     expect(v).toMatchObject({ status: 'over', newBest: true });
     expect(played.length).toBeGreaterThanOrEqual(3);
+    expect(effects[0]).toBe('pop');
+    expect(effects.filter((e) => e === 'land')).toHaveLength(3);
+    expect(effects.includes('miss')).toBe(typedWrong);
+    expect(effects.at(-1)).toBe('best');
 
     const runs = await getGameRuns(db);
     expect(runs).toHaveLength(1);
@@ -922,5 +933,31 @@ describe('falling-kana game', () => {
     expect((await startG()).getView()).toMatchObject({ status: 'ready', best: runs[0]!.score });
     const home = await loadHomeState(db, NOW, MODES);
     expect(home.bestGameScore).toBe(runs[0]!.score);
+  });
+
+  it('plays effects only while they are on, and the switch saves the setting', async () => {
+    for (const id of A_ROW) await introduceKana(db, id, [], minutes(-60));
+    await saveSettings(db, { soundEffects: false }, NOW);
+    const effects: string[] = [];
+    const controller = await startG([], effects);
+    expect(controller.getView()).toMatchObject({ audio: { enabled: true, effects: false } });
+    controller.begin();
+    const [first] = untilFalling(controller);
+    for (const ch of first!.romaji) controller.type(ch);
+    expect(effects).toEqual([]);
+
+    controller.setEffects(true);
+    const [next] = untilFalling(controller);
+    for (const ch of next!.romaji) controller.type(ch);
+    expect(effects).toEqual(['pop']);
+    await controller.flush();
+    expect((await loadHomeState(db, NOW, MODES)).settings.soundEffects).toBe(true);
+  });
+
+  it('has no effects with sound off', async () => {
+    for (const id of A_ROW) await introduceKana(db, id, [], minutes(-60));
+    await saveSettings(db, { audioEnabled: false }, NOW);
+    const controller = await startG();
+    expect(controller.getView()).toMatchObject({ audio: { enabled: false, effects: false } });
   });
 });

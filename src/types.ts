@@ -162,6 +162,8 @@ export interface Settings {
   theme: Theme;
   audioEnabled: boolean;
   autoplayAudio: boolean;
+  /** Short sounds for right and wrong answers and in the game (with audioEnabled). */
+  soundEffects: boolean;
   katakanaUnlockedManually: boolean;
   /** The Home mode: each script is its own course with its own Test, Learn and Practice. */
   activeScript: Script;

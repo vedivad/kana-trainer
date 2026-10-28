@@ -113,6 +113,13 @@ function SettingsContent() {
           disabled={!settings.audioEnabled}
           onChange={(autoplayAudio) => void save({ autoplayAudio })}
         />
+        <Switch
+          label="Sound effects"
+          description="Short sounds for right and wrong answers, and in the game."
+          checked={settings.soundEffects}
+          disabled={!settings.audioEnabled}
+          onChange={(soundEffects) => void save({ soundEffects })}
+        />
       </Card>
 
       <YourData

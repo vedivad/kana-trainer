@@ -12,6 +12,7 @@ import { SessionSummary } from '../components/SessionSummary.tsx';
 import { isPlaying, playClip, whenFinished } from '../audio.ts';
 import { PACING } from '../config.ts';
 import { isEditing } from '../keys.ts';
+import { sfx } from '../sfx.ts';
 import { navigate } from '../router.ts';
 import type { SessionController, SessionKind, SessionView } from '../state/sessionTypes.ts';
 import { startSession } from '../state/startSession.ts';
@@ -51,6 +52,12 @@ function Session({ controller }: { controller: SessionController }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   const exit = () => void controller.flush().then(() => navigate('#/'));
   const learnedSomething = view.status === 'done' && view.kind === 'learn' && view.summary.introduced > 0;
+
+  // A short chime when the session is done.
+  const done = view.status === 'done';
+  useEffect(() => {
+    if (done && view.audio.effects) sfx.play('complete');
+  }, [done, view.audio.effects]);
 
   // Once there's progress to lose, ask the browser to keep the data (Firefox asks the learner, once).
   useEffect(() => {
@@ -93,6 +100,12 @@ function ActiveStep({
     controller.selfRate(knewIt, elapsed());
     controller.next();
   };
+
+  // Right or wrong, heard at once (the quick check gives no feedback, so it stays silent).
+  const feedback = step.kind === 'question' || step.kind === 'typed' || step.kind === 'writing' ? step.feedback : null;
+  useEffect(() => {
+    if (feedback && view.audio.effects) sfx.play(feedback.correct ? 'right' : 'wrong');
+  }, [feedback, view.audio.effects]);
 
   // A clean correct answer moves on by itself; misses and accepted typos wait for Continue.
   const autoAdvance =

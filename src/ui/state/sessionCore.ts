@@ -66,7 +66,11 @@ export class SessionCore {
     this.clock = clock;
     this.rng = rng;
     this.enabledModes = enabledModes;
-    this.audio = { enabled: state.settings.audioEnabled, autoplay: state.settings.autoplayAudio };
+    this.audio = {
+      enabled: state.settings.audioEnabled,
+      autoplay: state.settings.autoplayAudio,
+      effects: state.settings.audioEnabled && state.settings.soundEffects,
+    };
     this.confusionWeights = personalConfusionWeights(confusions, clock());
   }
 

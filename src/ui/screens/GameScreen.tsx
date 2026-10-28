@@ -5,6 +5,7 @@ import { type Faller, matchingIds } from '../../engine/game.ts';
 import { playClip } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { navigate } from '../router.ts';
+import { sfx } from '../sfx.ts';
 import { GameController, type GameView } from '../state/GameController.ts';
 
 /** Falling kana (stretch goal): full screen, sized to the part of the screen the keyboard leaves free. */
@@ -75,6 +76,7 @@ function Game({ controller, onExit }: { controller: GameController; onExit: () =
       if (controller.getView().status === 'playing') controller.pause();
       else if (controller.getView().status === 'paused') {
         input.current?.focus();
+        sfx.unlock();
         controller.resume();
       }
     };
@@ -87,12 +89,15 @@ function Game({ controller, onExit }: { controller: GameController; onExit: () =
   }, [controller]);
 
   // Focus first, in the tap's own handler, so phones open the keyboard.
+  // Sound needs a tap too: wake the effects here as well.
   const begin = () => {
     input.current?.focus();
+    sfx.unlock();
     controller.begin();
   };
   const resume = () => {
     input.current?.focus();
+    sfx.unlock();
     controller.resume();
   };
 
@@ -123,6 +128,22 @@ function Game({ controller, onExit }: { controller: GameController; onExit: () =
         <p className="min-w-16 text-right text-xl font-semibold tabular-nums" aria-label={`Score ${game.score}`}>
           {game.score}
         </p>
+        {view.audio.enabled && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => controller.setEffects(!view.audio.effects)}
+            aria-label="Sound effects"
+            aria-pressed={view.audio.effects}
+            title={view.audio.effects ? 'Sound effects on' : 'Sound effects off'}
+            className="flex size-11 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+              {view.audio.effects ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 6 6m0-6-6 6" />}
+            </svg>
+          </button>
+        )}
         {/* Hidden rather than removed when not playing, so the score doesn't move. */}
         {status !== 'over' && (
           <button

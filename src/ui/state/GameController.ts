@@ -18,6 +18,8 @@ import { addGameRun, getGameRuns } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { Kana, Script, Word } from '../../types.ts';
 import { playClip } from '../audio.ts';
+import { type Sfx, sfx as appSfx } from '../sfx.ts';
+import { saveSettings } from '../../db/repo.ts';
 import { type CoreOptions, Observable, SessionCore } from './sessionCore.ts';
 import type { AudioPrefs } from './sessionTypes.ts';
 
@@ -49,6 +51,8 @@ export type GameView =
 export interface GameOptions extends CoreOptions {
   /** Plays an item's clip when it lands (default: the app's audio). */
   play?: (id: string) => void;
+  /** Sound effects (default: the app's). */
+  sfx?: Sfx;
 }
 
 /**
@@ -61,6 +65,9 @@ export class GameController extends Observable<GameView> {
   private readonly script: Script;
   private readonly pool: GamePool | null;
   private readonly play: (id: string) => void;
+  private readonly sfx: Sfx;
+  /** Sound effects on (the setting; the game's speaker button changes it). */
+  private effectsOn: boolean;
   private status: 'ready' | 'playing' | 'paused' | 'over' = 'ready';
   private game: GameState = newGame();
   private best: number | null;
@@ -69,17 +76,19 @@ export class GameController extends Observable<GameView> {
   private rejects = 0;
   private effectKey = 0;
 
-  private constructor(core: SessionCore, script: Script, pool: GamePool | null, best: number | null, play: (id: string) => void) {
+  private constructor(core: SessionCore, script: Script, pool: GamePool | null, best: number | null, play: (id: string) => void, sfx: Sfx) {
     super();
     this.core = core;
     this.script = script;
     this.pool = pool;
     this.best = best;
     this.play = play;
+    this.sfx = sfx;
+    this.effectsOn = core.audio.effects;
     this.render();
   }
 
-  static async start(db: KanaDb, { play = playClip, ...options }: GameOptions = {}): Promise<GameController> {
+  static async start(db: KanaDb, { play = playClip, sfx = appSfx, ...options }: GameOptions = {}): Promise<GameController> {
     const { core, state, confusions } = await SessionCore.load(db, options);
     const known = new Set(state.introduced.map((r) => r.kanaId));
     const kana = kanaForScript(state.script).filter((k) => known.has(k.id));
@@ -94,7 +103,7 @@ export class GameController extends Observable<GameView> {
             now: core.clock(),
           });
     const scores = (await getGameRuns(db)).filter((r) => r.script === state.script).map((r) => r.score);
-    return new GameController(core, state.script, pool, scores.length > 0 ? Math.max(...scores) : null, play);
+    return new GameController(core, state.script, pool, scores.length > 0 ? Math.max(...scores) : null, play, sfx);
   }
 
   flush(): Promise<void> {
@@ -120,6 +129,15 @@ export class GameController extends Observable<GameView> {
   resume(): void {
     if (this.status !== 'paused') return;
     this.status = 'playing';
+    this.render();
+  }
+
+  /** Switches sound effects on or off, here and everywhere (the setting). */
+  setEffects(on: boolean): void {
+    if (!this.core.audio.enabled) return;
+    this.effectsOn = on;
+    const at = this.core.clock();
+    this.core.persist(() => saveSettings(this.core.db, { soundEffects: on }, at));
     this.render();
   }
 
@@ -159,9 +177,11 @@ export class GameController extends Observable<GameView> {
     switch (event.type) {
       case 'clear':
         this.effects.push({ key: key(), kind: 'clear', faller: event.faller, until: now + EFFECT_SECONDS.clear });
+        this.effect('pop');
         break;
       case 'land':
         this.effects.push({ key: key(), kind: 'land', faller: event.faller, until: now + EFFECT_SECONDS.land });
+        this.effect('land');
         if (this.core.audio.enabled) this.play(event.faller.refId);
         break;
       case 'wrong': {
@@ -169,12 +189,16 @@ export class GameController extends Observable<GameView> {
         this.effects = this.effects.filter((e) => e.kind !== 'wrong');
         this.effects.push({ key: key(), kind: 'wrong', typed: event.typed, kana: chosen, until: now + EFFECT_SECONDS.wrong });
         if (event.target) this.core.logConfusion(getKana(event.target.refId), chosen.id, 'typed');
+        this.effect('miss');
         break;
       }
       case 'reject':
         this.rejects++;
+        this.effect('reject');
         break;
       case 'level':
+        this.effect('level');
+        break;
       case 'over':
         break;
     }
@@ -185,6 +209,7 @@ export class GameController extends Observable<GameView> {
     const { score, level, cleared, missed, time } = this.game;
     this.newBest = score > 0 && (this.best === null || score > this.best);
     if (this.newBest) this.best = score;
+    this.effect(this.newBest ? 'best' : 'over');
     const at = this.core.clock();
     this.core.persist(() =>
       addGameRun(
@@ -193,6 +218,10 @@ export class GameController extends Observable<GameView> {
         at,
       ),
     );
+  }
+
+  private effect(effect: Parameters<Sfx['play']>[0]): void {
+    if (this.effectsOn) this.sfx.play(effect, { level: this.game.level });
   }
 
   private render(): void {
@@ -205,7 +234,7 @@ export class GameController extends Observable<GameView> {
       best: this.best,
       effects: this.effects,
       rejects: this.rejects,
-      audio: this.core.audio,
+      audio: { ...this.core.audio, effects: this.effectsOn },
     };
     this.publish(this.status === 'over' ? { status: 'over', newBest: this.newBest, ...playing } : { status: this.status, ...playing });
   }

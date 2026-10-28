@@ -92,6 +92,8 @@ export interface AudioPrefs {
   enabled: boolean;
   /** Play the answer's clip after a correct answer too (wrong answers always play). */
   autoplay: boolean;
+  /** Sound effects (right, wrong, the game); only with `enabled`. */
+  effects: boolean;
 }
 
 interface ViewBase {

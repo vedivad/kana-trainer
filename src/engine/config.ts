@@ -147,6 +147,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   audioEnabled: true,
   autoplayAudio: true,
+  soundEffects: true,
   katakanaUnlockedManually: false,
   activeScript: 'hiragana',
   practiceModes: ['recognition', 'recall', 'listening'],
