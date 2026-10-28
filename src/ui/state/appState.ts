@@ -36,6 +36,7 @@ import {
   getCards,
   getConfusions,
   getConfusionsSince,
+  getGameRuns,
   getIntroduced,
   getReviewLogs,
   getReviewLogsSince,
@@ -132,6 +133,8 @@ export interface HomeState extends SyncedState {
   wordCount: number;
   /** Sentences of the active mode made only of introduced characters (reading). */
   sentenceCount: number;
+  /** Best falling-kana score in the active script, or null before the first game. */
+  bestGameScore: number | null;
   /** Basic hiragana mastered, for the katakana switch's advice. */
   baseHiraganaMastered: number;
   baseHiraganaTotal: number;
@@ -143,7 +146,12 @@ export interface HomeState extends SyncedState {
 export async function loadHomeState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<HomeState> {
   const s = await syncDerivedState(db, now, enabledModes);
   const since = new Date(now.getTime() - LEARN.slipWindowDays * 24 * 60 * 60 * 1000);
-  const [reviewLogs, confusions] = await Promise.all([getReviewLogsSince(db, since), getConfusionsSince(db, since)]);
+  const [reviewLogs, confusions, gameRuns] = await Promise.all([
+    getReviewLogsSince(db, since),
+    getConfusionsSince(db, since),
+    getGameRuns(db),
+  ]);
+  const scores = gameRuns.filter((r) => r.script === s.script).map((r) => r.score);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   const learnSet = nextLearnSet(s.introduced, s.script);
   const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
@@ -175,6 +183,7 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
     hasLearned: kanaForScript(s.script).some((k) => introducedIds.has(k.id)),
     wordCount: eligibleWords(wordsJson as Word[], introducedIds, s.script).length,
     sentenceCount: eligibleSentences(sentencesJson as Sentence[], introducedIds, s.script).length,
+    bestGameScore: scores.length > 0 ? Math.max(...scores) : null,
     baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
     baseHiraganaTotal: baseHiragana.length,
     setStatuses: new Map(

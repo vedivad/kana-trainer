@@ -7,6 +7,7 @@ import { NOW, daysFrom, fakeFsrs } from '../../engine/testing.ts';
 import {
   getCards,
   getConfusions,
+  getGameRuns,
   getIntroduced,
   getReviewLogs,
   getSentenceAttempts,
@@ -19,6 +20,7 @@ import { type KanaDb, openDb } from '../../db/schema.ts';
 import { requiredKanaIds } from '../../engine/words.ts';
 import { sentenceKanaIds } from '../../engine/sentences.ts';
 import { setsForScript } from '../../data/sets.ts';
+import { GameController } from './GameController.ts';
 import { SentencePracticeController } from './SentencePracticeController.ts';
 import { WordPracticeController } from './WordPracticeController.ts';
 import { loadHomeState } from './appState.ts';
@@ -847,5 +849,78 @@ describe('sentence reading', () => {
     expect(picked.view.status === 'done' && picked.view.results.every((r) => !r.correct)).toBe(true);
     const attempts = await getSentenceAttempts(db);
     for (const a of attempts.filter((x) => x.mode === 'listen')) expect(a.answer).not.toBe(a.sentenceId);
+  });
+});
+
+describe('falling-kana game', () => {
+  const startG = (played: string[] = []) =>
+    GameController.start(db, { clock: steppingClock(), rng: mulberry32(5), enabledModes: MODES, play: (id) => played.push(id) });
+
+  /** Advances until something is falling. */
+  function untilFalling(controller: GameController) {
+    for (let i = 0; i < 100; i++) {
+      const v = controller.getView();
+      if (v.status === 'playing' && v.game.fallers.length > 0) return v.game.fallers;
+      controller.frame(0.1);
+    }
+    throw new Error('nothing fell');
+  }
+
+  it('is empty until something has been introduced', async () => {
+    expect((await startG()).getView()).toEqual({ status: 'empty', script: 'hiragana' });
+  });
+
+  it('drops only introduced kana, clears typed ones, logs wrong answers as confusions and saves the game', async () => {
+    for (const id of A_ROW) await introduceKana(db, id, [createCardRecord(id, 'recognition', minutes(-60))], minutes(-60));
+    await introduceKana(db, 'h-ka', [], minutes(-60));
+    const played: string[] = [];
+    const controller = await startG(played);
+    // (Loading creates h-ka's cards, introduced without any; that's the app's sync, not the game.)
+    const cardsBefore = await getCards(db);
+    expect(controller.getView()).toMatchObject({ status: 'ready', best: null });
+    controller.begin();
+
+    const [first] = untilFalling(controller);
+    expect([...A_ROW, 'h-ka']).toContain(first!.refId);
+    for (const ch of first!.romaji) controller.type(ch);
+    let v = controller.getView();
+    expect(v.status === 'playing' && v.game.cleared).toBe(1);
+
+    // "ka" when か isn't falling is a wrong answer.
+    const falling = untilFalling(controller);
+    const typedWrong = !falling.some((f) => f.refId === 'h-ka');
+    // Logged only when it's clear which falling kana it was for (none of a-row is related to か).
+    const logged = typedWrong && falling.length === 1;
+    if (typedWrong) {
+      controller.type('k');
+      controller.type('a');
+      v = controller.getView();
+      expect(v.status === 'playing' && v.effects.some((e) => e.kind === 'wrong' && e.kana.id === 'h-ka')).toBe(true);
+    }
+
+    controller.pause();
+    controller.frame(100);
+    expect(controller.getView().status).toBe('paused');
+    controller.resume();
+
+    // Let everything land.
+    for (let i = 0; i < 2000 && controller.getView().status === 'playing'; i++) controller.frame(0.1);
+    await controller.flush();
+    v = controller.getView();
+    expect(v).toMatchObject({ status: 'over', newBest: true });
+    expect(played.length).toBeGreaterThanOrEqual(3);
+
+    const runs = await getGameRuns(db);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ script: 'hiragana', level: 1, missed: 3 });
+    expect(runs[0]!.cleared).toBeGreaterThanOrEqual(1);
+    const confusions = await getConfusions(db);
+    expect(confusions).toHaveLength(logged ? 1 : 0);
+    for (const c of confusions) expect(c).toMatchObject({ chosenKanaId: 'h-ka', mode: 'typed' });
+    expect(await getCards(db)).toEqual(cardsBefore);
+
+    expect((await startG()).getView()).toMatchObject({ status: 'ready', best: runs[0]!.score });
+    const home = await loadHomeState(db, NOW, MODES);
+    expect(home.bestGameScore).toBe(runs[0]!.score);
   });
 });

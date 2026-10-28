@@ -3,6 +3,7 @@ import { startOfLocalDay } from '../engine/time.ts';
 import type {
   CardRecord,
   ConfusionRecord,
+  GameRunRecord,
   IntroducedRecord,
   Rating,
   ReviewLogRecord,
@@ -183,6 +184,18 @@ export async function getSentenceAttempts(db: KanaDb): Promise<SentenceAttemptRe
   return live(await db.sentenceAttempts.toArray());
 }
 
+// ---- Falling-kana game ----
+
+export async function addGameRun(db: KanaDb, run: Omit<GameRunRecord, 'id' | 'at' | 'updatedAt' | 'deletedAt'>, now: Date): Promise<GameRunRecord> {
+  const record: GameRunRecord = stamp({ id: crypto.randomUUID(), ...run, at: iso(now) }, now);
+  await db.gameRuns.add(record);
+  return record;
+}
+
+export async function getGameRuns(db: KanaDb): Promise<GameRunRecord[]> {
+  return live(await db.gameRuns.toArray());
+}
+
 // ---- Soft delete ----
 
 /** Soft-deletes a record so the deletion can sync later. */
@@ -194,7 +207,7 @@ export async function softDelete(db: KanaDb, table: TableName, key: string, now:
 
 /**
  * Deletes all progress (cards, reviews, confusions, introductions, unlocks,
- * word and sentence attempts) and keeps the settings. A deliberate fresh start, so the
+ * word and sentence attempts, games) and keeps the settings. A deliberate fresh start, so the
  * records are removed rather than soft-deleted.
  */
 export async function resetProgress(db: KanaDb): Promise<void> {

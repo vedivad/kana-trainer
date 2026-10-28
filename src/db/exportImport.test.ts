@@ -14,6 +14,7 @@ import {
   parseExport,
 } from './exportImport.ts';
 import {
+  addGameRun,
   addSentenceAttempt,
   addWordAttempt,
   getCards,
@@ -48,6 +49,7 @@ async function populate(db: KanaDb) {
   await recordReview(db, { card: reviewed, rating: RATING.Again, correct: false, responseMs: 900, answer: 'o', chosenKanaId: 'h-o' }, at(2));
   await addWordAttempt(db, { wordId: 'w-ai', correct: true, answer: 'ai' }, at(3));
   await addSentenceAttempt(db, { sentenceId: 'sh-001', mode: 'type', correct: true, answer: 'sorawaaoi' }, at(3));
+  await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, at(3));
   await saveSettings(db, { newSetsPerDay: 2, theme: 'dark' }, at(4));
   await softDelete(db, 'cards', 'h-a:listening', at(5));
 }
@@ -102,7 +104,7 @@ describe('parseExport validation', () => {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
     exportedAt: NOW.toISOString(),
-    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], settings: [] },
+    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], settings: [] },
   });
   const rejects = (data: unknown, message: RegExp) => {
     const json = typeof data === 'string' ? data : JSON.stringify(data);
@@ -114,9 +116,11 @@ describe('parseExport validation', () => {
     expect(parseExport(JSON.stringify(valid()))).toEqual(valid());
   });
 
-  it('accepts files from before sentence reading, without that table', () => {
-    const { sentenceAttempts: _omit, ...older } = valid().tables;
-    expect(parseExport(JSON.stringify({ ...valid(), tables: older })).tables.sentenceAttempts).toEqual([]);
+  it('accepts files from before sentence reading and the game, without those tables', () => {
+    const { sentenceAttempts: _s, gameRuns: _g, ...older } = valid().tables;
+    const parsed = parseExport(JSON.stringify({ ...valid(), tables: older }));
+    expect(parsed.tables.sentenceAttempts).toEqual([]);
+    expect(parsed.tables.gameRuns).toEqual([]);
   });
 
   it('rejects malformed files with readable messages', () => {

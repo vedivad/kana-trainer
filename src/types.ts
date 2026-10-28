@@ -138,6 +138,22 @@ export interface SentenceAttemptRecord {
   deletedAt?: string;
 }
 
+/** One game of falling kana (stretch goal), for the best score. */
+export interface GameRunRecord {
+  id: string;
+  script: Script;
+  score: number;
+  level: number;
+  /** Items cleared and items that landed. */
+  cleared: number;
+  missed: number;
+  seconds: number;
+  /** When the game ended. */
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 export type Theme = 'system' | 'light' | 'dark';
 
 export interface Settings {

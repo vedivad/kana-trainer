@@ -135,7 +135,7 @@ function Study() {
             )}
           </section>
 
-          <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             {today === 'test' ? (
               <Tile
                 title="Learn"
@@ -189,6 +189,14 @@ function Study() {
               onAction={() => navigate('#/words')}
               disabled={home.wordCount === 0}
               secondary={{ label: 'Read sentences', onClick: () => navigate('#/sentences'), disabled: home.sentenceCount === 0 }}
+            />
+            <Tile
+              title="Game"
+              detail={home.bestGameScore !== null ? `Best ${home.bestGameScore}` : 'Falling kana'}
+              description="Type the kana before they land. Words join as it speeds up."
+              action="Play"
+              onClick={() => navigate('#/game')}
+              disabled={!home.hasLearned}
             />
           </div>
         </div>

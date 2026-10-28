@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS } from '../engine/config.ts';
 import { RATING, reviewFsrsCard } from '../engine/scheduler.ts';
 import { NOW, daysFrom } from '../engine/testing.ts';
 import {
+  addGameRun,
   addSentenceAttempt,
   addWordAttempt,
   countReviewsToday,
@@ -14,6 +15,7 @@ import {
   getReviewLogs,
   getSetUnlocks,
   getSettings,
+  getGameRuns,
   getSentenceAttempts,
   getWordAttempts,
   introduceKana,
@@ -55,6 +57,7 @@ async function populate() {
   await recordReview(db, { card: again, rating: RATING.Good, correct: true, responseMs: 1500, answer: 'a' }, at(3));
   await addWordAttempt(db, { wordId: 'w-ai', correct: true, answer: 'ai' }, at(4));
   await addSentenceAttempt(db, { sentenceId: 'sh-001', mode: 'listen', correct: false, answer: 'sh-002' }, at(4));
+  await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -136,6 +139,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('cards').sort()).toEqual([at(0).toISOString(), at(3).toISOString()]);
     expect(byTable('wordAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('sentenceAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('gameRuns')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -169,6 +173,14 @@ describe('sentence attempts', () => {
   });
 });
 
+describe('game runs', () => {
+  it('keeps each game with its script, score and end time', async () => {
+    const run = await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, NOW);
+    expect(run).toMatchObject({ script: 'hiragana', score: 120, at: NOW.toISOString(), updatedAt: NOW.toISOString() });
+    expect(await getGameRuns(db)).toEqual([run]);
+  });
+});
+
 describe('resetProgress', () => {
   it('deletes all progress and keeps the settings', async () => {
     await saveSettings(db, { newSetsPerDay: 3, activeScript: 'katakana' }, NOW);
@@ -176,6 +188,7 @@ describe('resetProgress', () => {
     await unlockSets(db, ['h-a-row'], false, NOW);
     await addWordAttempt(db, { wordId: 'wh-ai', correct: true, answer: 'ai' }, NOW);
     await addSentenceAttempt(db, { sentenceId: 'sh-001', mode: 'type', correct: true, answer: 'x' }, NOW);
+    await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });

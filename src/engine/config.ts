@@ -112,6 +112,35 @@ export const WORDS = {
   recentBonus: 2,
 } as const;
 
+/** Falling-kana game (stretch goal): not scheduled; times in seconds, heights as fractions of the field. */
+export const GAME = {
+  lives: 3,
+  /** Columns kana fall in; words use only the inner ones, so they fit on a phone. */
+  lanes: 5,
+  /** A lane takes a new item once its last one has fallen this far. */
+  laneClearance: 0.22,
+  clearsPerLevel: 10,
+  /** Time from top to ground at level 1, times fallFactor per level, never under minFall. */
+  fallSeconds: 9,
+  fallFactor: 0.9,
+  minFallSeconds: 3.5,
+  /** Time between new items, the same way. */
+  spawnSeconds: 2.4,
+  spawnFactor: 0.9,
+  minSpawnSeconds: 0.9,
+  /** With nothing falling, the next item comes this soon. */
+  emptySpawnSeconds: 0.5,
+  /** Words join at this level, as this share of new items. */
+  wordsFromLevel: 5,
+  wordShare: 0.35,
+  /** Longest word (in kana) at wordsFromLevel; one more per level after. */
+  wordStartLength: 3,
+  /** Words take longer to type: fall time × (1 + this per kana after the first). */
+  wordSlowdownPerKana: 0.25,
+  /** Points per kana cleared, times the level. */
+  points: 10,
+} as const;
+
 export const DEFAULT_SETTINGS: Settings = {
   newSetsPerDay: 1,
   maxReviewsPerDay: 200,

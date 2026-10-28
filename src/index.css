@@ -71,3 +71,12 @@
 @media (prefers-reduced-motion: reduce) {
   .stroke-anim { animation: none !important; stroke: currentColor; }
 }
+
+/* Falling-kana game: a cleared item pops, a landed one and a dropped key's flash fade. */
+@keyframes game-pop {
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes game-fade {
+  0%, 60% { opacity: 1; }
+  to { opacity: 0; }
+}
