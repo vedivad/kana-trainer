@@ -1320,6 +1320,214 @@
     "script": "hiragana"
   },
   {
+    "id": "sh-166",
+    "kana": "あの いえ は おおきい",
+    "romaji": "ano ie wa ookii",
+    "meaning": "That house is big.",
+    "kanji": "あの家は大きい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-167",
+    "kana": "その いす は ちいさい",
+    "romaji": "sono isu wa chiisai",
+    "meaning": "That chair is small.",
+    "kanji": "その椅子は小さい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-168",
+    "kana": "ここ は あつい",
+    "romaji": "koko wa atsui",
+    "meaning": "It’s hot here.",
+    "kanji": "ここは暑い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-169",
+    "kana": "うち は えき に ちかい",
+    "romaji": "uchi wa eki ni chikai",
+    "meaning": "My home is close to the station.",
+    "kanji": "うちは駅に近い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-170",
+    "kana": "この かさ は たかい",
+    "romaji": "kono kasa wa takai",
+    "meaning": "This umbrella is expensive.",
+    "kanji": "この傘は高い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-171",
+    "kana": "きのう は あつかった",
+    "romaji": "kinou wa atsukatta",
+    "meaning": "It was hot yesterday.",
+    "kanji": "昨日は暑かった。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-172",
+    "kana": "けさ は あつくなかった",
+    "romaji": "kesa wa atsukunakatta",
+    "meaning": "It wasn’t hot this morning.",
+    "kanji": "今朝は暑くなかった。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-173",
+    "kana": "この すし は おいしくない",
+    "romaji": "kono sushi wa oishikunai",
+    "meaning": "This sushi isn’t good.",
+    "kanji": "この寿司はおいしくない。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-174",
+    "kana": "うち の いぬ は ちいさい",
+    "romaji": "uchi no inu wa chiisai",
+    "meaning": "Our dog is small.",
+    "kanji": "うちの犬は小さい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-175",
+    "kana": "あの いけ は ふかい",
+    "romaji": "ano ike wa fukai",
+    "meaning": "That pond is deep.",
+    "kanji": "あの池は深い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-176",
+    "kana": "その くつ は あかい",
+    "romaji": "sono kutsu wa akai",
+    "meaning": "Those shoes are red.",
+    "kanji": "その靴は赤い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-177",
+    "kana": "この さかな は おいしかった",
+    "romaji": "kono sakana wa oishikatta",
+    "meaning": "This fish was delicious.",
+    "kanji": "この魚はおいしかった。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-178",
+    "kana": "あの こ は かしこい",
+    "romaji": "ano ko wa kashikoi",
+    "meaning": "That child is clever.",
+    "kanji": "あの子は賢い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-179",
+    "kana": "この おかし は あまい",
+    "romaji": "kono okashi wa amai",
+    "meaning": "These sweets are sweet.",
+    "kanji": "このお菓子は甘い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-180",
+    "kana": "あさ は さむい",
+    "romaji": "asa wa samui",
+    "meaning": "It’s cold in the morning.",
+    "kanji": "朝は寒い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-181",
+    "kana": "なつ は うみ に いきます",
+    "romaji": "natsu wa umi ni ikimasu",
+    "meaning": "In summer I go to the sea.",
+    "kanji": "夏は海に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-182",
+    "kana": "いま みせ に いきます",
+    "romaji": "ima mise ni ikimasu",
+    "meaning": "I’m going to the shop now.",
+    "kanji": "今、店に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-183",
+    "kana": "いつも うち に います",
+    "romaji": "itsumo uchi ni imasu",
+    "meaning": "I’m always at home.",
+    "kanji": "いつもうちにいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-184",
+    "kana": "あした も きます",
+    "romaji": "ashita mo kimasu",
+    "meaning": "I’ll come tomorrow too.",
+    "kanji": "明日も来ます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-185",
+    "kana": "あね と はなします",
+    "romaji": "ane to hanashimasu",
+    "meaning": "I talk with my older sister.",
+    "kanji": "姉と話します。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-186",
+    "kana": "まいにち えき に いきます",
+    "romaji": "mainichi eki ni ikimasu",
+    "meaning": "I go to the station every day.",
+    "kanji": "毎日駅に行きます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-187",
+    "kana": "この みせ も たかい",
+    "romaji": "kono mise mo takai",
+    "meaning": "This shop is expensive too.",
+    "kanji": "この店も高い。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-188",
+    "kana": "あの みせ の すし は おいしい",
+    "romaji": "ano mise no sushi wa oishii",
+    "meaning": "The sushi at that shop is good.",
+    "kanji": "あの店の寿司はおいしい。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-189",
+    "kana": "あした あね に あいます",
+    "romaji": "ashita ane ni aimasu",
+    "meaning": "I’m meeting my older sister tomorrow.",
+    "kanji": "明日姉に会います。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-190",
+    "kana": "ねこ は つくえ の うえ に います",
+    "romaji": "neko wa tsukue no ue ni imasu",
+    "meaning": "The cat is on the desk.",
+    "kanji": "猫は机の上にいます。",
+    "script": "hiragana"
+  },
+  {
+    "id": "sh-191",
+    "kana": "いぬ は そと に います",
+    "romaji": "inu wa soto ni imasu",
+    "meaning": "The dog is outside.",
+    "kanji": "犬は外にいます。",
+    "script": "hiragana"
+  },
+  {
     "id": "sk-001",
     "kana": "サッカー が だいすき です",
     "romaji": "sakkaa ga daisuki desu",

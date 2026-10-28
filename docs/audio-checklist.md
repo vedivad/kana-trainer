@@ -1,6 +1,6 @@
 # Audio QA checklist
 
-Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-10-23.
+Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-10-28.
 
 Listen to every clip and tick it off. If one sounds wrong, put a replacement at
 `public/audio/overrides/<id>.mp3` and run `npm run gen:audio -- --manifest-only`; overrides take precedence.
@@ -968,6 +968,32 @@ None: the engine read every clip as its expected romaji.
 | [ ] | `sh-163` | この まち は しずか じゃ ない です (この町は静かじゃないです。) | konomachiwashizukajanaidesu | konomachiwashizukajanaidesu | [audio/sh-163.mp3](../public/audio/sh-163.mp3) |
 | [ ] | `sh-164` | さかな は すき じゃ ない です (魚は好きじゃないです。) | sakanawasukijanaidesu | sakanawasukijanaidesu | [audio/sh-164.mp3](../public/audio/sh-164.mp3) |
 | [ ] | `sh-165` | あまり すき じゃ ない です (あまり好きじゃないです。) | amarisukijanaidesu | amarisukijanaidesu | [audio/sh-165.mp3](../public/audio/sh-165.mp3) |
+| [ ] | `sh-166` | あの いえ は おおきい (あの家は大きい。) | anoiewaookii | anoiewaookii | [audio/sh-166.mp3](../public/audio/sh-166.mp3) |
+| [ ] | `sh-167` | その いす は ちいさい (その椅子は小さい。) | sonoisuwachiisai | sonoisuwachiisai | [audio/sh-167.mp3](../public/audio/sh-167.mp3) |
+| [ ] | `sh-168` | ここ は あつい (ここは暑い。) | kokowaatsui | kokowaatsui | [audio/sh-168.mp3](../public/audio/sh-168.mp3) |
+| [ ] | `sh-169` | うち は えき に ちかい (うちは駅に近い。) | uchiwaekinichikai | uchiwaekinichikai | [audio/sh-169.mp3](../public/audio/sh-169.mp3) |
+| [ ] | `sh-170` | この かさ は たかい (この傘は高い。) | konokasawatakai | konokasawatakai | [audio/sh-170.mp3](../public/audio/sh-170.mp3) |
+| [ ] | `sh-171` | きのう は あつかった (昨日は暑かった。) | kinouwaatsukatta | kinoowaatsukatta | [audio/sh-171.mp3](../public/audio/sh-171.mp3) |
+| [ ] | `sh-172` | けさ は あつくなかった (今朝は暑くなかった。) | kesawaatsukunakatta | kesawaatsukunakatta | [audio/sh-172.mp3](../public/audio/sh-172.mp3) |
+| [ ] | `sh-173` | この すし は おいしくない (この寿司はおいしくない。) | konosushiwaoishikunai | konosushiwaoishikunai | [audio/sh-173.mp3](../public/audio/sh-173.mp3) |
+| [ ] | `sh-174` | うち の いぬ は ちいさい (うちの犬は小さい。) | uchinoinuwachiisai | uchinoinuwachiisai | [audio/sh-174.mp3](../public/audio/sh-174.mp3) |
+| [ ] | `sh-175` | あの いけ は ふかい (あの池は深い。) | anoikewafukai | anoikewafukai | [audio/sh-175.mp3](../public/audio/sh-175.mp3) |
+| [ ] | `sh-176` | その くつ は あかい (その靴は赤い。) | sonokutsuwaakai | sonokutsuwaakai | [audio/sh-176.mp3](../public/audio/sh-176.mp3) |
+| [ ] | `sh-177` | この さかな は おいしかった (この魚はおいしかった。) | konosakanawaoishikatta | konosakanawaoishikatta | [audio/sh-177.mp3](../public/audio/sh-177.mp3) |
+| [ ] | `sh-178` | あの こ は かしこい (あの子は賢い。) | anokowakashikoi | anokowakashikoi | [audio/sh-178.mp3](../public/audio/sh-178.mp3) |
+| [ ] | `sh-179` | この おかし は あまい (このお菓子は甘い。) | konookashiwaamai | konookashiwaamai | [audio/sh-179.mp3](../public/audio/sh-179.mp3) |
+| [ ] | `sh-180` | あさ は さむい (朝は寒い。) | asawasamui | asawasamui | [audio/sh-180.mp3](../public/audio/sh-180.mp3) |
+| [ ] | `sh-181` | なつ は うみ に いきます (夏は海に行きます。) | natsuwauminiikimasu | natsuwauminiikimasu | [audio/sh-181.mp3](../public/audio/sh-181.mp3) |
+| [ ] | `sh-182` | いま みせ に いきます (今、店に行きます。) | imamiseniikimasu | imamiseniikimasu | [audio/sh-182.mp3](../public/audio/sh-182.mp3) |
+| [ ] | `sh-183` | いつも うち に います (いつもうちにいます。) | itsumouchiniimasu | itsumouchiniimasu | [audio/sh-183.mp3](../public/audio/sh-183.mp3) |
+| [ ] | `sh-184` | あした も きます (明日も来ます。) | ashitamokimasu | ashitamokimasu | [audio/sh-184.mp3](../public/audio/sh-184.mp3) |
+| [ ] | `sh-185` | あね と はなします (姉と話します。) | anetohanashimasu | anetohanashimasu | [audio/sh-185.mp3](../public/audio/sh-185.mp3) |
+| [ ] | `sh-186` | まいにち えき に いきます (毎日駅に行きます。) | mainichiekiniikimasu | mainichiekiniikimasu | [audio/sh-186.mp3](../public/audio/sh-186.mp3) |
+| [ ] | `sh-187` | この みせ も たかい (この店も高い。) | konomisemotakai | konomisemotakai | [audio/sh-187.mp3](../public/audio/sh-187.mp3) |
+| [ ] | `sh-188` | あの みせ の すし は おいしい (あの店の寿司はおいしい。) | anomisenosushiwaoishii | anomisenosushiwaoishii | [audio/sh-188.mp3](../public/audio/sh-188.mp3) |
+| [ ] | `sh-189` | あした あね に あいます (明日姉に会います。) | ashitaaneniaimasu | ashitaaneniaimasu | [audio/sh-189.mp3](../public/audio/sh-189.mp3) |
+| [ ] | `sh-190` | ねこ は つくえ の うえ に います (猫は机の上にいます。) | nekowatsukuenoueniimasu | nekowatsukuenoueniimasu | [audio/sh-190.mp3](../public/audio/sh-190.mp3) |
+| [ ] | `sh-191` | いぬ は そと に います (犬は外にいます。) | inuwasotoniimasu | inuwasotoniimasu | [audio/sh-191.mp3](../public/audio/sh-191.mp3) |
 
 ## Katakana sentences
 

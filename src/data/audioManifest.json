@@ -6548,6 +6548,188 @@
       "reading": "amarisukijanaidesu",
       "override": false
     },
+    "sh-166": {
+      "file": "audio/sh-166.mp3",
+      "text": "あの家は大きい。",
+      "hash": "ba7bb0a0be73280b",
+      "reading": "anoiewaookii",
+      "override": false
+    },
+    "sh-167": {
+      "file": "audio/sh-167.mp3",
+      "text": "その椅子は小さい。",
+      "hash": "b8c82327a6fb3bee",
+      "reading": "sonoisuwachiisai",
+      "override": false
+    },
+    "sh-168": {
+      "file": "audio/sh-168.mp3",
+      "text": "ここは暑い。",
+      "hash": "fef0bb6d042c1a82",
+      "reading": "kokowaatsui",
+      "override": false
+    },
+    "sh-169": {
+      "file": "audio/sh-169.mp3",
+      "text": "うちは駅に近い。",
+      "hash": "ab5eaef63bced531",
+      "reading": "uchiwaekinichikai",
+      "override": false
+    },
+    "sh-170": {
+      "file": "audio/sh-170.mp3",
+      "text": "この傘は高い。",
+      "hash": "981f38dc1603db2d",
+      "reading": "konokasawatakai",
+      "override": false
+    },
+    "sh-171": {
+      "file": "audio/sh-171.mp3",
+      "text": "昨日は暑かった。",
+      "hash": "db9c68c553916bc2",
+      "reading": "kinoowaatsukatta",
+      "override": false
+    },
+    "sh-172": {
+      "file": "audio/sh-172.mp3",
+      "text": "今朝は暑くなかった。",
+      "hash": "4067a1ac1145d7bd",
+      "reading": "kesawaatsukunakatta",
+      "override": false
+    },
+    "sh-173": {
+      "file": "audio/sh-173.mp3",
+      "text": "この寿司はおいしくない。",
+      "hash": "b8e8aea652784ad5",
+      "reading": "konosushiwaoishikunai",
+      "override": false
+    },
+    "sh-174": {
+      "file": "audio/sh-174.mp3",
+      "text": "うちの犬は小さい。",
+      "hash": "10d001339b1a1251",
+      "reading": "uchinoinuwachiisai",
+      "override": false
+    },
+    "sh-175": {
+      "file": "audio/sh-175.mp3",
+      "text": "あの池は深い。",
+      "hash": "1fbf345c19b32cc6",
+      "reading": "anoikewafukai",
+      "override": false
+    },
+    "sh-176": {
+      "file": "audio/sh-176.mp3",
+      "text": "その靴は赤い。",
+      "hash": "49b807f9884b1ea3",
+      "reading": "sonokutsuwaakai",
+      "override": false
+    },
+    "sh-177": {
+      "file": "audio/sh-177.mp3",
+      "text": "この魚はおいしかった。",
+      "hash": "6de52c21fc954100",
+      "reading": "konosakanawaoishikatta",
+      "override": false
+    },
+    "sh-178": {
+      "file": "audio/sh-178.mp3",
+      "text": "あの子は賢い。",
+      "hash": "30c4e0650dc456bb",
+      "reading": "anokowakashikoi",
+      "override": false
+    },
+    "sh-179": {
+      "file": "audio/sh-179.mp3",
+      "text": "このお菓子は甘い。",
+      "hash": "eb23afa27c96c2fa",
+      "reading": "konookashiwaamai",
+      "override": false
+    },
+    "sh-180": {
+      "file": "audio/sh-180.mp3",
+      "text": "朝は寒い。",
+      "hash": "cb351b5c8010febb",
+      "reading": "asawasamui",
+      "override": false
+    },
+    "sh-181": {
+      "file": "audio/sh-181.mp3",
+      "text": "夏は海に行きます。",
+      "hash": "fa2e4ef6bd7c033d",
+      "reading": "natsuwauminiikimasu",
+      "override": false
+    },
+    "sh-182": {
+      "file": "audio/sh-182.mp3",
+      "text": "今、店に行きます。",
+      "hash": "1bef14538d30531a",
+      "reading": "imamiseniikimasu",
+      "override": false
+    },
+    "sh-183": {
+      "file": "audio/sh-183.mp3",
+      "text": "いつもうちにいます。",
+      "hash": "05f3a0c90d7a572e",
+      "reading": "itsumouchiniimasu",
+      "override": false
+    },
+    "sh-184": {
+      "file": "audio/sh-184.mp3",
+      "text": "明日も来ます。",
+      "hash": "1b6cf13247b0e18a",
+      "reading": "ashitamokimasu",
+      "override": false
+    },
+    "sh-185": {
+      "file": "audio/sh-185.mp3",
+      "text": "姉と話します。",
+      "hash": "01c8bb341466bff9",
+      "reading": "anetohanashimasu",
+      "override": false
+    },
+    "sh-186": {
+      "file": "audio/sh-186.mp3",
+      "text": "毎日駅に行きます。",
+      "hash": "f495dc1b84abb1b3",
+      "reading": "mainichiekiniikimasu",
+      "override": false
+    },
+    "sh-187": {
+      "file": "audio/sh-187.mp3",
+      "text": "この店も高い。",
+      "hash": "a4bb53adf2d29562",
+      "reading": "konomisemotakai",
+      "override": false
+    },
+    "sh-188": {
+      "file": "audio/sh-188.mp3",
+      "text": "あの店の寿司はおいしい。",
+      "hash": "b3baa274cc6facdf",
+      "reading": "anomisenosushiwaoishii",
+      "override": false
+    },
+    "sh-189": {
+      "file": "audio/sh-189.mp3",
+      "text": "明日姉に会います。",
+      "hash": "2c2a5809e6e67e29",
+      "reading": "ashitaaneniaimasu",
+      "override": false
+    },
+    "sh-190": {
+      "file": "audio/sh-190.mp3",
+      "text": "猫は机の上にいます。",
+      "hash": "d79cf09ce92cfbeb",
+      "reading": "nekowatsukuenoueniimasu",
+      "override": false
+    },
+    "sh-191": {
+      "file": "audio/sh-191.mp3",
+      "text": "犬は外にいます。",
+      "hash": "e120fa51dba170ad",
+      "reading": "inuwasotoniimasu",
+      "override": false
+    },
     "sk-001": {
       "file": "audio/sk-001.mp3",
       "text": "サッカーが大好きです。",

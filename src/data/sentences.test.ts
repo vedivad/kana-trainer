@@ -29,6 +29,13 @@ describe('sentence list content (Phase 10)', () => {
     for (const s of sentences) expect(s.kanji, s.id).toMatch(/^\S+。$/);
   });
 
+  it('gives learners sentences soon after the first sets, not only once です and を are readable', () => {
+    const after = (n: number) => new Set(setsForScript('hiragana').slice(0, n).flatMap((set) => set.kanaIds));
+    // ha-row (6): は makes plain adjective sentences readable; ma-row (7): ます.
+    expect(sentences.filter((s) => isSentenceEligible(s, after(6))).length).toBeGreaterThanOrEqual(10);
+    expect(sentences.filter((s) => isSentenceEligible(s, after(7))).length).toBeGreaterThanOrEqual(25);
+  });
+
   it('gives learners some sentences before the voiced rows', () => {
     const basic = new Set(setsForScript('hiragana').slice(0, 10).flatMap((set) => set.kanaIds));
     expect(sentences.filter((s) => isSentenceEligible(s, basic)).length).toBeGreaterThanOrEqual(25);
