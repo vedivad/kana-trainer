@@ -174,9 +174,13 @@ export const STROKE_GRADER = {
   /** Strokes shorter than this (dakuten ticks are ~0.1) get the looser thresholds. */
   shortLength: 0.2,
   /** Mean distance between matching points of the drawn and expected stroke. */
-  maxMeanDistance: { normal: 0.09, short: 0.11 },
+  maxMeanDistance: { normal: 0.06, short: 0.11 },
+  /** ...plus this much per unit of the expected stroke's length. */
+  maxMeanPerLength: 0.06,
   /** How far the drawn stroke may start from the expected start. */
-  maxStartDistance: { normal: 0.15, short: 0.13 },
+  maxStartDistance: { normal: 0.12, short: 0.13 },
+  /** ...plus this much per unit of the expected stroke's length. */
+  maxStartPerLength: 0.12,
   /** Start-to-end direction must be within this many degrees of the expected one. */
   maxAngleDegrees: 45,
   /** Strokes whose start and end are this close (relative to their length) curl back: no direction check. */
@@ -204,6 +208,8 @@ export const WRITING_FIT = {
   confidentLength: 1.2,
   /** A stroke's size vs. the rest of the character (short strokes like dakuten vary more). */
   relativeScale: { normal: [0.55, 1.8], short: [0.3, 3] },
+  /** Per-axis stretch allowed when judging a stroke's shape (handwriting changes proportions). */
+  proportion: [0.75, 1.35],
   /** How far a stroke's centre may sit from where the earlier strokes put it... */
   placeBase: 0.11,
   /** ...plus this much per unit of distance from them (the fitted size extrapolates less precisely). */

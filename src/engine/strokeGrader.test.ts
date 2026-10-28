@@ -37,6 +37,45 @@ function humanize(points: readonly Point[], rng: () => number, amount = 1): Poin
   return resample(out, 12 + Math.floor(rng() * 50));
 }
 
+/** Sloppier, human-like: proportions, bends, rotation, ends too long/short, wobble. */
+function sloppy(points: readonly Point[], rng: () => number, amount: number): Point[] {
+  const r = (span: number) => (rng() * 2 - 1) * span * amount;
+  const len = polylineLength(points);
+  let dense = resample(points, 64);
+  // Ends: start a bit late/early, end short or overshoot.
+  const trimStart = Math.max(0, r(0.1));
+  const endChange = r(0.15);
+  const from = Math.floor(trimStart * 63);
+  const to = endChange < 0 ? Math.ceil((1 + endChange) * 63) : 63;
+  dense = dense.slice(from, Math.max(from + 3, to) + 1);
+  if (endChange > 0) {
+    const a = dense[dense.length - 2]!, b = dense[dense.length - 1]!;
+    const d = distance(a, b) || 1e-6;
+    const ext = endChange * len;
+    dense.push([b[0] + ((b[0] - a[0]) / d) * ext, b[1] + ((b[1] - a[1]) / d) * ext]);
+  }
+  dense = resample(dense, 64);
+  const [cx, cy] = centroid(dense);
+  const sx = 1 + r(0.25), sy = 1 + r(0.25);
+  const scale = 1 + r(0.12);
+  const angle = (r(10) * Math.PI) / 180;
+  const shift = [r(0.035), r(0.035)];
+  const s0 = dense[0]!, s1 = dense[dense.length - 1]!;
+  const chord = distance(s0, s1) || 1e-6;
+  const nx = -(s1[1] - s0[1]) / chord, ny = (s1[0] - s0[0]) / chord;
+  const bulge = r(0.06) * len;
+  const wob = { a: Math.abs(r(0.012)), f: 1 + rng() * 2, ph: rng() * 6.28 };
+  const out = dense.map(([x, y], i): Point => {
+    const t = i / (dense.length - 1);
+    const b = bulge * Math.sin(Math.PI * t);
+    let dx = (x - cx) * sx * scale + nx * b, dy = (y - cy) * sy * scale + ny * b;
+    [dx, dy] = [dx * Math.cos(angle) - dy * Math.sin(angle), dx * Math.sin(angle) + dy * Math.cos(angle)];
+    const w = wob.a * Math.sin(2 * Math.PI * wob.f * t + wob.ph);
+    return [cx + dx + shift[0]! + w + r(0.004), cy + dy + shift[1]! - w + r(0.004)];
+  });
+  return resample(out, 12 + Math.floor(rng() * 50));
+}
+
 describe('gradeStroke', () => {
   it('accepts every reference stroke as drawn', () => {
     const failures = STROKES.filter((s) => !gradeStroke(s.points, s.points).ok).map((s) => s.id);
@@ -128,6 +167,28 @@ describe('gradeStrokeInContext', () => {
       }
     }
     expect(failures).toEqual([]);
+  });
+
+  it('accepts sloppier handwriting: other proportions, bent strokes, ends too short or long', () => {
+    // Measured when loosening the grader: before, about 1 in 13 first strokes and 1 in 30 later ones failed.
+    const rng = mulberry32(5);
+    let first = 0, firstOk = 0, later = 0, laterOk = 0;
+    for (const g of GLYPHS) {
+      for (let k = 0; k < 8; k++) {
+        const scale = 0.65 + rng() * 0.85;
+        const off: Point = [(rng() * 2 - 1) * 0.15 + (1 - scale) / 2, (rng() * 2 - 1) * 0.15 + (1 - scale) / 2];
+        const drawn = sloppy(g.strokes[0]!.map(([x, y]): Point => [x * scale + off[0], y * scale + off[1]]), rng, scale);
+        first++;
+        if (gradeStrokeInContext(drawn, g.strokes[0]!, []).ok) firstOk++;
+        for (let i = 1; i < g.strokes.length; i++) {
+          const snapped: DrawnStroke[] = g.strokes.slice(0, i).map((s) => ({ drawn: s, expected: s }));
+          later++;
+          if (gradeStrokeInContext(sloppy(g.strokes[i]!, rng, 1), g.strokes[i]!, snapped).ok) laterOk++;
+        }
+      }
+    }
+    expect(firstOk / first).toBeGreaterThan(0.98);
+    expect(laterOk / later).toBeGreaterThan(0.99);
   });
 
   it('accepts a first stroke drawn at its own size (e.g. a longer tick)', () => {

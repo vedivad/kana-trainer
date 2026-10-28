@@ -48,7 +48,8 @@ export function gradeStroke(drawn: readonly Point[], expected: readonly Point[])
     return { ok: true };
   }
 
-  const maxMean = short ? g.maxMeanDistance.short : g.maxMeanDistance.normal;
+  // Long strokes bend further off the line in absolute terms, so they get more room.
+  const maxMean = (short ? g.maxMeanDistance.short : g.maxMeanDistance.normal) + g.maxMeanPerLength * expectedLength;
   const forward = meanDistance(points, target);
   if (forward > maxMean) {
     // Right line, wrong way round?
@@ -56,7 +57,7 @@ export function gradeStroke(drawn: readonly Point[], expected: readonly Point[])
     return { ok: false, mistake: backward <= maxMean ? 'reversed' : 'shape' };
   }
   if (ratio < g.lengthRatio.min || ratio > g.lengthRatio.max) return { ok: false, mistake: 'size' };
-  if (distance(points[0]!, target[0]!) > (short ? g.maxStartDistance.short : g.maxStartDistance.normal)) {
+  if (distance(points[0]!, target[0]!) > (short ? g.maxStartDistance.short : g.maxStartDistance.normal) + g.maxStartPerLength * expectedLength) {
     return { ok: false, mistake: 'start' };
   }
   if (chordRatio >= g.curledChordRatio) {
@@ -90,6 +91,32 @@ function selfFit(drawn: readonly Point[], expected: readonly Point[]): WritingFi
   return { scale, offset: [dx - scale * ex, dy - scale * ey] };
 }
 
+/**
+ * Handwriting changes proportions (a stroke a bit wider or taller than the
+ * textbook's): stretches the stroke, already at the reference's size and
+ * centre, along each axis towards the reference, within WRITING_FIT.proportion.
+ * Least squares per axis around the centroid; the clamp keeps it from
+ * flattening a wrong shape into the right one.
+ */
+function proportioned(points: readonly Point[], expected: readonly Point[]): Point[] {
+  const d = resample(points, STROKE_POINTS);
+  const e = resample(expected, STROKE_POINTS);
+  const [dx, dy] = centroid(d);
+  const [ex, ey] = centroid(e);
+  const [lo, hi] = WRITING_FIT.proportion;
+  const axis = (i: 0 | 1, dc: number, ec: number) => {
+    let num = 0, den = 0;
+    for (let k = 0; k < d.length; k++) {
+      num += (d[k]![i] - dc) * (e[k]![i] - ec);
+      den += (d[k]![i] - dc) ** 2;
+    }
+    return den < 1e-9 ? 1 : Math.min(hi, Math.max(lo, num / den));
+  };
+  const kx = axis(0, dx, ex);
+  const ky = axis(1, dy, ey);
+  return points.map(([x, y]): Point => [dx + (x - dx) * kx, dy + (y - dy) * ky]);
+}
+
 /** How much bigger than the reference the strokes were drawn, by total length (placement can't fool it). */
 function lengthScale(strokes: readonly DrawnStroke[]): number {
   const drawn = strokes.reduce((sum, s) => sum + polylineLength(resample(s.drawn, STROKE_POINTS)), 0);
@@ -121,10 +148,7 @@ export function gradeStrokeInContext(
   if (drawn.length < 2) return reject('tooShort');
 
   const own = selfFit(drawn, expected);
-  const shape = gradeStroke(
-    drawn.map((p) => invertFit(own, p)),
-    expected,
-  );
+  const shape = gradeStroke(proportioned(drawn.map((p) => invertFit(own, p)), expected), expected);
   if (!shape.ok) return reject(shape.mistake);
 
   if (previous.length > 0) {
