@@ -10,3 +10,6 @@ coverage
 # Local audio tooling: raw VOICEVOX output and the audition page
 .cache
 audition
+
+# Claude Code local files
+.claude
