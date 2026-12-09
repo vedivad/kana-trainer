@@ -1,5 +1,6 @@
-# Every word and sentence in the scenes' waiter voice, "man30" (a designed voice kept the same by cloning;
-# see story.py), chosen by ear over VOICEVOX and Ono_Anna in cast_audition.py. Each item is spoken from the
+# Every word and sentence in "man30": a voice designed with the VoiceDesign model (voices.py, where it was
+# chosen by ear) and kept the same from clip to clip by cloning it with the Base model from one designed clip,
+# scripts/qwen3tts/cast/man30.wav. Chosen by ear over VOICEVOX and Ono_Anna in cast_audition.py. Each item is spoken from the
 # text VOICEVOX was found to read right (the manifest's: kanji where it has one, kana where the kanji was
 # misread). Several takes; takes that end without a moment of quiet (cut off) or are far too long or short
 # for their kana are dropped, and of the rest the one of middle length is chosen, unless PICKS says otherwise.

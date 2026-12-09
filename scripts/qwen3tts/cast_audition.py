@@ -1,4 +1,4 @@
-# Would the two cloned voices of the scenes (story.py) do for words and sentences too? A sample of both,
+# Would the two cloned voices (voices.py; their reference clips are in cast/) do for words and sentences? A sample of both,
 # in both voices, next to the clips in use (words: VOICEVOX, sentences: Ono_Anna). Words are the hard case:
 # very short texts, which the preset voice ran on after. Writes .cache/qwen3tts/cast-audition/ (index.html).
 #

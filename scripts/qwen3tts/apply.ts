@@ -3,15 +3,14 @@
 // (written by sentences.py), the pieces of spoken times from .cache/qwen3tts/chosen-times/ (written by
 // times.py) and those of spoken numbers from .cache/qwen3tts/chosen-numbers/ (written by number_pieces.py), and those of spoken dates
 // from .cache/qwen3tts/chosen-dates/ (written by date_pieces.py), and the counts with counters from
-// .cache/qwen3tts/chosen-counters/ (written by counter_pieces.py), and the scenes' lines from .cache/qwen3tts/chosen-story/
-// (written by story.py, in two cloned voices). Words and sentences are in the scenes' "man30" voice, from
+// .cache/qwen3tts/chosen-counters/ (written by counter_pieces.py). Words and sentences are in the cloned "man30" voice, from
 // .cache/qwen3tts/chosen-cast-words/ and chosen-cast-sentences/ (written by cast_clips.py); Ono_Anna's sentences
 // (sentences.py, .cache/qwen3tts/chosen-sentences/) were used before. Overrides win over the generated VOICEVOX
 // clips, so --remove --only words goes back to VOICEVOX for words.
 //
 //   node scripts/qwen3tts/apply.ts                      # write public/audio/overrides/<id>.mp3
 //   node scripts/qwen3tts/apply.ts --remove             # delete them again
-//   node scripts/qwen3tts/apply.ts [--remove] --only kana|words|sentences|times|numbers|dates|counters|story
+//   node scripts/qwen3tts/apply.ts [--remove] --only kana|words|sentences|times|numbers|dates|counters
 //   npm run gen:audio -- --manifest-only      # afterwards, either way
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +19,6 @@ import { timeClipPieces } from '../../src/engine/clock.ts';
 import { counterClipPieces } from '../../src/engine/counters.ts';
 import { dateClipPieces } from '../../src/engine/dates.ts';
 import { numberClipPieces } from '../../src/engine/numbers.ts';
-import { sceneClipLines } from '../../src/engine/story.ts';
 import { PROCESSING, clipTextForKana } from '../audio/lib.ts';
 import { ROOT, encode } from '../audio/render.ts';
 
@@ -31,7 +29,6 @@ const CHOSEN_TIMES = join(ROOT, '.cache/qwen3tts/chosen-times');
 const CHOSEN_NUMBERS = join(ROOT, '.cache/qwen3tts/chosen-numbers');
 const CHOSEN_DATES = join(ROOT, '.cache/qwen3tts/chosen-dates');
 const CHOSEN_COUNTERS = join(ROOT, '.cache/qwen3tts/chosen-counters');
-const CHOSEN_STORY = join(ROOT, '.cache/qwen3tts/chosen-story');
 const OVERRIDES = join(ROOT, 'public/audio/overrides');
 const remove = process.argv.includes('--remove');
 
@@ -48,7 +45,6 @@ const jobs: [id: string, label: string, wav: string][] = [
   ...(only && only !== 'numbers' ? [] : numberClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_NUMBERS, `${p.id}.wav`)])),
   ...(only && only !== 'dates' ? [] : dateClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_DATES, `${p.id}.wav`)])),
   ...(only && only !== 'counters' ? [] : counterClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_COUNTERS, `${p.id}.wav`)])),
-  ...(only && only !== 'story' ? [] : sceneClipLines().map((l): [string, string, string] => [l.id, l.kana, join(CHOSEN_STORY, `${l.id}.wav`)])),
 ];
 
 const missing: string[] = [];

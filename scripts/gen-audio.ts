@@ -8,8 +8,7 @@
 //
 // The engine's raw output is cached in .cache/audio, so changing PROCESSING
 // (scripts/audio/lib.ts) re-encodes without the engine.
-// Clips: every kana, word and sentence, the pieces spoken times, numbers and dates are put together from,
-// and the scenes' lines.
+// Clips: every kana, word and sentence, and the pieces spoken times, numbers and dates are put together from.
 // Output: public/audio/<id>.mp3, src/data/audioManifest.json, docs/audio-checklist.md.
 // The app has no runtime dependency on VOICEVOX.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +19,6 @@ import { counterClipPieces } from '../src/engine/counters.ts';
 import { dateClipPieces } from '../src/engine/dates.ts';
 import { numberClipPieces } from '../src/engine/numbers.ts';
 import { toRomaji } from '../src/engine/romaji.ts';
-import { sceneClipLines } from '../src/engine/story.ts';
 import type { Sentence, Word } from '../src/types.ts';
 import {
   type ClipEntry,
@@ -123,18 +121,6 @@ function jobs(): Job[] {
     // Counts with counters (さんぼん, ひとり), one clip each.
     ...counterClipPieces().map(
       (p): Job => ({ id: p.id, display: p.kana, romaji: p.romaji, candidates: [p.kana], matches: wordReadingMatches, group: 'Counters' }),
-    ),
-    // The scenes' lines. Their clips are overrides in two cloned voices (scripts/qwen3tts/story.py); the
-    // romaji is only what the checklist shows (particles are spelled, not read: は as ha).
-    ...sceneClipLines().map(
-      (l): Job => ({
-        id: l.id,
-        display: `${l.kana} (${l.written})`,
-        romaji: toRomaji(l.kana.replace(/[ 、。]/g, '')),
-        candidates: [l.written, l.kana.replace(/ /g, '')],
-        matches: wordReadingMatches,
-        group: 'Scenes',
-      }),
     ),
   ];
 }

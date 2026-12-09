@@ -1326,34 +1326,3 @@ None: the engine read every clip as its expected romaji.
 | [ ] | `c-hiki-8` | はっぴき | happiki | (override) | [audio/overrides/c-hiki-8.mp3](../public/audio/overrides/c-hiki-8.mp3) |
 | [ ] | `c-hiki-9` | きゅうひき | kyuuhiki | (override) | [audio/overrides/c-hiki-9.mp3](../public/audio/overrides/c-hiki-9.mp3) |
 | [ ] | `c-hiki-10` | じゅっぴき | juppiki | (override) | [audio/overrides/c-hiki-10.mp3](../public/audio/overrides/c-hiki-10.mp3) |
-
-## Scenes
-
-| ✓ | id | shown | romaji | engine reading | file |
-|---|---|---|---|---|---|
-| [ ] | `sc-rest-w-welcome` | いらっしゃいませ。おきゃくさま、なんめいさまですか。 (いらっしゃいませ。お客様、何名様ですか。) | irasshaimaseokyakusamananmeisamadesuka | (override) | [audio/overrides/sc-rest-w-welcome.mp3](../public/audio/overrides/sc-rest-w-welcome.mp3) |
-| [ ] | `sc-rest-w-seats` | テーブルと ざしきが ございますが。 (テーブルと座敷がございますが。) | teeburutozashikigagozaimasuga | (override) | [audio/overrides/sc-rest-w-seats.mp3](../public/audio/overrides/sc-rest-w-seats.mp3) |
-| [ ] | `sc-rest-w-thisWay` | こちらへ どうぞ。 (こちらへどうぞ。) | kochirahedouzo | (override) | [audio/overrides/sc-rest-w-thisWay.mp3](../public/audio/overrides/sc-rest-w-thisWay.mp3) |
-| [ ] | `sc-rest-w-yes` | はい。 (はい。) | hai | (override) | [audio/overrides/sc-rest-w-yes.mp3](../public/audio/overrides/sc-rest-w-yes.mp3) |
-| [ ] | `sc-rest-w-certainly` | はい、かしこまりました。 (はい、かしこまりました。) | haikashikomarimashita | (override) | [audio/overrides/sc-rest-w-certainly.mp3](../public/audio/overrides/sc-rest-w-certainly.mp3) |
-| [ ] | `sc-rest-w-together` | ごいっしょで よろしいですか。 (ご一緒でよろしいですか。) | goisshodeyoroshiidesuka | (override) | [audio/overrides/sc-rest-w-together.mp3](../public/audio/overrides/sc-rest-w-together.mp3) |
-| [ ] | `sc-rest-w-thanks` | ありがとうございました。 (ありがとうございました。) | arigatougozaimashita | (override) | [audio/overrides/sc-rest-w-thanks.mp3](../public/audio/overrides/sc-rest-w-thanks.mp3) |
-| [ ] | `sc-rest-w-again` | すみません、もういちど おねがいします。 (すみません、もう一度お願いします。) | sumimasenmouichidoonegaishimasu | (override) | [audio/overrides/sc-rest-w-again.mp3](../public/audio/overrides/sc-rest-w-again.mp3) |
-| [ ] | `sc-rest-w-total-a` | ぜんぶで にせん よんひゃくえんです。 (全部で二千四百円です。) | zenbudenisen'yonhyakuendesu | (override) | [audio/overrides/sc-rest-w-total-a.mp3](../public/audio/overrides/sc-rest-w-total-a.mp3) |
-| [ ] | `sc-rest-w-total-b` | ぜんぶで せん ろっぴゃくえんです。 (全部で千六百円です。) | zenbudesenroppyakuendesu | (override) | [audio/overrides/sc-rest-w-total-b.mp3](../public/audio/overrides/sc-rest-w-total-b.mp3) |
-| [ ] | `sc-rest-w-total-c` | ぜんぶで せん はっぴゃくえんです。 (全部で千八百円です。) | zenbudesenhappyakuendesu | (override) | [audio/overrides/sc-rest-w-total-c.mp3](../public/audio/overrides/sc-rest-w-total-c.mp3) |
-| [ ] | `sc-rest-party-1` | ひとりです。 (一人です。) | hitoridesu | (override) | [audio/overrides/sc-rest-party-1.mp3](../public/audio/overrides/sc-rest-party-1.mp3) |
-| [ ] | `sc-rest-party-2` | ふたりです。 (二人です。) | futaridesu | (override) | [audio/overrides/sc-rest-party-2.mp3](../public/audio/overrides/sc-rest-party-2.mp3) |
-| [ ] | `sc-rest-party-3` | さんにんです。 (三人です。) | sannindesu | (override) | [audio/overrides/sc-rest-party-3.mp3](../public/audio/overrides/sc-rest-party-3.mp3) |
-| [ ] | `sc-rest-party-4` | よにんです。 (四人です。) | yonindesu | (override) | [audio/overrides/sc-rest-party-4.mp3](../public/audio/overrides/sc-rest-party-4.mp3) |
-| [ ] | `sc-rest-seat-table` | テーブルで おねがいします。 (テーブルでお願いします。) | teeburudeonegaishimasu | (override) | [audio/overrides/sc-rest-seat-table.mp3](../public/audio/overrides/sc-rest-seat-table.mp3) |
-| [ ] | `sc-rest-seat-zashiki` | ざしきで おねがいします。 (座敷でお願いします。) | zashikideonegaishimasu | (override) | [audio/overrides/sc-rest-seat-zashiki.mp3](../public/audio/overrides/sc-rest-seat-zashiki.mp3) |
-| [ ] | `sc-rest-excuse` | すみません。 (すみません。) | sumimasen | (override) | [audio/overrides/sc-rest-excuse.mp3](../public/audio/overrides/sc-rest-excuse.mp3) |
-| [ ] | `sc-rest-order-a` | なまビール みっつと ウーロンちゃ ひとつ、おねがいします。 (生ビール三つとウーロン茶一つ、お願いします。) | namabiirumittsutouuronchahitotsuonegaishimasu | (override) | [audio/overrides/sc-rest-order-a.mp3](../public/audio/overrides/sc-rest-order-a.mp3) |
-| [ ] | `sc-rest-order-b` | コーラ ふたつと ホットコーヒー ひとつ、おねがいします。 (コーラ二つとホットコーヒー一つ、お願いします。) | koorafutatsutohottokoohiihitotsuonegaishimasu | (override) | [audio/overrides/sc-rest-order-b.mp3](../public/audio/overrides/sc-rest-order-b.mp3) |
-| [ ] | `sc-rest-order-c` | なまビール ひとつと ジュース ふたつ、おねがいします。 (生ビール一つとジュース二つ、お願いします。) | namabiiruhitotsutojuusufutatsuonegaishimasu | (override) | [audio/overrides/sc-rest-order-c.mp3](../public/audio/overrides/sc-rest-order-c.mp3) |
-| [ ] | `sc-rest-karaage` | あと、からあげ、おねがいします。 (あと、唐揚げ、お願いします。) | atokaraageonegaishimasu | (override) | [audio/overrides/sc-rest-karaage.mp3](../public/audio/overrides/sc-rest-karaage.mp3) |
-| [ ] | `sc-rest-bill` | おかいけい、おねがいします。 (お会計、お願いします。) | okaikeionegaishimasu | (override) | [audio/overrides/sc-rest-bill.mp3](../public/audio/overrides/sc-rest-bill.mp3) |
-| [ ] | `sc-rest-yes` | はい。 (はい。) | hai | (override) | [audio/overrides/sc-rest-yes.mp3](../public/audio/overrides/sc-rest-yes.mp3) |
-| [ ] | `sc-rest-separate` | べつべつで おねがいします。 (別々でお願いします。) | betsubetsudeonegaishimasu | (override) | [audio/overrides/sc-rest-separate.mp3](../public/audio/overrides/sc-rest-separate.mp3) |
-| [ ] | `sc-rest-feast` | ごちそうさまでした。 (ごちそうさまでした。) | gochisousamadeshita | (override) | [audio/overrides/sc-rest-feast.mp3](../public/audio/overrides/sc-rest-feast.mp3) |
