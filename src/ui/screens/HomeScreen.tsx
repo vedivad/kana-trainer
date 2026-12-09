@@ -200,12 +200,15 @@ function Study() {
             <Tile
               title="Numbers"
               detail={`Counting · ${NUMBER_LEVEL_INFO[numberLevel].name}`}
-              shortDetail="Counting, time"
-              description="Count up to 99,999 and tell the time: say what you see, write down what you hear."
+              shortDetail="3 drills"
+              description="Count up to 99,999, tell the time and say the date: say what you see, find what you hear."
               action="Count"
               onClick={() => navigate('#/numbers')}
               onAction={() => navigate('#/counting')}
-              secondary={{ label: 'Tell the time', onClick: () => navigate('#/time') }}
+              secondary={[
+                { label: 'Time', onClick: () => navigate('#/time') },
+                { label: 'Dates', onClick: () => navigate('#/dates') },
+              ]}
               narrow
             />
             <Tile
@@ -252,6 +255,12 @@ function Study() {
   );
 }
 
+interface TileAction {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
 /**
  * A secondary activity. Phones: a compact tile (two or three across) that starts it
  * when tapped. Desktops: a card with a description and its own buttons.
@@ -286,8 +295,8 @@ function Tile({
   disabled?: boolean;
   /** Phones: an options icon on the tile. */
   onOptions?: () => void;
-  /** Desktops: a second button next to the main one. */
-  secondary?: { label: string; onClick: () => void; disabled?: boolean };
+  /** Desktops: further buttons next to the main one. */
+  secondary?: TileAction | TileAction[];
   /** Phones: a third of the row instead of half. */
   narrow?: boolean;
 }) {
@@ -322,15 +331,15 @@ function Tile({
         </div>
         <p className="text-sm text-stone-600 dark:text-stone-300">{description}</p>
         {extra}
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           <Button variant="secondary" onClick={onAction} disabled={disabled} className="min-h-10! flex-1 px-4 text-sm">
             {action}
           </Button>
-          {secondary && (
-            <Button variant="secondary" onClick={secondary.onClick} disabled={secondary.disabled} className="min-h-10! flex-1 px-4 text-sm">
-              {secondary.label}
+          {(Array.isArray(secondary) ? secondary : secondary ? [secondary] : []).map((s) => (
+            <Button key={s.label} variant="secondary" onClick={s.onClick} disabled={s.disabled} className="min-h-10! flex-1 px-4 text-sm">
+              {s.label}
             </Button>
-          )}
+          ))}
         </div>
       </section>
     </>

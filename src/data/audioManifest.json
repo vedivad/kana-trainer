@@ -7898,6 +7898,356 @@
       "hash": "05564111613591e8",
       "reading": null,
       "override": true
+    },
+    "d-w1": {
+      "file": "audio/overrides/d-w1.mp3",
+      "text": "げつようび",
+      "hash": "05181ae596f0562d",
+      "reading": null,
+      "override": true
+    },
+    "d-w2": {
+      "file": "audio/overrides/d-w2.mp3",
+      "text": "かようび",
+      "hash": "b6ccf189108b7acb",
+      "reading": null,
+      "override": true
+    },
+    "d-w3": {
+      "file": "audio/overrides/d-w3.mp3",
+      "text": "すいようび",
+      "hash": "f7c595499bffebe4",
+      "reading": null,
+      "override": true
+    },
+    "d-w4": {
+      "file": "audio/overrides/d-w4.mp3",
+      "text": "もくようび",
+      "hash": "249d27275038a2d8",
+      "reading": null,
+      "override": true
+    },
+    "d-w5": {
+      "file": "audio/overrides/d-w5.mp3",
+      "text": "きんようび",
+      "hash": "f0f95f92e8c08c62",
+      "reading": null,
+      "override": true
+    },
+    "d-w6": {
+      "file": "audio/overrides/d-w6.mp3",
+      "text": "どようび",
+      "hash": "748fe24ca9b71879",
+      "reading": null,
+      "override": true
+    },
+    "d-w7": {
+      "file": "audio/overrides/d-w7.mp3",
+      "text": "にちようび",
+      "hash": "e712a9225072306e",
+      "reading": null,
+      "override": true
+    },
+    "d-m1": {
+      "file": "audio/overrides/d-m1.mp3",
+      "text": "いちがつ",
+      "hash": "d0653fd5e1439407",
+      "reading": null,
+      "override": true
+    },
+    "d-m2": {
+      "file": "audio/overrides/d-m2.mp3",
+      "text": "にがつ",
+      "hash": "ffb2baf6fa4b3e28",
+      "reading": null,
+      "override": true
+    },
+    "d-m3": {
+      "file": "audio/overrides/d-m3.mp3",
+      "text": "さんがつ",
+      "hash": "6f4c6a9c1ef31468",
+      "reading": null,
+      "override": true
+    },
+    "d-m4": {
+      "file": "audio/overrides/d-m4.mp3",
+      "text": "しがつ",
+      "hash": "e1ddedb8e782cc6d",
+      "reading": null,
+      "override": true
+    },
+    "d-m5": {
+      "file": "audio/overrides/d-m5.mp3",
+      "text": "ごがつ",
+      "hash": "f97796b2c70965fd",
+      "reading": null,
+      "override": true
+    },
+    "d-m6": {
+      "file": "audio/overrides/d-m6.mp3",
+      "text": "ろくがつ",
+      "hash": "9dc68ca9c9ad3f81",
+      "reading": null,
+      "override": true
+    },
+    "d-m7": {
+      "file": "audio/overrides/d-m7.mp3",
+      "text": "しちがつ",
+      "hash": "f2fa766403d783aa",
+      "reading": null,
+      "override": true
+    },
+    "d-m8": {
+      "file": "audio/overrides/d-m8.mp3",
+      "text": "はちがつ",
+      "hash": "869f49c08dbd6843",
+      "reading": null,
+      "override": true
+    },
+    "d-m9": {
+      "file": "audio/overrides/d-m9.mp3",
+      "text": "くがつ",
+      "hash": "8cb6376d42bca385",
+      "reading": null,
+      "override": true
+    },
+    "d-m10": {
+      "file": "audio/overrides/d-m10.mp3",
+      "text": "じゅうがつ",
+      "hash": "2b8d43a88524ce7a",
+      "reading": null,
+      "override": true
+    },
+    "d-m11": {
+      "file": "audio/overrides/d-m11.mp3",
+      "text": "じゅういちがつ",
+      "hash": "26a58b8fafd350ab",
+      "reading": null,
+      "override": true
+    },
+    "d-m12": {
+      "file": "audio/overrides/d-m12.mp3",
+      "text": "じゅうにがつ",
+      "hash": "80ae37be5f40a4ee",
+      "reading": null,
+      "override": true
+    },
+    "d-d1": {
+      "file": "audio/overrides/d-d1.mp3",
+      "text": "ついたち",
+      "hash": "944dfcb3642f622a",
+      "reading": null,
+      "override": true
+    },
+    "d-d2": {
+      "file": "audio/overrides/d-d2.mp3",
+      "text": "ふつか",
+      "hash": "5a426ff92d8d143c",
+      "reading": null,
+      "override": true
+    },
+    "d-d3": {
+      "file": "audio/overrides/d-d3.mp3",
+      "text": "みっか",
+      "hash": "eba0b9f49ed3d1eb",
+      "reading": null,
+      "override": true
+    },
+    "d-d4": {
+      "file": "audio/overrides/d-d4.mp3",
+      "text": "よっか",
+      "hash": "82c87739871ff605",
+      "reading": null,
+      "override": true
+    },
+    "d-d5": {
+      "file": "audio/overrides/d-d5.mp3",
+      "text": "いつか",
+      "hash": "b81bd4f258619b65",
+      "reading": null,
+      "override": true
+    },
+    "d-d6": {
+      "file": "audio/overrides/d-d6.mp3",
+      "text": "むいか",
+      "hash": "4db33baf20f74d8b",
+      "reading": null,
+      "override": true
+    },
+    "d-d7": {
+      "file": "audio/overrides/d-d7.mp3",
+      "text": "なのか",
+      "hash": "1fa734cae53f7a90",
+      "reading": null,
+      "override": true
+    },
+    "d-d8": {
+      "file": "audio/overrides/d-d8.mp3",
+      "text": "ようか",
+      "hash": "0f31ccbdd30ccfc8",
+      "reading": null,
+      "override": true
+    },
+    "d-d9": {
+      "file": "audio/overrides/d-d9.mp3",
+      "text": "ここのか",
+      "hash": "9aa59dabdbdd786b",
+      "reading": null,
+      "override": true
+    },
+    "d-d10": {
+      "file": "audio/overrides/d-d10.mp3",
+      "text": "とおか",
+      "hash": "81817fb09a8ad2ba",
+      "reading": null,
+      "override": true
+    },
+    "d-d11": {
+      "file": "audio/overrides/d-d11.mp3",
+      "text": "じゅういちにち",
+      "hash": "239e2fa33c8fa7d0",
+      "reading": null,
+      "override": true
+    },
+    "d-d12": {
+      "file": "audio/overrides/d-d12.mp3",
+      "text": "じゅうににち",
+      "hash": "e7cd50c64a3eac8c",
+      "reading": null,
+      "override": true
+    },
+    "d-d13": {
+      "file": "audio/overrides/d-d13.mp3",
+      "text": "じゅうさんにち",
+      "hash": "816bbc33c692841f",
+      "reading": null,
+      "override": true
+    },
+    "d-d14": {
+      "file": "audio/overrides/d-d14.mp3",
+      "text": "じゅうよっか",
+      "hash": "cc4b62ad53260f4f",
+      "reading": null,
+      "override": true
+    },
+    "d-d15": {
+      "file": "audio/overrides/d-d15.mp3",
+      "text": "じゅうごにち",
+      "hash": "639e186a550532ea",
+      "reading": null,
+      "override": true
+    },
+    "d-d16": {
+      "file": "audio/overrides/d-d16.mp3",
+      "text": "じゅうろくにち",
+      "hash": "9fe504627fca5319",
+      "reading": null,
+      "override": true
+    },
+    "d-d17": {
+      "file": "audio/overrides/d-d17.mp3",
+      "text": "じゅうしちにち",
+      "hash": "35e55a749b7a5d7f",
+      "reading": null,
+      "override": true
+    },
+    "d-d18": {
+      "file": "audio/overrides/d-d18.mp3",
+      "text": "じゅうはちにち",
+      "hash": "e537522db713fe20",
+      "reading": null,
+      "override": true
+    },
+    "d-d19": {
+      "file": "audio/overrides/d-d19.mp3",
+      "text": "じゅうくにち",
+      "hash": "9c69a9f83fee2421",
+      "reading": null,
+      "override": true
+    },
+    "d-d20": {
+      "file": "audio/overrides/d-d20.mp3",
+      "text": "はつか",
+      "hash": "7583f94ef0236036",
+      "reading": null,
+      "override": true
+    },
+    "d-d21": {
+      "file": "audio/overrides/d-d21.mp3",
+      "text": "にじゅういちにち",
+      "hash": "c7146086c961b3bc",
+      "reading": null,
+      "override": true
+    },
+    "d-d22": {
+      "file": "audio/overrides/d-d22.mp3",
+      "text": "にじゅうににち",
+      "hash": "e5f889ea3b0b9bc9",
+      "reading": null,
+      "override": true
+    },
+    "d-d23": {
+      "file": "audio/overrides/d-d23.mp3",
+      "text": "にじゅうさんにち",
+      "hash": "0f94fe90617da591",
+      "reading": null,
+      "override": true
+    },
+    "d-d24": {
+      "file": "audio/overrides/d-d24.mp3",
+      "text": "にじゅうよっか",
+      "hash": "73ace7ffbeb801e5",
+      "reading": null,
+      "override": true
+    },
+    "d-d25": {
+      "file": "audio/overrides/d-d25.mp3",
+      "text": "にじゅうごにち",
+      "hash": "d9590b3d41b061f5",
+      "reading": null,
+      "override": true
+    },
+    "d-d26": {
+      "file": "audio/overrides/d-d26.mp3",
+      "text": "にじゅうろくにち",
+      "hash": "b8402a28a37f37bb",
+      "reading": null,
+      "override": true
+    },
+    "d-d27": {
+      "file": "audio/overrides/d-d27.mp3",
+      "text": "にじゅうしちにち",
+      "hash": "0ceb0b305abaa83d",
+      "reading": null,
+      "override": true
+    },
+    "d-d28": {
+      "file": "audio/overrides/d-d28.mp3",
+      "text": "にじゅうはちにち",
+      "hash": "fef5d4a81c673910",
+      "reading": null,
+      "override": true
+    },
+    "d-d29": {
+      "file": "audio/overrides/d-d29.mp3",
+      "text": "にじゅうくにち",
+      "hash": "3ddb6a64ec87b174",
+      "reading": null,
+      "override": true
+    },
+    "d-d30": {
+      "file": "audio/overrides/d-d30.mp3",
+      "text": "さんじゅうにち",
+      "hash": "a06b2df0856c9a4b",
+      "reading": null,
+      "override": true
+    },
+    "d-d31": {
+      "file": "audio/overrides/d-d31.mp3",
+      "text": "さんじゅういちにち",
+      "hash": "ec65aaef22c64bf7",
+      "reading": null,
+      "override": true
     }
   }
 }

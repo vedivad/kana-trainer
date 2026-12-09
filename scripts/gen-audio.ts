@@ -8,13 +8,14 @@
 //
 // The engine's raw output is cached in .cache/audio, so changing PROCESSING
 // (scripts/audio/lib.ts) re-encodes without the engine.
-// Clips: every kana, word and sentence, and the pieces spoken times and numbers are put together from.
+// Clips: every kana, word and sentence, and the pieces spoken times, numbers and dates are put together from.
 // Output: public/audio/<id>.mp3, src/data/audioManifest.json, docs/audio-checklist.md.
 // The app has no runtime dependency on VOICEVOX.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { KANA } from '../src/data/kana.ts';
 import { timeClipPieces } from '../src/engine/clock.ts';
+import { dateClipPieces } from '../src/engine/dates.ts';
 import { numberClipPieces } from '../src/engine/numbers.ts';
 import { toRomaji } from '../src/engine/romaji.ts';
 import type { Sentence, Word } from '../src/types.ts';
@@ -111,6 +112,10 @@ function jobs(): Job[] {
     // The pieces of spoken numbers (one per digit and place), played one after another.
     ...numberClipPieces().map(
       (p): Job => ({ id: p.id, display: p.kana, romaji: p.romaji, candidates: [p.kana], matches: wordReadingMatches, group: 'Numbers' }),
+    ),
+    // The pieces of spoken dates (weekdays, months, days), played one after another.
+    ...dateClipPieces().map(
+      (p): Job => ({ id: p.id, display: p.kana, romaji: p.romaji, candidates: [p.kana], matches: wordReadingMatches, group: 'Dates' }),
     ),
   ];
 }

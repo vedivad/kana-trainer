@@ -1,10 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
+import { getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
-import { NUMBERS, TIME } from '../../engine/config.ts';
+import { DATES, NUMBERS, TIME } from '../../engine/config.ts';
+import { DATE_LEVELS } from '../../engine/dates.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { Clock } from '../components/Clock.tsx';
+import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
 import { type LevelScore, recentScore } from '../drill.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
 import { navigate } from '../router.ts';
@@ -18,17 +20,19 @@ import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
 export function NumbersScreen() {
   const [numberLevel] = useState(loadNumberLevel);
   const [timeLevel] = useState(loadTimeLevel);
-  const [scores, setScores] = useState<{ counting: LevelScore | null; time: LevelScore | null }>({ counting: null, time: null });
+  const [dateLevel] = useState(loadDateLevel);
+  const [scores, setScores] = useState<Record<'counting' | 'time' | 'dates', LevelScore | null>>({ counting: null, time: null, dates: null });
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getNumberAttempts(db), getTimeAttempts(db)]).then(([numbers, times]) => {
-      if (!cancelled) setScores({ counting: recentScore(numbers, numberLevel, NUMBERS), time: recentScore(times, timeLevel, TIME) });
+    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db)]).then(([numbers, times, dates]) => {
+      if (cancelled) return;
+      setScores({ counting: recentScore(numbers, numberLevel, NUMBERS), time: recentScore(times, timeLevel, TIME), dates: recentScore(dates, dateLevel, DATES) });
     }, console.error);
     return () => {
       cancelled = true;
     };
-  }, [numberLevel, timeLevel]);
+  }, [numberLevel, timeLevel, dateLevel]);
 
   // Escape goes back to Study.
   useEffect(() => {
@@ -69,6 +73,20 @@ export function NumbersScreen() {
           score={scores.time}
           hash="#/time?from=numbers"
           icon={<Clock time={{ hour: 4, minute: 0 }} size="small" className="size-9" />}
+        />
+        <Drill
+          name="Dates"
+          description="Read a calendar page, or find a date you hear on the calendar."
+          level={DATE_LEVELS.indexOf(dateLevel) + 1}
+          levelName={DATE_LEVEL_INFO[dateLevel].name}
+          score={scores.dates}
+          hash="#/dates?from=numbers"
+          icon={
+            <span className="flex size-9 flex-col overflow-hidden rounded-md bg-white text-center ring-1 ring-stone-300 dark:bg-stone-800 dark:ring-stone-600">
+              <span className="h-2.5 bg-accent-600 dark:bg-accent-400" />
+              <span className="text-sm leading-6 font-semibold tabular-nums">14</span>
+            </span>
+          }
         />
       </ul>
     </main>

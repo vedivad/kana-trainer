@@ -2,6 +2,7 @@ import { Dexie, type EntityTable } from 'dexie';
 import type {
   CardRecord,
   ConfusionRecord,
+  DateAttemptRecord,
   GameRunRecord,
   IntroducedRecord,
   NumberAttemptRecord,
@@ -33,6 +34,7 @@ export type KanaDb = Dexie & {
   gameRuns: EntityTable<GameRunRecord, 'id'>;
   timeAttempts: EntityTable<TimeAttemptRecord, 'id'>;
   numberAttempts: EntityTable<NumberAttemptRecord, 'id'>;
+  dateAttempts: EntityTable<DateAttemptRecord, 'id'>;
   settings: EntityTable<SettingsRecord, 'id'>;
 };
 
@@ -47,6 +49,7 @@ export const TABLE_NAMES = [
   'gameRuns',
   'timeAttempts',
   'numberAttempts',
+  'dateAttempts',
   'settings',
 ] as const;
 
@@ -72,6 +75,8 @@ export function openDb(name = 'kana-trainer'): KanaDb {
   db.version(4).stores({ timeAttempts: 'id, at, updatedAt' });
   // Counting.
   db.version(5).stores({ numberAttempts: 'id, at, updatedAt' });
+  // Dates.
+  db.version(6).stores({ dateAttempts: 'id, at, updatedAt' });
 
   // Safety net for the "updatedAt on every write" rule: repo functions stamp
   // records with their `now`; any write that doesn't still gets a fresh one.

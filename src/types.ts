@@ -159,6 +159,27 @@ export interface NumberAttemptRecord {
   deletedAt?: string;
 }
 
+/** Dates: type the date a calendar page shows, or find a spoken date on the calendar. */
+export type DateMode = 'type' | 'find';
+
+export interface DateAttemptRecord {
+  id: string;
+  /** The date asked, as `dateKey` writes it: month/day/weekday, parts not asked left empty ("4/14/", "//2"). */
+  date: string;
+  /** The level it was asked at (engine/dates.ts `DateLevel`). */
+  level: string;
+  mode: DateMode;
+  correct: boolean;
+  /** What was typed (normalized), or the date picked as `dateKey`. */
+  answer: string;
+  /** Keys of the pieces asked and of those answered wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 /** Telling the time: type the time a clock shows, or pick the clock for a spoken time. */
 export type TimeMode = 'type' | 'pick';
 

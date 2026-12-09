@@ -5,6 +5,16 @@ export function squash(romaji: string): string {
   return romaji.replace(/ /g, '');
 }
 
+/** A typed romaji answer lowercased, single-spaced and without punctuation (a phone's curly apostrophe made straight). */
+export function normalizeRomajiAnswer(answer: string): string {
+  return answer
+    .toLowerCase()
+    .replace(/[’‘`]/g, "'")
+    .replace(/[.,!?。、！？]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export interface PieceResult<P> {
   piece: P;
   ok: boolean;

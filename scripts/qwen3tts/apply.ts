@@ -1,16 +1,18 @@
 // Puts the chosen Qwen3-TTS clips into the app as overrides, or takes them out again: kana from
 // .cache/qwen3tts/chosen/ (written by oneclip.py), sentences from .cache/qwen3tts/chosen-sentences/
 // (written by sentences.py), the pieces of spoken times from .cache/qwen3tts/chosen-times/ (written by
-// times.py) and those of spoken numbers from .cache/qwen3tts/chosen-numbers/ (written by number_pieces.py). Overrides win over the generated VOICEVOX clips; words stay VOICEVOX.
+// times.py) and those of spoken numbers from .cache/qwen3tts/chosen-numbers/ (written by number_pieces.py), and those of spoken dates
+// from .cache/qwen3tts/chosen-dates/ (written by date_pieces.py). Overrides win over the generated VOICEVOX clips; words stay VOICEVOX.
 //
 //   node scripts/qwen3tts/apply.ts                      # write public/audio/overrides/<id>.mp3
 //   node scripts/qwen3tts/apply.ts --remove             # delete them again
-//   node scripts/qwen3tts/apply.ts [--remove] --only kana|sentences|times|numbers
+//   node scripts/qwen3tts/apply.ts [--remove] --only kana|sentences|times|numbers|dates
 //   npm run gen:audio -- --manifest-only      # afterwards, either way
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { KANA } from '../../src/data/kana.ts';
 import { timeClipPieces } from '../../src/engine/clock.ts';
+import { dateClipPieces } from '../../src/engine/dates.ts';
 import { numberClipPieces } from '../../src/engine/numbers.ts';
 import { PROCESSING, clipTextForKana } from '../audio/lib.ts';
 import { ROOT, encode } from '../audio/render.ts';
@@ -19,6 +21,7 @@ const CHOSEN = join(ROOT, '.cache/qwen3tts/chosen');
 const CHOSEN_SENTENCES = join(ROOT, '.cache/qwen3tts/chosen-sentences');
 const CHOSEN_TIMES = join(ROOT, '.cache/qwen3tts/chosen-times');
 const CHOSEN_NUMBERS = join(ROOT, '.cache/qwen3tts/chosen-numbers');
+const CHOSEN_DATES = join(ROOT, '.cache/qwen3tts/chosen-dates');
 const OVERRIDES = join(ROOT, 'public/audio/overrides');
 const remove = process.argv.includes('--remove');
 
@@ -31,6 +34,7 @@ const jobs: [id: string, label: string, wav: string][] = [
   ...(only && only !== 'sentences' ? [] : SENTENCE_IDS.map((id): [string, string, string] => [id, 'sentence', join(CHOSEN_SENTENCES, `${id}.wav`)])),
   ...(only && only !== 'times' ? [] : timeClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_TIMES, `${p.id}.wav`)])),
   ...(only && only !== 'numbers' ? [] : numberClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_NUMBERS, `${p.id}.wav`)])),
+  ...(only && only !== 'dates' ? [] : dateClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_DATES, `${p.id}.wav`)])),
 ];
 
 const missing: string[] = [];

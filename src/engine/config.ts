@@ -144,6 +144,18 @@ export const NUMBERS = {
   levelUpScore: 8,
 } as const;
 
+export const DATES = {
+  roundSize: 10,
+  /** Share of a round's questions that are "find it on the calendar" instead of "say it". */
+  findShare: 0.4,
+  /** Each recent miss of a piece adds this much to the weight of dates containing it (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Weight of the days a level only revisits (the first ten among 11–31). */
+  reviewWeight: 0.3,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;
+
 export const WORDS = {
   roundSize: 10,
   /** Characters introduced within this many days count as recently learned. */
