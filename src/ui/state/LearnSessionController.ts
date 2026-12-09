@@ -5,6 +5,7 @@ import { lookAlikes } from '../../engine/relations.ts';
 import { shuffle } from '../../engine/rng.ts';
 import { RATING } from '../../engine/scheduler.ts';
 import { nextLearnSet, shouldRequeue } from '../../engine/session.ts';
+import { voicingRule } from '../../engine/voicing.ts';
 import { unlockSets } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import type { KanaSet, Rating } from '../../types.ts';
@@ -35,7 +36,8 @@ type Phase = 'check' | 'overview' | 'learn' | 'done';
  * and a final mixed round.
  *
  * Grading: a known character's first graded answer is its quick-check answer;
- * a new character's is its first kana → romaji question after its intro.
+ * a new character's is its first kana → romaji question after its intro
+ * (or after its row's rule screen, for voiced rows).
  * Everything else is ungraded and only logs confusions.
  */
 export class LearnSessionController extends Observable<SessionView> implements SessionController {
@@ -178,10 +180,12 @@ export class LearnSessionController extends Observable<SessionView> implements S
 
   continueIntro(): void {
     const step = this.step;
-    if (step?.kind !== 'intro') return;
-    this.core.introduce(step.kana);
-    this.summary.introduced++;
-    this.summary.introducedKanaIds.push(step.kana.id);
+    if (step?.kind !== 'intro' && step?.kind !== 'rule') return;
+    for (const kana of step.kind === 'intro' ? [step.kana] : step.newIds.map(getKana)) {
+      this.core.introduce(kana);
+      this.summary.introduced++;
+      this.summary.introducedKanaIds.push(kana.id);
+    }
     this.advance();
   }
 
@@ -260,6 +264,10 @@ export class LearnSessionController extends Observable<SessionView> implements S
       this.step = { kind: 'overview', setName: set.name, entries, newCount: entries.filter((e) => e.status === 'new').length };
     } else if (this.phase === 'learn') {
       const item = this.items[this.index]!;
+      if (item.kind === 'rule') {
+        this.step = { kind: 'rule', setName: set.name, script: set.script, rule: voicingRule(set)!, newIds: item.kanaIds };
+        return;
+      }
       const kana = KANA_BY_ID.get(item.kanaId)!;
       if (item.kind === 'intro') {
         const visible = new Set([...this.core.introducedIds, ...set.kanaIds]);
@@ -270,7 +278,7 @@ export class LearnSessionController extends Observable<SessionView> implements S
           lookAlikes: lookAlikes(kana.id, visible).map(getKana),
         };
       } else {
-        const label = item.phase === 'final' ? 'Final round' : `Group ${item.group + 1} of ${this.groupCount}`;
+        const label = item.phase === 'final' ? 'Final round' : this.groupCount > 1 ? `Group ${item.group + 1} of ${this.groupCount}` : set.name;
         this.step = this.core.question(kana, item.mode, label);
       }
     }

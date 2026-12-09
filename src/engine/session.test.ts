@@ -150,6 +150,22 @@ describe('learn advice', () => {
     expect(advice({ introduced: introducedSet('h-a-row', 0.1), settings: { newSetsPerDay: 2 } })).toBeNull();
   });
 
+  it('counts a voiced row as a third of a set towards the suggested pace', () => {
+    const learnSet = SETS_BY_ID.get('h-ba-row')!;
+    const earlier = SETS.filter((s) => s.script === 'hiragana' && s.order <= 10).flatMap((s) => introducedSet(s.id, 9));
+    const today = (...setIds: string[]) => [...earlier, ...setIds.flatMap((id) => introducedSet(id, 0.1))];
+    // Two voiced rows today: a third is fine. Three make a full set.
+    expect(advice({ learnSet, introduced: today('h-ga-row', 'h-za-row') })).toBeNull();
+    expect(advice({ learnSet: SETS_BY_ID.get('h-pa-row')!, introduced: today('h-ga-row', 'h-za-row', 'h-da-row') })).toMatchObject({
+      kind: 'learned-today',
+      setsToday: [{ id: 'h-ga-row' }, { id: 'h-za-row' }, { id: 'h-da-row' }],
+    });
+    // An ordinary set today still fills the pace, also before a voiced row.
+    expect(advice({ learnSet: SETS_BY_ID.get('h-ga-row')!, introduced: [...earlier.slice(0, -3), ...introducedSet('h-wa-row', 0.1)] })).toMatchObject({
+      kind: 'learned-today',
+    });
+  });
+
   it('flags recent slips in the previous set, from tests and from practice', () => {
     const reviewLogs = [
       { cardId: 'h-a:recognition', correct: false, reviewedAt: at(1) },

@@ -89,6 +89,11 @@ export const LEARN = {
   reviewPerGroup: 2,
   /** Misses within this many days make the previous set "still shaky" in Learn's advice. */
   slipWindowDays: 3,
+  /**
+   * How many voiced rows (taught as one rule each) count as one set of the suggested daily pace:
+   * their shapes are already known, so three in a day is about one ordinary set.
+   */
+  ruleSetsPerPaceSet: 3,
 } as const;
 
 /** Word practice (§7.3): not scheduled; rounds of a few words. */

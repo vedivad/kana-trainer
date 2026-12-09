@@ -8,6 +8,8 @@ import { mulberry32 } from './rng.ts';
 
 const set = (id: string) => SETS_BY_ID.get(id)!;
 const questions = (items: LearnItem[]) => items.filter((i) => i.kind === 'question');
+/** The character an item is about ('' for a rule screen, which is about several). */
+const idOf = (i: LearnItem) => (i.kind === 'rule' ? '' : i.kanaId);
 
 describe('splitIntoGroups', () => {
   it.each([
@@ -61,7 +63,7 @@ describe('buildLearnPlan', () => {
     expect(questions(groupOf(1))).toHaveLength(4 + LEARN.reviewPerGroup);
     // Final round: the whole set once, ungraded.
     const final = items.filter((i) => i.kind === 'question' && i.phase === 'final');
-    expect(final.map((i) => i.kanaId).sort()).toEqual([...set('h-a-row').kanaIds].sort());
+    expect(final.map(idOf).sort()).toEqual([...set('h-a-row').kanaIds].sort());
     expect(final.every((i) => i.kind === 'question' && !i.graded)).toBe(true);
   });
 
@@ -69,10 +71,10 @@ describe('buildLearnPlan', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const items = plan('h-combos-1', [], [], seed);
       const graded = items.filter((i) => i.kind === 'question' && i.graded);
-      expect(graded.map((i) => i.kanaId).sort()).toEqual([...set('h-combos-1').kanaIds].sort());
+      expect(graded.map(idOf).sort()).toEqual([...set('h-combos-1').kanaIds].sort());
       for (const g of graded) {
         expect(g.kind === 'question' && g.mode).toBe('recognition');
-        const intro = items.findIndex((i) => i.kind === 'intro' && i.kanaId === g.kanaId);
+        const intro = items.findIndex((i) => i.kind === 'intro' && i.kanaId === idOf(g));
         expect(intro).toBeGreaterThanOrEqual(0);
         expect(items.indexOf(g)).toBeGreaterThan(intro);
       }
@@ -95,13 +97,33 @@ describe('buildLearnPlan', () => {
     expect(final).toHaveLength(5);
   });
 
+  it('teaches a voiced row as one group opened by a single rule screen', () => {
+    for (const s of SETS.filter((x) => x.kind === 'voiced')) {
+      const items = plan(s.id);
+      expect(items[0], s.id).toEqual({ kind: 'rule', kanaIds: [...s.kanaIds], group: 0 });
+      expect(items.filter((i) => i.kind === 'intro' || i.kind === 'rule')).toHaveLength(1);
+      const group = items.filter((i) => i.kind === 'question' && i.phase === 'group');
+      expect(group.every((i) => i.group === 0)).toBe(true);
+      // One graded kana → romaji and one ungraded romaji → kana question per character, then the final round.
+      const ids = (xs: LearnItem[]) => xs.map(idOf).sort();
+      expect(ids(group.filter((i) => i.kind === 'question' && i.graded))).toEqual([...s.kanaIds].sort());
+      expect(ids(group.filter((i) => i.kind === 'question' && !i.graded))).toEqual([...s.kanaIds].sort());
+      expect(items.filter((i) => i.kind === 'question' && i.phase === 'final')).toHaveLength(s.kanaIds.length);
+    }
+  });
+
+  it('puts only the new characters of a voiced row on its rule screen', () => {
+    const items = plan('h-ga-row', ['h-ga'], ['h-gi']);
+    expect(items[0]).toEqual({ kind: 'rule', kanaIds: ['h-gu', 'h-ge', 'h-go'], group: 0 });
+  });
+
   it('is empty when nothing is new', () => {
     expect(plan('h-a-row', [...set('h-a-row').kanaIds])).toEqual([]);
   });
 
   it('never asks about the same character twice in a row when it can be avoided', () => {
     for (let seed = 1; seed <= 100; seed++) {
-      for (const s of ['h-a-row', 'h-ya-row', 'h-combos-1', 'k-extended']) {
+      for (const s of ['h-a-row', 'h-ya-row', 'h-ga-row', 'h-combos-1', 'k-extended']) {
         const items = plan(s, [], [], seed);
         for (let i = 1; i < items.length; i++) {
           const [a, b] = [items[i - 1]!, items[i]!];
@@ -127,16 +149,16 @@ describe('requeueInGroup', () => {
     const items = [q('a', 0), q('i', 0), q('u', 0), q('e', 0), q('o', 0), q('x', 1)];
     for (let seed = 1; seed <= 20; seed++) {
       const next = requeueInGroup(items, 0, items[0] as Extract<LearnItem, { kind: 'question' }>, mulberry32(seed))!;
-      const pos = next.findIndex((it, i) => i > 0 && it.kanaId === 'a');
+      const pos = next.findIndex((it, i) => i > 0 && idOf(it) === 'a');
       expect(pos === 3 || pos === 4).toBe(true);
-      expect(next.at(-1)!.kanaId).toBe('x');
+      expect(idOf(next.at(-1)!)).toBe('x');
     }
   });
 
   it('keeps at least one question in between, at the end of the group if needed', () => {
     const items = [q('a', 0), q('i', 0), q('u', 0), q('x', 1)];
     const next = requeueInGroup(items, 1, items[1] as Extract<LearnItem, { kind: 'question' }>, mulberry32(1))!;
-    expect(next.map((i) => i.kanaId)).toEqual(['a', 'i', 'u', 'i', 'x']);
+    expect(next.map(idOf)).toEqual(['a', 'i', 'u', 'i', 'x']);
   });
 
   it('does not bring a question back when nothing else is left in its group', () => {

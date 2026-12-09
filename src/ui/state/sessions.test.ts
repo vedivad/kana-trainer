@@ -101,6 +101,9 @@ async function play(
     else if (step.kind === 'intro') {
       log.intros.push(step.kana.id);
       controller.continueIntro();
+    } else if (step.kind === 'rule') {
+      log.intros.push(...step.newIds);
+      controller.continueIntro();
     } else if (step.feedback) controller.next();
     else if (step.kind === 'writing') {
       const key = `${step.kana.id}:writing`;
@@ -138,6 +141,29 @@ function wrongOnceOn(pred: (view: Active) => boolean) {
 }
 
 describe('learn', () => {
+  it('teaches a voiced row from one rule screen, with a graded answer per character', async () => {
+    const base = setsForScript('hiragana').filter((s) => s.order <= 10).flatMap((s) => s.kanaIds);
+    for (const id of base) await introduceKana(db, id, [], daysFrom(NOW, -5));
+    const controller = await start('learn');
+    expect(controller.getView()).toMatchObject({ title: 'Learn · ga-row' });
+    controller.skipCheck();
+    controller.continueOverview();
+    const view = controller.getView();
+    const gaRow = SETS_BY_ID.get('h-ga-row')!.kanaIds;
+    expect(view.status === 'active' && view.step).toMatchObject({
+      kind: 'rule',
+      newIds: gaRow,
+      rule: { mark: 'dakuten', from: 'k', to: 'g' },
+    });
+
+    const log = await play(controller);
+    expect(log.intros).toEqual(gaRow);
+    expect(new Set(log.questions.map((q) => q.label))).toEqual(new Set(['ga-row', 'Final round']));
+    expect(controller.getView()).toMatchObject({ status: 'done', summary: { introduced: 5 } });
+    expect(sorted((await getIntroduced(db)).map((r) => r.kanaId).filter((id) => gaRow.includes(id)))).toEqual(sorted(gaRow));
+    expect(sorted((await getReviewLogs(db)).map((l) => l.cardId))).toEqual(sorted(gaRow.map((id) => `${id}:recognition`)));
+  });
+
   it('teaches a new learner the whole a-row in groups, then a final round', async () => {
     const controller = await start('learn');
     const first = controller.getView();

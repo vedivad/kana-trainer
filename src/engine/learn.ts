@@ -4,13 +4,19 @@ import { LEARN } from './config.ts';
 import { type Option, optionLabel } from './distractors.ts';
 import type { McMode } from './rating.ts';
 import { type Rng, randInt, shuffle } from './rng.ts';
+import { voicingRule } from './voicing.ts';
 
 // Learn sessions (CLAUDE.md §5.5): a quick check of what the learner already
 // knows, an overview of the set, then the new characters taught in small
-// groups, then a final mixed round.
+// groups, then a final mixed round. Voiced rows are taught as one rule.
+
+/** The character an item is about; a rule screen is about several. */
+const kanaIdOf = (item: LearnItem | undefined): string | undefined => (item && item.kind !== 'rule' ? item.kanaId : undefined);
 
 export type LearnItem =
   | { kind: 'intro'; kanaId: string; group: number }
+  /** One screen for a whole voiced row: the mark's rule and its characters (introduces kanaIds). */
+  | { kind: 'rule'; kanaIds: string[]; group: number }
   | {
       kind: 'question';
       kanaId: string;
@@ -68,7 +74,7 @@ export function buildCheckOptions(target: Kana, mode: McMode, set: KanaSet, rng:
  * character asked just before it.
  */
 function startingAfter(block: LearnItem[], previous: LearnItem | undefined): LearnItem[] {
-  if (block.length < 2 || previous?.kind !== 'question' || block[0]!.kanaId !== previous.kanaId) return block;
+  if (block.length < 2 || previous?.kind !== 'question' || kanaIdOf(block[0]) !== previous.kanaId) return block;
   return [...block.slice(1), block[0]!];
 }
 
@@ -87,11 +93,16 @@ export interface LearnPlanInput {
  * romaji → kana questions mixed with up to LEARN.reviewPerGroup questions on
  * earlier groups. Then a final ungraded round over the whole set. Empty when
  * nothing in the set is new.
+ *
+ * A voiced row (が, ざ, …) is one group whatever its size, opened by a single
+ * rule screen instead of an intro per character: the shapes are known, only
+ * the mark is new.
  */
 export function buildLearnPlan({ set, knownIds, introducedIds, rng }: LearnPlanInput): LearnItem[] {
   const newIds = set.kanaIds.filter((id) => !knownIds.has(id) && !introducedIds.has(id));
   if (newIds.length === 0) return [];
-  const groups = splitIntoGroups(newIds);
+  const byRule = voicingRule(set) !== null;
+  const groups = byRule ? [newIds] : splitIntoGroups(newIds);
   const randomMode = (): McMode => (rng() < 0.5 ? 'recognition' : 'recall');
   const items: LearnItem[] = [];
 
@@ -104,7 +115,8 @@ export function buildLearnPlan({ set, knownIds, introducedIds, rng }: LearnPlanI
       group: g,
       phase: 'group',
     });
-    items.push(...group.map((kanaId): LearnItem => ({ kind: 'intro', kanaId, group: g })));
+    if (byRule) items.push({ kind: 'rule', kanaIds: group, group: g });
+    else items.push(...group.map((kanaId): LearnItem => ({ kind: 'intro', kanaId, group: g })));
     items.push(...shuffle(rng, group).map((id) => q(id, 'recognition', true)));
     const reverse = group.map((id) => q(id, 'recall', false));
     const review = shuffle(rng, groups.slice(0, g).flat())
@@ -146,7 +158,7 @@ export function requeueInGroup(
   const earliest = currentIndex + 2;
   if (earliest > latest) return null;
   const preferred = Math.min(currentIndex + 1 + randInt(rng, 2, 3), latest);
-  const clear = (p: number) => items[p - 1]?.kanaId !== item.kanaId && items[p]?.kanaId !== item.kanaId;
+  const clear = (p: number) => kanaIdOf(items[p - 1]) !== item.kanaId && kanaIdOf(items[p]) !== item.kanaId;
   const candidates = [preferred];
   for (let p = preferred + 1; p <= latest; p++) candidates.push(p);
   for (let p = preferred - 1; p >= earliest; p--) candidates.push(p);

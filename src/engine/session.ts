@@ -149,7 +149,8 @@ export interface LearnAdviceInput {
 /**
  * At most one line of advice above the Learn button. Never a barrier.
  * - learned-today: the script's suggested pace (newSetsPerDay) is already
- *   reached today, so more sets make the next days' tests longer.
+ *   reached today, so more sets make the next days' tests longer. A voiced
+ *   row counts as a third of a set (LEARN.ruleSetsPerPaceSet).
  * - shaky: the previous set in course order isn't fully learned and some of
  *   its characters were missed in the last few days.
  * Null when finishing a partly introduced set or when nothing applies.
@@ -169,7 +170,9 @@ export function learnAdvice({
   const setsToday = [...started]
     .filter(([setId, at]) => inScript(setId, learnSet.script) && isSameLocalDay(new Date(at).toISOString(), now))
     .map(([setId]) => SETS_BY_ID.get(setId)!);
-  if (setsToday.length >= settings.newSetsPerDay && setsToday.length > 0) return { kind: 'learned-today', setsToday };
+  // Voiced rows weigh less: LEARN.ruleSetsPerPaceSet of them make one set of the pace.
+  const load = setsToday.reduce((sum, s) => sum + (s.kind === 'voiced' ? 1 : LEARN.ruleSetsPerPaceSet), 0);
+  if (load >= settings.newSetsPerDay * LEARN.ruleSetsPerPaceSet) return { kind: 'learned-today', setsToday };
 
   const previousSet = SETS.find((s) => s.script === learnSet.script && s.order === learnSet.order - 1);
   if (!previousSet || previousSet.kanaIds.every((id) => isCharLearned(cardsByKana.get(id)))) return null;

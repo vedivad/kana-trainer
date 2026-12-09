@@ -1,6 +1,7 @@
 import type { Option } from '../../engine/distractors.ts';
 import type { McMode, WritingOutcome } from '../../engine/rating.ts';
-import type { Kana, Rating } from '../../types.ts';
+import type { VoicingRule } from '../../engine/voicing.ts';
+import type { Kana, Rating, Script } from '../../types.ts';
 
 /**
  * test: the scheduled review of everything due. learn: check, overview and
@@ -75,7 +76,9 @@ export type Step =
   | { kind: 'check'; pass: 'type'; kana: Kana; position: number; total: number }
   | { kind: 'check'; pass: 'pick'; kana: Kana; options: Option[]; position: number; total: number }
   | { kind: 'overview'; setName: string; entries: { kana: Kana; status: OverviewStatus }[]; newCount: number }
-  | { kind: 'intro'; kana: Kana; setName: string; lookAlikes: Kana[] };
+  | { kind: 'intro'; kana: Kana; setName: string; lookAlikes: Kana[] }
+  /** A voiced row taught as its rule: the whole row next to the characters it is made from. */
+  | { kind: 'rule'; setName: string; script: Script; rule: VoicingRule; newIds: string[] };
 
 export interface SessionSummary {
   /** Questions answered (the quick check excluded). */
@@ -122,6 +125,7 @@ export interface SessionController {
   /** A finished writing card. */
   submitWriting(outcome: WritingOutcome, responseMs: number): void;
   next(): void;
+  /** Leave an intro or a rule screen: its characters are introduced. */
   continueIntro(): void;
   dontKnow(): void;
   skipCheck(): void;

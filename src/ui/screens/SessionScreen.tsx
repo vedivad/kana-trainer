@@ -4,6 +4,7 @@ import { requestPersistentStorage } from '../../db/persist.ts';
 import { CheckStep } from '../components/CheckStep.tsx';
 import { IntroStep } from '../components/IntroStep.tsx';
 import { OverviewStep } from '../components/OverviewStep.tsx';
+import { RuleStep } from '../components/RuleStep.tsx';
 import { ProgressBar } from '../components/ProgressBar.tsx';
 import { QuestionStep } from '../components/QuestionStep.tsx';
 import { TypedQuestion } from '../components/TypedQuestion.tsx';
@@ -137,7 +138,7 @@ function ActiveStep({
       if (e.key === 'Enter') {
         // A focused button already handles Enter itself.
         if (onControl) return;
-        if (step.kind === 'intro') controller.continueIntro();
+        if (step.kind === 'intro' || step.kind === 'rule') controller.continueIntro();
         else if (step.kind === 'overview') controller.continueOverview();
         else if ((step.kind === 'question' || step.kind === 'typed' || step.kind === 'writing') && step.feedback) controller.next();
         else if (step.kind === 'question' && step.selfCheck && !revealed) setRevealed(true);
@@ -192,6 +193,8 @@ function ActiveStep({
           onContinue={() => controller.continueIntro()}
         />
       );
+    case 'rule':
+      return <RuleStep step={step} audio={view.audio} onContinue={() => controller.continueIntro()} />;
     case 'typed':
       return (
         <TypedQuestion
