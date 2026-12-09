@@ -174,11 +174,24 @@ function Start({
   );
 }
 
-/** The later days worth showing: a regular one, the irregular ones, and those said with しち and く. */
-const LATER_DAYS = [11, 14, 17, 19, 20, 24, 27, 29, 30].map((d) => DAY_PIECES[d - 1]!);
+const days = (...list: number[]) => list.map((d) => DAY_PIECES[d - 1]!);
+
+/** The later days, sorted by what there is to know about them. */
+const LATER_DAYS: Group[] = [
+  { title: 'The rule: number + にち', pieces: days(11, 15, 30) },
+  { title: 'Three exceptions', pieces: days(14, 20, 24) },
+  { title: '7 is しち, 9 is く', pieces: [...days(17, 27), ...days(19, 29)], grid: 'grid-cols-2' },
+];
+
+/** Pieces under a heading of their own, where a level adds several kinds. */
+interface Group {
+  title: string;
+  pieces: readonly DatePiece[];
+  grid?: string;
+}
 
 /** The pieces a level adds, with the rule for putting them together. */
-function levelContent(level: DateLevel): { title: string; grid: string; pieces: readonly DatePiece[]; note: ReactNode } {
+function levelContent(level: DateLevel): { title: string; grid: string; pieces: readonly DatePiece[]; note: ReactNode; groups?: Group[] } {
   switch (level) {
     case 'weekdays':
       return {
@@ -216,8 +229,9 @@ function levelContent(level: DateLevel): { title: string; grid: string; pieces: 
     case 'days31':
       return {
         title: 'the days after the tenth',
-        grid: 'grid-cols-2 sm:grid-cols-3',
-        pieces: LATER_DAYS,
+        grid: 'grid-cols-3',
+        pieces: DAY_PIECES.slice(10),
+        groups: LATER_DAYS,
         note: (
           <>
             Number + <Ja>にち</Ja>, except the 14th and 24th (<Ja>よっか</Ja>) and the 20th, <Ja>はつか</Ja>. The 17th and 27th take <Ja>しち</Ja>, the 19th
@@ -262,12 +276,27 @@ function PieceGrid({ pieces, grid, audioEnabled }: { pieces: readonly DatePiece[
 
 /** The one thing a level adds, so the start page shows only what is needed now. */
 function NewAtLevel({ level, audioEnabled }: { level: DateLevel; audioEnabled: boolean }) {
-  const { title, grid, pieces, note } = levelContent(level);
+  const { title, grid, pieces, note, groups } = levelContent(level);
   return (
     <section className={CARD} aria-label={`New at this level: ${title}`}>
       <h2 className="px-1 text-sm text-stone-500 dark:text-stone-400">New at this level: {title}</h2>
-      <PieceGrid pieces={pieces} grid={grid} audioEnabled={audioEnabled} />
-      <p className={NOTE}>{note}</p>
+      {groups ? (
+        <div className="mt-2 flex flex-col divide-y divide-stone-200 dark:divide-stone-700">
+          {groups.map((group) => (
+            <div key={group.title} className="py-2 first:pt-0 last:pb-0">
+              <h3 className="px-1 text-sm font-medium" lang="ja">
+                {group.title}
+              </h3>
+              <PieceGrid pieces={group.pieces} grid={group.grid ?? grid} audioEnabled={audioEnabled} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <PieceGrid pieces={pieces} grid={grid} audioEnabled={audioEnabled} />
+          <p className={NOTE}>{note}</p>
+        </>
+      )}
     </section>
   );
 }
@@ -278,7 +307,7 @@ function AllForms({ audioEnabled }: { audioEnabled: boolean }) {
     { ...levelContent('weekdays'), title: 'Weekdays' },
     { ...levelContent('months'), title: 'Months' },
     { ...levelContent('days10'), title: 'Days 1–10' },
-    { ...levelContent('days31'), title: 'Days 11–31', pieces: DAY_PIECES.slice(10) },
+    { ...levelContent('days31'), title: 'Days 11–31', grid: 'grid-cols-2 sm:grid-cols-3' },
   ];
   return (
     <div className="flex flex-col gap-3">
