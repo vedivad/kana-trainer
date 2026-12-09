@@ -35,11 +35,11 @@ Port 5173 is reserved for the user’s own dev server. When you start a dev or p
 ### Suggested layout
 ```
 src/
-  data/       kana.ts, sets.ts, confusables.ts, words.json
+  data/       kana.ts, sets.ts, confusables.ts, words.json, verbs.ts
   engine/     rng.ts, romaji.ts, scheduler.ts, rating.ts, mastery.ts,
               session.ts, distractors.ts, words.ts, strokeGrader.ts,
               sentences.ts, game.ts, clock.ts (telling the time),
-              numbers.ts (counting), dates.ts (dates), counters.ts (counters), pieces.ts (shared by the four), …
+              numbers.ts (counting), dates.ts (dates), counters.ts (counters), verbs.ts (verb forms), pieces.ts (shared by the drills), …
   db/         schema.ts, repo.ts, exportImport.ts
   ui/         screens/, components/
 scripts/      gen-audio.ts, build-strokes.ts, validate-content.ts
@@ -189,7 +189,7 @@ interface ConfusionRecord {
 interface IntroducedRecord { kanaId: string; at: string; updatedAt: string }
 interface SetUnlockRecord { setId: string; at: string; manual: boolean; updatedAt: string }
 interface WordAttemptRecord { id: string; wordId: string; correct: boolean; answer: string; at: string; updatedAt: string }
-// Added later: SentenceAttemptRecord (Phase 10), GameRunRecord (game), TimeAttemptRecord (telling the time), NumberAttemptRecord (counting), DateAttemptRecord (dates), CounterAttemptRecord (counters); see src/types.ts.
+// Added later: SentenceAttemptRecord (Phase 10), GameRunRecord (game), TimeAttemptRecord (telling the time), NumberAttemptRecord (counting), DateAttemptRecord (dates), CounterAttemptRecord (counters), VerbAttemptRecord (verb forms); see src/types.ts.
 
 interface Settings {
   newSetsPerDay: number;         // default 1; a suggested pace, not a limit (see §5.5)
@@ -411,7 +411,7 @@ Groups are symmetric: every member confuses with every other member in the group
 
 **Navigation (as built, Phase 9 redesign):** the main screens share a frame (`TabShell`): the title and the ひらがな | カタカナ toggle (with the katakana confirmation) on top, and four tabs, Study · Characters · Stats · Settings: a bottom bar on phones, a row under the header on tablets, and on desktops (`lg`) a sidebar with the title, toggle and vertical tabs next to wide content. On a phone, Study fits the screen without scrolling. Switching script reloads the current tab. Sessions, word practice and a character's page are full-screen with their own back/close button.
 
-**Study (Home) as built:** a **Today** card with one main action (Enter starts it): the test when one is due (count, "Start test", one line: "Best done before learning or practice, so reviews don't pile up."), otherwise the next set to learn (with the advice line), otherwise "All caught up" with Practice. Below, five tiles (phones: two wide ones, then three narrow ones): the other of Test/Learn (Test shows when it's next), Practice (its question types; an options button opens a sheet with the question types and "Choose sets"), Reading (how many words can be read), Numbers (counting, the time, dates and counters, see below) and Game (falling kana, since the stretch goal). Then a compact progress row: one chip per set, the next one ringed, and a one-line legend of only the statuses that occur, with counts ("4 in progress · 14 locked"). On desktops the progress sits in a column to the right of Today and the tiles, as a list (each set's name, a bar of characters learned / introduced and "3/5"; no legend needed), and the tiles become full-width cards with a description and their own full-width buttons (Learn shows the set's characters and "Learn <set>"; Practice its question types as toggles, "Start practice" and "Custom practice", which opens the set picker; Reading "Practice words" and "Read sentences"; Numbers "Count", "Time", "Dates" and "Counters"). The sidebar and the progress column are equally wide with equal gaps, so the middle column (and the centred overlays) sit in the middle of the window. On phones, Practice's options icon opens one sheet with both the question types and the set picker. Characters shows its sets in two columns. Credits moved to Settings → About.
+**Study (Home) as built:** a **Today** card with one main action (Enter starts it): the test when one is due (count, "Start test", one line: "Best done before learning or practice, so reviews don't pile up."), otherwise the next set to learn (with the advice line), otherwise "All caught up" with Practice. Below, six tiles (phones: two wide ones, then four narrow ones in a row): the other of Test/Learn (Test shows when it's next), Practice (its question types; an options button opens a sheet with the question types and "Choose sets"), Reading (how many words can be read), Numbers (counting, the time, dates and counters, see below), Verbs (the polite verb forms, see below) and Game (falling kana, since the stretch goal). Then a compact progress row: one chip per set, the next one ringed, and a one-line legend of only the statuses that occur, with counts ("4 in progress · 14 locked"). On desktops the progress sits in a column to the right of Today and the tiles, as a list (each set's name, a bar of characters learned / introduced and "3/5"; no legend needed), and the tiles become full-width cards with a description and their own full-width buttons (Learn shows the set's characters and "Learn <set>"; Practice its question types as toggles, "Start practice" and "Custom practice", which opens the set picker; Reading "Practice words" and "Read sentences"; Numbers "Count", "Time", "Dates" and "Counters"). The sidebar and the progress column are equally wide with equal gaps, so the middle column (and the centred overlays) sit in the middle of the window. On phones, Practice's options icon opens one sheet with both the question types and the set picker. Characters shows its sets in two columns. Credits moved to Settings → About.
 
 1. **Home:**
    - the ひらがな | カタカナ mode toggle (§2); everything below follows the active mode
@@ -669,6 +669,20 @@ As built (Phase 10):
 - **Audio:** one clip per count (`c-hon-3`; `counterClipPieces`), made like the date pieces (`scripts/qwen3tts/counter_pieces.py`); every take was settled by ear on the script's review page (`PICKS`; `index.html#c-ko-8` shows a single count). Ten counts needed more takes or another spelling (`MORE`, `VARIANTS`): はっこ is from はっコ, since 八個 was read "hachiko". Overrides only; `gen-audio` lists them (group "Counters").
 - Left out: age (さい, はたち) and floors (かい), which need a number rather than a picture of things.
 - Tests: every counter's ten forms, grading (other readings, つ at the mixed level), level pools without repeats, weak-spot weighting, picture options, the controller (rounds at every level, logging, no clips, audio off).
+
+**Verb forms** (agreed after counters; the first grammar drill)
+- The four polite forms, which are the same endings on every verb and for every person: ます, ません, ました, ませんでした. A generated drill like the number drills: nothing is scheduled; open from the start; always hiragana. Its own Study tile, **Verbs** (`#/verbs`); when adjectives or particles follow, the tile becomes a Grammar group like Numbers.
+- **Content** (`data/verbs.ts`): 37 everyday verbs in their ます form, each with its written form (食べます), English (bare and past: eat, ate) and something natural to go with it in a sentence (すしを, "sushi"). Ids are the ます form's romaji.
+- **Engine** (`engine/verbs.ts`): `conjugate(verb, form)` (stem + ending, the written form, English: "didn't eat"), `FORM_INFO`, the cue words (`TIME_CUES`, `NEGATIVE_CUES`), `pickVerbRound`, `questionKeys`, `gradeVerb`; constants in `VERBS` (`engine/config.ts`).
+- **Levels:** now and future (ます, ません) → past (ました, ませんでした) → all four. Chosen on the start page and remembered per device; 8 of 10 right suggests the next one. Nothing is locked. Dictionary form, て-form and plain forms are later levels (they need the verb groups).
+- **Start page:** level chips, then the rule: the example verb's four forms as a table, now / past by yes / no, endings in the accent colour, the forms outside the level dimmed; one line saying that verbs don't change for person. **All forms** adds the cue words and the verb list.
+- **Two question types** per round of 10 (`VERBS.sentenceShare`), both typed in strict Hepburn, exact match only:
+  - *Change it:* a verb in one form with its meaning, and the form asked for as English plus a label ("→ didn't eat · past, negative"). The ます form is the one shown, unless it is the one asked for.
+  - *Finish the sentence:* the words in front of the verb decide its form; the verb is given as stem and blank (きのう すしを たべ＿＿＿). Time words: まいにち, あした, らいしゅう, よく, ときどき keep it now or future; きのう, せんしゅう, おととい, けさ need the past. あまり and ぜんぜん need the negative, and without one of them the sentence is positive. A negative sentence stands alone as a habit (あまり すしを たべません) or gets a time word; よく and ときどき never join あまり / ぜんぜん.
+- **Answers:** the form with its ending marked, romaji, meaning and written form; for a sentence its words with their meanings. A wrong answer that is another of the verb's forms says what it ignored ("きのう (yesterday) needs the past.", "ぜんぜん (not at all) needs the negative.").
+- **Weak spots are forms and cue words, not verbs:** every attempt is logged with `form:<form>` and its cue words' keys (`cue:kinou`); a wrong tense in a sentence counts against the time word, a wrong yes or no against あまり / ぜんぜん, anything else against the form (`verbAttempts`, Dexie v8; in export/import, older exports still import; cleared by reset). Forms and cue words missed lately are asked more often.
+- **Audio:** none, by decision: the endings are four fixed strings, and hearing a form just typed adds little once kana can be read. Each form has a clip id (`vf-tabemashita`; `verbClipPieces`) and would be played after answering if clips existed. If sound is wanted here later, whole sentences to listen to would be the useful kind.
+- Tests: the verb list (ます forms, hiragana, unique ids), the four endings and their English, level pools, what is shown to change from, cue words deciding the form, weak-spot weighting, grading (the cue word blamed), the controller (rounds at every level, logging, "I don't know").
 
 ### Stretch (after v1)
 - **Falling kana minigame:**

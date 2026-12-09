@@ -9,6 +9,7 @@ import type {
   ReviewLogRecord,
   SentenceAttemptRecord,
   TimeAttemptRecord,
+  VerbAttemptRecord,
   SetUnlockRecord,
   WordAttemptRecord,
 } from '../types.ts';
@@ -30,6 +31,7 @@ export interface ExportTables {
   numberAttempts: NumberAttemptRecord[];
   dateAttempts: DateAttemptRecord[];
   counterAttempts: CounterAttemptRecord[];
+  verbAttempts: VerbAttemptRecord[];
   settings: SettingsRecord[];
 }
 
@@ -54,13 +56,14 @@ const PRIMARY_KEYS: Record<TableName, string> = {
   numberAttempts: 'id',
   dateAttempts: 'id',
   counterAttempts: 'id',
+  verbAttempts: 'id',
   settings: 'id',
 };
 
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
 
 /** Tables added after the first export format: files made before them simply have none. */
-const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts']);
+const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts']);
 
 export class ImportError extends Error {
   override name = 'ImportError';

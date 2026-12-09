@@ -14,6 +14,7 @@ export type Route =
   | { name: 'time'; hub: boolean }
   | { name: 'dates'; hub: boolean }
   | { name: 'counters'; hub: boolean }
+  | { name: 'verbs' }
   | { name: 'game' }
   | { name: 'characters' }
   | { name: 'stats' }
@@ -38,6 +39,7 @@ export function parseHash(hash: string): Route {
   if (path === 'time') return { name: 'time', hub };
   if (path === 'dates') return { name: 'dates', hub };
   if (path === 'counters') return { name: 'counters', hub };
+  if (path === 'verbs') return { name: 'verbs' };
   if (path === 'game') return { name: 'game' };
   if (path === 'characters') return { name: 'characters' };
   if (path === 'stats') return { name: 'stats' };

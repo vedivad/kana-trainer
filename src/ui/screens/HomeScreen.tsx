@@ -15,6 +15,7 @@ import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
 import { lastReadingHash } from '../reading.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
+import { VERB_LEVEL_INFO, loadVerbLevel } from '../verbLevels.ts';
 import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
 
@@ -140,8 +141,8 @@ function Study() {
             )}
           </section>
 
-          {/* Phones: two wide tiles, then three narrow ones. */}
-          <div className="grid grid-cols-6 gap-3 lg:grid-cols-1">
+          {/* Phones: two wide tiles, then four narrow ones. */}
+          <div className="grid grid-cols-4 gap-3 lg:grid-cols-1">
             {today === 'test' ? (
               <Tile
                 title="Learn"
@@ -210,6 +211,15 @@ function Study() {
                 { label: 'Dates', onClick: () => navigate('#/dates') },
                 { label: 'Counters', onClick: () => navigate('#/counters') },
               ]}
+              narrow
+            />
+            <Tile
+              title="Verbs"
+              detail={VERB_LEVEL_INFO[loadVerbLevel()].name}
+              shortDetail="Forms"
+              description="The polite forms: now and past, yes and no, and which one a sentence needs."
+              action="Practice verbs"
+              onClick={() => navigate('#/verbs')}
               narrow
             />
             <Tile
@@ -298,12 +308,12 @@ function Tile({
   onOptions?: () => void;
   /** Desktops: further buttons next to the main one. */
   secondary?: TileAction | TileAction[];
-  /** Phones: a third of the row instead of half. */
+  /** Phones: a quarter of the row instead of half. */
   narrow?: boolean;
 }) {
   return (
     <>
-      <div className={`relative lg:hidden ${narrow ? 'col-span-2' : 'col-span-3'}`}>
+      <div className={`relative lg:hidden ${narrow ? 'col-span-1' : 'col-span-2'}`}>
         <button
           type="button"
           onClick={onClick}

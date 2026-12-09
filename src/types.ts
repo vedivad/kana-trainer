@@ -159,6 +159,29 @@ export interface NumberAttemptRecord {
   deletedAt?: string;
 }
 
+/** Verb forms: change a verb into the form asked for, or type the form a sentence needs. */
+export type VerbMode = 'change' | 'sentence';
+
+export interface VerbAttemptRecord {
+  id: string;
+  /** The verb's id (data/verbs.ts): the romaji of its ます form. */
+  verb: string;
+  /** The form asked for (engine/verbs.ts `VerbForm`). */
+  form: string;
+  /** The level it was asked at (engine/verbs.ts `VerbLevel`). */
+  level: string;
+  mode: VerbMode;
+  correct: boolean;
+  /** What was typed (normalized). */
+  answer: string;
+  /** Keys of the form and cue words asked and of those answered wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 /** Counters: type how many things a picture shows, or pick the picture for a spoken count. */
 export type CounterMode = 'type' | 'pick';
 

@@ -144,6 +144,18 @@ export const NUMBERS = {
   levelUpScore: 8,
 } as const;
 
+export const VERBS = {
+  roundSize: 10,
+  /** Share of a round's questions that are "in a sentence" (the form follows from the cue words) instead of "change it". */
+  sentenceShare: 0.5,
+  /** Each recent miss of a form or cue word adds this much to its weight (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Share of negative sentences that have a time word in front of あまり / ぜんぜん. */
+  timeWithFrequency: 0.5,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;
+
 export const COUNTERS = {
   roundSize: 10,
   /** Share of a round's questions that are "pick the picture" instead of "say it". */

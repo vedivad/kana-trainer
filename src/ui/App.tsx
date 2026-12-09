@@ -14,6 +14,7 @@ import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { SentencePracticeScreen } from './screens/SentencePracticeScreen.tsx';
+import { VerbPracticeScreen } from './screens/VerbPracticeScreen.tsx';
 import { TimePracticeScreen } from './screens/TimePracticeScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
 import { applyScript, applyTheme } from './theme.ts';
@@ -45,6 +46,8 @@ export function App() {
       return <DatePracticeScreen hub={route.hub} />;
     case 'counters':
       return <CounterPracticeScreen hub={route.hub} />;
+    case 'verbs':
+      return <VerbPracticeScreen />;
     case 'game':
       return <GameScreen />;
     case 'characters':

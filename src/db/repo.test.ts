@@ -11,6 +11,7 @@ import {
   addDateAttempt,
   addNumberAttempt,
   addTimeAttempt,
+  addVerbAttempt,
   addWordAttempt,
   countReviewsToday,
   getCards,
@@ -25,6 +26,7 @@ import {
   getDateAttempts,
   getNumberAttempts,
   getTimeAttempts,
+  getVerbAttempts,
   getWordAttempts,
   introduceKana,
   recordReview,
@@ -70,6 +72,7 @@ async function populate() {
   await addNumberAttempt(db, { number: 305, level: 'hundreds', mode: 'type', correct: false, answer: 'sanhyaku go', keys: ['h3', 'o5'], missed: ['h3'] }, at(4));
   await addDateAttempt(db, { date: '4/14/', level: 'full', mode: 'type', correct: false, answer: 'yongatsu juuyokka', keys: ['m4', 'd14'], missed: ['m4'] }, at(4));
   await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, at(4));
+  await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -156,6 +159,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('numberAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('dateAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('counterAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('verbAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -229,6 +233,14 @@ describe('counter attempts', () => {
   });
 });
 
+describe('verb attempts', () => {
+  it('logs attempts with the form and cue words asked and missed', async () => {
+    const a = await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, NOW);
+    expect(a).toMatchObject({ verb: 'tabemasu', missed: ['cue:kinou'], at: NOW.toISOString(), updatedAt: NOW.toISOString() });
+    expect(await getVerbAttempts(db)).toEqual([a]);
+  });
+});
+
 describe('resetProgress', () => {
   it('deletes all progress and keeps the settings', async () => {
     await saveSettings(db, { newSetsPerDay: 3, activeScript: 'katakana' }, NOW);
@@ -241,6 +253,7 @@ describe('resetProgress', () => {
     await addNumberAttempt(db, { number: 305, level: 'hundreds', mode: 'type', correct: false, answer: 'sanhyaku go', keys: ['h3', 'o5'], missed: ['h3'] }, NOW);
     await addDateAttempt(db, { date: '4/14/', level: 'full', mode: 'type', correct: false, answer: 'yongatsu juuyokka', keys: ['m4', 'd14'], missed: ['m4'] }, NOW);
     await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, NOW);
+    await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });
