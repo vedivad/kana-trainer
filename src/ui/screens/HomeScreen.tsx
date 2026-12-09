@@ -70,7 +70,10 @@ function Study() {
   const startLearn = () => navigate(sessionHash('learn'));
   const startPractice = () => navigate(sessionHash('practice'));
   const today: 'test' | 'learn' | 'practice' = testDue ? 'test' : learnSet ? 'learn' : 'practice';
-  const nextTest = home.nextDueAt ? formatNextTest(home.nextDueAt, new Date()) : null;
+  // The daily cap is used up while cards are still due: they wait for tomorrow, not "now".
+  const capReached = !testDue && home.heldBackCount > 0;
+  const nextTest = capReached ? 'tomorrow' : home.nextDueAt ? formatNextTest(home.nextDueAt, new Date()) : null;
+  const capNote = `Today’s limit of ${home.settings.maxReviewsPerDay} reviews is reached; ${home.heldBackCount} more wait for tomorrow.`;
 
   const savePracticeModes = async (practiceModes: Mode[]) => {
     setHome({ ...home, settings: { ...home.settings, practiceModes } });
@@ -128,7 +131,7 @@ function Study() {
                 <div>
                   <h2 className="text-2xl font-semibold">All caught up</h2>
                   <p className="text-sm text-stone-500 dark:text-stone-400">
-                    {nextTest ? `Next test ${nextTest}. ` : ''}A practice round keeps things fresh.
+                    {capReached ? `${capNote} ` : nextTest ? `Next test ${nextTest}. ` : ''}A practice round keeps things fresh.
                   </p>
                 </div>
                 <Button onClick={startPractice} className="w-full" disabled={!home.hasLearned}>
@@ -154,7 +157,7 @@ function Study() {
               <Tile
                 title="Test"
                 detail={nextTest ? `Next ${nextTest}` : 'Nothing yet'}
-                description="Opens by itself when cards are due."
+                description={capReached ? `${capNote} You can raise it in Settings.` : 'Opens by itself when cards are due.'}
                 action={nextTest ? `Next test ${nextTest}` : 'Start test'}
                 onClick={startTest}
                 disabled

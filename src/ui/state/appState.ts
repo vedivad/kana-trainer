@@ -117,6 +117,8 @@ export async function syncDerivedState(db: KanaDb, now: Date, enabledModes: Read
 export interface HomeState extends SyncedState {
   /** Cards of the active script a test would contain now (Learn and Practice show a nudge while > 0). */
   dueCount: number;
+  /** Due cards of the active script held back by the daily review cap; they wait for tomorrow. */
+  heldBackCount: number;
   /** When the active script's next card becomes due (for "next test in …"), or null with no cards. */
   nextDueAt: Date | null;
   /** The set Learn teaches next, or null when every set of the script has been started. */
@@ -155,16 +157,19 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   const learnSet = nextLearnSet(s.introduced, s.script);
   const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
+  const testInput = {
+    cards: s.cards,
+    settings: s.settings,
+    reviewsDoneToday: s.reviewsToday,
+    enabledModes: s.reviewModes,
+    script: s.script,
+    now,
+  };
+  const dueCount = dueTestCount(testInput);
   return {
     ...s,
-    dueCount: dueTestCount({
-      cards: s.cards,
-      settings: s.settings,
-      reviewsDoneToday: s.reviewsToday,
-      enabledModes: s.reviewModes,
-      script: s.script,
-      now,
-    }),
+    dueCount,
+    heldBackCount: dueTestCount({ ...testInput, settings: { maxReviewsPerDay: Infinity } }) - dueCount,
     nextDueAt: nextDueAt(s.cards, s.reviewModes, s.script),
     learnSet,
     finishing: learnSet !== null && partlyIntroducedSets(s.introduced, s.script).some((p) => p.id === learnSet.id),

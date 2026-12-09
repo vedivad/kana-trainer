@@ -313,6 +313,14 @@ describe('listening', () => {
     for (const q of listeningQs) expect(q.labels.every((l) => /^[\u3040-\u309f]+$/.test(l))).toBe(true);
   });
 
+  it('reports due cards held back by the daily review cap', async () => {
+    await play(await startL('learn', NOW));
+    const later = minutes(30);
+    expect(await loadHomeState(db, later, WITH_LISTENING)).toMatchObject({ dueCount: 10, heldBackCount: 0 });
+    await saveSettings(db, { maxReviewsPerDay: 1 }, NOW);
+    expect(await loadHomeState(db, later, WITH_LISTENING)).toMatchObject({ dueCount: 0, heldBackCount: 10 });
+  });
+
   it('skips listening cards while audio is off, but keeps them for later', async () => {
     await play(await startL('learn', NOW));
     await saveSettings(db, { audioEnabled: false }, NOW);
