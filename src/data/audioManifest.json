@@ -5394,1985 +5394,1985 @@
       "override": true
     },
     "wh-kore": {
-      "file": "audio/wh-kore.mp3",
+      "file": "audio/overrides/wh-kore.mp3",
       "text": "これ",
       "hash": "755e603a7c080ed3",
       "reading": "kore",
-      "override": false
+      "override": true
     },
     "wh-yoku": {
-      "file": "audio/wh-yoku.mp3",
+      "file": "audio/overrides/wh-yoku.mp3",
       "text": "よく",
       "hash": "2bb84eccd115608c",
       "reading": "yoku",
-      "override": false
+      "override": true
     },
     "wh-mouichido": {
-      "file": "audio/wh-mouichido.mp3",
+      "file": "audio/overrides/wh-mouichido.mp3",
       "text": "もういちど",
       "hash": "fd08ae4d3f14f7e7",
       "reading": "mooichido",
-      "override": false
+      "override": true
     },
     "wh-mousukoshi": {
-      "file": "audio/wh-mousukoshi.mp3",
+      "file": "audio/overrides/wh-mousukoshi.mp3",
       "text": "もう少し",
       "hash": "8037a6f6349e1917",
       "reading": "moosukoshi",
-      "override": false
+      "override": true
     },
     "wh-yukkuri": {
-      "file": "audio/wh-yukkuri.mp3",
+      "file": "audio/overrides/wh-yukkuri.mp3",
       "text": "ゆっくり",
       "hash": "a5a110c06f234570",
       "reading": "yukkuri",
-      "override": false
+      "override": true
     },
     "wh-koko": {
-      "file": "audio/wh-koko.mp3",
+      "file": "audio/overrides/wh-koko.mp3",
       "text": "ここ",
       "hash": "e32f7516a163129c",
       "reading": "koko",
-      "override": false
+      "override": true
     },
     "wh-namae": {
-      "file": "audio/wh-namae.mp3",
+      "file": "audio/overrides/wh-namae.mp3",
       "text": "名前",
       "hash": "8e1175a13c1ff11e",
       "reading": "namae",
-      "override": false
+      "override": true
     },
     "wh-nihongo": {
-      "file": "audio/wh-nihongo.mp3",
+      "file": "audio/overrides/wh-nihongo.mp3",
       "text": "日本語",
       "hash": "c57ba5b0fd6e44a9",
       "reading": "nihongo",
-      "override": false
+      "override": true
     },
     "wh-eigo": {
-      "file": "audio/wh-eigo.mp3",
+      "file": "audio/overrides/wh-eigo.mp3",
       "text": "英語",
       "hash": "591a92d605b1ec45",
       "reading": "eego",
-      "override": false
+      "override": true
     },
     "wh-chuugokugo": {
-      "file": "audio/wh-chuugokugo.mp3",
+      "file": "audio/overrides/wh-chuugokugo.mp3",
       "text": "中国語",
       "hash": "519ab2fffe183315",
       "reading": "chuugokugo",
-      "override": false
+      "override": true
     },
     "wh-sukoshi": {
-      "file": "audio/wh-sukoshi.mp3",
+      "file": "audio/overrides/wh-sukoshi.mp3",
       "text": "少し",
       "hash": "76aaffceadd4619e",
       "reading": "sukoshi",
-      "override": false
+      "override": true
     },
     "wh-okyakusan": {
-      "file": "audio/wh-okyakusan.mp3",
+      "file": "audio/overrides/wh-okyakusan.mp3",
       "text": "お客さん",
       "hash": "385c54627578d417",
       "reading": "okyakusan",
-      "override": false
+      "override": true
     },
     "wh-watashi": {
-      "file": "audio/wh-watashi.mp3",
+      "file": "audio/overrides/wh-watashi.mp3",
       "text": "私",
       "hash": "255d1d94ead1a13b",
       "reading": "watashi",
-      "override": false
+      "override": true
     },
     "wh-shusshin": {
-      "file": "audio/wh-shusshin.mp3",
+      "file": "audio/overrides/wh-shusshin.mp3",
       "text": "出身",
       "hash": "1d090fa4232dc11a",
       "reading": "shusshin",
-      "override": false
+      "override": true
     },
     "wh-dochira": {
-      "file": "audio/wh-dochira.mp3",
+      "file": "audio/overrides/wh-dochira.mp3",
       "text": "どちら",
       "hash": "4781d1e6c49cb387",
       "reading": "dochira",
-      "override": false
+      "override": true
     },
     "wh-minasan": {
-      "file": "audio/wh-minasan.mp3",
+      "file": "audio/overrides/wh-minasan.mp3",
       "text": "みなさん",
       "hash": "8d2e1162c573f522",
       "reading": "minasan",
-      "override": false
+      "override": true
     },
     "wh-onaji": {
-      "file": "audio/wh-onaji.mp3",
+      "file": "audio/overrides/wh-onaji.mp3",
       "text": "同じ",
       "hash": "9889ad15a453f8b0",
       "reading": "onaji",
-      "override": false
+      "override": true
     },
     "wh-juusho": {
-      "file": "audio/wh-juusho.mp3",
+      "file": "audio/overrides/wh-juusho.mp3",
       "text": "住所",
       "hash": "5a584616934c8646",
       "reading": "juusho",
-      "override": false
+      "override": true
     },
     "wh-denwabangou": {
-      "file": "audio/wh-denwabangou.mp3",
+      "file": "audio/overrides/wh-denwabangou.mp3",
       "text": "電話番号",
       "hash": "02e358bc593df742",
       "reading": "denwabangoo",
-      "override": false
+      "override": true
     },
     "wh-shoukaisuru": {
-      "file": "audio/wh-shoukaisuru.mp3",
+      "file": "audio/overrides/wh-shoukaisuru.mp3",
       "text": "紹介する",
       "hash": "cb3751d822d3d51f",
       "reading": "shookaisuru",
-      "override": false
+      "override": true
     },
     "wh-kochira": {
-      "file": "audio/wh-kochira.mp3",
+      "file": "audio/overrides/wh-kochira.mp3",
       "text": "こちら",
       "hash": "62bc4406850d5b19",
       "reading": "kochira",
-      "override": false
+      "override": true
     },
     "wh-sorekara": {
-      "file": "audio/wh-sorekara.mp3",
+      "file": "audio/overrides/wh-sorekara.mp3",
       "text": "それから",
       "hash": "b4c7b89d5ba93c57",
       "reading": "sorekara",
-      "override": false
+      "override": true
     },
     "wh-ikutsu": {
-      "file": "audio/wh-ikutsu.mp3",
+      "file": "audio/overrides/wh-ikutsu.mp3",
       "text": "いくつ",
       "hash": "aeb49c4957c1b42b",
       "reading": "ikutsu",
-      "override": false
+      "override": true
     },
     "wh-doko": {
-      "file": "audio/wh-doko.mp3",
+      "file": "audio/overrides/wh-doko.mp3",
       "text": "どこ",
       "hash": "903ce7b7a02fe8e1",
       "reading": "doko",
-      "override": false
+      "override": true
     },
     "wh-koibito": {
-      "file": "audio/wh-koibito.mp3",
+      "file": "audio/overrides/wh-koibito.mp3",
       "text": "恋人",
       "hash": "1b59097bd9f57f99",
       "reading": "koibito",
-      "override": false
+      "override": true
     },
     "wh-dare": {
-      "file": "audio/wh-dare.mp3",
+      "file": "audio/overrides/wh-dare.mp3",
       "text": "だれ",
       "hash": "4179194fd63f611e",
       "reading": "dare",
-      "override": false
+      "override": true
     },
     "wh-sashimi": {
-      "file": "audio/wh-sashimi.mp3",
+      "file": "audio/overrides/wh-sashimi.mp3",
       "text": "刺身",
       "hash": "e7067d2e489504ef",
       "reading": "sashimi",
-      "override": false
+      "override": true
     },
     "wh-tenpura": {
-      "file": "audio/wh-tenpura.mp3",
+      "file": "audio/overrides/wh-tenpura.mp3",
       "text": "天ぷら",
       "hash": "ac8e1a4caea7d74f",
       "reading": "tenpura",
-      "override": false
+      "override": true
     },
     "wh-gyuudon": {
-      "file": "audio/wh-gyuudon.mp3",
+      "file": "audio/overrides/wh-gyuudon.mp3",
       "text": "牛丼",
       "hash": "2c628497219520b3",
       "reading": "gyuudon",
-      "override": false
+      "override": true
     },
     "wh-umeboshi": {
-      "file": "audio/wh-umeboshi.mp3",
+      "file": "audio/overrides/wh-umeboshi.mp3",
       "text": "梅干し",
       "hash": "b6b000f395699a89",
       "reading": "umeboshi",
-      "override": false
+      "override": true
     },
     "wh-wasabi": {
-      "file": "audio/wh-wasabi.mp3",
+      "file": "audio/overrides/wh-wasabi.mp3",
       "text": "わさび",
       "hash": "fb607ecc104894a7",
       "reading": "wasabi",
-      "override": false
+      "override": true
     },
     "wh-nani": {
-      "file": "audio/wh-nani.mp3",
+      "file": "audio/overrides/wh-nani.mp3",
       "text": "何",
       "hash": "26171294a4754d75",
       "reading": "nani",
-      "override": false
+      "override": true
     },
     "wh-koucha": {
-      "file": "audio/wh-koucha.mp3",
+      "file": "audio/overrides/wh-koucha.mp3",
       "text": "紅茶",
       "hash": "4bf13efdd55b4795",
       "reading": "koocha",
-      "override": false
+      "override": true
     },
     "wh-osake": {
-      "file": "audio/wh-osake.mp3",
+      "file": "audio/overrides/wh-osake.mp3",
       "text": "お酒",
       "hash": "974a2d2dc92eb0eb",
       "reading": "osake",
-      "override": false
+      "override": true
     },
     "wh-misoshiru": {
-      "file": "audio/wh-misoshiru.mp3",
+      "file": "audio/overrides/wh-misoshiru.mp3",
       "text": "みそ汁",
       "hash": "ad64cb685dfab66d",
       "reading": "misoshiru",
-      "override": false
+      "override": true
     },
     "wk-orenjijuusu": {
-      "file": "audio/wk-orenjijuusu.mp3",
+      "file": "audio/overrides/wk-orenjijuusu.mp3",
       "text": "オレンジジュース",
       "hash": "885dba2b40da3a3b",
       "reading": "orenjijuusu",
-      "override": false
+      "override": true
     },
     "wh-itsumo": {
-      "file": "audio/wh-itsumo.mp3",
+      "file": "audio/overrides/wh-itsumo.mp3",
       "text": "いつも",
       "hash": "945f31e2d20bfba7",
       "reading": "itsumo",
-      "override": false
+      "override": true
     },
     "wh-amari": {
-      "file": "audio/wh-amari.mp3",
+      "file": "audio/overrides/wh-amari.mp3",
       "text": "あまり",
       "hash": "5cb7243474b7221c",
       "reading": "amari",
-      "override": false
+      "override": true
     },
     "wk-chikin": {
-      "file": "audio/wk-chikin.mp3",
+      "file": "audio/overrides/wk-chikin.mp3",
       "text": "チキン",
       "hash": "ae30c957459cf9de",
       "reading": "chikin",
-      "override": false
+      "override": true
     },
     "wk-setto": {
-      "file": "audio/wk-setto.mp3",
+      "file": "audio/overrides/wk-setto.mp3",
       "text": "セット",
       "hash": "e5567d848554e0cc",
       "reading": "setto",
-      "override": false
+      "override": true
     },
     "wk-furaidopoteto": {
-      "file": "audio/wk-furaidopoteto.mp3",
+      "file": "audio/overrides/wk-furaidopoteto.mp3",
       "text": "フライドポテト",
       "hash": "a6404d9d001112ae",
       "reading": "furaidopoteto",
-      "override": false
+      "override": true
     },
     "wk-dezaato": {
-      "file": "audio/wk-dezaato.mp3",
+      "file": "audio/overrides/wk-dezaato.mp3",
       "text": "デザート",
       "hash": "c2058ba00d2f5e43",
       "reading": "dezaato",
-      "override": false
+      "override": true
     },
     "wk-aisukuriimu": {
-      "file": "audio/wk-aisukuriimu.mp3",
+      "file": "audio/overrides/wk-aisukuriimu.mp3",
       "text": "アイスクリーム",
       "hash": "cda26a45d36c4703",
       "reading": "aisukuriimu",
-      "override": false
+      "override": true
     },
     "wk-dorinku": {
-      "file": "audio/wk-dorinku.mp3",
+      "file": "audio/overrides/wk-dorinku.mp3",
       "text": "ドリンク",
       "hash": "dca304fe39cce517",
       "reading": "dorinku",
-      "override": false
+      "override": true
     },
     "wk-hottokoohii": {
-      "file": "audio/wk-hottokoohii.mp3",
+      "file": "audio/overrides/wk-hottokoohii.mp3",
       "text": "ホットコーヒー",
       "hash": "5ccdbeb101895bb7",
       "reading": "hottokoohii",
-      "override": false
+      "override": true
     },
     "wk-aisukoohii": {
-      "file": "audio/wk-aisukoohii.mp3",
+      "file": "audio/overrides/wk-aisukoohii.mp3",
       "text": "アイスコーヒー",
       "hash": "099791f3dd2f5a0c",
       "reading": "aisukoohii",
-      "override": false
+      "override": true
     },
     "wk-saizu": {
-      "file": "audio/wk-saizu.mp3",
+      "file": "audio/overrides/wk-saizu.mp3",
       "text": "サイズ",
       "hash": "04b2ada68d8e3931",
       "reading": "saizu",
-      "override": false
+      "override": true
     },
     "wh-karaage": {
-      "file": "audio/wh-karaage.mp3",
+      "file": "audio/overrides/wh-karaage.mp3",
       "text": "唐揚げ",
       "hash": "f934615f8ed85b3d",
       "reading": "karaage",
-      "override": false
+      "override": true
     },
     "wh-yakitori": {
-      "file": "audio/wh-yakitori.mp3",
+      "file": "audio/overrides/wh-yakitori.mp3",
       "text": "焼き鳥",
       "hash": "318659badca3a235",
       "reading": "yakitori",
-      "override": false
+      "override": true
     },
     "wh-edamame": {
-      "file": "audio/wh-edamame.mp3",
+      "file": "audio/overrides/wh-edamame.mp3",
       "text": "枝豆",
       "hash": "4d2bc34e4849af03",
       "reading": "edamame",
-      "override": false
+      "override": true
     },
     "wk-mayoneezu": {
-      "file": "audio/wk-mayoneezu.mp3",
+      "file": "audio/overrides/wk-mayoneezu.mp3",
       "text": "マヨネーズ",
       "hash": "df8def17cf4ff3d0",
       "reading": "mayoneezu",
-      "override": false
+      "override": true
     },
     "wh-aru": {
-      "file": "audio/wh-aru.mp3",
+      "file": "audio/overrides/wh-aru.mp3",
       "text": "ある",
       "hash": "d675cd3b0a0003dd",
       "reading": "aru",
-      "override": false
+      "override": true
     },
     "wh-izakaya": {
-      "file": "audio/wh-izakaya.mp3",
+      "file": "audio/overrides/wh-izakaya.mp3",
       "text": "居酒屋",
       "hash": "9a457f16cab46f88",
       "reading": "izakaya",
-      "override": false
+      "override": true
     },
     "wh-genkan": {
-      "file": "audio/wh-genkan.mp3",
+      "file": "audio/overrides/wh-genkan.mp3",
       "text": "玄関",
       "hash": "283f8e314727a864",
       "reading": "genkan",
-      "override": false
+      "override": true
     },
     "wh-kaidan": {
-      "file": "audio/wh-kaidan.mp3",
+      "file": "audio/overrides/wh-kaidan.mp3",
       "text": "階段",
       "hash": "0faa2228c0018785",
       "reading": "kaidan",
-      "override": false
+      "override": true
     },
     "wk-beranda": {
-      "file": "audio/wk-beranda.mp3",
+      "file": "audio/overrides/wk-beranda.mp3",
       "text": "ベランダ",
       "hash": "c89f06343711ddd9",
       "reading": "beranda",
-      "override": false
+      "override": true
     },
     "wh-daidokoro": {
-      "file": "audio/wh-daidokoro.mp3",
+      "file": "audio/overrides/wh-daidokoro.mp3",
       "text": "台所",
       "hash": "f2b4d2ddf36ad6b1",
       "reading": "daidokoro",
-      "override": false
+      "override": true
     },
     "wk-kitchin": {
-      "file": "audio/wk-kitchin.mp3",
+      "file": "audio/overrides/wk-kitchin.mp3",
       "text": "キッチン",
       "hash": "81b1ba6687846082",
       "reading": "kitchin",
-      "override": false
+      "override": true
     },
     "wk-ribingu": {
-      "file": "audio/wk-ribingu.mp3",
+      "file": "audio/overrides/wk-ribingu.mp3",
       "text": "リビング",
       "hash": "d25fbfcc30396e92",
       "reading": "ribingu",
-      "override": false
+      "override": true
     },
     "wh-shokudou": {
-      "file": "audio/wh-shokudou.mp3",
+      "file": "audio/overrides/wh-shokudou.mp3",
       "text": "食堂",
       "hash": "be1d11ca1809b427",
       "reading": "shokudoo",
-      "override": false
+      "override": true
     },
     "wh-hairu": {
-      "file": "audio/wh-hairu.mp3",
+      "file": "audio/overrides/wh-hairu.mp3",
       "text": "入る",
       "hash": "b2529e88b1d3d62d",
       "reading": "hairu",
-      "override": false
+      "override": true
     },
     "wh-nugu": {
-      "file": "audio/wh-nugu.mp3",
+      "file": "audio/overrides/wh-nugu.mp3",
       "text": "脱ぐ",
       "hash": "6e6aac6708255198",
       "reading": "nugu",
-      "override": false
+      "override": true
     },
     "wh-suihanki": {
-      "file": "audio/wh-suihanki.mp3",
+      "file": "audio/overrides/wh-suihanki.mp3",
       "text": "炊飯器",
       "hash": "071d1ed5b8d70e63",
       "reading": "suihanki",
-      "override": false
+      "override": true
     },
     "wk-toosutaa": {
-      "file": "audio/wk-toosutaa.mp3",
+      "file": "audio/overrides/wk-toosutaa.mp3",
       "text": "トースター",
       "hash": "9ee441f99c5e403d",
       "reading": "toosutaa",
-      "override": false
+      "override": true
     },
     "wh-sentakuki": {
-      "file": "audio/wh-sentakuki.mp3",
+      "file": "audio/overrides/wh-sentakuki.mp3",
       "text": "洗濯機",
       "hash": "e2e7f6f93038fb35",
       "reading": "sentakuki",
-      "override": false
+      "override": true
     },
     "wk-waifai": {
-      "file": "audio/wk-waifai.mp3",
+      "file": "audio/overrides/wk-waifai.mp3",
       "text": "ワイファイ",
       "hash": "98715c20e35856fc",
       "reading": "waifai",
-      "override": false
+      "override": true
     },
     "wh-urusai": {
-      "file": "audio/wh-urusai.mp3",
+      "file": "audio/overrides/wh-urusai.mp3",
       "text": "うるさい",
       "hash": "8d650da4d93a9f23",
       "reading": "urusai",
-      "override": false
+      "override": true
     },
     "wh-kitanai": {
-      "file": "audio/wh-kitanai.mp3",
+      "file": "audio/overrides/wh-kitanai.mp3",
       "text": "きたない",
       "hash": "e58c6aba72664c14",
       "reading": "kitanai",
-      "override": false
+      "override": true
     },
     "wh-dou": {
-      "file": "audio/wh-dou.mp3",
+      "file": "audio/overrides/wh-dou.mp3",
       "text": "どう",
       "hash": "1a1251ab2e03cd93",
       "reading": "doo",
-      "override": false
+      "override": true
     },
     "wh-chotto": {
-      "file": "audio/wh-chotto.mp3",
+      "file": "audio/overrides/wh-chotto.mp3",
       "text": "ちょっと",
       "hash": "a3f7c8ff27daa3b2",
       "reading": "chotto",
-      "override": false
+      "override": true
     },
     "wh-totemo": {
-      "file": "audio/wh-totemo.mp3",
+      "file": "audio/overrides/wh-totemo.mp3",
       "text": "とても",
       "hash": "a74ae391f1e42829",
       "reading": "totemo",
-      "override": false
+      "override": true
     },
     "wh-chikaku": {
-      "file": "audio/wh-chikaku.mp3",
+      "file": "audio/overrides/wh-chikaku.mp3",
       "text": "近く",
       "hash": "133c3c13703abdd6",
       "reading": "chikaku",
-      "override": false
+      "override": true
     },
     "wh-demo": {
-      "file": "audio/wh-demo.mp3",
+      "file": "audio/overrides/wh-demo.mp3",
       "text": "でも",
       "hash": "71797b251693f8a7",
       "reading": "demo",
-      "override": false
+      "override": true
     },
     "wk-manshon": {
-      "file": "audio/wk-manshon.mp3",
+      "file": "audio/overrides/wk-manshon.mp3",
       "text": "マンション",
       "hash": "0db17c06fbd55321",
       "reading": "manshon",
-      "override": false
+      "override": true
     },
     "wh-ryou": {
-      "file": "audio/wh-ryou.mp3",
+      "file": "audio/overrides/wh-ryou.mp3",
       "text": "寮",
       "hash": "4b104b848314bc86",
       "reading": "ryoo",
-      "override": false
+      "override": true
     },
     "wk-sheahausu": {
-      "file": "audio/wk-sheahausu.mp3",
+      "file": "audio/overrides/wk-sheahausu.mp3",
       "text": "シェアハウス",
       "hash": "995214370d6e9da6",
       "reading": "sheahausu",
-      "override": false
+      "override": true
     },
     "wh-sugoi": {
-      "file": "audio/wh-sugoi.mp3",
+      "file": "audio/overrides/wh-sugoi.mp3",
       "text": "すごい",
       "hash": "731ea1f09fc1d075",
       "reading": "sugoi",
-      "override": false
+      "override": true
     },
     "wh-ireru": {
-      "file": "audio/wh-ireru.mp3",
+      "file": "audio/overrides/wh-ireru.mp3",
       "text": "入れる",
       "hash": "2e72401b6acd9d78",
       "reading": "ireru",
-      "override": false
+      "override": true
     },
     "wk-sutaato": {
-      "file": "audio/wk-sutaato.mp3",
+      "file": "audio/overrides/wk-sutaato.mp3",
       "text": "スタート",
       "hash": "3efce12610374520",
       "reading": "sutaato",
-      "override": false
+      "override": true
     },
     "wh-reibou": {
-      "file": "audio/wh-reibou.mp3",
+      "file": "audio/overrides/wh-reibou.mp3",
       "text": "冷房",
       "hash": "ee76edc3ce8b317b",
       "reading": "reeboo",
-      "override": false
+      "override": true
     },
     "wh-danbou": {
-      "file": "audio/wh-danbou.mp3",
+      "file": "audio/overrides/wh-danbou.mp3",
       "text": "暖房",
       "hash": "af9c20f240fd4d71",
       "reading": "danboo",
-      "override": false
+      "override": true
     },
     "wh-ondo": {
-      "file": "audio/wh-ondo.mp3",
+      "file": "audio/overrides/wh-ondo.mp3",
       "text": "温度",
       "hash": "71dea9b7eb2ed233",
       "reading": "ondo",
-      "override": false
+      "override": true
     },
     "wh-kaigishitsu": {
-      "file": "audio/wh-kaigishitsu.mp3",
+      "file": "audio/overrides/wh-kaigishitsu.mp3",
       "text": "会議室",
       "hash": "ca0611fda725bb02",
       "reading": "kaigishitsu",
-      "override": false
+      "override": true
     },
     "wh-kigaeru": {
-      "file": "audio/wh-kigaeru.mp3",
+      "file": "audio/overrides/wh-kigaeru.mp3",
       "text": "着替える",
       "hash": "8e71a2d7e3476829",
       "reading": "kigaeru",
-      "override": false
+      "override": true
     },
     "wh-dansei": {
-      "file": "audio/wh-dansei.mp3",
+      "file": "audio/overrides/wh-dansei.mp3",
       "text": "男性",
       "hash": "e1cddaca821adc93",
       "reading": "dansee",
-      "override": false
+      "override": true
     },
     "wh-iru": {
-      "file": "audio/wh-iru.mp3",
+      "file": "audio/overrides/wh-iru.mp3",
       "text": "いる",
       "hash": "3ffdcb110c608956",
       "reading": "iru",
-      "override": false
+      "override": true
     },
     "wh-tabun": {
-      "file": "audio/wh-tabun.mp3",
+      "file": "audio/overrides/wh-tabun.mp3",
       "text": "たぶん",
       "hash": "bf13040ee1030247",
       "reading": "tabun",
-      "override": false
+      "override": true
     },
     "wh-ue": {
-      "file": "audio/wh-ue.mp3",
+      "file": "audio/overrides/wh-ue.mp3",
       "text": "上",
       "hash": "ddb17286096d5213",
       "reading": "ue",
-      "override": false
+      "override": true
     },
     "wh-naka": {
-      "file": "audio/wh-naka.mp3",
+      "file": "audio/overrides/wh-naka.mp3",
       "text": "中",
       "hash": "5799553e49f98dbe",
       "reading": "naka",
-      "override": false
+      "override": true
     },
     "wh-yoko": {
-      "file": "audio/wh-yoko.mp3",
+      "file": "audio/overrides/wh-yoko.mp3",
       "text": "横",
       "hash": "adf1346daf99f1df",
       "reading": "yoko",
-      "override": false
+      "override": true
     },
     "wh-hikidashi": {
-      "file": "audio/wh-hikidashi.mp3",
+      "file": "audio/overrides/wh-hikidashi.mp3",
       "text": "引き出し",
       "hash": "d571933b648fcc7e",
       "reading": "hikidashi",
-      "override": false
+      "override": true
     },
     "wh-gomibako": {
-      "file": "audio/wh-gomibako.mp3",
+      "file": "audio/overrides/wh-gomibako.mp3",
       "text": "ごみ箱",
       "hash": "47ed2b51779d9dec",
       "reading": "gomibako",
-      "override": false
+      "override": true
     },
     "wh-soko": {
-      "file": "audio/wh-soko.mp3",
+      "file": "audio/overrides/wh-soko.mp3",
       "text": "そこ",
       "hash": "2755431bbef86461",
       "reading": "soko",
-      "override": false
+      "override": true
     },
     "wh-asoko": {
-      "file": "audio/wh-asoko.mp3",
+      "file": "audio/overrides/wh-asoko.mp3",
       "text": "あそこ",
       "hash": "ca11ac8c12154db9",
       "reading": "asoko",
-      "override": false
+      "override": true
     },
     "wh-jimushitsu": {
-      "file": "audio/wh-jimushitsu.mp3",
+      "file": "audio/overrides/wh-jimushitsu.mp3",
       "text": "事務室",
       "hash": "88f2bc3961f83c5a",
       "reading": "jimushitsu",
-      "override": false
+      "override": true
     },
     "wh-ee": {
-      "file": "audio/wh-ee.mp3",
+      "file": "audio/overrides/wh-ee.mp3",
       "text": "ええ",
       "hash": "0e0cf955f0f70845",
       "reading": "ee",
-      "override": false
+      "override": true
     },
     "wh-maiasa": {
-      "file": "audio/wh-maiasa.mp3",
+      "file": "audio/overrides/wh-maiasa.mp3",
       "text": "毎朝",
       "hash": "7e5ad87cdfc0cdc0",
       "reading": "maiasa",
-      "override": false
+      "override": true
     },
     "wh-daitai": {
-      "file": "audio/wh-daitai.mp3",
+      "file": "audio/overrides/wh-daitai.mp3",
       "text": "だいたい",
       "hash": "d142a8f28fcd713a",
       "reading": "daitai",
-      "override": false
+      "override": true
     },
     "wh-shigoto": {
-      "file": "audio/wh-shigoto.mp3",
+      "file": "audio/overrides/wh-shigoto.mp3",
       "text": "仕事",
       "hash": "1f304d4fe09a897d",
       "reading": "shigoto",
-      "override": false
+      "override": true
     },
     "wh-hiruyasumi": {
-      "file": "audio/wh-hiruyasumi.mp3",
+      "file": "audio/overrides/wh-hiruyasumi.mp3",
       "text": "昼休み",
       "hash": "9be872dff9a51b20",
       "reading": "hiruyasumi",
-      "override": false
+      "override": true
     },
     "wh-zangyou": {
-      "file": "audio/wh-zangyou.mp3",
+      "file": "audio/overrides/wh-zangyou.mp3",
       "text": "残業",
       "hash": "4a9deaf5fb63e2d2",
       "reading": "zangyoo",
-      "override": false
+      "override": true
     },
     "wh-tokidoki": {
-      "file": "audio/wh-tokidoki.mp3",
+      "file": "audio/overrides/wh-tokidoki.mp3",
       "text": "ときどき",
       "hash": "b990b7fc03c062b2",
       "reading": "tokidoki",
-      "override": false
+      "override": true
     },
     "wh-chikoku": {
-      "file": "audio/wh-chikoku.mp3",
+      "file": "audio/overrides/wh-chikoku.mp3",
       "text": "遅刻",
       "hash": "2eb0a18976a77650",
       "reading": "chikoku",
-      "override": false
+      "override": true
     },
     "wh-nanyoubi": {
-      "file": "audio/wh-nanyoubi.mp3",
+      "file": "audio/overrides/wh-nanyoubi.mp3",
       "text": "何曜日",
       "hash": "8237bf2c730b9a81",
       "reading": "nanyoobi",
-      "override": false
+      "override": true
     },
     "wh-eiga": {
-      "file": "audio/wh-eiga.mp3",
+      "file": "audio/overrides/wh-eiga.mp3",
       "text": "映画",
       "hash": "b09f8883fe74f2f7",
       "reading": "eega",
-      "override": false
+      "override": true
     },
     "wh-itsu": {
-      "file": "audio/wh-itsu.mp3",
+      "file": "audio/overrides/wh-itsu.mp3",
       "text": "いつ",
       "hash": "ce4188e2459a4edd",
       "reading": "itsu",
-      "override": false
+      "override": true
     },
     "wh-ii": {
-      "file": "audio/wh-ii.mp3",
+      "file": "audio/overrides/wh-ii.mp3",
       "text": "いい",
       "hash": "6b90b1416776d4c9",
       "reading": "ii",
-      "override": false
+      "override": true
     },
     "wh-dame": {
-      "file": "audio/wh-dame.mp3",
+      "file": "audio/overrides/wh-dame.mp3",
       "text": "だめ",
       "hash": "a3f346e71bc8138c",
       "reading": "dame",
-      "override": false
+      "override": true
     },
     "wh-gomi": {
-      "file": "audio/wh-gomi.mp3",
+      "file": "audio/overrides/wh-gomi.mp3",
       "text": "ごみ",
       "hash": "6f0732cde85715a4",
       "reading": "gomi",
-      "override": false
+      "override": true
     },
     "wk-rimokon": {
-      "file": "audio/wk-rimokon.mp3",
+      "file": "audio/overrides/wk-rimokon.mp3",
       "text": "リモコン",
       "hash": "1323f4c114059f98",
       "reading": "rimokon",
-      "override": false
+      "override": true
     },
     "wk-kopii": {
-      "file": "audio/wk-kopii.mp3",
+      "file": "audio/overrides/wk-kopii.mp3",
       "text": "コピー",
       "hash": "6dd522ca1a6e9ad2",
       "reading": "kopii",
-      "override": false
+      "override": true
     },
     "wh-tonari": {
-      "file": "audio/wh-tonari.mp3",
+      "file": "audio/overrides/wh-tonari.mp3",
       "text": "隣",
       "hash": "a08715a3dfd57d87",
       "reading": "tonari",
-      "override": false
+      "override": true
     },
     "wh-atode": {
-      "file": "audio/wh-atode.mp3",
+      "file": "audio/overrides/wh-atode.mp3",
       "text": "あとで",
       "hash": "4523142395e05a57",
       "reading": "atode",
-      "override": false
+      "override": true
     },
     "wh-suguni": {
-      "file": "audio/wh-suguni.mp3",
+      "file": "audio/overrides/wh-suguni.mp3",
       "text": "すぐに",
       "hash": "f6fef25b0d68529a",
       "reading": "suguni",
-      "override": false
+      "override": true
     },
     "wh-denwasuru": {
-      "file": "audio/wh-denwasuru.mp3",
+      "file": "audio/overrides/wh-denwasuru.mp3",
       "text": "電話する",
       "hash": "9696275730122cea",
       "reading": "denwasuru",
-      "override": false
+      "override": true
     },
     "wh-kasu": {
-      "file": "audio/wh-kasu.mp3",
+      "file": "audio/overrides/wh-kasu.mp3",
       "text": "貸す",
       "hash": "4d3099cb2b483af4",
       "reading": "kasu",
-      "override": false
+      "override": true
     },
     "wh-kariru": {
-      "file": "audio/wh-kariru.mp3",
+      "file": "audio/overrides/wh-kariru.mp3",
       "text": "借りる",
       "hash": "3199e895d53fdecb",
       "reading": "kariru",
-      "override": false
+      "override": true
     },
     "wk-hochikisu": {
-      "file": "audio/wk-hochikisu.mp3",
+      "file": "audio/overrides/wk-hochikisu.mp3",
       "text": "ホチキス",
       "hash": "7699bb8000242b25",
       "reading": "hochikisu",
-      "override": false
+      "override": true
     },
     "wh-dentaku": {
-      "file": "audio/wh-dentaku.mp3",
+      "file": "audio/overrides/wh-dentaku.mp3",
       "text": "電卓",
       "hash": "84c4289f6101edf5",
       "reading": "dentaku",
-      "override": false
+      "override": true
     },
     "wh-juudenki": {
-      "file": "audio/wh-juudenki.mp3",
+      "file": "audio/overrides/wh-juudenki.mp3",
       "text": "充電器",
       "hash": "bb587f0429c0ec1f",
       "reading": "juudenki",
-      "override": false
+      "override": true
     },
     "wh-koshou": {
-      "file": "audio/wh-koshou.mp3",
+      "file": "audio/overrides/wh-koshou.mp3",
       "text": "こしょう",
       "hash": "677be397d0a49a91",
       "reading": "koshoo",
-      "override": false
+      "override": true
     },
     "wh-sekken": {
-      "file": "audio/wh-sekken.mp3",
+      "file": "audio/overrides/wh-sekken.mp3",
       "text": "石けん",
       "hash": "3a6279ddbafbf251",
       "reading": "sekken",
-      "override": false
+      "override": true
     },
     "wk-shanpuu": {
-      "file": "audio/wk-shanpuu.mp3",
+      "file": "audio/overrides/wk-shanpuu.mp3",
       "text": "シャンプー",
       "hash": "61fa9d5af61d2796",
       "reading": "shanpuu",
-      "override": false
+      "override": true
     },
     "wh-kamisori": {
-      "file": "audio/wh-kamisori.mp3",
+      "file": "audio/overrides/wh-kamisori.mp3",
       "text": "かみそり",
       "hash": "b769687ea45d6d8e",
       "reading": "kamisori",
-      "override": false
+      "override": true
     },
     "wk-basutaoru": {
-      "file": "audio/wk-basutaoru.mp3",
+      "file": "audio/overrides/wk-basutaoru.mp3",
       "text": "バスタオル",
       "hash": "6841831a5fd0e24b",
       "reading": "basutaoru",
-      "override": false
+      "override": true
     },
     "wk-toirettopeepaa": {
-      "file": "audio/wk-toirettopeepaa.mp3",
+      "file": "audio/overrides/wk-toirettopeepaa.mp3",
       "text": "トイレットペーパー",
       "hash": "9b8d1b8e3dcba6c6",
       "reading": "toirettopeepaa",
-      "override": false
+      "override": true
     },
     "wh-shumi": {
-      "file": "audio/wh-shumi.mp3",
+      "file": "audio/overrides/wh-shumi.mp3",
       "text": "趣味",
       "hash": "b4eb59034c83b508",
       "reading": "shumi",
-      "override": false
+      "override": true
     },
     "wh-ongaku": {
-      "file": "audio/wh-ongaku.mp3",
+      "file": "audio/overrides/wh-ongaku.mp3",
       "text": "音楽",
       "hash": "b8f0342968650a99",
       "reading": "ongaku",
-      "override": false
+      "override": true
     },
     "wh-dokusho": {
-      "file": "audio/wh-dokusho.mp3",
+      "file": "audio/overrides/wh-dokusho.mp3",
       "text": "読書",
       "hash": "f0d023be588996e6",
       "reading": "dokusho",
-      "override": false
+      "override": true
     },
     "wh-kaimono": {
-      "file": "audio/wh-kaimono.mp3",
+      "file": "audio/overrides/wh-kaimono.mp3",
       "text": "買い物",
       "hash": "cdb7bdc5d890faae",
       "reading": "kaimono",
-      "override": false
+      "override": true
     },
     "wh-ryouri": {
-      "file": "audio/wh-ryouri.mp3",
+      "file": "audio/overrides/wh-ryouri.mp3",
       "text": "料理",
       "hash": "bc8196c51026fd43",
       "reading": "ryoori",
-      "override": false
+      "override": true
     },
     "wk-manga": {
-      "file": "audio/wk-manga.mp3",
+      "file": "audio/overrides/wk-manga.mp3",
       "text": "マンガ",
       "hash": "065482672d789945",
       "reading": "manga",
-      "override": false
+      "override": true
     },
     "wk-anime": {
-      "file": "audio/wk-anime.mp3",
+      "file": "audio/overrides/wk-anime.mp3",
       "text": "アニメ",
       "hash": "7530114dc81ac688",
       "reading": "anime",
-      "override": false
+      "override": true
     },
     "wh-donna": {
-      "file": "audio/wh-donna.mp3",
+      "file": "audio/overrides/wh-donna.mp3",
       "text": "どんな",
       "hash": "2f916bae877faf85",
       "reading": "donna",
-      "override": false
+      "override": true
     },
     "wh-suiei": {
-      "file": "audio/wh-suiei.mp3",
+      "file": "audio/overrides/wh-suiei.mp3",
       "text": "水泳",
       "hash": "bb1de956adc59fcf",
       "reading": "suiee",
-      "override": false
+      "override": true
     },
     "wh-daisuki": {
-      "file": "audio/wh-daisuki.mp3",
+      "file": "audio/overrides/wh-daisuki.mp3",
       "text": "大好き",
       "hash": "023f8c81c7c2ab34",
       "reading": "daisuki",
-      "override": false
+      "override": true
     },
     "wh-souji": {
-      "file": "audio/wh-souji.mp3",
+      "file": "audio/overrides/wh-souji.mp3",
       "text": "掃除",
       "hash": "53b99e6164c71b04",
       "reading": "sooji",
-      "override": false
+      "override": true
     },
     "wh-sentaku": {
-      "file": "audio/wh-sentaku.mp3",
+      "file": "audio/overrides/wh-sentaku.mp3",
       "text": "洗濯",
       "hash": "47cd9d1ad8ef07db",
       "reading": "sentaku",
-      "override": false
+      "override": true
     },
     "wh-sanpo": {
-      "file": "audio/wh-sanpo.mp3",
+      "file": "audio/overrides/wh-sanpo.mp3",
       "text": "散歩",
       "hash": "4adc0d7bca60e644",
       "reading": "sanpo",
-      "override": false
+      "override": true
     },
     "wh-benkyousuru": {
-      "file": "audio/wh-benkyousuru.mp3",
+      "file": "audio/overrides/wh-benkyousuru.mp3",
       "text": "勉強する",
       "hash": "2512e86d39e2907d",
       "reading": "benkyoosuru",
-      "override": false
+      "override": true
     },
     "wh-taitei": {
-      "file": "audio/wh-taitei.mp3",
+      "file": "audio/overrides/wh-taitei.mp3",
       "text": "たいてい",
       "hash": "9553716988a4fc83",
       "reading": "taitee",
-      "override": false
+      "override": true
     },
     "wh-zenzen": {
-      "file": "audio/wh-zenzen.mp3",
+      "file": "audio/overrides/wh-zenzen.mp3",
       "text": "ぜんぜん",
       "hash": "02cfbc1405bb54ca",
       "reading": "zenzen",
-      "override": false
+      "override": true
     },
     "wh-soto": {
-      "file": "audio/wh-soto.mp3",
+      "file": "audio/overrides/wh-soto.mp3",
       "text": "外",
       "hash": "bfb90486ea37c194",
       "reading": "soto",
-      "override": false
+      "override": true
     },
     "wh-hitoride": {
-      "file": "audio/wh-hitoride.mp3",
+      "file": "audio/overrides/wh-hitoride.mp3",
       "text": "ひとりで",
       "hash": "3e356a7adfa30a43",
       "reading": "hitoride",
-      "override": false
+      "override": true
     },
     "wk-fasshon": {
-      "file": "audio/wk-fasshon.mp3",
+      "file": "audio/overrides/wk-fasshon.mp3",
       "text": "ファッション",
       "hash": "526ac9511f3efe3a",
       "reading": "fasshon",
-      "override": false
+      "override": true
     },
     "wh-natsumatsuri": {
-      "file": "audio/wh-natsumatsuri.mp3",
+      "file": "audio/overrides/wh-natsumatsuri.mp3",
       "text": "夏祭り",
       "hash": "bc591f0153a7749a",
       "reading": "natsumatsuri",
-      "override": false
+      "override": true
     },
     "wh-kaijou": {
-      "file": "audio/wh-kaijou.mp3",
+      "file": "audio/overrides/wh-kaijou.mp3",
       "text": "会場",
       "hash": "df684631074c07a0",
       "reading": "kaijoo",
-      "override": false
+      "override": true
     },
     "wk-ibento": {
-      "file": "audio/wk-ibento.mp3",
+      "file": "audio/overrides/wk-ibento.mp3",
       "text": "イベント",
       "hash": "05c761c8b434da42",
       "reading": "ibento",
-      "override": false
+      "override": true
     },
     "wh-hiroba": {
-      "file": "audio/wh-hiroba.mp3",
+      "file": "audio/overrides/wh-hiroba.mp3",
       "text": "広場",
       "hash": "027ca70268c80755",
       "reading": "hiroba",
-      "override": false
+      "override": true
     },
     "wh-basho": {
-      "file": "audio/wh-basho.mp3",
+      "file": "audio/overrides/wh-basho.mp3",
       "text": "場所",
       "hash": "a480dd205777d88f",
       "reading": "basho",
-      "override": false
+      "override": true
     },
     "wk-baabekyuu": {
-      "file": "audio/wk-baabekyuu.mp3",
+      "file": "audio/overrides/wk-baabekyuu.mp3",
       "text": "バーベキュー",
       "hash": "c2bfd71ca497ab55",
       "reading": "baabekyuu",
-      "override": false
+      "override": true
     },
     "wh-chuushajou": {
-      "file": "audio/wh-chuushajou.mp3",
+      "file": "audio/overrides/wh-chuushajou.mp3",
       "text": "駐車場",
       "hash": "300a76970f86fcb7",
       "reading": "chuushajoo",
-      "override": false
+      "override": true
     },
     "wk-fesutibaru": {
-      "file": "audio/wk-fesutibaru.mp3",
+      "file": "audio/overrides/wk-fesutibaru.mp3",
       "text": "フェスティバル",
       "hash": "35b9f07b3a83d2e6",
       "reading": "fesutibaru",
-      "override": false
+      "override": true
     },
     "wh-asatte": {
-      "file": "audio/wh-asatte.mp3",
+      "file": "audio/overrides/wh-asatte.mp3",
       "text": "あさって",
       "hash": "2f54758912a512ae",
       "reading": "asatte",
-      "override": false
+      "override": true
     },
     "wh-konshuu": {
-      "file": "audio/wh-konshuu.mp3",
+      "file": "audio/overrides/wh-konshuu.mp3",
       "text": "今週",
       "hash": "ce3caf891d5c73f7",
       "reading": "konshuu",
-      "override": false
+      "override": true
     },
     "wh-raishuu": {
-      "file": "audio/wh-raishuu.mp3",
+      "file": "audio/overrides/wh-raishuu.mp3",
       "text": "来週",
       "hash": "bbd24444c9bb9658",
       "reading": "raishuu",
-      "override": false
+      "override": true
     },
     "wh-karate": {
-      "file": "audio/wh-karate.mp3",
+      "file": "audio/overrides/wh-karate.mp3",
       "text": "空手",
       "hash": "c53c4651ef557a85",
       "reading": "karate",
-      "override": false
+      "override": true
     },
     "wh-shiai": {
-      "file": "audio/wh-shiai.mp3",
+      "file": "audio/overrides/wh-shiai.mp3",
       "text": "試合",
       "hash": "ade199ba59a52598",
       "reading": "shiai",
-      "override": false
+      "override": true
     },
     "wh-mochiron": {
-      "file": "audio/wh-mochiron.mp3",
+      "file": "audio/overrides/wh-mochiron.mp3",
       "text": "もちろん",
       "hash": "52afd8a9a9175e41",
       "reading": "mochiron",
-      "override": false
+      "override": true
     },
     "wh-yakiniku": {
-      "file": "audio/wh-yakiniku.mp3",
+      "file": "audio/overrides/wh-yakiniku.mp3",
       "text": "焼肉",
       "hash": "63bbdfbaa86a2784",
       "reading": "yakiniku",
-      "override": false
+      "override": true
     },
     "wk-haikingu": {
-      "file": "audio/wk-haikingu.mp3",
+      "file": "audio/overrides/wk-haikingu.mp3",
       "text": "ハイキング",
       "hash": "6fdd2e46274712e8",
       "reading": "haikingu",
-      "override": false
+      "override": true
     },
     "wh-nomikai": {
-      "file": "audio/wh-nomikai.mp3",
+      "file": "audio/overrides/wh-nomikai.mp3",
       "text": "飲み会",
       "hash": "0187d0d4ac5c275a",
       "reading": "nomikai",
-      "override": false
+      "override": true
     },
     "wh-isshoni": {
-      "file": "audio/wh-isshoni.mp3",
+      "file": "audio/overrides/wh-isshoni.mp3",
       "text": "いっしょに",
       "hash": "4d8bd28f3a313b97",
       "reading": "isshoni",
-      "override": false
+      "override": true
     },
     "wh-kondo": {
-      "file": "audio/wh-kondo.mp3",
+      "file": "audio/overrides/wh-kondo.mp3",
       "text": "今度",
       "hash": "dec0c8f0790a48bc",
       "reading": "kondo",
-      "override": false
+      "override": true
     },
     "wh-konban": {
-      "file": "audio/wh-konban.mp3",
+      "file": "audio/overrides/wh-konban.mp3",
       "text": "今晩",
       "hash": "65de1cf141af76ee",
       "reading": "konban",
-      "override": false
+      "override": true
     },
     "wh-densha": {
-      "file": "audio/wh-densha.mp3",
+      "file": "audio/overrides/wh-densha.mp3",
       "text": "電車",
       "hash": "83f2bfce33e104fb",
       "reading": "densha",
-      "override": false
+      "override": true
     },
     "wh-chikatetsu": {
-      "file": "audio/wh-chikatetsu.mp3",
+      "file": "audio/overrides/wh-chikatetsu.mp3",
       "text": "地下鉄",
       "hash": "c0424cf9f198dc6c",
       "reading": "chikatetsu",
-      "override": false
+      "override": true
     },
     "wh-hikouki": {
-      "file": "audio/wh-hikouki.mp3",
+      "file": "audio/overrides/wh-hikouki.mp3",
       "text": "飛行機",
       "hash": "ee0972688119bc79",
       "reading": "hikooki",
-      "override": false
+      "override": true
     },
     "wh-fune": {
-      "file": "audio/wh-fune.mp3",
+      "file": "audio/overrides/wh-fune.mp3",
       "text": "船",
       "hash": "9ecb997f69572a10",
       "reading": "fune",
-      "override": false
+      "override": true
     },
     "wh-kono": {
-      "file": "audio/wh-kono.mp3",
+      "file": "audio/overrides/wh-kono.mp3",
       "text": "この",
       "hash": "2fda0acac0dfec7d",
       "reading": "kono",
-      "override": false
+      "override": true
     },
     "wh-saki": {
-      "file": "audio/wh-saki.mp3",
+      "file": "audio/overrides/wh-saki.mp3",
       "text": "先",
       "hash": "65cd9ccd0374f99f",
       "reading": "saki",
-      "override": false
+      "override": true
     },
     "wh-tomaru": {
-      "file": "audio/wh-tomaru.mp3",
+      "file": "audio/overrides/wh-tomaru.mp3",
       "text": "止まる",
       "hash": "9c4a44588d51f7a3",
       "reading": "tomaru",
-      "override": false
+      "override": true
     },
     "wh-tsugi": {
-      "file": "audio/wh-tsugi.mp3",
+      "file": "audio/overrides/wh-tsugi.mp3",
       "text": "次",
       "hash": "3187e1780155a1fc",
       "reading": "tsugi",
-      "override": false
+      "override": true
     },
     "wh-shuuten": {
-      "file": "audio/wh-shuuten.mp3",
+      "file": "audio/overrides/wh-shuuten.mp3",
       "text": "終点",
       "hash": "6e2f99288083ba0b",
       "reading": "shuuten",
-      "override": false
+      "override": true
     },
     "wh-norikae": {
-      "file": "audio/wh-norikae.mp3",
+      "file": "audio/overrides/wh-norikae.mp3",
       "text": "乗り換え",
       "hash": "5d79ef151ee4bc15",
       "reading": "norikae",
-      "override": false
+      "override": true
     },
     "wh-migigawa": {
-      "file": "audio/wh-migigawa.mp3",
+      "file": "audio/overrides/wh-migigawa.mp3",
       "text": "右側",
       "hash": "a6b7d9bb0b0bd868",
       "reading": "migigawa",
-      "override": false
+      "override": true
     },
     "wh-douyatte": {
-      "file": "audio/wh-douyatte.mp3",
+      "file": "audio/overrides/wh-douyatte.mp3",
       "text": "どうやって",
       "hash": "5bb86202d090bd86",
       "reading": "dooyatte",
-      "override": false
+      "override": true
     },
     "wh-jitensha": {
-      "file": "audio/wh-jitensha.mp3",
+      "file": "audio/overrides/wh-jitensha.mp3",
       "text": "自転車",
       "hash": "8073d56cdedb2bce",
       "reading": "jitensha",
-      "override": false
+      "override": true
     },
     "wk-baiku": {
-      "file": "audio/wk-baiku.mp3",
+      "file": "audio/overrides/wk-baiku.mp3",
       "text": "バイク",
       "hash": "88380bd8dfaa6caa",
       "reading": "baiku",
-      "override": false
+      "override": true
     },
     "wh-kuruma": {
-      "file": "audio/wh-kuruma.mp3",
+      "file": "audio/overrides/wh-kuruma.mp3",
       "text": "車",
       "hash": "4b671c39054fb5d1",
       "reading": "kuruma",
-      "override": false
+      "override": true
     },
     "wh-donogurai": {
-      "file": "audio/wh-donogurai.mp3",
+      "file": "audio/overrides/wh-donogurai.mp3",
       "text": "どのぐらい",
       "hash": "a2abdb537db2aada",
       "reading": "donogurai",
-      "override": false
+      "override": true
     },
     "wh-kakaru": {
-      "file": "audio/wh-kakaru.mp3",
+      "file": "audio/overrides/wh-kakaru.mp3",
       "text": "かかる",
       "hash": "cccd173225e3c0ab",
       "reading": "kakaru",
-      "override": false
+      "override": true
     },
     "wh-oriru": {
-      "file": "audio/wh-oriru.mp3",
+      "file": "audio/overrides/wh-oriru.mp3",
       "text": "降りる",
       "hash": "c62d24ba81444dc8",
       "reading": "oriru",
-      "override": false
+      "override": true
     },
     "wh-norikaeru": {
-      "file": "audio/wh-norikaeru.mp3",
+      "file": "audio/overrides/wh-norikaeru.mp3",
       "text": "乗り換える",
       "hash": "183c005743e8da9c",
       "reading": "norikaeru",
-      "override": false
+      "override": true
     },
     "wh-ichiba": {
-      "file": "audio/wh-ichiba.mp3",
+      "file": "audio/overrides/wh-ichiba.mp3",
       "text": "いちば",
       "hash": "d5aa52122739d044",
       "reading": "ichiba",
-      "override": false
+      "override": true
     },
     "wh-shiyakusho": {
-      "file": "audio/wh-shiyakusho.mp3",
+      "file": "audio/overrides/wh-shiyakusho.mp3",
       "text": "市役所",
       "hash": "3f609e129d9ccba4",
       "reading": "shiyakusho",
-      "override": false
+      "override": true
     },
     "wh-higashiguchi": {
-      "file": "audio/wh-higashiguchi.mp3",
+      "file": "audio/overrides/wh-higashiguchi.mp3",
       "text": "東口",
       "hash": "a93d3dca1c0ff548",
       "reading": "higashiguchi",
-      "override": false
+      "override": true
     },
     "wh-nishiguchi": {
-      "file": "audio/wh-nishiguchi.mp3",
+      "file": "audio/overrides/wh-nishiguchi.mp3",
       "text": "西口",
       "hash": "f24c4fbd0ffdb214",
       "reading": "nishiguchi",
-      "override": false
+      "override": true
     },
     "wh-minamiguchi": {
-      "file": "audio/wh-minamiguchi.mp3",
+      "file": "audio/overrides/wh-minamiguchi.mp3",
       "text": "南口",
       "hash": "588fe8e85bf03fb6",
       "reading": "minamiguchi",
-      "override": false
+      "override": true
     },
     "wh-kitaguchi": {
-      "file": "audio/wh-kitaguchi.mp3",
+      "file": "audio/overrides/wh-kitaguchi.mp3",
       "text": "北口",
       "hash": "554b8f1aa4d9bc81",
       "reading": "kitaguchi",
-      "override": false
+      "override": true
     },
     "wh-kaisatsu": {
-      "file": "audio/wh-kaisatsu.mp3",
+      "file": "audio/overrides/wh-kaisatsu.mp3",
       "text": "改札",
       "hash": "65827e208894ac2e",
       "reading": "kaisatsu",
-      "override": false
+      "override": true
     },
     "wk-esukareetaa": {
-      "file": "audio/wk-esukareetaa.mp3",
+      "file": "audio/overrides/wk-esukareetaa.mp3",
       "text": "エスカレーター",
       "hash": "f334d5533dfc4653",
       "reading": "esukareetaa",
-      "override": false
+      "override": true
     },
     "wk-koinrokkaa": {
-      "file": "audio/wk-koinrokkaa.mp3",
+      "file": "audio/overrides/wk-koinrokkaa.mp3",
       "text": "コインロッカー",
       "hash": "40a7cad2a352f7d3",
       "reading": "koinrokkaa",
-      "override": false
+      "override": true
     },
     "wh-jidouhanbaiki": {
-      "file": "audio/wh-jidouhanbaiki.mp3",
+      "file": "audio/overrides/wh-jidouhanbaiki.mp3",
       "text": "自動販売機",
       "hash": "b8920778730b89a6",
       "reading": "jidoohanbaiki",
-      "override": false
+      "override": true
     },
     "wk-eetiiemu": {
-      "file": "audio/wk-eetiiemu.mp3",
+      "file": "audio/overrides/wk-eetiiemu.mp3",
       "text": "エーティーエム",
       "hash": "8acbb2fb79528e33",
       "reading": "eetiiemu",
-      "override": false
+      "override": true
     },
     "wh-achira": {
-      "file": "audio/wh-achira.mp3",
+      "file": "audio/overrides/wh-achira.mp3",
       "text": "あちら",
       "hash": "bbcde2752cda78fd",
       "reading": "achira",
-      "override": false
+      "override": true
     },
     "wh-atchi": {
-      "file": "audio/wh-atchi.mp3",
+      "file": "audio/overrides/wh-atchi.mp3",
       "text": "あっち",
       "hash": "8e860655e7bd9fa1",
       "reading": "atchi",
-      "override": false
+      "override": true
     },
     "wh-oku": {
-      "file": "audio/wh-oku.mp3",
+      "file": "audio/overrides/wh-oku.mp3",
       "text": "奥",
       "hash": "f49160d50ee7a1e8",
       "reading": "oku",
-      "override": false
+      "override": true
     },
     "wh-mae": {
-      "file": "audio/wh-mae.mp3",
+      "file": "audio/overrides/wh-mae.mp3",
       "text": "前",
       "hash": "44a1c0fa0ba53df9",
       "reading": "mae",
-      "override": false
+      "override": true
     },
     "wh-ushiro": {
-      "file": "audio/wh-ushiro.mp3",
+      "file": "audio/overrides/wh-ushiro.mp3",
       "text": "後ろ",
       "hash": "6309f9006f0e2594",
       "reading": "ushiro",
-      "override": false
+      "override": true
     },
     "wh-sotchi": {
-      "file": "audio/wh-sotchi.mp3",
+      "file": "audio/overrides/wh-sotchi.mp3",
       "text": "そっち",
       "hash": "bb305cd03539c36d",
       "reading": "sotchi",
-      "override": false
+      "override": true
     },
     "wh-sugu": {
-      "file": "audio/wh-sugu.mp3",
+      "file": "audio/overrides/wh-sugu.mp3",
       "text": "すぐ",
       "hash": "4403e09eae3fa49a",
       "reading": "sugu",
-      "override": false
+      "override": true
     },
     "wh-ookina": {
-      "file": "audio/wh-ookina.mp3",
+      "file": "audio/overrides/wh-ookina.mp3",
       "text": "大きな",
       "hash": "63c4333348de3dbc",
       "reading": "ookina",
-      "override": false
+      "override": true
     },
     "wh-chiisana": {
-      "file": "audio/wh-chiisana.mp3",
+      "file": "audio/overrides/wh-chiisana.mp3",
       "text": "小さな",
       "hash": "984f9f1ab904a548",
       "reading": "chiisana",
-      "override": false
+      "override": true
     },
     "wh-hikui": {
-      "file": "audio/wh-hikui.mp3",
+      "file": "audio/overrides/wh-hikui.mp3",
       "text": "低い",
       "hash": "1c411b89b288095b",
       "reading": "hikui",
-      "override": false
+      "override": true
     },
     "wh-nigiyaka": {
-      "file": "audio/wh-nigiyaka.mp3",
+      "file": "audio/overrides/wh-nigiyaka.mp3",
       "text": "にぎやか",
       "hash": "ee85f619545ed791",
       "reading": "nigiyaka",
-      "override": false
+      "override": true
     },
     "wh-shoutengai": {
-      "file": "audio/wh-shoutengai.mp3",
+      "file": "audio/overrides/wh-shoutengai.mp3",
       "text": "商店街",
       "hash": "b46e7c26372cb7dd",
       "reading": "shootengai",
-      "override": false
+      "override": true
     },
     "wh-toori": {
-      "file": "audio/wh-toori.mp3",
+      "file": "audio/overrides/wh-toori.mp3",
       "text": "通り",
       "hash": "1277941622cb3c78",
       "reading": "toori",
-      "override": false
+      "override": true
     },
     "wh-are": {
-      "file": "audio/wh-are.mp3",
+      "file": "audio/overrides/wh-are.mp3",
       "text": "あれ",
       "hash": "3134a98b3a709566",
       "reading": "are",
-      "override": false
+      "override": true
     },
     "wh-tatemono": {
-      "file": "audio/wh-tatemono.mp3",
+      "file": "audio/overrides/wh-tatemono.mp3",
       "text": "建物",
       "hash": "68c160d9a7a0b811",
       "reading": "tatemono",
-      "override": false
+      "override": true
     },
     "wh-takusan": {
-      "file": "audio/wh-takusan.mp3",
+      "file": "audio/overrides/wh-takusan.mp3",
       "text": "たくさん",
       "hash": "28380ff739068392",
       "reading": "takusan",
-      "override": false
+      "override": true
     },
     "wh-kiken": {
-      "file": "audio/wh-kiken.mp3",
+      "file": "audio/overrides/wh-kiken.mp3",
       "text": "危険",
       "hash": "8e33713d517f2793",
       "reading": "kiken",
-      "override": false
+      "override": true
     },
     "wh-chuui": {
-      "file": "audio/wh-chuui.mp3",
+      "file": "audio/overrides/wh-chuui.mp3",
       "text": "注意",
       "hash": "2b81f467d12b5aa7",
       "reading": "chuui",
-      "override": false
+      "override": true
     },
     "wh-tabako": {
-      "file": "audio/wh-tabako.mp3",
+      "file": "audio/overrides/wh-tabako.mp3",
       "text": "たばこ",
       "hash": "4b841177dda53a87",
       "reading": "tabako",
-      "override": false
+      "override": true
     },
     "wk-doraggusutoa": {
-      "file": "audio/wk-doraggusutoa.mp3",
+      "file": "audio/overrides/wk-doraggusutoa.mp3",
       "text": "ドラッグストア",
       "hash": "05de105e7a0d1cf5",
       "reading": "doraggusutoa",
-      "override": false
+      "override": true
     },
     "wk-shoppingumooru": {
-      "file": "audio/wk-shoppingumooru.mp3",
+      "file": "audio/overrides/wk-shoppingumooru.mp3",
       "text": "ショッピングモール",
       "hash": "1b939422d80947b3",
       "reading": "shoppingumooru",
-      "override": false
+      "override": true
     },
     "wh-denchi": {
-      "file": "audio/wh-denchi.mp3",
+      "file": "audio/overrides/wh-denchi.mp3",
       "text": "電池",
       "hash": "c1fd6ceadb99d43a",
       "reading": "denchi",
-      "override": false
+      "override": true
     },
     "wh-yukata": {
-      "file": "audio/wh-yukata.mp3",
+      "file": "audio/overrides/wh-yukata.mp3",
       "text": "浴衣",
       "hash": "a52bc8db8bf47f20",
       "reading": "yukata",
-      "override": false
+      "override": true
     },
     "wh-bentoubako": {
-      "file": "audio/wh-bentoubako.mp3",
+      "file": "audio/overrides/wh-bentoubako.mp3",
       "text": "弁当箱",
       "hash": "e63d2a230f9a4289",
       "reading": "bentoobako",
-      "override": false
+      "override": true
     },
     "wh-hoshii": {
-      "file": "audio/wh-hoshii.mp3",
+      "file": "audio/overrides/wh-hoshii.mp3",
       "text": "ほしい",
       "hash": "24f2ddb632966b17",
       "reading": "hoshii",
-      "override": false
+      "override": true
     },
     "wh-ekimae": {
-      "file": "audio/wh-ekimae.mp3",
+      "file": "audio/overrides/wh-ekimae.mp3",
       "text": "駅前",
       "hash": "a88555ce00179a50",
       "reading": "ekimae",
-      "override": false
+      "override": true
     },
     "wk-doraiyaa": {
-      "file": "audio/wk-doraiyaa.mp3",
+      "file": "audio/overrides/wk-doraiyaa.mp3",
       "text": "ドライヤー",
       "hash": "32695a9020bd4120",
       "reading": "doraiyaa",
-      "override": false
+      "override": true
     },
     "wh-kakkoii": {
-      "file": "audio/wh-kakkoii.mp3",
+      "file": "audio/overrides/wh-kakkoii.mp3",
       "text": "かっこいい",
       "hash": "a78a874e656b6b0b",
       "reading": "kakkoii",
-      "override": false
+      "override": true
     },
     "wh-omoshiroi": {
-      "file": "audio/wh-omoshiroi.mp3",
+      "file": "audio/overrides/wh-omoshiroi.mp3",
       "text": "おもしろい",
       "hash": "d0575d08f47dbf03",
       "reading": "omoshiroi",
-      "override": false
+      "override": true
     },
     "wh-suteki": {
-      "file": "audio/wh-suteki.mp3",
+      "file": "audio/overrides/wh-suteki.mp3",
       "text": "すてき",
       "hash": "d588ff125bd09759",
       "reading": "suteki",
-      "override": false
+      "override": true
     },
     "wh-oshare": {
-      "file": "audio/wh-oshare.mp3",
+      "file": "audio/overrides/wh-oshare.mp3",
       "text": "おしゃれ",
       "hash": "9e1ffe8dab186416",
       "reading": "oshare",
-      "override": false
+      "override": true
     },
     "wh-hen": {
-      "file": "audio/wh-hen.mp3",
+      "file": "audio/overrides/wh-hen.mp3",
       "text": "変",
       "hash": "32af85fe661be86c",
       "reading": "hen",
-      "override": false
+      "override": true
     },
     "wh-kutsushita": {
-      "file": "audio/wh-kutsushita.mp3",
+      "file": "audio/overrides/wh-kutsushita.mp3",
       "text": "くつ下",
       "hash": "68b03d714f47d063",
       "reading": "kutsushita",
-      "override": false
+      "override": true
     },
     "wk-pantsu": {
-      "file": "audio/wk-pantsu.mp3",
+      "file": "audio/overrides/wk-pantsu.mp3",
       "text": "パンツ",
       "hash": "f4c937de9afcd42c",
       "reading": "pantsu",
-      "override": false
+      "override": true
     },
     "wk-wanpiisu": {
-      "file": "audio/wk-wanpiisu.mp3",
+      "file": "audio/overrides/wk-wanpiisu.mp3",
       "text": "ワンピース",
       "hash": "17ca02247d8ac0f5",
       "reading": "wanpiisu",
-      "override": false
+      "override": true
     },
     "wh-soreni": {
-      "file": "audio/wh-soreni.mp3",
+      "file": "audio/overrides/wh-soreni.mp3",
       "text": "それに",
       "hash": "81867844063bffb1",
       "reading": "soreni",
-      "override": false
+      "override": true
     },
     "wh-hijouguchi": {
-      "file": "audio/wh-hijouguchi.mp3",
+      "file": "audio/overrides/wh-hijouguchi.mp3",
       "text": "非常口",
       "hash": "e988debc8ede298c",
       "reading": "hijooguchi",
-      "override": false
+      "override": true
     },
     "wh-osu": {
-      "file": "audio/wh-osu.mp3",
+      "file": "audio/overrides/wh-osu.mp3",
       "text": "押す",
       "hash": "e334bb34c3e43ab0",
       "reading": "osu",
-      "override": false
+      "override": true
     },
     "wh-hiku": {
-      "file": "audio/wh-hiku.mp3",
+      "file": "audio/overrides/wh-hiku.mp3",
       "text": "引く",
       "hash": "d2148f21e3bc3c41",
       "reading": "hiku",
-      "override": false
+      "override": true
     },
     "wh-ikura": {
-      "file": "audio/wh-ikura.mp3",
+      "file": "audio/overrides/wh-ikura.mp3",
       "text": "いくら",
       "hash": "a9d199c04fc74a26",
       "reading": "ikura",
-      "override": false
+      "override": true
     },
     "wh-sono": {
-      "file": "audio/wh-sono.mp3",
+      "file": "audio/overrides/wh-sono.mp3",
       "text": "その",
       "hash": "115f516fbc400dc7",
       "reading": "sono",
-      "override": false
+      "override": true
     },
     "wh-sore": {
-      "file": "audio/wh-sore.mp3",
+      "file": "audio/overrides/wh-sore.mp3",
       "text": "それ",
       "hash": "6fba93915c3bcc77",
       "reading": "sore",
-      "override": false
+      "override": true
     },
     "wh-ano": {
-      "file": "audio/wh-ano.mp3",
+      "file": "audio/overrides/wh-ano.mp3",
       "text": "あの",
       "hash": "9749d403306573a2",
       "reading": "ano",
-      "override": false
+      "override": true
     },
     "wh-taiyaki": {
-      "file": "audio/wh-taiyaki.mp3",
+      "file": "audio/overrides/wh-taiyaki.mp3",
       "text": "たい焼き",
       "hash": "43fb060813468e8d",
       "reading": "taiyaki",
-      "override": false
+      "override": true
     },
     "wk-korokke": {
-      "file": "audio/wk-korokke.mp3",
+      "file": "audio/overrides/wk-korokke.mp3",
       "text": "コロッケ",
       "hash": "8273a9b9e3098d20",
       "reading": "korokke",
-      "override": false
+      "override": true
     },
     "wk-chiizukeeki": {
-      "file": "audio/wk-chiizukeeki.mp3",
+      "file": "audio/overrides/wk-chiizukeeki.mp3",
       "text": "チーズケーキ",
       "hash": "a89ecef68de1252c",
       "reading": "chiizukeeki",
-      "override": false
+      "override": true
     },
     "wh-ume": {
-      "file": "audio/wh-ume.mp3",
+      "file": "audio/overrides/wh-ume.mp3",
       "text": "梅",
       "hash": "9c69b9a4dee52d46",
       "reading": "ume",
-      "override": false
+      "override": true
     },
     "wh-atatameru": {
-      "file": "audio/wh-atatameru.mp3",
+      "file": "audio/overrides/wh-atatameru.mp3",
       "text": "温める",
       "hash": "9a3f3339b2a86481",
       "reading": "atatameru",
-      "override": false
+      "override": true
     },
     "wh-hangaku": {
-      "file": "audio/wh-hangaku.mp3",
+      "file": "audio/overrides/wh-hangaku.mp3",
       "text": "半額",
       "hash": "4acea0ea8f3735e1",
       "reading": "hangaku",
-      "override": false
+      "override": true
     },
     "wh-undousuru": {
-      "file": "audio/wh-undousuru.mp3",
+      "file": "audio/overrides/wh-undousuru.mp3",
       "text": "運動する",
       "hash": "a2ba96c99db3d22e",
       "reading": "undoosuru",
-      "override": false
+      "override": true
     },
     "wk-konsaato": {
-      "file": "audio/wk-konsaato.mp3",
+      "file": "audio/overrides/wk-konsaato.mp3",
       "text": "コンサート",
       "hash": "a24ba145ce94d6e2",
       "reading": "konsaato",
-      "override": false
+      "override": true
     },
     "wh-soujisuru": {
-      "file": "audio/wh-soujisuru.mp3",
+      "file": "audio/overrides/wh-soujisuru.mp3",
       "text": "掃除する",
       "hash": "436dab61bb53be42",
       "reading": "soojisuru",
-      "override": false
+      "override": true
     },
     "wk-jimu": {
-      "file": "audio/wk-jimu.mp3",
+      "file": "audio/overrides/wk-jimu.mp3",
       "text": "ジム",
       "hash": "1ceaed0c8387b12c",
       "reading": "jimu",
-      "override": false
+      "override": true
     },
     "wh-shuumatsu": {
-      "file": "audio/wh-shuumatsu.mp3",
+      "file": "audio/overrides/wh-shuumatsu.mp3",
       "text": "週末",
       "hash": "53aaa1b7fa924fc5",
       "reading": "shuumatsu",
-      "override": false
+      "override": true
     },
     "wh-nanimo": {
-      "file": "audio/wh-nanimo.mp3",
+      "file": "audio/overrides/wh-nanimo.mp3",
       "text": "何も",
       "hash": "f4c9815f2099480e",
       "reading": "nanimo",
-      "override": false
+      "override": true
     },
     "wh-benkyou": {
-      "file": "audio/wh-benkyou.mp3",
+      "file": "audio/overrides/wh-benkyou.mp3",
       "text": "勉強",
       "hash": "80df77e24f032edd",
       "reading": "benkyoo",
-      "override": false
+      "override": true
     },
     "wh-maamaa": {
-      "file": "audio/wh-maamaa.mp3",
+      "file": "audio/overrides/wh-maamaa.mp3",
       "text": "まあまあ",
       "hash": "c0b7921bd1c19cf0",
       "reading": "maamaa",
-      "override": false
+      "override": true
     },
     "wh-taihen": {
-      "file": "audio/wh-taihen.mp3",
+      "file": "audio/overrides/wh-taihen.mp3",
       "text": "大変",
       "hash": "13fb0e1efc6dfa47",
       "reading": "taihen",
-      "override": false
+      "override": true
     },
     "wh-ichinichijuu": {
-      "file": "audio/wh-ichinichijuu.mp3",
+      "file": "audio/overrides/wh-ichinichijuu.mp3",
       "text": "一日中",
       "hash": "b376300f9337c1ad",
       "reading": "ichinichijuu",
-      "override": false
+      "override": true
     },
     "wh-suizokukan": {
-      "file": "audio/wh-suizokukan.mp3",
+      "file": "audio/overrides/wh-suizokukan.mp3",
       "text": "水族館",
       "hash": "660fae9e9446f558",
       "reading": "suizokukan",
-      "override": false
+      "override": true
     },
     "wk-pengin": {
-      "file": "audio/wk-pengin.mp3",
+      "file": "audio/overrides/wk-pengin.mp3",
       "text": "ペンギン",
       "hash": "7aa9499a4749f27a",
       "reading": "pengin",
-      "override": false
+      "override": true
     },
     "wh-soshite": {
-      "file": "audio/wh-soshite.mp3",
+      "file": "audio/overrides/wh-soshite.mp3",
       "text": "そして",
       "hash": "08e3106d62314b36",
       "reading": "soshite",
-      "override": false
+      "override": true
     },
     "wh-kimochiii": {
-      "file": "audio/wh-kimochiii.mp3",
+      "file": "audio/overrides/wh-kimochiii.mp3",
       "text": "気持ちいい",
       "hash": "2209ea9d9ebae603",
       "reading": "kimochiii",
-      "override": false
+      "override": true
     },
     "wh-ooi": {
-      "file": "audio/wh-ooi.mp3",
+      "file": "audio/overrides/wh-ooi.mp3",
       "text": "多い",
       "hash": "cff3f56383b6b8e5",
       "reading": "ooi",
-      "override": false
+      "override": true
     },
     "wh-oiwai": {
-      "file": "audio/wh-oiwai.mp3",
+      "file": "audio/overrides/wh-oiwai.mp3",
       "text": "お祝い",
       "hash": "ecad50b1a3e4b86e",
       "reading": "oiwai",
-      "override": false
+      "override": true
     },
     "wh-sushiya": {
-      "file": "audio/wh-sushiya.mp3",
+      "file": "audio/overrides/wh-sushiya.mp3",
       "text": "寿司屋",
       "hash": "b2140f506d91e730",
       "reading": "sushiya",
-      "override": false
+      "override": true
     },
     "wh-otona": {
-      "file": "audio/wh-otona.mp3",
+      "file": "audio/overrides/wh-otona.mp3",
       "text": "大人",
       "hash": "bcba844898d3015e",
       "reading": "otona",
-      "override": false
+      "override": true
     },
     "wh-koukousei": {
-      "file": "audio/wh-koukousei.mp3",
+      "file": "audio/overrides/wh-koukousei.mp3",
       "text": "高校生",
       "hash": "45955c605db70e31",
       "reading": "kookoosee",
-      "override": false
+      "override": true
     },
     "wh-ryoukin": {
-      "file": "audio/wh-ryoukin.mp3",
+      "file": "audio/overrides/wh-ryoukin.mp3",
       "text": "料金",
       "hash": "e063b6ff7d567642",
       "reading": "ryookin",
-      "override": false
+      "override": true
     },
     "wh-tabehoudai": {
-      "file": "audio/wh-tabehoudai.mp3",
+      "file": "audio/overrides/wh-tabehoudai.mp3",
       "text": "食べ放題",
       "hash": "16a93bd504b6475a",
       "reading": "tabehoodai",
-      "override": false
+      "override": true
     },
     "wh-nomihoudai": {
-      "file": "audio/wh-nomihoudai.mp3",
+      "file": "audio/overrides/wh-nomihoudai.mp3",
       "text": "飲み放題",
       "hash": "abfc5161f72f8f82",
       "reading": "nomihoodai",
-      "override": false
+      "override": true
     },
     "wh-tsuku": {
-      "file": "audio/wh-tsuku.mp3",
+      "file": "audio/overrides/wh-tsuku.mp3",
       "text": "着く",
       "hash": "4c91717f2e216ca9",
       "reading": "tsuku",
-      "override": false
+      "override": true
     },
     "wh-hajimete": {
-      "file": "audio/wh-hajimete.mp3",
+      "file": "audio/overrides/wh-hajimete.mp3",
       "text": "はじめて",
       "hash": "57c6685460098d15",
       "reading": "hajimete",
-      "override": false
+      "override": true
     },
     "wh-mata": {
-      "file": "audio/wh-mata.mp3",
+      "file": "audio/overrides/wh-mata.mp3",
       "text": "また",
       "hash": "350f90ee0ecefd75",
       "reading": "mata",
-      "override": false
+      "override": true
     },
     "wh-ryokousuru": {
-      "file": "audio/wh-ryokousuru.mp3",
+      "file": "audio/overrides/wh-ryokousuru.mp3",
       "text": "旅行する",
       "hash": "10536ef9928e60aa",
       "reading": "ryokoosuru",
-      "override": false
+      "override": true
     },
     "wh-mousugu": {
-      "file": "audio/wh-mousugu.mp3",
+      "file": "audio/overrides/wh-mousugu.mp3",
       "text": "もうすぐ",
       "hash": "6baab730ec511f38",
       "reading": "moosugu",
-      "override": false
+      "override": true
     },
     "wh-natsuyasumi": {
-      "file": "audio/wh-natsuyasumi.mp3",
+      "file": "audio/overrides/wh-natsuyasumi.mp3",
       "text": "夏休み",
       "hash": "94d2b16817eb65e4",
       "reading": "natsuyasumi",
-      "override": false
+      "override": true
     },
     "wh-renkyuu": {
-      "file": "audio/wh-renkyuu.mp3",
+      "file": "audio/overrides/wh-renkyuu.mp3",
       "text": "連休",
       "hash": "f5bf46da5308fcc8",
       "reading": "renkyuu",
-      "override": false
+      "override": true
     },
     "wh-dokoka": {
-      "file": "audio/wh-dokoka.mp3",
+      "file": "audio/overrides/wh-dokoka.mp3",
       "text": "どこか",
       "hash": "4ddfe045877f3877",
       "reading": "dokoka",
-      "override": false
+      "override": true
     },
     "wk-goorudenwiiku": {
-      "file": "audio/wk-goorudenwiiku.mp3",
+      "file": "audio/overrides/wk-goorudenwiiku.mp3",
       "text": "ゴールデンウィーク",
       "hash": "ee2be3ae3dac3687",
       "reading": "goorudenwiiku",
-      "override": false
+      "override": true
     },
     "wh-yotei": {
-      "file": "audio/wh-yotei.mp3",
+      "file": "audio/overrides/wh-yotei.mp3",
       "text": "予定",
       "hash": "cfa0f5e8cbeb7b36",
       "reading": "yotee",
-      "override": false
+      "override": true
     },
     "wh-noboru": {
-      "file": "audio/wh-noboru.mp3",
+      "file": "audio/overrides/wh-noboru.mp3",
       "text": "登る",
       "hash": "65724820187d6c27",
       "reading": "noboru",
-      "override": false
+      "override": true
     },
     "wh-shinkansen": {
-      "file": "audio/wh-shinkansen.mp3",
+      "file": "audio/overrides/wh-shinkansen.mp3",
       "text": "新幹線",
       "hash": "35840ae6a40e63d9",
       "reading": "shinkansen",
-      "override": false
+      "override": true
     },
     "wh-onsen": {
-      "file": "audio/wh-onsen.mp3",
+      "file": "audio/overrides/wh-onsen.mp3",
       "text": "温泉",
       "hash": "b1c2c8ee0bfd9cc2",
       "reading": "onsen",
-      "override": false
+      "override": true
     },
     "wh-omiyage": {
-      "file": "audio/wh-omiyage.mp3",
+      "file": "audio/overrides/wh-omiyage.mp3",
       "text": "お土産",
       "hash": "c23cb822849b1ddf",
       "reading": "omiyage",
-      "override": false
+      "override": true
     },
     "wh-zehi": {
-      "file": "audio/wh-zehi.mp3",
+      "file": "audio/overrides/wh-zehi.mp3",
       "text": "ぜひ",
       "hash": "97a5abace3f00fb4",
       "reading": "zehi",
-      "override": false
+      "override": true
     },
     "wh-doushite": {
-      "file": "audio/wh-doushite.mp3",
+      "file": "audio/overrides/wh-doushite.mp3",
       "text": "どうして",
       "hash": "7242c8db1c84cd95",
       "reading": "dooshite",
-      "override": false
+      "override": true
     },
     "wh-keshiki": {
-      "file": "audio/wh-keshiki.mp3",
+      "file": "audio/overrides/wh-keshiki.mp3",
       "text": "景色",
       "hash": "5fee2d089bf5d8e6",
       "reading": "keshiki",
-      "override": false
+      "override": true
     },
     "sh-001": {
       "file": "audio/overrides/sh-001.mp3",
