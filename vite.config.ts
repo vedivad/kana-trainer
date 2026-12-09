@@ -3,7 +3,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Served at the root locally; GitHub Pages serves it under /kana-trainer/, which
+// the deploy workflow passes in. The manifest's start_url and scope follow it.
+const base = process.env.BASE_PATH ?? '/';
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -15,7 +20,8 @@ export default defineConfig({
         short_name: 'Kana',
         description: 'Learn hiragana and katakana with spaced repetition.',
         lang: 'en',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         background_color: '#fafaf9',
         theme_color: '#1c1917',
