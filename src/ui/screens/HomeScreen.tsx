@@ -3,7 +3,6 @@ import { getKana } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { db } from '../../db/instance.ts';
 import { saveSettings } from '../../db/repo.ts';
-import { TIME_LEVELS } from '../../engine/clock.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Mode } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
@@ -15,7 +14,7 @@ import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
 import { lastReadingHash } from '../reading.ts';
-import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
+import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
 import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
 
@@ -42,7 +41,7 @@ function Study() {
   const [version, setVersion] = useState(0);
   /** Phones: question types and sets together; desktops: custom practice (sets) only. */
   const [options, setOptions] = useState<'all' | 'custom' | null>(null);
-  const [timeLevel] = useState(loadTimeLevel);
+  const [numberLevel] = useState(loadNumberLevel);
 
   useEffect(() => {
     let cancelled = false;
@@ -199,12 +198,14 @@ function Study() {
               narrow
             />
             <Tile
-              title="Time"
-              detail={LEVELS[timeLevel].name}
-              shortDetail={`Level ${TIME_LEVELS.indexOf(timeLevel) + 1} of ${TIME_LEVELS.length}`}
-              description="Say what time it is: read a clock, or hear a time and find its clock."
-              action="Tell the time"
-              onClick={() => navigate('#/time')}
+              title="Numbers"
+              detail={`Counting · ${NUMBER_LEVEL_INFO[numberLevel].name}`}
+              shortDetail="Counting, time"
+              description="Count up to 99,999 and tell the time: say what you see, write down what you hear."
+              action="Count"
+              onClick={() => navigate('#/numbers')}
+              onAction={() => navigate('#/counting')}
+              secondary={{ label: 'Tell the time', onClick: () => navigate('#/time') }}
               narrow
             />
             <Tile

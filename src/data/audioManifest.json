@@ -7583,6 +7583,321 @@
       "hash": "4963e581c1f0d514",
       "reading": null,
       "override": true
+    },
+    "n-10000": {
+      "file": "audio/overrides/n-10000.mp3",
+      "text": "いちまん",
+      "hash": "ebf4febebb32f326",
+      "reading": null,
+      "override": true
+    },
+    "n-20000": {
+      "file": "audio/overrides/n-20000.mp3",
+      "text": "にまん",
+      "hash": "ca7282492e6df5a4",
+      "reading": null,
+      "override": true
+    },
+    "n-30000": {
+      "file": "audio/overrides/n-30000.mp3",
+      "text": "さんまん",
+      "hash": "8e1ccecb099b1253",
+      "reading": null,
+      "override": true
+    },
+    "n-40000": {
+      "file": "audio/overrides/n-40000.mp3",
+      "text": "よんまん",
+      "hash": "78cc546a143829af",
+      "reading": null,
+      "override": true
+    },
+    "n-50000": {
+      "file": "audio/overrides/n-50000.mp3",
+      "text": "ごまん",
+      "hash": "d02aeeb543d08b7d",
+      "reading": null,
+      "override": true
+    },
+    "n-60000": {
+      "file": "audio/overrides/n-60000.mp3",
+      "text": "ろくまん",
+      "hash": "0d35b990d45c7a04",
+      "reading": null,
+      "override": true
+    },
+    "n-70000": {
+      "file": "audio/overrides/n-70000.mp3",
+      "text": "ななまん",
+      "hash": "820c1c5322a595c3",
+      "reading": null,
+      "override": true
+    },
+    "n-80000": {
+      "file": "audio/overrides/n-80000.mp3",
+      "text": "はちまん",
+      "hash": "de37d5a08dc123e0",
+      "reading": null,
+      "override": true
+    },
+    "n-90000": {
+      "file": "audio/overrides/n-90000.mp3",
+      "text": "きゅうまん",
+      "hash": "c0a33bd60a6d04e5",
+      "reading": null,
+      "override": true
+    },
+    "n-1000": {
+      "file": "audio/overrides/n-1000.mp3",
+      "text": "せん",
+      "hash": "fff0c8360ce3ce55",
+      "reading": null,
+      "override": true
+    },
+    "n-2000": {
+      "file": "audio/overrides/n-2000.mp3",
+      "text": "にせん",
+      "hash": "85e483bd6d63724b",
+      "reading": null,
+      "override": true
+    },
+    "n-3000": {
+      "file": "audio/overrides/n-3000.mp3",
+      "text": "さんぜん",
+      "hash": "cc5daa9acb4864bf",
+      "reading": null,
+      "override": true
+    },
+    "n-4000": {
+      "file": "audio/overrides/n-4000.mp3",
+      "text": "よんせん",
+      "hash": "c3b31c4f4f4e7428",
+      "reading": null,
+      "override": true
+    },
+    "n-5000": {
+      "file": "audio/overrides/n-5000.mp3",
+      "text": "ごせん",
+      "hash": "daecfc294c8617b6",
+      "reading": null,
+      "override": true
+    },
+    "n-6000": {
+      "file": "audio/overrides/n-6000.mp3",
+      "text": "ろくせん",
+      "hash": "3e76180354e17369",
+      "reading": null,
+      "override": true
+    },
+    "n-7000": {
+      "file": "audio/overrides/n-7000.mp3",
+      "text": "ななせん",
+      "hash": "db54d9423cbce7b9",
+      "reading": null,
+      "override": true
+    },
+    "n-8000": {
+      "file": "audio/overrides/n-8000.mp3",
+      "text": "はっせん",
+      "hash": "485e4988661515b5",
+      "reading": null,
+      "override": true
+    },
+    "n-9000": {
+      "file": "audio/overrides/n-9000.mp3",
+      "text": "きゅうせん",
+      "hash": "fc5d1c449b23ff73",
+      "reading": null,
+      "override": true
+    },
+    "n-100": {
+      "file": "audio/overrides/n-100.mp3",
+      "text": "ひゃく",
+      "hash": "96edbca4a8b2c08a",
+      "reading": null,
+      "override": true
+    },
+    "n-200": {
+      "file": "audio/overrides/n-200.mp3",
+      "text": "にひゃく",
+      "hash": "ecaf1f00bd88fcad",
+      "reading": null,
+      "override": true
+    },
+    "n-300": {
+      "file": "audio/overrides/n-300.mp3",
+      "text": "さんびゃく",
+      "hash": "adb7c7ec7c7b85e0",
+      "reading": null,
+      "override": true
+    },
+    "n-400": {
+      "file": "audio/overrides/n-400.mp3",
+      "text": "よんひゃく",
+      "hash": "e0f73e7a04d4b407",
+      "reading": null,
+      "override": true
+    },
+    "n-500": {
+      "file": "audio/overrides/n-500.mp3",
+      "text": "ごひゃく",
+      "hash": "fae3e8175d9426e9",
+      "reading": null,
+      "override": true
+    },
+    "n-600": {
+      "file": "audio/overrides/n-600.mp3",
+      "text": "ろっぴゃく",
+      "hash": "b4e3613e4c61a419",
+      "reading": null,
+      "override": true
+    },
+    "n-700": {
+      "file": "audio/overrides/n-700.mp3",
+      "text": "ななひゃく",
+      "hash": "f7aa0566c184055d",
+      "reading": null,
+      "override": true
+    },
+    "n-800": {
+      "file": "audio/overrides/n-800.mp3",
+      "text": "はっぴゃく",
+      "hash": "9c0949b946c034aa",
+      "reading": null,
+      "override": true
+    },
+    "n-900": {
+      "file": "audio/overrides/n-900.mp3",
+      "text": "きゅうひゃく",
+      "hash": "291dd432185d8a73",
+      "reading": null,
+      "override": true
+    },
+    "n-10": {
+      "file": "audio/overrides/n-10.mp3",
+      "text": "じゅう",
+      "hash": "2056bbe749518a6b",
+      "reading": null,
+      "override": true
+    },
+    "n-20": {
+      "file": "audio/overrides/n-20.mp3",
+      "text": "にじゅう",
+      "hash": "acecf338994d56c4",
+      "reading": null,
+      "override": true
+    },
+    "n-30": {
+      "file": "audio/overrides/n-30.mp3",
+      "text": "さんじゅう",
+      "hash": "ef6f133b7089ee77",
+      "reading": null,
+      "override": true
+    },
+    "n-40": {
+      "file": "audio/overrides/n-40.mp3",
+      "text": "よんじゅう",
+      "hash": "0f9828afa448629e",
+      "reading": null,
+      "override": true
+    },
+    "n-50": {
+      "file": "audio/overrides/n-50.mp3",
+      "text": "ごじゅう",
+      "hash": "d4e2cef5169c2fee",
+      "reading": null,
+      "override": true
+    },
+    "n-60": {
+      "file": "audio/overrides/n-60.mp3",
+      "text": "ろくじゅう",
+      "hash": "fd5538bbfcf7e218",
+      "reading": null,
+      "override": true
+    },
+    "n-70": {
+      "file": "audio/overrides/n-70.mp3",
+      "text": "ななじゅう",
+      "hash": "39bb120db807733f",
+      "reading": null,
+      "override": true
+    },
+    "n-80": {
+      "file": "audio/overrides/n-80.mp3",
+      "text": "はちじゅう",
+      "hash": "57cfaebed5446eed",
+      "reading": null,
+      "override": true
+    },
+    "n-90": {
+      "file": "audio/overrides/n-90.mp3",
+      "text": "きゅうじゅう",
+      "hash": "ff0183e409a067da",
+      "reading": null,
+      "override": true
+    },
+    "n-1": {
+      "file": "audio/overrides/n-1.mp3",
+      "text": "いち",
+      "hash": "98ccfcd1b761e1c3",
+      "reading": null,
+      "override": true
+    },
+    "n-2": {
+      "file": "audio/overrides/n-2.mp3",
+      "text": "に",
+      "hash": "1c16dc2f19050306",
+      "reading": null,
+      "override": true
+    },
+    "n-3": {
+      "file": "audio/overrides/n-3.mp3",
+      "text": "さん",
+      "hash": "4ee2fc00f6398a20",
+      "reading": null,
+      "override": true
+    },
+    "n-4": {
+      "file": "audio/overrides/n-4.mp3",
+      "text": "よん",
+      "hash": "e1061970a987e12f",
+      "reading": null,
+      "override": true
+    },
+    "n-5": {
+      "file": "audio/overrides/n-5.mp3",
+      "text": "ご",
+      "hash": "652a3327383cd4e5",
+      "reading": null,
+      "override": true
+    },
+    "n-6": {
+      "file": "audio/overrides/n-6.mp3",
+      "text": "ろく",
+      "hash": "e897788d168bff65",
+      "reading": null,
+      "override": true
+    },
+    "n-7": {
+      "file": "audio/overrides/n-7.mp3",
+      "text": "なな",
+      "hash": "af2518c3b63a2926",
+      "reading": null,
+      "override": true
+    },
+    "n-8": {
+      "file": "audio/overrides/n-8.mp3",
+      "text": "はち",
+      "hash": "d3357d5d23e7a399",
+      "reading": null,
+      "override": true
+    },
+    "n-9": {
+      "file": "audio/overrides/n-9.mp3",
+      "text": "きゅう",
+      "hash": "05564111613591e8",
+      "reading": null,
+      "override": true
     }
   }
 }

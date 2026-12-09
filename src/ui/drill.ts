@@ -1,0 +1,46 @@
+// Shared by the generated drills (telling the time, counting): styles, the
+// score of a level's latest answers, and the keys of an answered question.
+import { useEffect } from 'react';
+import { isEditing } from './keys.ts';
+
+export const CARD = 'rounded-2xl bg-white p-3 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700';
+export const NOTE = 'mt-2 px-1 text-sm text-stone-600 dark:text-stone-300';
+export const PROMPT = 'text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400';
+
+export interface LevelScore {
+  right: number;
+  total: number;
+  passed: boolean;
+}
+
+/** How a level's latest answers went (as many as a round has); passed from `levelUpScore` right in a full round's worth. */
+export function recentScore(
+  attempts: readonly { level: string; correct: boolean; at: string }[],
+  level: string,
+  { roundSize, levelUpScore }: { roundSize: number; levelUpScore: number },
+): LevelScore | null {
+  const latest = attempts
+    .filter((a) => a.level === level)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, roundSize);
+  if (latest.length === 0) return null;
+  const right = latest.filter((a) => a.correct).length;
+  return { right, total: latest.length, passed: latest.length === roundSize && right >= levelUpScore };
+}
+
+/** Once answered: R replays, Enter goes on (a focused button handles Enter itself). */
+export function useAnsweredKeys(answered: boolean, speak: () => void, next: () => void) {
+  useEffect(() => {
+    if (!answered) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      // A sheet over the page (the reference) takes the keys.
+      if (isEditing(target) || target?.closest('[role=dialog]')) return;
+      if (e.key === 'r' || e.key === 'R') speak();
+      else if (e.key === 'Enter' && !target?.closest('button, a')) next();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [answered, speak, next]);
+}

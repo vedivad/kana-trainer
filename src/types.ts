@@ -138,6 +138,27 @@ export interface SentenceAttemptRecord {
   deletedAt?: string;
 }
 
+/** Counting: type the number shown in romaji, or type the digits of a spoken number. */
+export type NumberMode = 'type' | 'hear';
+
+export interface NumberAttemptRecord {
+  id: string;
+  /** The number asked. */
+  number: number;
+  /** The level it was asked at (engine/numbers.ts `NumberLevel`). */
+  level: string;
+  mode: NumberMode;
+  correct: boolean;
+  /** What was typed: the romaji (normalized), or the digits. */
+  answer: string;
+  /** Keys of the pieces asked and of those answered wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 /** Telling the time: type the time a clock shows, or pick the clock for a spoken time. */
 export type TimeMode = 'type' | 'pick';
 

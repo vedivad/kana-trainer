@@ -7,6 +7,7 @@ import { NOW, daysFrom } from '../engine/testing.ts';
 import {
   addGameRun,
   addSentenceAttempt,
+  addNumberAttempt,
   addTimeAttempt,
   addWordAttempt,
   countReviewsToday,
@@ -18,6 +19,7 @@ import {
   getSettings,
   getGameRuns,
   getSentenceAttempts,
+  getNumberAttempts,
   getTimeAttempts,
   getWordAttempts,
   introduceKana,
@@ -61,6 +63,7 @@ async function populate() {
   await addSentenceAttempt(db, { sentenceId: 'sh-001', mode: 'listen', correct: false, answer: 'sh-002' }, at(4));
   await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, at(4));
   await addTimeAttempt(db, { time: '4:15', level: 'five', mode: 'type', correct: false, answer: 'yonji juugofun', keys: ['h4', 'u5'], missed: ['h4'] }, at(4));
+  await addNumberAttempt(db, { number: 305, level: 'hundreds', mode: 'type', correct: false, answer: 'sanhyaku go', keys: ['h3', 'o5'], missed: ['h3'] }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -144,6 +147,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('sentenceAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('gameRuns')).toEqual([at(4).toISOString()]);
     expect(byTable('timeAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('numberAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -193,6 +197,14 @@ describe('time attempts', () => {
   });
 });
 
+describe('number attempts', () => {
+  it('logs attempts with the pieces asked and missed', async () => {
+    const a = await addNumberAttempt(db, { number: 305, level: 'hundreds', mode: 'type', correct: false, answer: 'sanhyaku go', keys: ['h3', 'o5'], missed: ['h3'] }, NOW);
+    expect(a).toMatchObject({ number: 305, missed: ['h3'], at: NOW.toISOString(), updatedAt: NOW.toISOString() });
+    expect(await getNumberAttempts(db)).toEqual([a]);
+  });
+});
+
 describe('resetProgress', () => {
   it('deletes all progress and keeps the settings', async () => {
     await saveSettings(db, { newSetsPerDay: 3, activeScript: 'katakana' }, NOW);
@@ -202,6 +214,7 @@ describe('resetProgress', () => {
     await addSentenceAttempt(db, { sentenceId: 'sh-001', mode: 'type', correct: true, answer: 'x' }, NOW);
     await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, NOW);
     await addTimeAttempt(db, { time: '4:15', level: 'five', mode: 'type', correct: false, answer: 'yonji juugofun', keys: ['h4', 'u5'], missed: ['h4'] }, NOW);
+    await addNumberAttempt(db, { number: 305, level: 'hundreds', mode: 'type', correct: false, answer: 'sanhyaku go', keys: ['h3', 'o5'], missed: ['h3'] }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });

@@ -2,6 +2,7 @@
 // built from a few pieces (hour, minutes, はん, ごぜん/ごご, まえ); nearly every
 // mistake is one irregular piece, so answers are graded piece by piece.
 import { TIME } from './config.ts';
+import { diagnosePieces, squash } from './pieces.ts';
 import { type Rng, shuffle } from './rng.ts';
 import { toRomaji } from './romaji.ts';
 
@@ -276,44 +277,6 @@ export function normalizeTimeAnswer(answer: string): string {
     .trim();
 }
 
-function squash(romaji: string): string {
-  return romaji.replace(/ /g, '');
-}
-
-/** Which pieces of `form` the answer got right: word by word when the spacing fits, else from both ends inwards. */
-function diagnose(answer: string, target: TimeForm): TimePieceResult[] {
-  const tokens = answer === '' ? [] : answer.split(' ');
-  if (tokens.length === target.pieces.length) {
-    return target.pieces.map((p, i) => ({ piece: p, ok: tokens[i] === p.romaji, typed: tokens[i]! }));
-  }
-  const typed = squash(answer);
-  const results = target.pieces.map((p): TimePieceResult => ({ piece: p, ok: false, typed: '' }));
-  let start = 0;
-  let first = 0;
-  while (first < results.length && typed.startsWith(results[first]!.piece.romaji, start)) {
-    results[first]!.ok = true;
-    start += results[first]!.piece.romaji.length;
-    first++;
-  }
-  let end = typed.length;
-  let last = results.length - 1;
-  while (last >= first && typed.slice(start, end).endsWith(results[last]!.piece.romaji)) {
-    results[last]!.ok = true;
-    end -= results[last]!.piece.romaji.length;
-    last--;
-  }
-  const rest = typed.slice(start, end);
-  // Everything matched, yet something extra was typed: blame the piece next to it.
-  if (first > last) {
-    const blamed = results[Math.min(first, results.length - 1)]!;
-    blamed.ok = false;
-    blamed.typed = rest;
-  } else {
-    results[first]!.typed = rest;
-  }
-  return results;
-}
-
 /**
  * Grades a typed time. Only an exact match counts: a near miss here is a
  * wrong piece (yonji for よじ), not a typo. Spacing is free.
@@ -330,7 +293,7 @@ export function gradeTime(answer: string, time: ClockTime, level: TimeLevel): Ti
     // The time itself was known; what's missing is まえ.
     return { correct: false, form: primary, pieces: primary.pieces.map((p) => ({ piece: p, ok: p.kind !== 'mae', typed: '' })), note: 'literal' };
   }
-  return { correct: false, form: primary, pieces: diagnose(normalized, primary), note: null };
+  return { correct: false, form: primary, pieces: diagnosePieces(normalized, primary.pieces), note: null };
 }
 
 // ---- Picking the clock ----

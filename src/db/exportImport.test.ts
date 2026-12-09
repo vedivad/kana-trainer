@@ -16,6 +16,7 @@ import {
 import {
   addGameRun,
   addSentenceAttempt,
+  addNumberAttempt,
   addTimeAttempt,
   addWordAttempt,
   getCards,
@@ -52,6 +53,7 @@ async function populate(db: KanaDb) {
   await addSentenceAttempt(db, { sentenceId: 'sh-001', mode: 'type', correct: true, answer: 'sorawaaoi' }, at(3));
   await addGameRun(db, { script: 'hiragana', score: 120, level: 2, cleared: 11, missed: 3, seconds: 64 }, at(3));
   await addTimeAttempt(db, { time: '4:15', level: 'five', mode: 'type', correct: false, answer: 'yonji juugofun', keys: ['h4', 'u5'], missed: ['h4'] }, at(3));
+  await addNumberAttempt(db, { number: 305, level: 'hundreds', mode: 'type', correct: false, answer: 'sanhyaku go', keys: ['h3', 'o5'], missed: ['h3'] }, at(3));
   await saveSettings(db, { newSetsPerDay: 2, theme: 'dark' }, at(4));
   await softDelete(db, 'cards', 'h-a:listening', at(5));
 }
@@ -106,7 +108,7 @@ describe('parseExport validation', () => {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
     exportedAt: NOW.toISOString(),
-    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], timeAttempts: [], settings: [] },
+    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], timeAttempts: [], numberAttempts: [], settings: [] },
   });
   const rejects = (data: unknown, message: RegExp) => {
     const json = typeof data === 'string' ? data : JSON.stringify(data);
@@ -118,12 +120,13 @@ describe('parseExport validation', () => {
     expect(parseExport(JSON.stringify(valid()))).toEqual(valid());
   });
 
-  it('accepts files from before sentence reading, the game and the time drill, without those tables', () => {
-    const { sentenceAttempts: _s, gameRuns: _g, timeAttempts: _t, ...older } = valid().tables;
+  it('accepts files from before sentence reading, the game and the time and number drills, without those tables', () => {
+    const { sentenceAttempts: _s, gameRuns: _g, timeAttempts: _t, numberAttempts: _n, ...older } = valid().tables;
     const parsed = parseExport(JSON.stringify({ ...valid(), tables: older }));
     expect(parsed.tables.sentenceAttempts).toEqual([]);
     expect(parsed.tables.gameRuns).toEqual([]);
     expect(parsed.tables.timeAttempts).toEqual([]);
+    expect(parsed.tables.numberAttempts).toEqual([]);
   });
 
   it('rejects malformed files with readable messages', () => {

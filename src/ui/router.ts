@@ -7,7 +7,11 @@ export type Route =
   | { name: 'session'; kind: SessionKind; sets?: string[] }
   | { name: 'words' }
   | { name: 'sentences' }
-  | { name: 'time' }
+  /** The drills with numbers in them (counting, the time). */
+  | { name: 'numbers' }
+  /** `hub`: opened from the Numbers page, which closing goes back to. */
+  | { name: 'counting'; hub: boolean }
+  | { name: 'time'; hub: boolean }
   | { name: 'game' }
   | { name: 'characters' }
   | { name: 'stats' }
@@ -26,7 +30,10 @@ export function parseHash(hash: string): Route {
   }
   if (path === 'words') return { name: 'words' };
   if (path === 'sentences') return { name: 'sentences' };
-  if (path === 'time') return { name: 'time' };
+  const hub = new URLSearchParams(query).get('from') === 'numbers';
+  if (path === 'numbers') return { name: 'numbers' };
+  if (path === 'counting') return { name: 'counting', hub };
+  if (path === 'time') return { name: 'time', hub };
   if (path === 'game') return { name: 'game' };
   if (path === 'characters') return { name: 'characters' };
   if (path === 'stats') return { name: 'stats' };

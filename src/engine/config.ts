@@ -130,6 +130,20 @@ export const TIME = {
   levelUpScore: 8,
 } as const;
 
+export const NUMBERS = {
+  roundSize: 10,
+  /** Share of a round's questions that are "hear it, type the digits" instead of "type it". */
+  hearShare: 0.4,
+  /** Each recent miss of a piece adds this much to the weight of numbers containing it (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** From the hundreds on, a round is drawn from this many random numbers of the level … */
+  candidates: 150,
+  /** … in which every digit after the first is a zero this often (305, 4,020: where the slips are). */
+  zeroShare: 0.3,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;
+
 export const WORDS = {
   roundSize: 10,
   /** Characters introduced within this many days count as recently learned. */

@@ -6,6 +6,8 @@ import { CharacterScreen } from './screens/CharacterScreen.tsx';
 import { CharactersScreen } from './screens/CharactersScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
+import { NumberPracticeScreen } from './screens/NumberPracticeScreen.tsx';
+import { NumbersScreen } from './screens/NumbersScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
@@ -31,8 +33,12 @@ export function App() {
       return <WordPracticeScreen />;
     case 'sentences':
       return <SentencePracticeScreen />;
+    case 'numbers':
+      return <NumbersScreen />;
+    case 'counting':
+      return <NumberPracticeScreen hub={route.hub} />;
     case 'time':
-      return <TimePracticeScreen />;
+      return <TimePracticeScreen hub={route.hub} />;
     case 'game':
       return <GameScreen />;
     case 'characters':

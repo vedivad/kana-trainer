@@ -19,13 +19,14 @@ import {
 } from '../../engine/clock.ts';
 import { TIME } from '../../engine/config.ts';
 import type { TimeAttemptRecord } from '../../types.ts';
-import { hasClips, playClip, playClips } from '../audio.ts';
+import { hasClips, playClips } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
+import { DrillHeader, Ja, LevelChips, PieceCell } from '../components/Drill.tsx';
 import { Clock } from '../components/Clock.tsx';
-import { ProgressBar } from '../components/ProgressBar.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
 import { PACING } from '../config.ts';
+import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { type TimeFeedback, type TimeItem, type TimeView, TimePracticeController, timeClipIds } from '../state/TimePracticeController.ts';
@@ -36,9 +37,10 @@ type Active = Extract<TimeView, { status: 'active' }>;
 
 /**
  * Telling the time: pick a level, then rounds of clocks to say (typed in
- * romaji) and spoken times to find the clock for.
+ * romaji) and spoken times to find the clock for. `hub`: opened from the
+ * Numbers page, which closing goes back to.
  */
-export function TimePracticeScreen() {
+export function TimePracticeScreen({ hub = false }: { hub?: boolean }) {
   const [level, setLevel] = useState<TimeLevel>(loadTimeLevel);
   /** Null on the start page; counts rounds, so each gets a fresh controller. */
   const [round, setRound] = useState<number | null>(null);
@@ -56,7 +58,7 @@ export function TimePracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/'));
+  const exit = () => void flush().then(() => navigate(hub ? '#/numbers' : '#/'));
   const choose = useCallback((next: TimeLevel) => {
     saveTimeLevel(next);
     setLevel(next);
@@ -80,14 +82,14 @@ export function TimePracticeScreen() {
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {round === null ? (
         <>
-          <Header onExit={exit} onForms={showForms} />
+          <DrillHeader title="Time" onExit={exit} onForms={showForms} />
           <Start level={level} onLevel={choose} onStart={start} audioEnabled={audioEnabled} paused={forms} />
         </>
       ) : controller ? (
         <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} />
       ) : (
         <>
-          <Header onExit={exit} />
+          <DrillHeader title="Time" onExit={exit} />
           <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>
         </>
       )}
@@ -97,32 +99,6 @@ export function TimePracticeScreen() {
         </Sheet>
       )}
     </main>
-  );
-}
-
-/** Close, the title, and either the round's progress with its level or the link to the reference. */
-function Header({ onExit, onForms, progress, level }: { onExit: () => void; onForms?: () => void; progress?: { value: number; max: number }; level?: TimeLevel }) {
-  return (
-    <header className="mb-2 flex flex-col gap-2">
-      <div className="flex min-h-11 items-center gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          aria-label="Close"
-          className="-ml-2 flex size-11 items-center justify-center rounded-full text-2xl text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
-        >
-          ×
-        </button>
-        <h1 className="flex-1 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Time</h1>
-        {level && <span className="text-sm text-stone-500 dark:text-stone-400">{LEVELS[level].name}</span>}
-        {onForms && (
-          <Button variant="ghost" onClick={onForms} className="-mr-3 min-h-10! px-3 text-sm text-accent-700! dark:text-accent-400!">
-            All forms
-          </Button>
-        )}
-      </div>
-      {progress && <ProgressBar value={progress.value} max={progress.max} />}
-    </header>
   );
 }
 
@@ -166,7 +142,7 @@ function Start({
   }, [paused, level, onLevel, onStart]);
 
   const { name, example } = LEVELS[level];
-  const score = recentScore(attempts, level);
+  const score = recentScore(attempts, level, TIME);
   return (
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
@@ -176,30 +152,11 @@ function Start({
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
-        <div role="radiogroup" aria-label="Level" className="flex gap-2">
-          {TIME_LEVELS.map((id, i) => {
-            const selected = id === level;
-            const passed = recentScore(attempts, id)?.passed ?? false;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-label={`Level ${i + 1}: ${LEVELS[id].name}${passed ? ' (passed)' : ''}`}
-                onClick={() => onLevel(id)}
-                className={`relative flex size-11 items-center justify-center rounded-full font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${
-                  selected
-                    ? 'bg-accent-100 text-accent-800 ring-2 ring-accent-600 dark:bg-accent-900/40 dark:text-accent-100 dark:ring-accent-400'
-                    : 'bg-white text-stone-600 ring-1 ring-stone-300 hover:ring-accent-400 dark:bg-stone-800/60 dark:text-stone-300 dark:ring-stone-600'
-                }`}
-              >
-                {i + 1}
-                {passed && <span className="absolute -bottom-2 size-1.5 rounded-full bg-emerald-500" aria-hidden />}
-              </button>
-            );
-          })}
-        </div>
+        <LevelChips
+          levels={TIME_LEVELS.map((id) => ({ id, name: LEVELS[id].name, passed: recentScore(attempts, id, TIME)?.passed ?? false }))}
+          selected={level}
+          onSelect={onLevel}
+        />
         <div className="mt-1 text-center">
           <p className="font-medium">{name}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -219,39 +176,8 @@ function Start({
   );
 }
 
-/** How the level's latest answers went (as many as a round has); passed from `TIME.levelUpScore` right in a full round's worth. */
-function recentScore(attempts: readonly TimeAttemptRecord[], level: TimeLevel): { right: number; total: number; passed: boolean } | null {
-  const latest = attempts
-    .filter((a) => a.level === level)
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, TIME.roundSize);
-  if (latest.length === 0) return null;
-  const right = latest.filter((a) => a.correct).length;
-  return { right, total: latest.length, passed: latest.length === TIME.roundSize && right >= TIME.levelUpScore };
-}
-
-const CARD = 'rounded-2xl bg-white p-3 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700';
-const NOTE = 'mt-2 px-1 text-sm text-stone-600 dark:text-stone-300';
 /** Enough five-minute steps to show how the rest are made. */
 const FIVES = [5, 10, 15, 20].map(minutePiece);
-
-/** A piece to tap for its sound; irregular ones in the accent colour. */
-function PieceCell({ piece, label, audioEnabled }: { piece: TimePiece; label: string; audioEnabled: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={() => audioEnabled && playClip(piece.id)}
-      aria-label={`${label}: ${piece.romaji}`}
-      className="flex flex-col items-center rounded-xl px-1 py-1 leading-tight hover:bg-stone-100 dark:hover:bg-stone-700/60"
-    >
-      <span className="text-xs text-stone-400">{label}</span>
-      <span className={`font-kana text-base whitespace-nowrap ${piece.not ? 'font-semibold text-accent-700 dark:text-accent-400' : ''}`} lang="ja">
-        {piece.kana}
-      </span>
-      <span className="text-xs text-stone-500 dark:text-stone-400">{piece.romaji}</span>
-    </button>
-  );
-}
 
 /** The one thing a level adds, so the start page shows only what is needed now. */
 function NewAtLevel({ level, audioEnabled }: { level: TimeLevel; audioEnabled: boolean }) {
@@ -365,14 +291,6 @@ function AllForms({ audioEnabled }: { audioEnabled: boolean }) {
   );
 }
 
-function Ja({ children }: { children: string }) {
-  return (
-    <span className="font-kana whitespace-nowrap" lang="ja">
-      {children}
-    </span>
-  );
-}
-
 // ---- A round ----
 
 function Round({
@@ -391,7 +309,7 @@ function Round({
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   return (
     <>
-      <Header onExit={onExit} level={view.level} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />
+      <DrillHeader title="Time" onExit={onExit} levelName={LEVELS[view.level].name} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />
       {view.status === 'active' &&
         (view.item.mode === 'type' ? (
           <TypeStep key={view.position} view={view} controller={controller} onForms={onForms} />
@@ -417,35 +335,17 @@ function useSpokenTime(item: TimeItem, enabled: boolean, autoplay: boolean): () 
   return speak;
 }
 
-/** Once answered: R replays, Enter goes on (a focused button handles Enter itself). */
-function useAnsweredKeys(answered: boolean, speak: () => void, controller: TimePracticeController) {
-  useEffect(() => {
-    if (!answered) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      // A sheet over the page (the reference) takes the keys.
-      if (isEditing(target) || target?.closest('[role=dialog]')) return;
-      if (e.key === 'r' || e.key === 'R') speak();
-      else if (e.key === 'Enter' && !target?.closest('button, a')) controller.next();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [answered, speak, controller]);
-}
-
-const PROMPT = 'text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400';
-
 function TypeStep({ view, controller, onForms }: { view: Active; controller: TimePracticeController; onForms: () => void }) {
   const { item, feedback, level } = view;
   const [typed, setTyped] = useState('');
   const speak = useSpokenTime(item, view.spoken, false);
+  const next = useCallback(() => controller.next(), [controller]);
 
   // After answering, the time is spoken.
   useEffect(() => {
     if (feedback) speak();
   }, [feedback, speak]);
-  useAnsweredKeys(feedback !== null, speak, controller);
+  useAnsweredKeys(feedback !== null, speak, next);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -537,12 +437,13 @@ function PickStep({
   const { feedback, level } = view;
   const { options, heard } = item;
   const speak = useSpokenTime(item, view.spoken, true);
+  const next = useCallback(() => controller.next(), [controller]);
 
   // A wrong pick plays the time again.
   useEffect(() => {
     if (feedback && !feedback.correct) speak();
   }, [feedback, speak]);
-  useAnsweredKeys(feedback !== null, speak, controller);
+  useAnsweredKeys(feedback !== null, speak, next);
 
   // Before answering: number keys pick, R replays.
   useEffect(() => {
