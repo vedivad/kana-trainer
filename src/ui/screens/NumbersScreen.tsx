@@ -1,11 +1,14 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
+import { getCounterAttempts, getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
-import { DATES, NUMBERS, TIME } from '../../engine/config.ts';
+import { COUNTERS, DATES, NUMBERS, TIME } from '../../engine/config.ts';
+import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { Clock } from '../components/Clock.tsx';
+import { ThingIcon } from '../components/Things.tsx';
+import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
 import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
 import { type LevelScore, recentScore } from '../drill.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
@@ -21,18 +24,29 @@ export function NumbersScreen() {
   const [numberLevel] = useState(loadNumberLevel);
   const [timeLevel] = useState(loadTimeLevel);
   const [dateLevel] = useState(loadDateLevel);
-  const [scores, setScores] = useState<Record<'counting' | 'time' | 'dates', LevelScore | null>>({ counting: null, time: null, dates: null });
+  const [counterLevel] = useState(loadCounterLevel);
+  const [scores, setScores] = useState<Record<'counting' | 'time' | 'dates' | 'counters', LevelScore | null>>({
+    counting: null,
+    time: null,
+    dates: null,
+    counters: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db)]).then(([numbers, times, dates]) => {
+    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db)]).then(([numbers, times, dates, counters]) => {
       if (cancelled) return;
-      setScores({ counting: recentScore(numbers, numberLevel, NUMBERS), time: recentScore(times, timeLevel, TIME), dates: recentScore(dates, dateLevel, DATES) });
+      setScores({
+        counting: recentScore(numbers, numberLevel, NUMBERS),
+        time: recentScore(times, timeLevel, TIME),
+        dates: recentScore(dates, dateLevel, DATES),
+        counters: recentScore(counters, counterLevel, COUNTERS),
+      });
     }, console.error);
     return () => {
       cancelled = true;
     };
-  }, [numberLevel, timeLevel, dateLevel]);
+  }, [numberLevel, timeLevel, dateLevel, counterLevel]);
 
   // Escape goes back to Study.
   useEffect(() => {
@@ -87,6 +101,15 @@ export function NumbersScreen() {
               <span className="text-sm leading-6 font-semibold tabular-nums">14</span>
             </span>
           }
+        />
+        <Drill
+          name="Counters"
+          description="Count things, people and animals, or pick the picture for a count you hear."
+          level={COUNTER_LEVELS.indexOf(counterLevel) + 1}
+          levelName={COUNTER_LEVEL_INFO[counterLevel].name}
+          score={scores.counters}
+          hash="#/counters?from=numbers"
+          icon={<ThingIcon counter="hon" className="size-9 text-accent-700 dark:text-accent-300" />}
         />
       </ul>
     </main>

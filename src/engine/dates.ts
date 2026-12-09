@@ -3,7 +3,7 @@
 // is one irregular piece (よっか, はつか, しがつ), so answers are graded piece by piece.
 import { type TimeAttemptLike, weakSpots } from './clock.ts';
 import { DATES } from './config.ts';
-import { type PieceResult, diagnosePieces, normalizeRomajiAnswer, squash } from './pieces.ts';
+import { type PieceResult, diagnosePieces, normalizeRomajiAnswer, pickWeightedRound, squash } from './pieces.ts';
 import type { Rng } from './rng.ts';
 import { toRomaji } from './romaji.ts';
 
@@ -216,23 +216,9 @@ export function pickDateRound({ level, attempts, rng, year, size = DATES.roundSi
   const weak = weakSpots(attempts);
   const all = levelPool(level, year).map(({ date, weight }) => {
     const misses = dateForms(date).primary.pieces.reduce((sum, p) => sum + (weak.get(p.key) ?? 0), 0);
-    return { date, weight: weight * (1 + DATES.missBonus * misses) };
+    return { item: date, weight: weight * (1 + DATES.missBonus * misses) };
   });
-  const round: CalendarDate[] = [];
-  let pool = [...all];
-  while (round.length < size) {
-    if (pool.length === 0) {
-      const last = round.length > 0 ? dateKey(round[round.length - 1]!) : null;
-      pool = all.filter((x) => dateKey(x.date) !== last);
-      if (pool.length === 0) break;
-    }
-    const total = pool.reduce((sum, x) => sum + x.weight, 0);
-    let r = rng() * total;
-    let i = 0;
-    while (i < pool.length - 1 && (r -= pool[i]!.weight) >= 0) i++;
-    round.push(pool.splice(i, 1)[0]!.date);
-  }
-  return round;
+  return pickWeightedRound(all, size, rng, dateKey);
 }
 
 // ---- Typed answers ----

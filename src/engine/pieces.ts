@@ -58,3 +58,25 @@ export function diagnosePieces<P extends { romaji: string }>(answer: string, pie
   }
   return results;
 }
+
+/**
+ * A round drawn by weight without repeats until everything is used up (some
+ * pools are smaller than a round), and never the same item twice in a row.
+ */
+export function pickWeightedRound<T>(all: readonly { item: T; weight: number }[], size: number, rng: () => number, keyOf: (item: T) => string): T[] {
+  const round: T[] = [];
+  let pool = [...all];
+  while (round.length < size) {
+    if (pool.length === 0) {
+      const last = round.length > 0 ? keyOf(round[round.length - 1]!) : null;
+      pool = all.filter((x) => keyOf(x.item) !== last);
+      if (pool.length === 0) break;
+    }
+    const total = pool.reduce((sum, x) => sum + x.weight, 0);
+    let r = rng() * total;
+    let i = 0;
+    while (i < pool.length - 1 && (r -= pool[i]!.weight) >= 0) i++;
+    round.push(pool.splice(i, 1)[0]!.item);
+  }
+  return round;
+}

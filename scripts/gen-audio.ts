@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { KANA } from '../src/data/kana.ts';
 import { timeClipPieces } from '../src/engine/clock.ts';
+import { counterClipPieces } from '../src/engine/counters.ts';
 import { dateClipPieces } from '../src/engine/dates.ts';
 import { numberClipPieces } from '../src/engine/numbers.ts';
 import { toRomaji } from '../src/engine/romaji.ts';
@@ -116,6 +117,10 @@ function jobs(): Job[] {
     // The pieces of spoken dates (weekdays, months, days), played one after another.
     ...dateClipPieces().map(
       (p): Job => ({ id: p.id, display: p.kana, romaji: p.romaji, candidates: [p.kana], matches: wordReadingMatches, group: 'Dates' }),
+    ),
+    // Counts with counters (さんぼん, ひとり), one clip each.
+    ...counterClipPieces().map(
+      (p): Job => ({ id: p.id, display: p.kana, romaji: p.romaji, candidates: [p.kana], matches: wordReadingMatches, group: 'Counters' }),
     ),
   ];
 }

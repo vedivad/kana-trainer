@@ -144,6 +144,16 @@ export const NUMBERS = {
   levelUpScore: 8,
 } as const;
 
+export const COUNTERS = {
+  roundSize: 10,
+  /** Share of a round's questions that are "pick the picture" instead of "say it". */
+  pickShare: 0.4,
+  /** Each recent miss of a count adds this much to its weight (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;
+
 export const DATES = {
   roundSize: 10,
   /** Share of a round's questions that are "find it on the calendar" instead of "say it". */

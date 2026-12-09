@@ -159,6 +159,27 @@ export interface NumberAttemptRecord {
   deletedAt?: string;
 }
 
+/** Counters: type how many things a picture shows, or pick the picture for a spoken count. */
+export type CounterMode = 'type' | 'pick';
+
+export interface CounterAttemptRecord {
+  id: string;
+  /** The count asked, as `countKey` writes it: counter and number ("hon3"). */
+  count: string;
+  /** The level it was asked at (engine/counters.ts `CounterLevel`). */
+  level: string;
+  mode: CounterMode;
+  correct: boolean;
+  /** What was typed (normalized), or the count picked as `countKey`. */
+  answer: string;
+  /** Keys of the pieces asked and of those answered wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 /** Dates: type the date a calendar page shows, or find a spoken date on the calendar. */
 export type DateMode = 'type' | 'find';
 

@@ -5,6 +5,7 @@ import manifest from '../../src/data/audioManifest.json';
 import { KANA } from '../../src/data/kana.ts';
 import sentences from '../../src/data/sentences.json';
 import { timeClipPieces } from '../../src/engine/clock.ts';
+import { counterClipPieces } from '../../src/engine/counters.ts';
 import { dateClipPieces } from '../../src/engine/dates.ts';
 import { numberClipPieces } from '../../src/engine/numbers.ts';
 
@@ -35,7 +36,7 @@ describe('audio clips', () => {
 
   it('has a clip on disk for every piece of a spoken time, number and date', () => {
     const clips: Record<string, { file: string }> = manifest.clips;
-    for (const piece of [...timeClipPieces(), ...numberClipPieces(), ...dateClipPieces()]) {
+    for (const piece of [...timeClipPieces(), ...numberClipPieces(), ...dateClipPieces(), ...counterClipPieces()]) {
       const clip = clips[piece.id];
       expect(clip, piece.id).toBeDefined();
       const path = join(PUBLIC, clip!.file);

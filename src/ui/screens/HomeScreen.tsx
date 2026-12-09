@@ -200,14 +200,15 @@ function Study() {
             <Tile
               title="Numbers"
               detail={`Counting · ${NUMBER_LEVEL_INFO[numberLevel].name}`}
-              shortDetail="3 drills"
-              description="Count up to 99,999, tell the time and say the date: say what you see, find what you hear."
+              shortDetail="4 drills"
+              description="Numbers up to 99,999, the time, dates and counters: say what you see, find what you hear."
               action="Count"
               onClick={() => navigate('#/numbers')}
               onAction={() => navigate('#/counting')}
               secondary={[
                 { label: 'Time', onClick: () => navigate('#/time') },
                 { label: 'Dates', onClick: () => navigate('#/dates') },
+                { label: 'Counters', onClick: () => navigate('#/counters') },
               ]}
               narrow
             />

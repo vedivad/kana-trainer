@@ -8248,6 +8248,636 @@
       "hash": "ec65aaef22c64bf7",
       "reading": null,
       "override": true
+    },
+    "c-tsu-1": {
+      "file": "audio/overrides/c-tsu-1.mp3",
+      "text": "ひとつ",
+      "hash": "7f280b94cee06a16",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-2": {
+      "file": "audio/overrides/c-tsu-2.mp3",
+      "text": "ふたつ",
+      "hash": "66e25c6f3b7f772f",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-3": {
+      "file": "audio/overrides/c-tsu-3.mp3",
+      "text": "みっつ",
+      "hash": "ed2c3c16269e9f26",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-4": {
+      "file": "audio/overrides/c-tsu-4.mp3",
+      "text": "よっつ",
+      "hash": "a89401af008aeb02",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-5": {
+      "file": "audio/overrides/c-tsu-5.mp3",
+      "text": "いつつ",
+      "hash": "5dc55e584231181c",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-6": {
+      "file": "audio/overrides/c-tsu-6.mp3",
+      "text": "むっつ",
+      "hash": "99213a83b81bedba",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-7": {
+      "file": "audio/overrides/c-tsu-7.mp3",
+      "text": "ななつ",
+      "hash": "fd8b4308de475dd3",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-8": {
+      "file": "audio/overrides/c-tsu-8.mp3",
+      "text": "やっつ",
+      "hash": "ad6833cd6a339596",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-9": {
+      "file": "audio/overrides/c-tsu-9.mp3",
+      "text": "ここのつ",
+      "hash": "f0543a5fb40658c5",
+      "reading": null,
+      "override": true
+    },
+    "c-tsu-10": {
+      "file": "audio/overrides/c-tsu-10.mp3",
+      "text": "とお",
+      "hash": "53207f28daa69e04",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-1": {
+      "file": "audio/overrides/c-nin-1.mp3",
+      "text": "ひとり",
+      "hash": "dd89fa0b8b568daf",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-2": {
+      "file": "audio/overrides/c-nin-2.mp3",
+      "text": "ふたり",
+      "hash": "9693146052c74e26",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-3": {
+      "file": "audio/overrides/c-nin-3.mp3",
+      "text": "さんにん",
+      "hash": "2e325ce2324493c6",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-4": {
+      "file": "audio/overrides/c-nin-4.mp3",
+      "text": "よにん",
+      "hash": "e6e599dc973ddb58",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-5": {
+      "file": "audio/overrides/c-nin-5.mp3",
+      "text": "ごにん",
+      "hash": "8c3d4435804255e8",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-6": {
+      "file": "audio/overrides/c-nin-6.mp3",
+      "text": "ろくにん",
+      "hash": "a9f47ee155e77f22",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-7": {
+      "file": "audio/overrides/c-nin-7.mp3",
+      "text": "ななにん",
+      "hash": "d3ed225c1ec46767",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-8": {
+      "file": "audio/overrides/c-nin-8.mp3",
+      "text": "はちにん",
+      "hash": "26ac4f5ea6949fb9",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-9": {
+      "file": "audio/overrides/c-nin-9.mp3",
+      "text": "きゅうにん",
+      "hash": "6b4f48eb7f453f98",
+      "reading": null,
+      "override": true
+    },
+    "c-nin-10": {
+      "file": "audio/overrides/c-nin-10.mp3",
+      "text": "じゅうにん",
+      "hash": "b1d3f212f758422e",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-1": {
+      "file": "audio/overrides/c-mai-1.mp3",
+      "text": "いちまい",
+      "hash": "02826d12e0c49bd0",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-2": {
+      "file": "audio/overrides/c-mai-2.mp3",
+      "text": "にまい",
+      "hash": "04850499a804b5df",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-3": {
+      "file": "audio/overrides/c-mai-3.mp3",
+      "text": "さんまい",
+      "hash": "9c7a3213dc0318a4",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-4": {
+      "file": "audio/overrides/c-mai-4.mp3",
+      "text": "よんまい",
+      "hash": "ac0c31febfc89b8c",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-5": {
+      "file": "audio/overrides/c-mai-5.mp3",
+      "text": "ごまい",
+      "hash": "89f355a813c4d4b3",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-6": {
+      "file": "audio/overrides/c-mai-6.mp3",
+      "text": "ろくまい",
+      "hash": "fd705553c86ed547",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-7": {
+      "file": "audio/overrides/c-mai-7.mp3",
+      "text": "ななまい",
+      "hash": "e21c8ddedf8add15",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-8": {
+      "file": "audio/overrides/c-mai-8.mp3",
+      "text": "はちまい",
+      "hash": "2e43266f9d9e0dc3",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-9": {
+      "file": "audio/overrides/c-mai-9.mp3",
+      "text": "きゅうまい",
+      "hash": "ebd0bc7cc7c7414d",
+      "reading": null,
+      "override": true
+    },
+    "c-mai-10": {
+      "file": "audio/overrides/c-mai-10.mp3",
+      "text": "じゅうまい",
+      "hash": "eb8d660da68b18e9",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-1": {
+      "file": "audio/overrides/c-dai-1.mp3",
+      "text": "いちだい",
+      "hash": "c370a37323fddf35",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-2": {
+      "file": "audio/overrides/c-dai-2.mp3",
+      "text": "にだい",
+      "hash": "d1690d5d0e89d299",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-3": {
+      "file": "audio/overrides/c-dai-3.mp3",
+      "text": "さんだい",
+      "hash": "2dd89a244bd05225",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-4": {
+      "file": "audio/overrides/c-dai-4.mp3",
+      "text": "よんだい",
+      "hash": "042ba5b2147c5458",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-5": {
+      "file": "audio/overrides/c-dai-5.mp3",
+      "text": "ごだい",
+      "hash": "5717f41775e9e23c",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-6": {
+      "file": "audio/overrides/c-dai-6.mp3",
+      "text": "ろくだい",
+      "hash": "82e57f24ae91e30a",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-7": {
+      "file": "audio/overrides/c-dai-7.mp3",
+      "text": "ななだい",
+      "hash": "337e7f1ce9d9dd6b",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-8": {
+      "file": "audio/overrides/c-dai-8.mp3",
+      "text": "はちだい",
+      "hash": "c04dff5597f78fbd",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-9": {
+      "file": "audio/overrides/c-dai-9.mp3",
+      "text": "きゅうだい",
+      "hash": "52b73eb585c2a564",
+      "reading": null,
+      "override": true
+    },
+    "c-dai-10": {
+      "file": "audio/overrides/c-dai-10.mp3",
+      "text": "じゅうだい",
+      "hash": "767410e4fcd4d023",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-1": {
+      "file": "audio/overrides/c-ko-1.mp3",
+      "text": "いっこ",
+      "hash": "ff7ca1f9ef9de6aa",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-2": {
+      "file": "audio/overrides/c-ko-2.mp3",
+      "text": "にこ",
+      "hash": "fad060e140cde4f8",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-3": {
+      "file": "audio/overrides/c-ko-3.mp3",
+      "text": "さんこ",
+      "hash": "5660ffd67d518a72",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-4": {
+      "file": "audio/overrides/c-ko-4.mp3",
+      "text": "よんこ",
+      "hash": "c8596a2bfd698f76",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-5": {
+      "file": "audio/overrides/c-ko-5.mp3",
+      "text": "ごこ",
+      "hash": "c5343a39a919c474",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-6": {
+      "file": "audio/overrides/c-ko-6.mp3",
+      "text": "ろっこ",
+      "hash": "8d6b936dc0427e47",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-7": {
+      "file": "audio/overrides/c-ko-7.mp3",
+      "text": "ななこ",
+      "hash": "2b79d80ac852eb85",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-8": {
+      "file": "audio/overrides/c-ko-8.mp3",
+      "text": "はっこ",
+      "hash": "1077e95d732c4c18",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-9": {
+      "file": "audio/overrides/c-ko-9.mp3",
+      "text": "きゅうこ",
+      "hash": "c6428d6d59daebfa",
+      "reading": null,
+      "override": true
+    },
+    "c-ko-10": {
+      "file": "audio/overrides/c-ko-10.mp3",
+      "text": "じゅっこ",
+      "hash": "bdaa54e7dcdcf284",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-1": {
+      "file": "audio/overrides/c-satsu-1.mp3",
+      "text": "いっさつ",
+      "hash": "e7f0a36702447135",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-2": {
+      "file": "audio/overrides/c-satsu-2.mp3",
+      "text": "にさつ",
+      "hash": "b27ba2b3b25ecba0",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-3": {
+      "file": "audio/overrides/c-satsu-3.mp3",
+      "text": "さんさつ",
+      "hash": "3d58b02d35a3e024",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-4": {
+      "file": "audio/overrides/c-satsu-4.mp3",
+      "text": "よんさつ",
+      "hash": "2328fe25917321ab",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-5": {
+      "file": "audio/overrides/c-satsu-5.mp3",
+      "text": "ごさつ",
+      "hash": "75c7834f91169535",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-6": {
+      "file": "audio/overrides/c-satsu-6.mp3",
+      "text": "ろくさつ",
+      "hash": "bfbf3fcd9ff44d65",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-7": {
+      "file": "audio/overrides/c-satsu-7.mp3",
+      "text": "ななさつ",
+      "hash": "6fc5d18e53afac2c",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-8": {
+      "file": "audio/overrides/c-satsu-8.mp3",
+      "text": "はっさつ",
+      "hash": "3225e73447f8b874",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-9": {
+      "file": "audio/overrides/c-satsu-9.mp3",
+      "text": "きゅうさつ",
+      "hash": "219e043073e4a3bc",
+      "reading": null,
+      "override": true
+    },
+    "c-satsu-10": {
+      "file": "audio/overrides/c-satsu-10.mp3",
+      "text": "じゅっさつ",
+      "hash": "a770b5fb62b0793d",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-1": {
+      "file": "audio/overrides/c-hon-1.mp3",
+      "text": "いっぽん",
+      "hash": "7846041f8cac6ff4",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-2": {
+      "file": "audio/overrides/c-hon-2.mp3",
+      "text": "にほん",
+      "hash": "4a96154a2e723d8a",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-3": {
+      "file": "audio/overrides/c-hon-3.mp3",
+      "text": "さんぼん",
+      "hash": "ed403f5c4d4a2c1f",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-4": {
+      "file": "audio/overrides/c-hon-4.mp3",
+      "text": "よんほん",
+      "hash": "76193859e173d0e6",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-5": {
+      "file": "audio/overrides/c-hon-5.mp3",
+      "text": "ごほん",
+      "hash": "4c5becc1d06ffa38",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-6": {
+      "file": "audio/overrides/c-hon-6.mp3",
+      "text": "ろっぽん",
+      "hash": "acd77bfdd0aad2c1",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-7": {
+      "file": "audio/overrides/c-hon-7.mp3",
+      "text": "ななほん",
+      "hash": "3017f6f2b5d91822",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-8": {
+      "file": "audio/overrides/c-hon-8.mp3",
+      "text": "はっぽん",
+      "hash": "7aef13856763ece6",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-9": {
+      "file": "audio/overrides/c-hon-9.mp3",
+      "text": "きゅうほん",
+      "hash": "c0437e02af1e54ec",
+      "reading": null,
+      "override": true
+    },
+    "c-hon-10": {
+      "file": "audio/overrides/c-hon-10.mp3",
+      "text": "じゅっぽん",
+      "hash": "41e8494d6eaaf030",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-1": {
+      "file": "audio/overrides/c-hai-1.mp3",
+      "text": "いっぱい",
+      "hash": "c12d35c55f670d9e",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-2": {
+      "file": "audio/overrides/c-hai-2.mp3",
+      "text": "にはい",
+      "hash": "a4d128d90b464816",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-3": {
+      "file": "audio/overrides/c-hai-3.mp3",
+      "text": "さんばい",
+      "hash": "c4859f5725ef37d6",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-4": {
+      "file": "audio/overrides/c-hai-4.mp3",
+      "text": "よんはい",
+      "hash": "9bb32e3ad1356e05",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-5": {
+      "file": "audio/overrides/c-hai-5.mp3",
+      "text": "ごはい",
+      "hash": "82cf2df2b767775f",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-6": {
+      "file": "audio/overrides/c-hai-6.mp3",
+      "text": "ろっぱい",
+      "hash": "7495fdf3c3ce41b5",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-7": {
+      "file": "audio/overrides/c-hai-7.mp3",
+      "text": "ななはい",
+      "hash": "18f68d68528f0454",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-8": {
+      "file": "audio/overrides/c-hai-8.mp3",
+      "text": "はっぱい",
+      "hash": "73c5c179dc0deca7",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-9": {
+      "file": "audio/overrides/c-hai-9.mp3",
+      "text": "きゅうはい",
+      "hash": "6133d0347f489392",
+      "reading": null,
+      "override": true
+    },
+    "c-hai-10": {
+      "file": "audio/overrides/c-hai-10.mp3",
+      "text": "じゅっぱい",
+      "hash": "e485e50b35347ee3",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-1": {
+      "file": "audio/overrides/c-hiki-1.mp3",
+      "text": "いっぴき",
+      "hash": "bdaf020e54069754",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-2": {
+      "file": "audio/overrides/c-hiki-2.mp3",
+      "text": "にひき",
+      "hash": "bbe6b379039bed12",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-3": {
+      "file": "audio/overrides/c-hiki-3.mp3",
+      "text": "さんびき",
+      "hash": "c5b731c7270c8f9f",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-4": {
+      "file": "audio/overrides/c-hiki-4.mp3",
+      "text": "よんひき",
+      "hash": "cd35154518e82c61",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-5": {
+      "file": "audio/overrides/c-hiki-5.mp3",
+      "text": "ごひき",
+      "hash": "1255a92e04de32db",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-6": {
+      "file": "audio/overrides/c-hiki-6.mp3",
+      "text": "ろっぴき",
+      "hash": "6c9af3842fbecccb",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-7": {
+      "file": "audio/overrides/c-hiki-7.mp3",
+      "text": "ななひき",
+      "hash": "d418847867d7be67",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-8": {
+      "file": "audio/overrides/c-hiki-8.mp3",
+      "text": "はっぴき",
+      "hash": "c3f0ecbf66cbfe15",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-9": {
+      "file": "audio/overrides/c-hiki-9.mp3",
+      "text": "きゅうひき",
+      "hash": "15e51d000fe17bde",
+      "reading": null,
+      "override": true
+    },
+    "c-hiki-10": {
+      "file": "audio/overrides/c-hiki-10.mp3",
+      "text": "じゅっぴき",
+      "hash": "0af420ad9e1186c5",
+      "reading": null,
+      "override": true
     }
   }
 }

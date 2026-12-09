@@ -4,6 +4,7 @@ import { getSettings } from '../db/repo.ts';
 import { useRoute } from './router.ts';
 import { CharacterScreen } from './screens/CharacterScreen.tsx';
 import { CharactersScreen } from './screens/CharactersScreen.tsx';
+import { CounterPracticeScreen } from './screens/CounterPracticeScreen.tsx';
 import { DatePracticeScreen } from './screens/DatePracticeScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
@@ -42,6 +43,8 @@ export function App() {
       return <TimePracticeScreen hub={route.hub} />;
     case 'dates':
       return <DatePracticeScreen hub={route.hub} />;
+    case 'counters':
+      return <CounterPracticeScreen hub={route.hub} />;
     case 'game':
       return <GameScreen />;
     case 'characters':

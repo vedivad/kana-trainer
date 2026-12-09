@@ -1,6 +1,7 @@
 import type {
   CardRecord,
   ConfusionRecord,
+  CounterAttemptRecord,
   DateAttemptRecord,
   GameRunRecord,
   IntroducedRecord,
@@ -28,6 +29,7 @@ export interface ExportTables {
   timeAttempts: TimeAttemptRecord[];
   numberAttempts: NumberAttemptRecord[];
   dateAttempts: DateAttemptRecord[];
+  counterAttempts: CounterAttemptRecord[];
   settings: SettingsRecord[];
 }
 
@@ -51,13 +53,14 @@ const PRIMARY_KEYS: Record<TableName, string> = {
   timeAttempts: 'id',
   numberAttempts: 'id',
   dateAttempts: 'id',
+  counterAttempts: 'id',
   settings: 'id',
 };
 
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
 
 /** Tables added after the first export format: files made before them simply have none. */
-const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts']);
+const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts']);
 
 export class ImportError extends Error {
   override name = 'ImportError';

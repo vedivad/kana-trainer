@@ -32,7 +32,8 @@ def plausible(seconds, kana):
 
 PAGE = r"""<!doctype html><meta charset="utf-8"><title>Qwen3-TTS __TITLE__</title>
 <style>
-body{font:15px system-ui;margin:24px 24px 190px;color-scheme:light dark;max-width:1000px}
+:root{color-scheme:light dark}
+body{font:15px system-ui;margin:24px 24px 190px;max-width:1000px}
 h2{margin-top:28px}
 .row{display:flex;gap:14px;align-items:center;padding:7px 0;border-top:1px solid #8884}
 .name{width:230px;flex:none}.ja{font-size:1.25rem}small{opacity:.7;font-size:12px;display:block}
@@ -84,7 +85,10 @@ async function playAll(list, mark) {
 function render() {
   const rows = document.getElementById('rows');
   rows.textContent = '';
+  // index.html#c-ko-8,c-nin-1 shows only those pieces.
+  const only = location.hash.slice(1).split(',').filter(Boolean);
   for (const p of DATA.pieces) {
+    if (only.length && !only.includes(p.id)) continue;
     const row = document.createElement('div');
     row.className = 'row';
     const sel = current(p);
