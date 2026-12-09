@@ -81,3 +81,11 @@ describe('kana content', () => {
     for (const c of ['っ', 'ッ', 'ー']) expect(chars.has(c)).toBe(false);
   });
 });
+
+describe('printFormNote', () => {
+  it('covers the kana print joins, with their voiced forms and combos, and nothing else', async () => {
+    const { printFormNote } = await import('./printForms.ts');
+    const noted = KANA.filter((k) => printFormNote(k)).map((k) => k.char).join(' ');
+    expect(noted).toBe('き さ ふ り ぎ ざ ぶ ぷ きゃ きゅ きょ りゃ りゅ りょ ぎゃ ぎゅ ぎょ');
+  });
+});

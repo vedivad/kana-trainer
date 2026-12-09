@@ -499,6 +499,8 @@ Draw the strokes in order with an animated dash offset. There are replay and ste
 
 As built: `StrokeOrder` draws each stroke over a faint outline of the whole character, in the accent colour, settling to the text colour; timing is pure CSS (each stroke's animation is delayed until the previous one ends), and reduced motion shows the finished character. On intro screens and the character page (`CharacterView`), the printed character is shown by default; a "Stroke order · N" button (or S) swaps it in place, at the same size, for the animation without box or grid, with replay and step icon buttons while it's showing (the romaji and buttons don't move). After a failed writing card the boxed animation with Replay / Step is shown.
 
+**Print vs. handwriting:** the printed character comes from the device's font, which joins strokes that are written separately (り as one stroke, the lower strokes of き and さ, the top of ふ), so it can differ from the stroke order. For these kana (and their voiced forms and combos) `CharacterView` shows one line saying so (`data/printForms.ts`).
+
 ### 9.3 Writing grader (`engine/strokeGrader.ts`)
 Grade **stroke by stroke**, not the whole character.
 

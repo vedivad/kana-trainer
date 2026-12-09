@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
+import { printFormNote } from '../../data/printForms.ts';
 import type { Kana } from '../../types.ts';
 import { isEditing } from '../keys.ts';
 import { useStrokes } from '../strokes.ts';
@@ -65,10 +66,12 @@ export function CharacterView({
       {toggle}
     </>
   );
-  if (strokes) {
-    return <StrokeOrder kanaId={kana.id} bare controls="icons" caption={caption} leading={buttons} className={box} />;
-  }
-  return (
+  // Shown with the printed character and the stroke order alike: it explains why the two differ.
+  const formNote = printFormNote(kana);
+  const note = formNote && <p className="max-w-xs text-center text-sm text-balance text-stone-500 dark:text-stone-400">{formNote}</p>;
+  const view = strokes ? (
+    <StrokeOrder kanaId={kana.id} bare controls="icons" caption={caption} leading={buttons} className={box} />
+  ) : (
     <div className="flex flex-col items-center gap-3">
       <div className={`flex items-center justify-center ${box}`}>
         <p className={`font-kana leading-none whitespace-nowrap ${text}`} lang="ja">
@@ -77,6 +80,13 @@ export function CharacterView({
       </div>
       {caption}
       <div className="flex flex-wrap items-center justify-center gap-2">{buttons}</div>
+    </div>
+  );
+  if (!note) return view;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      {view}
+      {note}
     </div>
   );
 }
