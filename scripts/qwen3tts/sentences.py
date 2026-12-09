@@ -22,6 +22,9 @@ PER_CLIP = 4
 FIRST_SEED, MIN_TAKES, MAX_TAKES = 7, 3, 8
 # The kana clips' pitch (the chosen basic take), which the sentences should sit near.
 TARGET_HZ = 250
+# Takes picked by ear where the automatic choice sounded off: id -> seed.
+# sh-189: take 8 read あした with a k in it ("akshita").
+PICKS = {'sh-189': 7}
 INSTRUCTION = (
     'Read these example sentences like a teacher: each one clearly and calmly, at a slightly slow but natural pace '
     'with natural intonation, and leave a clear pause of about two seconds after every sentence. '
@@ -83,7 +86,8 @@ for start in range(0, len(JOBS), PER_CLIP):
         if not options:
             chosen[j['id']] = None
             continue
-        seed, clip, seconds, hz = min(options, key=lambda o: abs(np.log2(max(o[3], 1) / TARGET_HZ)))
+        picked = [o for o in options if o[0] == PICKS.get(j['id'])]
+        seed, clip, seconds, hz = min(picked or options, key=lambda o: abs(np.log2(max(o[3], 1) / TARGET_HZ)))
         padded = np.concatenate([np.zeros(int(0.05 * sr), dtype=np.float32), clip, np.zeros(int(0.15 * sr), dtype=np.float32)])
         sf.write(f'{CHOSEN_DIR}/{j["id"]}.wav', padded, sr)
         chosen[j['id']] = (seed, seconds, hz, len(options))
