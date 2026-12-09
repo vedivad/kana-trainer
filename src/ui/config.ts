@@ -20,6 +20,14 @@ export const PACING = {
   promptDelayMs: 500,
 } as const;
 
+/** The Vocabulary tab's word list. */
+export const VOCAB_LIST = {
+  /** Learned words shown before "Show all". */
+  preview: 5,
+  /** Search results shown at once. */
+  searchResults: 20,
+} as const;
+
 /** The Stats screen (§7.5). */
 export const STATS = {
   /** Days shown in the activity charts. */

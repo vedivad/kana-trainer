@@ -12,6 +12,8 @@ import type {
   VerbAttemptRecord,
   AdjectiveAttemptRecord,
   ParticleAttemptRecord,
+  VocabCardRecord,
+  VocabReviewRecord,
   NumberAttemptRecord,
   DateAttemptRecord,
   CounterAttemptRecord,
@@ -290,7 +292,7 @@ export async function softDelete(db: KanaDb, table: TableName, key: string, now:
 
 /**
  * Deletes all progress (cards, reviews, confusions, introductions, unlocks,
- * word, sentence, time, number, date, counter and verb attempts, games) and keeps the settings. A deliberate fresh start, so the
+ * word, sentence, time, number, date, counter and verb attempts, games, vocabulary) and keeps the settings. A deliberate fresh start, so the
  * records are removed rather than soft-deleted.
  */
 export async function resetProgress(db: KanaDb): Promise<void> {
@@ -318,4 +320,25 @@ export async function addParticleAttempt(db: KanaDb, attempt: Omit<ParticleAttem
 
 export async function getParticleAttempts(db: KanaDb): Promise<ParticleAttemptRecord[]> {
   return live(await db.particleAttempts.toArray());
+}
+
+// ---- Vocabulary ----
+
+export async function getVocabCards(db: KanaDb): Promise<VocabCardRecord[]> {
+  return live(await db.vocabCards.toArray());
+}
+
+/** Creates or updates vocabulary cards (a word's two cards when it is learned, one card after a review). */
+export async function saveVocabCards(db: KanaDb, cards: readonly Omit<VocabCardRecord, 'updatedAt' | 'deletedAt'>[], now: Date): Promise<void> {
+  await db.vocabCards.bulkPut(cards.map((c) => stamp(c, now)));
+}
+
+export async function addVocabReview(db: KanaDb, review: Omit<VocabReviewRecord, 'id' | 'reviewedAt' | 'updatedAt' | 'deletedAt'>, now: Date): Promise<VocabReviewRecord> {
+  const record: VocabReviewRecord = stamp({ id: crypto.randomUUID(), ...review, reviewedAt: iso(now) }, now);
+  await db.vocabReviews.add(record);
+  return record;
+}
+
+export async function getVocabReviews(db: KanaDb): Promise<VocabReviewRecord[]> {
+  return live(await db.vocabReviews.toArray());
 }

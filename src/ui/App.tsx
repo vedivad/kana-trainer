@@ -4,7 +4,6 @@ import { getSettings } from '../db/repo.ts';
 import { useRoute } from './router.ts';
 import { AdjectivePracticeScreen } from './screens/AdjectivePracticeScreen.tsx';
 import { CharacterScreen } from './screens/CharacterScreen.tsx';
-import { CharactersScreen } from './screens/CharactersScreen.tsx';
 import { CounterPracticeScreen } from './screens/CounterPracticeScreen.tsx';
 import { DatePracticeScreen } from './screens/DatePracticeScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
@@ -16,6 +15,8 @@ import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { SentencePracticeScreen } from './screens/SentencePracticeScreen.tsx';
+import { VocabSessionScreen } from './screens/VocabSessionScreen.tsx';
+import { VocabularyScreen } from './screens/VocabularyScreen.tsx';
 import { VerbPracticeScreen } from './screens/VerbPracticeScreen.tsx';
 import { TimePracticeScreen } from './screens/TimePracticeScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
@@ -40,6 +41,10 @@ export function App() {
       return <SentencePracticeScreen />;
     case 'language':
       return <LanguageScreen />;
+    case 'vocabulary':
+      return <VocabularyScreen />;
+    case 'vocabSession':
+      return <VocabSessionScreen key={route.kind} kind={route.kind} />;
     case 'counting':
       return <NumberPracticeScreen />;
     case 'time':
@@ -56,8 +61,6 @@ export function App() {
       return <ParticlePracticeScreen />;
     case 'game':
       return <GameScreen />;
-    case 'characters':
-      return <CharactersScreen />;
     case 'stats':
       return <StatsScreen />;
     case 'settings':

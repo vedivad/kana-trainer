@@ -226,6 +226,7 @@ export const GAME = {
 
 export const DEFAULT_SETTINGS: Settings = {
   newSetsPerDay: 1,
+  newWordsPerDay: 5,
   maxReviewsPerDay: 200,
   theme: 'system',
   audioEnabled: true,
@@ -316,4 +317,23 @@ export const PARTICLES = {
   missBonus: 1.5,
   /** Right answers in a round from which the next level is suggested. */
   levelUpScore: 8,
+} as const;
+
+/** Vocabulary: words with their meaning, learned a few at a time and reviewed on a schedule. */
+export const VOCAB = {
+  /** New words in one Learn session (the suggested number a day is the setting `newWordsPerDay`). */
+  batchSize: 5,
+  /** The most cards one words test asks. */
+  testSize: 30,
+  /** A right answer slower than this is rated Hard. */
+  slowMs: { understand: 4000, produce: 5000 },
+  /** A missed card comes back after this many others (at most `maxComebacks` times). */
+  comebackGap: 3,
+  maxComebacks: 2,
+  /** Share of "what does it mean" questions that are only heard, when the word has a clip and the voice is on. */
+  heardShare: 0.5,
+  /** "Which word is it" is typed, not picked, once its card is in review with this many days of stability. */
+  typeFromDays: 3,
+  /** A word is solid once both its cards are in review with this much stability (as a kana card is learned). */
+  solidDays: 3,
 } as const;

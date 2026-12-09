@@ -265,6 +265,8 @@ export type Theme = 'system' | 'light' | 'dark';
 
 export interface Settings {
   newSetsPerDay: number;
+  /** Vocabulary: a suggested number of new words a day, not a limit. */
+  newWordsPerDay: number;
   maxReviewsPerDay: number;
   theme: Theme;
   audioEnabled: boolean;
@@ -336,6 +338,39 @@ export interface ParticleAttemptRecord {
   keys: string[];
   missed: string[];
   at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+// ---- Vocabulary (engine/vocab.ts) ----
+
+/** understand: the word → its meaning. produce: the meaning → the word. */
+export type VocabSide = 'understand' | 'produce';
+
+/** One card per word and direction; both are made when the word is learned. */
+export interface VocabCardRecord {
+  id: string; // `${wordId}:${side}`
+  wordId: string;
+  side: VocabSide;
+  fsrs: SerializedFsrsCard;
+  /** When the word was learned. */
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
+/** A graded answer to a vocabulary card. */
+export interface VocabReviewRecord {
+  id: string;
+  cardId: string;
+  wordId: string;
+  side: VocabSide;
+  rating: Rating;
+  correct: boolean;
+  responseMs: number;
+  /** What was picked or typed ('' for "I don't know"). */
+  answer: string;
+  reviewedAt: string;
   updatedAt: string;
   deletedAt?: string;
 }

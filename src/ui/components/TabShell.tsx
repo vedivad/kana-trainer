@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { saveSettings } from '../../db/repo.ts';
+import { getVocabCards, saveSettings } from '../../db/repo.ts';
+import { dueCount, vocabStateFrom } from '../../engine/vocab.ts';
 import type { Script } from '../../types.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { SCRIPT_NAMES } from '../labels.ts';
@@ -9,7 +10,7 @@ import { type ScriptState, loadScriptState } from '../state/appState.ts';
 import { applyScript } from '../theme.ts';
 import { Button } from './Button.tsx';
 
-export type Tab = 'study' | 'language' | 'characters' | 'stats' | 'settings';
+export type Tab = 'study' | 'vocabulary' | 'language' | 'stats' | 'settings';
 
 const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   {
@@ -19,16 +20,16 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
     icon: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z" />,
   },
   {
+    tab: 'vocabulary',
+    label: 'Vocabulary',
+    href: '#/vocabulary',
+    icon: <path d="M6 4h9a3 3 0 0 1 3 3v13H9a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h9M10 8h4" />,
+  },
+  {
     tab: 'language',
     label: 'Language',
     href: '#/language',
     icon: <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3.5 4.5h7m-7 3h4" />,
-  },
-  {
-    tab: 'characters',
-    label: 'Characters',
-    href: '#/characters',
-    icon: <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />,
   },
   { tab: 'stats', label: 'Stats', href: '#/stats', icon: <path d="M5 20V11m7 9V4m7 16v-6" /> },
   {
@@ -54,6 +55,8 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const [version, setVersion] = useState(0);
   const [headerVersion, setHeaderVersion] = useState(0);
   const [confirmKatakana, setConfirmKatakana] = useState(false);
+  // Words due for their test: a dot on the Vocabulary tab, since that test is out of sight from the other tabs.
+  const [wordsDue, setWordsDue] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +65,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
       applyScript(s.script);
       setState(s);
     }, console.error);
+    getVocabCards(db).then((cards) => !cancelled && setWordsDue(dueCount(vocabStateFrom(cards), new Date()) > 0), console.error);
     return () => {
       cancelled = true;
     };
@@ -107,10 +111,16 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
                         : 'text-stone-500 hover:text-stone-800 lg:hover:bg-stone-200/50 dark:text-stone-400 dark:hover:text-stone-100 lg:dark:hover:bg-stone-800/60'
                     }`}
                   >
-                    <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      {t.icon}
-                    </svg>
+                    <span className="relative">
+                      <svg viewBox="0 0 24 24" aria-hidden className="size-6 sm:size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                        {t.icon}
+                      </svg>
+                      {t.tab === 'vocabulary' && wordsDue && !active && (
+                        <span className="absolute -top-0.5 -right-1 size-2 rounded-full bg-accent-600 ring-2 ring-stone-50 dark:bg-accent-400 dark:ring-stone-900" aria-hidden />
+                      )}
+                    </span>
                     {t.label}
+                    {t.tab === 'vocabulary' && wordsDue && !active && <span className="sr-only">, words due</span>}
                   </a>
                 </li>
               );

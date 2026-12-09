@@ -73,6 +73,15 @@ function SettingsContent() {
           step={50}
           onChange={(maxReviewsPerDay) => void save({ maxReviewsPerDay })}
         />
+        <Stepper
+          label="New words per day"
+          description="Vocabulary’s suggested pace, five words to a lesson. A note, not a limit."
+          value={settings.newWordsPerDay}
+          min={5}
+          max={30}
+          step={5}
+          onChange={(newWordsPerDay) => void save({ newWordsPerDay })}
+        />
       </Card>
 
       <Card title="Katakana">
@@ -226,12 +235,12 @@ function YourData({ onChanged }: { onChanged: () => void }) {
           {confirm.kind === 'import' && counts ? (
             <p className="text-sm text-stone-600 dark:text-stone-300">
               Everything on this device is replaced with the file from {new Date(confirm.file.exportedAt).toLocaleDateString()}:{' '}
-              {counts.introduced.length} characters learned, {counts.reviewLogs.length} reviews and your settings. This can’t be
+              {counts.introduced.length} characters learned, {new Set(counts.vocabCards.map((c) => c.wordId)).size} words, {counts.reviewLogs.length} reviews and your settings. This can’t be
               undone; export first if you want a backup.
             </p>
           ) : (
             <p className="text-sm text-stone-600 dark:text-stone-300">
-              Every character, review and unlock is deleted and you start from the first set again. Your settings stay. This
+              Every character, word, review and unlock is deleted and you start from the first set again. Your settings stay. This
               can’t be undone; export first if you want a backup.
             </p>
           )}

@@ -15,6 +15,8 @@ import type {
   VerbAttemptRecord,
   AdjectiveAttemptRecord,
   ParticleAttemptRecord,
+  VocabCardRecord,
+  VocabReviewRecord,
   WordAttemptRecord,
 } from '../types.ts';
 
@@ -43,6 +45,8 @@ export type KanaDb = Dexie & {
   verbAttempts: EntityTable<VerbAttemptRecord, 'id'>;
   adjectiveAttempts: EntityTable<AdjectiveAttemptRecord, 'id'>;
   particleAttempts: EntityTable<ParticleAttemptRecord, 'id'>;
+  vocabCards: EntityTable<VocabCardRecord, 'id'>;
+  vocabReviews: EntityTable<VocabReviewRecord, 'id'>;
   settings: EntityTable<SettingsRecord, 'id'>;
 };
 
@@ -62,6 +66,8 @@ export const TABLE_NAMES = [
   'verbAttempts',
   'adjectiveAttempts',
   'particleAttempts',
+  'vocabCards',
+  'vocabReviews',
   'settings',
 ] as const;
 
@@ -97,6 +103,8 @@ export function openDb(name = 'kana-trainer'): KanaDb {
   db.version(9).stores({ adjectiveAttempts: 'id, at, updatedAt' });
   // Particles.
   db.version(10).stores({ particleAttempts: 'id, at, updatedAt' });
+  // Vocabulary.
+  db.version(11).stores({ vocabCards: 'id, wordId, updatedAt', vocabReviews: 'id, reviewedAt, updatedAt' });
 
   // Safety net for the "updatedAt on every write" rule: repo functions stamp
   // records with their `now`; any write that doesn't still gets a fresh one.

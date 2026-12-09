@@ -484,7 +484,7 @@ describe('word practice', () => {
   it('offers words right after a Learn session, built only from the taught characters', async () => {
     await play(await start('learn'));
     const home = await loadHomeState(db, minutes(5), MODES);
-    expect(home.wordCount).toBe(5); // a-row only: あい, あお, いえ, いいえ, うえ…
+    expect(home.wordCount).toBe(9); // a-row only: あい, あお, いえ, いいえ, うえ, いい, ええ, おおい…
     const controller = await startW();
     const view = controller.getView();
     expect(view.status).toBe('active');
@@ -493,7 +493,7 @@ describe('word practice', () => {
 
   it('offers only words made of taught characters, logs every attempt, and changes no card', async () => {
     await learnRows();
-    expect((await loadHomeState(db, NOW, MODES)).wordCount).toBe(19);
+    expect((await loadHomeState(db, NOW, MODES)).wordCount).toBe(26);
     const cardsBefore = await getCards(db);
     const controller = await startW();
     const allowed = new Set([...A_ROW, ...SETS_BY_ID.get('h-ka-row')!.kanaIds]);

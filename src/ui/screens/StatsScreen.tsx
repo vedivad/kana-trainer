@@ -1,13 +1,17 @@
 import { type PointerEvent, type ReactNode, useEffect, useState } from 'react';
 import { getKana } from '../../data/kana.ts';
+import { VOCABULARY } from '../../data/vocabulary.ts';
 import { db } from '../../db/instance.ts';
+import { getVocabReviews } from '../../db/repo.ts';
 import type { ConfusionPair, DayTrend, ModeAccuracy, Progress } from '../../engine/stats.ts';
+import { type VocabStats, vocabStats } from '../../engine/vocab.ts';
 import { ScoreLegend } from '../components/ScoreLegend.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES, STATS } from '../config.ts';
 import { QUESTION_TYPES } from '../labels.ts';
 import { scoreStyle, scoreTileClass } from '../scoreTint.ts';
 import { type StatsState, loadStatsState } from '../state/appState.ts';
+import { loadVocab } from '../state/vocab.ts';
 
 export function StatsScreen() {
   return (
@@ -46,6 +50,7 @@ function Stats() {
           <MixUps pairs={state.pairs} />
         </div>
       </div>
+      <Vocabulary />
     </div>
   );
 }
@@ -69,6 +74,46 @@ function Empty({ children }: { children: ReactNode }) {
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 const sum = (days: readonly DayTrend[], key: 'reviews' | 'correct') => days.reduce((n, d) => n + d[key], 0);
+
+// ---- Vocabulary: one course for both scripts ----
+
+function Vocabulary() {
+  const [stats, setStats] = useState<VocabStats | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const now = new Date();
+    Promise.all([loadVocab(db, now), getVocabReviews(db)]).then(([{ state }, reviews]) => {
+      if (!cancelled) setStats(vocabStats(VOCABULARY, state, reviews, now, STATS.days));
+    }, console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  if (!stats) return null;
+  const figure = (label: string, value: ReactNode, detail: string) => (
+    <div className="flex flex-col">
+      <span className="text-sm text-stone-500 dark:text-stone-400">{label}</span>
+      <span className="text-2xl font-semibold">{value}</span>
+      <span className="text-xs text-stone-500 dark:text-stone-400">{detail}</span>
+    </div>
+  );
+  return (
+    <Card title="Vocabulary" note="The words learned with their meaning; the same in hiragana and katakana mode.">
+      {stats.learned === 0 ? (
+        <Empty>
+          No words learned yet. They start on the <a href="#/vocabulary" className="text-accent-700 underline dark:text-accent-400">Vocabulary</a> tab.
+        </Empty>
+      ) : (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          {figure('Learned', stats.learned, `of ${stats.total} words`)}
+          {figure('Solid', stats.solid, `of ${stats.total} words`)}
+          {figure('Reviews', stats.reviews, `last ${STATS.days} days`)}
+          {figure('Accuracy', stats.accuracy === null ? '–' : percent(stats.accuracy), `last ${STATS.days} days`)}
+        </div>
+      )}
+    </Card>
+  );
+}
 
 // ---- Summary ----
 

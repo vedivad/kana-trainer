@@ -12,6 +12,8 @@ import type {
   VerbAttemptRecord,
   AdjectiveAttemptRecord,
   ParticleAttemptRecord,
+  VocabCardRecord,
+  VocabReviewRecord,
   SetUnlockRecord,
   WordAttemptRecord,
 } from '../types.ts';
@@ -36,6 +38,8 @@ export interface ExportTables {
   verbAttempts: VerbAttemptRecord[];
   adjectiveAttempts: AdjectiveAttemptRecord[];
   particleAttempts: ParticleAttemptRecord[];
+  vocabCards: VocabCardRecord[];
+  vocabReviews: VocabReviewRecord[];
   settings: SettingsRecord[];
 }
 
@@ -63,13 +67,15 @@ const PRIMARY_KEYS: Record<TableName, string> = {
   verbAttempts: 'id',
   adjectiveAttempts: 'id',
   particleAttempts: 'id',
+  vocabCards: 'id',
+  vocabReviews: 'id',
   settings: 'id',
 };
 
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
 
 /** Tables added after the first export format: files made before them simply have none. */
-const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts', 'adjectiveAttempts', 'particleAttempts']);
+const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts', 'adjectiveAttempts', 'particleAttempts', 'vocabCards', 'vocabReviews']);
 
 export class ImportError extends Error {
   override name = 'ImportError';
@@ -120,7 +126,7 @@ export function parseExport(json: string): ExportFile {
       if (r.updatedAt !== undefined && typeof r.updatedAt !== 'string') {
         throw new ImportError(`${where} has an invalid updatedAt.`);
       }
-      if (table === 'cards') {
+      if (table === 'cards' || table === 'vocabCards') {
         const fsrs = r.fsrs;
         if (!isObject(fsrs) || typeof fsrs.due !== 'string' || !CARD_STATES.has(fsrs.state as string)) {
           throw new ImportError(`${where} has invalid scheduling data.`);

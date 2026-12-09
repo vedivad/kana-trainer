@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createCardRecord } from '../engine/cards.ts';
 import { DEFAULT_SETTINGS } from '../engine/config.ts';
-import { RATING, reviewFsrsCard } from '../engine/scheduler.ts';
+import { RATING, newFsrsCard, reviewFsrsCard } from '../engine/scheduler.ts';
 import { NOW, daysFrom } from '../engine/testing.ts';
 import {
   addGameRun,
@@ -14,6 +14,8 @@ import {
   addVerbAttempt,
   addAdjectiveAttempt,
   addParticleAttempt,
+  addVocabReview,
+  saveVocabCards,
   addWordAttempt,
   countReviewsToday,
   getCards,
@@ -77,6 +79,8 @@ async function populate() {
   await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, at(4));
   await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, at(4));
   await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, at(4));
+  await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(at(4)), createdAt: at(4).toISOString() }], at(4));
+  await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -166,6 +170,8 @@ describe('updatedAt on every write', () => {
     expect(byTable('verbAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('adjectiveAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('particleAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('vocabCards')).toEqual([at(4).toISOString()]);
+    expect(byTable('vocabReviews')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -262,6 +268,8 @@ describe('resetProgress', () => {
     await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, NOW);
     await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, NOW);
     await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, NOW);
+    await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(NOW), createdAt: NOW.toISOString() }], NOW);
+    await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });

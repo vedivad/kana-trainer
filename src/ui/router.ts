@@ -9,6 +9,9 @@ export type Route =
   | { name: 'sentences' }
   /** The Language tab: the drills that aren't about kana (numbers, grammar). */
   | { name: 'language' }
+  /** The Vocabulary tab, and its two sessions. */
+  | { name: 'vocabulary' }
+  | { name: 'vocabSession'; kind: 'learn' | 'test' }
   | { name: 'counting' }
   | { name: 'time' }
   | { name: 'dates' }
@@ -17,7 +20,6 @@ export type Route =
   | { name: 'adjectives' }
   | { name: 'particles' }
   | { name: 'game' }
-  | { name: 'characters' }
   | { name: 'stats' }
   | { name: 'settings' }
   | { name: 'character'; kanaId: string };
@@ -36,6 +38,9 @@ export function parseHash(hash: string): Route {
   if (path === 'sentences') return { name: 'sentences' };
   // 'numbers' was the drills' page before the Language tab.
   if (path === 'language' || path === 'numbers') return { name: 'language' };
+  if (path === 'vocabulary') return { name: 'vocabulary' };
+  if (path === 'vocabulary/learn') return { name: 'vocabSession', kind: 'learn' };
+  if (path === 'vocabulary/test') return { name: 'vocabSession', kind: 'test' };
   if (path === 'counting') return { name: 'counting' };
   if (path === 'time') return { name: 'time' };
   if (path === 'dates') return { name: 'dates' };
@@ -44,8 +49,8 @@ export function parseHash(hash: string): Route {
   if (path === 'adjectives') return { name: 'adjectives' };
   if (path === 'particles') return { name: 'particles' };
   if (path === 'game') return { name: 'game' };
-  if (path === 'characters') return { name: 'characters' };
-  if (path === 'stats') return { name: 'stats' };
+  // 'characters' was a tab of its own; Stats shows every character by set.
+  if (path === 'stats' || path === 'characters') return { name: 'stats' };
   if (path === 'settings') return { name: 'settings' };
   const character = /^characters\/([a-z]+-[a-z']+)$/.exec(path);
   if (character) return { name: 'character', kanaId: character[1]! };
