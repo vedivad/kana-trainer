@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
 import { getTimeAttempts } from '../../db/repo.ts';
 import {
@@ -13,6 +13,7 @@ import {
   PERIODS,
   TIME_LEVELS,
   formatClock,
+  minutePiece,
   timeForms,
   timeKey,
 } from '../../engine/clock.ts';
@@ -21,54 +22,29 @@ import type { TimeAttemptRecord } from '../../types.ts';
 import { hasClips, playClip, playClips } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { Clock } from '../components/Clock.tsx';
-import { ReadingHeader } from '../components/ReadingHeader.tsx';
+import { ProgressBar } from '../components/ProgressBar.tsx';
+import { Sheet } from '../components/Sheet.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
 import { PACING } from '../config.ts';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { type TimeFeedback, type TimeItem, type TimeView, TimePracticeController, timeClipIds } from '../state/TimePracticeController.ts';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
+import { LEVELS, loadTimeLevel, saveTimeLevel } from '../timeLevels.ts';
 
 type Active = Extract<TimeView, { status: 'active' }>;
-
-/** The levels, in the lesson's order, each with a time that shows what it adds. */
-const LEVELS: Record<TimeLevel, { name: string; example: ClockTime }> = {
-  hours: { name: 'Full hours', example: { hour: 4, minute: 0 } },
-  half: { name: 'Half hours', example: { hour: 4, minute: 30 } },
-  five: { name: 'Five-minute steps', example: { hour: 4, minute: 15 } },
-  any: { name: 'Any minute', example: { hour: 4, minute: 8 } },
-  period: { name: 'Morning and afternoon', example: { hour: 4, minute: 0, period: 'pm' } },
-  mae: { name: 'Before the hour', example: { hour: 3, minute: 55 } },
-};
-
-const LEVEL_KEY = 'kana-trainer:time-level';
-
-function loadLevel(): TimeLevel {
-  try {
-    const stored = localStorage.getItem(LEVEL_KEY);
-    return TIME_LEVELS.find((l) => l === stored) ?? 'hours';
-  } catch {
-    return 'hours';
-  }
-}
-
-function saveLevel(level: TimeLevel): void {
-  try {
-    localStorage.setItem(LEVEL_KEY, level);
-  } catch {
-    // Storage can be unavailable (private mode); remembering is a convenience.
-  }
-}
 
 /**
  * Telling the time: pick a level, then rounds of clocks to say (typed in
  * romaji) and spoken times to find the clock for.
  */
 export function TimePracticeScreen() {
-  const [level, setLevel] = useState<TimeLevel>(loadLevel);
+  const [level, setLevel] = useState<TimeLevel>(loadTimeLevel);
   /** Null on the start page; counts rounds, so each gets a fresh controller. */
   const [round, setRound] = useState<number | null>(null);
   const [controller, setController] = useState<TimePracticeController | null>(null);
+  const [forms, setForms] = useState(false);
+  const audioEnabled = useAudioEnabled();
 
   useEffect(() => {
     if (round === null) return;
@@ -81,41 +57,91 @@ export function TimePracticeScreen() {
 
   const flush = () => controller?.flush() ?? Promise.resolve();
   const exit = () => void flush().then(() => navigate('#/'));
-  const start = (next: TimeLevel) => {
-    saveLevel(next);
+  const choose = useCallback((next: TimeLevel) => {
+    saveTimeLevel(next);
     setLevel(next);
-    setController(null);
-    setRound((r) => (r ?? 0) + 1);
-  };
+  }, []);
+  const start = useCallback(
+    (next: TimeLevel) => {
+      choose(next);
+      setController(null);
+      setRound((r) => (r ?? 0) + 1);
+    },
+    [choose],
+  );
   const toLevels = () =>
     void flush().then(() => {
       setController(null);
       setRound(null);
     });
+  const showForms = useCallback(() => setForms(true), []);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {round === null ? (
         <>
-          <ReadingHeader tab="time" onExit={exit} />
-          <Start level={level} onLevel={setLevel} onStart={() => start(level)} />
+          <Header onExit={exit} onForms={showForms} />
+          <Start level={level} onLevel={choose} onStart={start} audioEnabled={audioEnabled} paused={forms} />
         </>
       ) : controller ? (
-        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} />
+        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} />
       ) : (
         <>
-          <ReadingHeader tab="time" onExit={exit} />
+          <Header onExit={exit} />
           <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>
         </>
+      )}
+      {forms && (
+        <Sheet title="All forms" onClose={() => setForms(false)}>
+          <AllForms audioEnabled={audioEnabled} />
+        </Sheet>
       )}
     </main>
   );
 }
 
-// ---- Start: levels and the pieces ----
+/** Close, the title, and either the round's progress with its level or the link to the reference. */
+function Header({ onExit, onForms, progress, level }: { onExit: () => void; onForms?: () => void; progress?: { value: number; max: number }; level?: TimeLevel }) {
+  return (
+    <header className="mb-2 flex flex-col gap-2">
+      <div className="flex min-h-11 items-center gap-3">
+        <button
+          type="button"
+          onClick={onExit}
+          aria-label="Close"
+          className="-ml-2 flex size-11 items-center justify-center rounded-full text-2xl text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
+        >
+          ×
+        </button>
+        <h1 className="flex-1 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Time</h1>
+        {level && <span className="text-sm text-stone-500 dark:text-stone-400">{LEVELS[level].name}</span>}
+        {onForms && (
+          <Button variant="ghost" onClick={onForms} className="-mr-3 min-h-10! px-3 text-sm text-accent-700! dark:text-accent-400!">
+            All forms
+          </Button>
+        )}
+      </div>
+      {progress && <ProgressBar value={progress.value} max={progress.max} />}
+    </header>
+  );
+}
 
-function Start({ level, onLevel, onStart }: { level: TimeLevel; onLevel: (level: TimeLevel) => void; onStart: () => void }) {
-  const audioEnabled = useAudioEnabled();
+// ---- Start: the level, and what it adds ----
+
+function Start({
+  level,
+  onLevel,
+  onStart,
+  audioEnabled,
+  paused,
+}: {
+  level: TimeLevel;
+  onLevel: (level: TimeLevel) => void;
+  onStart: (level: TimeLevel) => void;
+  audioEnabled: boolean;
+  /** A sheet is open over the page: keys go to it. */
+  paused: boolean;
+}) {
   const [attempts, setAttempts] = useState<TimeAttemptRecord[]>([]);
   useEffect(() => {
     let cancelled = false;
@@ -125,123 +151,217 @@ function Start({ level, onLevel, onStart }: { level: TimeLevel; onLevel: (level:
     };
   }, []);
 
-  // Enter starts, 1–6 choose the level. (No autofocus on Start: focusing it would scroll a short window past the title.)
+  // Enter starts; 1–6 and the arrow keys choose the level.
   useEffect(() => {
+    if (paused) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      const picked = TIME_LEVELS[Number(e.key) - 1];
+      const index = TIME_LEVELS.indexOf(level);
+      const picked = e.key === 'ArrowLeft' ? TIME_LEVELS[index - 1] : e.key === 'ArrowRight' ? TIME_LEVELS[index + 1] : TIME_LEVELS[Number(e.key) - 1];
       if (picked) onLevel(picked);
-      else if (e.key === 'Enter' && !(e.target as HTMLElement | null)?.closest('button, a')) onStart();
+      else if (e.key === 'Enter' && !(e.target as HTMLElement | null)?.closest('button, a')) onStart(level);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onLevel, onStart]);
+  }, [paused, level, onLevel, onStart]);
 
+  const { name, example } = LEVELS[level];
+  const score = recentScore(attempts, level);
   return (
-    <div className="flex flex-1 flex-col gap-5 pt-3">
-      <div>
-        <h1 className="text-xl font-semibold">What time is it?</h1>
+    <div className="flex flex-1 flex-col gap-4 pt-1">
+      <div className="text-center">
+        <p className="text-2xl font-semibold">What time is it?</p>
         <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
           いま なんじ ですか
         </p>
       </div>
-      <div role="radiogroup" aria-label="Level" className="flex flex-col gap-2">
-        {TIME_LEVELS.map((id, i) => {
-          const { name, example } = LEVELS[id];
-          const selected = id === level;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onLevel(id)}
-              className={`flex min-h-13 items-center gap-3 rounded-2xl px-4 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${
-                selected
-                  ? 'bg-accent-100 ring-2 ring-accent-600 dark:bg-accent-900/40 dark:ring-accent-400'
-                  : 'bg-white ring-1 ring-stone-200 hover:ring-accent-400 dark:bg-stone-800/60 dark:ring-stone-700'
-              }`}
-            >
-              <span className="w-4 shrink-0 text-sm text-stone-400">{i + 1}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">{name}</span>
-                <span className="text-sm text-stone-500 dark:text-stone-400">
-                  {formatClock(example)} ·{' '}
-                  <span className="font-kana" lang="ja">
-                    {timeForms(example, id).primary.kana}
-                  </span>
-                </span>
-              </span>
-              <span className="shrink-0 text-sm text-stone-500 tabular-nums dark:text-stone-400">{recentScore(attempts, id)}</span>
-            </button>
-          );
-        })}
+      <div className="flex flex-col items-center gap-3">
+        <div role="radiogroup" aria-label="Level" className="flex gap-2">
+          {TIME_LEVELS.map((id, i) => {
+            const selected = id === level;
+            const passed = recentScore(attempts, id)?.passed ?? false;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={`Level ${i + 1}: ${LEVELS[id].name}${passed ? ' (passed)' : ''}`}
+                onClick={() => onLevel(id)}
+                className={`relative flex size-11 items-center justify-center rounded-full font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${
+                  selected
+                    ? 'bg-accent-100 text-accent-800 ring-2 ring-accent-600 dark:bg-accent-900/40 dark:text-accent-100 dark:ring-accent-400'
+                    : 'bg-white text-stone-600 ring-1 ring-stone-300 hover:ring-accent-400 dark:bg-stone-800/60 dark:text-stone-300 dark:ring-stone-600'
+                }`}
+              >
+                {i + 1}
+                {passed && <span className="absolute -bottom-2 size-1.5 rounded-full bg-emerald-500" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-1 text-center">
+          <p className="font-medium">{name}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            {formatClock(example)} ·{' '}
+            <span className="font-kana" lang="ja">
+              {timeForms(example, level).primary.kana}
+            </span>
+            {score && ` · last ${score.total}: ${score.right} right`}
+          </p>
+        </div>
       </div>
-      <Button onClick={onStart}>
-        Start · {LEVELS[level].name} <KeyHint>Enter</KeyHint>
+      <NewAtLevel level={level} audioEnabled={audioEnabled} />
+      <Button onClick={() => onStart(level)} className="mt-auto">
+        Start <KeyHint>Enter</KeyHint>
       </Button>
-      <Pieces audioEnabled={audioEnabled} />
     </div>
   );
 }
 
-/** "8/10": how the level's latest answers went (as many as a round has). */
-function recentScore(attempts: readonly TimeAttemptRecord[], level: TimeLevel): string {
+/** How the level's latest answers went (as many as a round has); passed from `TIME.levelUpScore` right in a full round's worth. */
+function recentScore(attempts: readonly TimeAttemptRecord[], level: TimeLevel): { right: number; total: number; passed: boolean } | null {
   const latest = attempts
     .filter((a) => a.level === level)
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, TIME.roundSize);
-  return latest.length === 0 ? '' : `${latest.filter((a) => a.correct).length}/${latest.length}`;
+  if (latest.length === 0) return null;
+  const right = latest.filter((a) => a.correct).length;
+  return { right, total: latest.length, passed: latest.length === TIME.roundSize && right >= TIME.levelUpScore };
 }
 
-/** The reference: hours and minutes with the irregular ones marked; tap to hear. */
-function Pieces({ audioEnabled }: { audioEnabled: boolean }) {
-  const cell = (p: TimePiece, label: string) => (
+const CARD = 'rounded-2xl bg-white p-3 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700';
+const NOTE = 'mt-2 px-1 text-sm text-stone-600 dark:text-stone-300';
+/** Enough five-minute steps to show how the rest are made. */
+const FIVES = [5, 10, 15, 20].map(minutePiece);
+
+/** A piece to tap for its sound; irregular ones in the accent colour. */
+function PieceCell({ piece, label, audioEnabled }: { piece: TimePiece; label: string; audioEnabled: boolean }) {
+  return (
     <button
-      key={p.id}
       type="button"
-      onClick={() => audioEnabled && playClip(p.id)}
-      aria-label={`${label}: ${p.romaji}`}
-      className="flex flex-col items-center rounded-xl px-1 py-1.5 hover:bg-stone-100 dark:hover:bg-stone-700/60"
+      onClick={() => audioEnabled && playClip(piece.id)}
+      aria-label={`${label}: ${piece.romaji}`}
+      className="flex flex-col items-center rounded-xl px-1 py-1 leading-tight hover:bg-stone-100 dark:hover:bg-stone-700/60"
     >
       <span className="text-xs text-stone-400">{label}</span>
-      <span className={`font-kana text-base whitespace-nowrap ${p.not ? 'font-semibold text-accent-700 dark:text-accent-400' : ''}`} lang="ja">
-        {p.kana}
+      <span className={`font-kana text-base whitespace-nowrap ${piece.not ? 'font-semibold text-accent-700 dark:text-accent-400' : ''}`} lang="ja">
+        {piece.kana}
       </span>
-      <span className="text-xs text-stone-500 dark:text-stone-400">{p.romaji}</span>
+      <span className="text-xs text-stone-500 dark:text-stone-400">{piece.romaji}</span>
     </button>
   );
-  const card = 'rounded-2xl bg-white p-3 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700';
+}
+
+/** The one thing a level adds, so the start page shows only what is needed now. */
+function NewAtLevel({ level, audioEnabled }: { level: TimeLevel; audioEnabled: boolean }) {
+  const cell = (piece: TimePiece, label: string) => <PieceCell key={piece.id} piece={piece} label={label} audioEnabled={audioEnabled} />;
+  const content: Record<TimeLevel, { title: string; grid: string; cells: ReactNode; note: ReactNode }> = {
+    hours: {
+      title: 'the hours',
+      grid: 'grid-cols-3 sm:grid-cols-4',
+      cells: HOUR_PIECES.map((p, i) => cell(p, `${i + 1}:00`)),
+      note: (
+        <>
+          Number + じ. Irregular: <Ja>よじ</Ja>, <Ja>しちじ</Ja>, <Ja>くじ</Ja>.
+        </>
+      ),
+    },
+    half: {
+      title: 'half past',
+      grid: 'grid-cols-1',
+      cells: cell(HALF, 'half past'),
+      note: (
+        <>
+          <Ja>はん</Ja> follows the hour: <Ja>よじ はん</Ja> is 4:30.
+        </>
+      ),
+    },
+    five: {
+      title: 'minutes in steps of five',
+      grid: 'grid-cols-2 sm:grid-cols-4',
+      cells: FIVES.map((p, i) => cell(p, `:${String((i + 1) * 5).padStart(2, '0')}`)),
+      note: (
+        <>
+          <Ja>ごふん</Ja> after a five, <Ja>じゅっぷん</Ja> after a ten, and so on: 25 is <Ja>にじゅうごふん</Ja>, 40 is <Ja>よんじゅっぷん</Ja>. Half past
+          stays <Ja>はん</Ja>.
+        </>
+      ),
+    },
+    any: {
+      title: 'every minute',
+      grid: 'grid-cols-3 sm:grid-cols-5',
+      cells: MINUTE_PIECES.map((p, i) => cell(p, `${i + 1}`)),
+      note: (
+        <>
+          <Ja>ぷん</Ja> after 1, 3, 4, 6, 8 and 10. Larger numbers end the same way: 16 is <Ja>じゅうろっぷん</Ja>.
+        </>
+      ),
+    },
+    period: {
+      title: 'morning and afternoon',
+      grid: 'grid-cols-2',
+      cells: [cell(PERIODS.am, 'a.m.'), cell(PERIODS.pm, 'p.m.')],
+      note: (
+        <>
+          They come first: <Ja>ごご よじ はん</Ja> is 4:30 p.m.
+        </>
+      ),
+    },
+    mae: {
+      title: 'before the hour',
+      grid: 'grid-cols-1',
+      cells: cell(MAE, 'before'),
+      note: (
+        <>
+          <Ja>しちじ ごふん まえ</Ja> is five to seven, 6:55. Asked for a quarter, ten and five to.
+        </>
+      ),
+    },
+  };
+  const { title, grid, cells, note } = content[level];
   return (
-    <section className="flex flex-col gap-3" aria-label="How times are said">
-      <div className={card}>
-        <h2 className="px-1 text-sm font-semibold">Hours</h2>
+    <section className={CARD} aria-label={`New at this level: ${title}`}>
+      <h2 className="px-1 text-sm text-stone-500 dark:text-stone-400">New at this level: {title}</h2>
+      <div className={`mt-1 grid gap-x-1 gap-y-0.5 ${grid}`}>{cells}</div>
+      <p className={NOTE}>{note}</p>
+    </section>
+  );
+}
+
+/** The whole reference, in a sheet: hours, minutes and what goes around them; tap to hear. */
+function AllForms({ audioEnabled }: { audioEnabled: boolean }) {
+  const cell = (piece: TimePiece, label: string) => <PieceCell key={piece.id} piece={piece} label={label} audioEnabled={audioEnabled} />;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className={CARD}>
+        <h3 className="px-1 text-sm font-semibold">Hours</h3>
         <div className="mt-1 grid grid-cols-3 gap-x-1 gap-y-0.5 sm:grid-cols-4">{HOUR_PIECES.map((p, i) => cell(p, `${i + 1}:00`))}</div>
-        <p className="mt-2 px-1 text-sm text-stone-600 dark:text-stone-300">
+        <p className={NOTE}>
           Number + じ. Three are irregular: <Ja>よじ</Ja>, <Ja>しちじ</Ja> and <Ja>くじ</Ja>.
         </p>
       </div>
-      <div className={card}>
-        <h2 className="px-1 text-sm font-semibold">Minutes</h2>
+      <div className={CARD}>
+        <h3 className="px-1 text-sm font-semibold">Minutes</h3>
         <div className="mt-1 grid grid-cols-3 gap-x-1 gap-y-0.5 sm:grid-cols-5">{MINUTE_PIECES.map((p, i) => cell(p, `${i + 1}`))}</div>
-        <p className="mt-2 px-1 text-sm text-stone-600 dark:text-stone-300">
+        <p className={NOTE}>
           <Ja>ふん</Ja> becomes <Ja>ぷん</Ja> after 1, 3, 4, 6, 8 and 10. Larger numbers end the same way: 16 is <Ja>じゅうろっぷん</Ja>, 20 is{' '}
           <Ja>にじゅっぷん</Ja>.
         </p>
       </div>
-      <div className={card}>
-        <h2 className="px-1 text-sm font-semibold">Around them</h2>
-        <div className="mt-1 grid grid-cols-2 gap-x-1 gap-y-0.5 sm:grid-cols-4">
+      <div className={CARD}>
+        <h3 className="px-1 text-sm font-semibold">Around them</h3>
+        <div className="mt-1 grid grid-cols-4 gap-x-1 gap-y-0.5">
           {cell(HALF, 'half past')}
           {cell(PERIODS.am, 'a.m.')}
           {cell(PERIODS.pm, 'p.m.')}
           {cell(MAE, 'before')}
         </div>
-        <p className="mt-2 px-1 text-sm text-stone-600 dark:text-stone-300">
+        <p className={NOTE}>
           <Ja>ごぜん</Ja> and <Ja>ごご</Ja> come first, <Ja>はん</Ja> and <Ja>まえ</Ja> last: <Ja>ごご よじ はん</Ja> is 4:30 p.m.
         </p>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -260,21 +380,23 @@ function Round({
   onExit,
   onLevels,
   onStart,
+  onForms,
 }: {
   controller: TimePracticeController;
   onExit: () => void;
   onLevels: () => void;
   onStart: (level: TimeLevel) => void;
+  onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   return (
     <>
-      <ReadingHeader tab="time" onExit={onExit} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />
+      <Header onExit={onExit} level={view.level} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />
       {view.status === 'active' &&
         (view.item.mode === 'type' ? (
-          <TypeStep key={view.position} view={view} controller={controller} />
+          <TypeStep key={view.position} view={view} controller={controller} onForms={onForms} />
         ) : (
-          <PickStep key={view.position} view={view} item={view.item} controller={controller} />
+          <PickStep key={view.position} view={view} item={view.item} controller={controller} onForms={onForms} />
         ))}
       {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} />}
     </>
@@ -302,7 +424,8 @@ function useAnsweredKeys(answered: boolean, speak: () => void, controller: TimeP
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (isEditing(target)) return;
+      // A sheet over the page (the reference) takes the keys.
+      if (isEditing(target) || target?.closest('[role=dialog]')) return;
       if (e.key === 'r' || e.key === 'R') speak();
       else if (e.key === 'Enter' && !target?.closest('button, a')) controller.next();
     };
@@ -313,7 +436,7 @@ function useAnsweredKeys(answered: boolean, speak: () => void, controller: TimeP
 
 const PROMPT = 'text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400';
 
-function TypeStep({ view, controller }: { view: Active; controller: TimePracticeController }) {
+function TypeStep({ view, controller, onForms }: { view: Active; controller: TimePracticeController; onForms: () => void }) {
   const { item, feedback, level } = view;
   const [typed, setTyped] = useState('');
   const speak = useSpokenTime(item, view.spoken, false);
@@ -385,6 +508,7 @@ function TypeStep({ view, controller }: { view: Active; controller: TimePractice
           note={feedback.note === 'alternative' ? `Also right. More often: ${item.form.kana}` : null}
           pieces
           speak={view.spoken ? speak : null}
+          onForms={onForms}
           onNext={() => controller.next()}
         />
       )}
@@ -399,7 +523,17 @@ const OPTION_STYLES = {
   dim: 'bg-white ring-1 ring-stone-200 opacity-50 dark:bg-stone-800 dark:ring-stone-700',
 } as const;
 
-function PickStep({ view, item, controller }: { view: Active; item: Extract<TimeItem, { mode: 'pick' }>; controller: TimePracticeController }) {
+function PickStep({
+  view,
+  item,
+  controller,
+  onForms,
+}: {
+  view: Active;
+  item: Extract<TimeItem, { mode: 'pick' }>;
+  controller: TimePracticeController;
+  onForms: () => void;
+}) {
   const { feedback, level } = view;
   const { options, heard } = item;
   const speak = useSpokenTime(item, view.spoken, true);
@@ -469,6 +603,7 @@ function PickStep({ view, item, controller }: { view: Active; item: Extract<Time
           note={null}
           digits={formatClock(item.time)}
           speak={view.spoken ? speak : null}
+          onForms={onForms}
           onNext={() => controller.next()}
         />
       )}
@@ -487,6 +622,7 @@ function Answer({
   pieces = false,
   digits,
   speak,
+  onForms,
   onNext,
 }: {
   feedback: TimeFeedback;
@@ -497,6 +633,8 @@ function Answer({
   /** The time in digits, where the page doesn't already show it. */
   digits?: string;
   speak: (() => void) | null;
+  /** Opens the reference (offered after a wrong answer). */
+  onForms: () => void;
   onNext: () => void;
 }) {
   const { correct, form } = feedback;
@@ -539,6 +677,11 @@ function Answer({
         </ul>
       ) : (
         feedback.pieces.filter((p) => !p.ok && p.piece.not).map(({ piece }) => <Slip key={piece.id} piece={piece} typed="" />)
+      )}
+      {!correct && (
+        <button type="button" onClick={onForms} className="text-sm text-accent-700 underline-offset-4 hover:underline dark:text-accent-400">
+          See all forms
+        </button>
       )}
       <div className="mt-1 flex w-full items-center gap-3">
         {speak && <SpeakerButton onPlay={speak} label="Play the time" />}

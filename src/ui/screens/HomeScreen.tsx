@@ -3,6 +3,7 @@ import { getKana } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { db } from '../../db/instance.ts';
 import { saveSettings } from '../../db/repo.ts';
+import { TIME_LEVELS } from '../../engine/clock.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Mode } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
@@ -14,6 +15,7 @@ import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
 import { lastReadingHash } from '../reading.ts';
+import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
 import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
 
@@ -40,6 +42,7 @@ function Study() {
   const [version, setVersion] = useState(0);
   /** Phones: question types and sets together; desktops: custom practice (sets) only. */
   const [options, setOptions] = useState<'all' | 'custom' | null>(null);
+  const [timeLevel] = useState(loadTimeLevel);
 
   useEffect(() => {
     let cancelled = false;
@@ -135,7 +138,8 @@ function Study() {
             )}
           </section>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          {/* Phones: two wide tiles, then three narrow ones. */}
+          <div className="grid grid-cols-6 gap-3 lg:grid-cols-1">
             {today === 'test' ? (
               <Tile
                 title="Learn"
@@ -165,34 +169,40 @@ function Study() {
               onClick={startPractice}
               disabled={!home.hasLearned}
               onOptions={() => setOptions('all')}
-              secondary={[{ label: 'Custom practice', onClick: () => setOptions('custom') }]}
+              secondary={{ label: 'Custom practice', onClick: () => setOptions('custom') }}
             />
             <Tile
               title="Reading"
               detail={
                 home.wordCount === 0
-                  ? 'Telling the time'
+                  ? 'After a set'
                   : home.sentenceCount > 0
                     ? `${home.wordCount} words · ${home.sentenceCount} sentences`
                     : `${home.wordCount} words`
               }
-              shortDetail={home.wordCount > 0 ? `${home.wordCount} words` : 'Time'}
+              shortDetail={home.wordCount > 0 ? `${home.wordCount} words` : 'After a set'}
               description={
                 home.wordCount === 0
-                  ? 'Words unlock after your first set. Telling the time is open now.'
+                  ? 'Unlocks after your first set.'
                   : home.sentenceCount > 0
-                    ? 'Words and sentences from characters you know, and telling the time.'
-                    : 'Real words from characters you know, and telling the time. Sentences follow as you learn more.'
+                    ? 'Words and sentences from characters you know, spoken aloud.'
+                    : 'Real words from characters you know. Sentences follow as you learn more.'
               }
-              action="Words"
-              // Words need a first set; telling the time is always open.
-              onClick={() => navigate(home.wordCount === 0 ? '#/time' : lastReadingHash())}
+              action="Practice words"
+              onClick={() => navigate(lastReadingHash())}
               onAction={() => navigate('#/words')}
-              actionDisabled={home.wordCount === 0}
-              secondary={[
-                { label: 'Sentences', onClick: () => navigate('#/sentences'), disabled: home.sentenceCount === 0 },
-                { label: 'Time', onClick: () => navigate('#/time') },
-              ]}
+              disabled={home.wordCount === 0}
+              secondary={{ label: 'Read sentences', onClick: () => navigate('#/sentences'), disabled: home.sentenceCount === 0 }}
+              narrow
+            />
+            <Tile
+              title="Time"
+              detail={LEVELS[timeLevel].name}
+              shortDetail={`Level ${TIME_LEVELS.indexOf(timeLevel) + 1} of ${TIME_LEVELS.length}`}
+              description="Say what time it is: read a clock, or hear a time and find its clock."
+              action="Tell the time"
+              onClick={() => navigate('#/time')}
+              narrow
             />
             <Tile
               title="Game"
@@ -201,6 +211,7 @@ function Study() {
               action="Play"
               onClick={() => navigate('#/game')}
               disabled={!home.hasLearned}
+              narrow
             />
           </div>
         </div>
@@ -238,7 +249,7 @@ function Study() {
 }
 
 /**
- * A secondary activity. Phones: a compact tile (three across) that starts it
+ * A secondary activity. Phones: a compact tile (two or three across) that starts it
  * when tapped. Desktops: a card with a description and its own buttons.
  * Practice also has options (question types, chosen sets).
  */
@@ -252,9 +263,9 @@ function Tile({
   onClick,
   onAction = onClick,
   disabled,
-  actionDisabled = disabled,
   onOptions,
-  secondary = [],
+  secondary,
+  narrow = false,
 }: {
   title: string;
   detail: string;
@@ -269,16 +280,16 @@ function Tile({
   /** Desktops: the main button (default: as tapping the tile). */
   onAction?: () => void;
   disabled?: boolean;
-  /** Desktops: whether the main button is disabled (default: as the tile). */
-  actionDisabled?: boolean;
   /** Phones: an options icon on the tile. */
   onOptions?: () => void;
-  /** Desktops: more buttons next to the main one. */
-  secondary?: { label: string; onClick: () => void; disabled?: boolean }[];
+  /** Desktops: a second button next to the main one. */
+  secondary?: { label: string; onClick: () => void; disabled?: boolean };
+  /** Phones: a third of the row instead of half. */
+  narrow?: boolean;
 }) {
   return (
     <>
-      <div className="relative lg:hidden">
+      <div className={`relative lg:hidden ${narrow ? 'col-span-2' : 'col-span-3'}`}>
         <button
           type="button"
           onClick={onClick}
@@ -308,14 +319,14 @@ function Tile({
         <p className="text-sm text-stone-600 dark:text-stone-300">{description}</p>
         {extra}
         <div className="mt-2 flex gap-2">
-          <Button variant="secondary" onClick={onAction} disabled={actionDisabled} className="min-h-10! flex-1 px-3 text-sm">
+          <Button variant="secondary" onClick={onAction} disabled={disabled} className="min-h-10! flex-1 px-4 text-sm">
             {action}
           </Button>
-          {secondary.map((s) => (
-            <Button key={s.label} variant="secondary" onClick={s.onClick} disabled={s.disabled} className="min-h-10! flex-1 px-3 text-sm">
-              {s.label}
+          {secondary && (
+            <Button variant="secondary" onClick={secondary.onClick} disabled={secondary.disabled} className="min-h-10! flex-1 px-4 text-sm">
+              {secondary.label}
             </Button>
-          ))}
+          )}
         </div>
       </section>
     </>

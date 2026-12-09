@@ -6,10 +6,9 @@ import { ProgressBar } from './ProgressBar.tsx';
 const TABS: { tab: ReadingTab; label: string; hash: string }[] = [
   { tab: 'words', label: 'Words', hash: '#/words' },
   { tab: 'sentences', label: 'Sentences', hash: '#/sentences' },
-  { tab: 'time', label: 'Time', hash: '#/time' },
 ];
 
-/** The reading screens' header: close, the Words | Sentences | Time switch, and the round's progress. */
+/** The reading screens' header: close, the Words | Sentences switch, and the round's progress. */
 export function ReadingHeader({ tab, onExit, progress }: { tab: ReadingTab; onExit: () => void; progress?: { value: number; max: number } }) {
   useEffect(() => rememberReadingTab(tab), [tab]);
   return (

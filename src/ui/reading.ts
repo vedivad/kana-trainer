@@ -1,7 +1,7 @@
-// Reading (Phase 10): word practice, sentences and telling the time, switched
-// in the screen's header. Study's phone tile opens whichever was used last on this device.
+// Reading (Phase 10): word practice and sentences, switched in the screen's
+// header. Study's phone tile opens whichever was used last on this device.
 
-export type ReadingTab = 'words' | 'sentences' | 'time';
+export type ReadingTab = 'words' | 'sentences';
 
 const KEY = 'kana-trainer:reading-tab';
 
@@ -15,8 +15,7 @@ export function rememberReadingTab(tab: ReadingTab): void {
 
 export function lastReadingHash(): string {
   try {
-    const tab = localStorage.getItem(KEY);
-    return tab === 'sentences' || tab === 'time' ? `#/${tab}` : '#/words';
+    return localStorage.getItem(KEY) === 'sentences' ? '#/sentences' : '#/words';
   } catch {
     return '#/words';
   }
