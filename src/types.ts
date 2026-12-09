@@ -320,3 +320,22 @@ export interface AdjectiveAttemptRecord {
   updatedAt: string;
   deletedAt?: string;
 }
+
+/** Particles: a sentence whose particles were all picked. */
+export interface ParticleAttemptRecord {
+  id: string;
+  /** The sentence as solved (engine/particles.ts `ParticleSentence.id`). */
+  sentence: string;
+  /** The level it was asked at (engine/particles.ts `ParticleLevel`). */
+  level: string;
+  /** Every gap right. */
+  correct: boolean;
+  /** The particles picked, in order, separated by spaces: "–" for none, "?" for a gap given up on. */
+  answer: string;
+  /** The jobs of the gaps (engine/particles.ts `Job`) and of those picked wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}

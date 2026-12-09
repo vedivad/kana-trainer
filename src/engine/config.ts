@@ -304,3 +304,16 @@ export const ADJECTIVES = {
   /** Right answers in a round from which the next level is suggested. */
   levelUpScore: 8,
 } as const;
+
+/** Particles (engine/particles.ts). */
+export const PARTICLES = {
+  roundSize: 10,
+  /** Share of a round that comes from the level's own sentences; the rest reviews the levels before it. */
+  ownShare: 0.8,
+  /** The same at the last level, which is everything together. */
+  ownShareAll: 0.5,
+  /** Each recent miss of a particle's job adds this much to the weight of sentences with it (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;

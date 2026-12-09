@@ -35,11 +35,11 @@ Port 5173 is reserved for the user’s own dev server. When you start a dev or p
 ### Suggested layout
 ```
 src/
-  data/       kana.ts, sets.ts, confusables.ts, words.json, verbs.ts, adjectives.ts
+  data/       kana.ts, sets.ts, confusables.ts, words.json, verbs.ts, adjectives.ts, particles.ts
   engine/     rng.ts, romaji.ts, scheduler.ts, rating.ts, mastery.ts,
               session.ts, distractors.ts, words.ts, strokeGrader.ts,
               sentences.ts, game.ts, clock.ts (telling the time),
-              numbers.ts (counting), dates.ts (dates), counters.ts (counters), verbs.ts (verb forms), adjectives.ts (adjective forms), pieces.ts (shared by the drills), …
+              numbers.ts (counting), dates.ts (dates), counters.ts (counters), verbs.ts (verb forms), adjectives.ts (adjective forms), particles.ts (particles), pieces.ts (shared by the drills), …
   db/         schema.ts, repo.ts, exportImport.ts
   ui/         screens/, components/
 scripts/      gen-audio.ts, build-strokes.ts, validate-content.ts
@@ -189,7 +189,7 @@ interface ConfusionRecord {
 interface IntroducedRecord { kanaId: string; at: string; updatedAt: string }
 interface SetUnlockRecord { setId: string; at: string; manual: boolean; updatedAt: string }
 interface WordAttemptRecord { id: string; wordId: string; correct: boolean; answer: string; at: string; updatedAt: string }
-// Added later: SentenceAttemptRecord (Phase 10), GameRunRecord (game), TimeAttemptRecord (telling the time), NumberAttemptRecord (counting), DateAttemptRecord (dates), CounterAttemptRecord (counters), VerbAttemptRecord (verb forms), AdjectiveAttemptRecord (adjective forms); see src/types.ts.
+// Added later: SentenceAttemptRecord (Phase 10), GameRunRecord (game), TimeAttemptRecord (telling the time), NumberAttemptRecord (counting), DateAttemptRecord (dates), CounterAttemptRecord (counters), VerbAttemptRecord (verb forms), AdjectiveAttemptRecord (adjective forms), ParticleAttemptRecord (particles); see src/types.ts.
 
 interface Settings {
   newSetsPerDay: number;         // default 1; a suggested pace, not a limit (see §5.5)
@@ -631,7 +631,7 @@ As built (Phase 10):
 
 **Counting** (agreed after telling the time)
 - A generated drill like Time, and built the same way: a number is one piece per digit (さんぜん ろっぴゃく ごじゅう), nothing is memorised as a list and nothing is scheduled. Open from the start; always hiragana.
-- **The Language tab** (`#/language`, `LanguageScreen`; after adjectives): every drill that isn't about kana, in two groups, **Numbers** (Counting, Time, Dates, Counters) and **Grammar** (Verbs, Adjectives). Each row has an icon, one line on what is practised, the level and its latest score; two columns on desktops. The drills are the same in hiragana and katakana mode (the tab keeps the script toggle, which only changes the accent colour there). Closing a drill goes back to the tab. Before this, Study had a Numbers tile opening a list of the four number drills (`#/numbers`, which still leads to the tab) and a Verbs tile; a third value of the script toggle was considered and dropped, since the toggle decides which course Study, Characters and Stats show, and a due test would be out of sight in a third mode. A shop scene (prices) would be a further row, not a level of Counting: with round prices, えん adds one word and no new skill.
+- **The Language tab** (`#/language`, `LanguageScreen`; after adjectives): every drill that isn't about kana, in two groups, **Numbers** (Counting, Time, Dates, Counters) and **Grammar** (Particles, Verbs, Adjectives). Each row has an icon, one line on what is practised, the level and its latest score; two columns on desktops. The drills are the same in hiragana and katakana mode (the tab keeps the script toggle, which only changes the accent colour there). Closing a drill goes back to the tab. Before this, Study had a Numbers tile opening a list of the four number drills (`#/numbers`, which still leads to the tab) and a Verbs tile; a third value of the script toggle was considered and dropped, since the toggle decides which course Study, Characters and Stats show, and a due test would be out of sight in a third mode. A shop scene (prices) would be a further row, not a level of Counting: with round prices, えん adds one word and no new skill.
 - **Engine** (`engine/numbers.ts`): `numberPiece` / `placePieces`, `numberForms`, `pickNumberRound`, `gradeNumber`, `parseDigits`, `missedByDigits`; constants in `NUMBERS` (`engine/config.ts`). `engine/pieces.ts` holds what it shares with the clock (`diagnosePieces`: which piece of a typed answer went wrong); weak spots reuse the clock's `weakSpots`. The screens share `ui/drill.ts` and `components/Drill.tsx` (header, level chips, piece cells).
 - **Levels**, each with its own range: one to ten → up to 99 → hundreds (さんびゃく, ろっぴゃく, はっぴゃく) → thousands (さんぜん, はっせん) → ten thousands (まん, to 99,999; いちまん keeps its いち). The level is chosen on the start page and remembered per device; 8 of 10 right suggests the next one. Nothing is locked. From the hundreds on a round is drawn from 150 random numbers of the level in which later digits are zero 30 % of the time (305, 4,020: where the slips are).
 - **Start page:** as Time's: level chips, one line with an example and the latest score, **New at this level** (the level's nine pieces and its rule, sound changes in the accent colour), Start; everything behind **All forms**.
@@ -696,6 +696,25 @@ As built (Phase 10):
 - **Answers:** the form with its changed part marked, romaji, meaning and written form; for a sentence its words with their meanings. Also right, with a note: the other polite negative (たかくありません, しずかじゃありません, では for じゃ) and the plain form without です where that is a word (たかくない, ひまじゃない; not a bare ひま). A wrong answer names its mistake: the adjective treated as the other kind ("おもしろい is an い-adjective: its い changes, and です stays です."; きれくない), いい treated as regular, or the cue word ignored, as for verbs.
 - **Weak spots are forms per kind, よ and cue words:** every attempt is logged with `form:<kind>:<form>`, `irregular` for いい and かっこいい outside the plain form, and its cue words' keys; a wrong tense in a sentence counts against the time word, a wrong yes or no against the degree word, anything else against the form (`adjectiveAttempts`, Dexie v9; in export/import, older exports still import; cleared by reset).
 - Tests: the lists, the forms of both kinds and of いい, level scopes without repeats, cue words fitting the form, weak-spot weighting, grading (spacing, other negatives, the plain form, the kind and よ mistakes, the cue word blamed), the controller (rounds at every level, logging, "I don't know").
+
+**Particles** (agreed after adjective forms; from the course's lessons 1, 5, 6 and 8)
+- One thing is practised: which particle goes in each gap of a sentence, given what the sentence means. A generated drill: nothing is scheduled; open from the start; always hiragana; no audio. On the Language tab under Grammar (`#/particles`).
+- **Jobs, not particles, are what is learned** (`Job` in `engine/particles.ts`, each with its particle and a short label): は the topic; の whose or what kind; も also; を what it is done to; で where it is done; に where one goes (へ is right too), a point in time, the target of あいます / のります, and where something is; no particle after あした, きょう, まいにち, まいあさ; が what is there (あります / います) and what is liked (すきです); と with, and "and" between two things.
+- **Sentences** are generated by patterns, one set per level, from a small vocabulary (`data/particles.ts`: 13 places with their English as "at" and "to", 12 actions with the places they are done at, people, roles, belongings, times, existence and likes): 400 in all. A sentence is its words in order, each noun followed by a gap that knows its job and the particles that are right (`Token`, `Slot`); its id is the solved sentence. Every sentence has an English meaning, which is what decides the particle.
+- **Levels accumulate**, unlike the other drills: a particle only means something next to the others, and a level with two particles can be passed on noun types alone ("a place takes で") until に arrives. So the choices are every particle met so far (`levelParticles`), and a round is 80 % the level's own sentences and 20 % from the levels before (`PARTICLES.ownShare`; half and half at the last level). The order is the course's:
+  1. は, の, も in です sentences.
+  2. を and で: what is done, and where.
+  3. に and へ: going somewhere, clock times and days (に), times counted from today (no particle).
+  4. に or で: no new particle, one decision. The same places as somewhere to go and somewhere to do something (がっこうに いきます / がっこうで べんきょうします), the verbs that take に, and a time in front.
+  5. が: what there is (the place takes に, not で) and what is liked.
+  6. と, and everything together, up to four gaps (わたしは げつようびに こうえんで しゃしんを とります).
+  Chosen on the start page and remembered per device; 8 of 10 right suggests the next one. Nothing is locked.
+- **Left out:** は against が in open sentences (が is asked only where あります, います and すきです require it, は only as the topic), and か, ね, よ.
+- **Start page:** level chips, then the level's rule as two or three short examples that differ only in the particle (minimal pairs where the level has them), each with its meaning and job. **All particles** lists every particle with each of its jobs and an example.
+- **A question** shows the sentence with every particle as a gap and the English underneath. The gaps are filled from the left by tapping a particle (keys 1–9 and 0; "–" is no particle; Backspace or Undo empties the last gap); the last gap grades the sentence. All gaps are open at once because with one gap the particles still showing give the answer away. "I don't know" counts the open gaps as missed.
+- **Answers:** the solved sentence, then each word with its particle and job, and "you picked に" where a gap was wrong. For every wrong pick, a short sentence where that particle would have been right (`CONTRAST`: "に marks a destination, a point in time, or where something is: うちに かえります"). へ for に is right, with a note. A sentence counts as right when every gap is.
+- **Weak spots are jobs:** every attempt is logged with the jobs of its gaps and of those picked wrong, and the particles picked (`particleAttempts`, Dexie v10; in export/import, older exports still import; cleared by reset). Sentences with a job missed lately are asked more often. Which particle was picked instead is stored but not yet used for weighting.
+- Tests: the sentences (hiragana, a gap and a meaning each, only particles the level offers, every job used, the course's examples, the に / で pairs), rounds (no repeats, the share of earlier levels, weak-spot weighting), grading (へ, no particle, a gap given up on), the controller (rounds at every level, undo, grading at the last gap, logging).
 
 ### Stretch (after v1)
 - **Falling kana minigame:**

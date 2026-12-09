@@ -22,6 +22,7 @@ import {
   addTimeAttempt,
   addVerbAttempt,
   addAdjectiveAttempt,
+  addParticleAttempt,
   addWordAttempt,
   getCards,
   getSettings,
@@ -62,6 +63,7 @@ async function populate(db: KanaDb) {
   await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, at(3));
   await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, at(3));
   await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, at(3));
+  await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, at(3));
   await saveSettings(db, { newSetsPerDay: 2, theme: 'dark' }, at(4));
   await softDelete(db, 'cards', 'h-a:listening', at(5));
 }
@@ -116,7 +118,7 @@ describe('parseExport validation', () => {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
     exportedAt: NOW.toISOString(),
-    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], timeAttempts: [], numberAttempts: [], dateAttempts: [], counterAttempts: [], verbAttempts: [], adjectiveAttempts: [], settings: [] },
+    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], timeAttempts: [], numberAttempts: [], dateAttempts: [], counterAttempts: [], verbAttempts: [], adjectiveAttempts: [], particleAttempts: [], settings: [] },
   });
   const rejects = (data: unknown, message: RegExp) => {
     const json = typeof data === 'string' ? data : JSON.stringify(data);
@@ -129,7 +131,7 @@ describe('parseExport validation', () => {
   });
 
   it('accepts files from before sentence reading, the game and the time, number and date drills, without those tables', () => {
-    const { sentenceAttempts: _s, gameRuns: _g, timeAttempts: _t, numberAttempts: _n, dateAttempts: _d, counterAttempts: _c, verbAttempts: _v, adjectiveAttempts: _a, ...older } = valid().tables;
+    const { sentenceAttempts: _s, gameRuns: _g, timeAttempts: _t, numberAttempts: _n, dateAttempts: _d, counterAttempts: _c, verbAttempts: _v, adjectiveAttempts: _a, particleAttempts: _p, ...older } = valid().tables;
     const parsed = parseExport(JSON.stringify({ ...valid(), tables: older }));
     expect(parsed.tables.sentenceAttempts).toEqual([]);
     expect(parsed.tables.gameRuns).toEqual([]);
@@ -139,6 +141,7 @@ describe('parseExport validation', () => {
     expect(parsed.tables.counterAttempts).toEqual([]);
     expect(parsed.tables.verbAttempts).toEqual([]);
     expect(parsed.tables.adjectiveAttempts).toEqual([]);
+    expect(parsed.tables.particleAttempts).toEqual([]);
   });
 
   it('rejects malformed files with readable messages', () => {

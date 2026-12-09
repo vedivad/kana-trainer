@@ -7,12 +7,15 @@ export function DrillHeader({
   title,
   onExit,
   onForms,
+  formsLabel = 'All forms',
   progress,
   levelName,
 }: {
   title: string;
   onExit: () => void;
   onForms?: () => void;
+  /** What the reference is called. */
+  formsLabel?: string;
   progress?: { value: number; max: number };
   levelName?: string;
 }) {
@@ -31,7 +34,7 @@ export function DrillHeader({
         {levelName && <span className="text-sm text-stone-500 dark:text-stone-400">{levelName}</span>}
         {onForms && (
           <Button variant="ghost" onClick={onForms} className="-mr-3 min-h-10! px-3 text-sm text-accent-700! dark:text-accent-400!">
-            All forms
+            {formsLabel}
           </Button>
         )}
       </div>

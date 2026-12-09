@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { getCounterAttempts, getDateAttempts, getNumberAttempts, getAdjectiveAttempts, getTimeAttempts, getVerbAttempts } from '../../db/repo.ts';
+import { getCounterAttempts, getDateAttempts, getNumberAttempts, getAdjectiveAttempts, getParticleAttempts, getTimeAttempts, getVerbAttempts } from '../../db/repo.ts';
 import { ADJECTIVE_LEVELS } from '../../engine/adjectives.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
-import { ADJECTIVES, COUNTERS, DATES, NUMBERS, TIME, VERBS } from '../../engine/config.ts';
+import { ADJECTIVES, COUNTERS, DATES, NUMBERS, PARTICLES, TIME, VERBS } from '../../engine/config.ts';
 import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
+import { PARTICLE_LEVELS } from '../../engine/particles.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { VERB_LEVELS } from '../../engine/verbs.ts';
 import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel } from '../adjectiveLevels.ts';
@@ -16,6 +17,7 @@ import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
 import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
 import { type LevelScore, recentScore } from '../drill.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
+import { PARTICLE_LEVEL_INFO, loadParticleLevel } from '../particleLevels.ts';
 import { navigate } from '../router.ts';
 import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
 import { VERB_LEVEL_INFO, loadVerbLevel } from '../verbLevels.ts';
@@ -32,7 +34,7 @@ export function LanguageScreen() {
   );
 }
 
-type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives';
+type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives' | 'particles';
 
 function Drills() {
   const [numberLevel] = useState(loadNumberLevel);
@@ -41,12 +43,13 @@ function Drills() {
   const [counterLevel] = useState(loadCounterLevel);
   const [verbLevel] = useState(loadVerbLevel);
   const [adjectiveLevel] = useState(loadAdjectiveLevel);
-  const [scores, setScores] = useState<Record<DrillId, LevelScore | null>>({ counting: null, time: null, dates: null, counters: null, verbs: null, adjectives: null });
+  const [particleLevel] = useState(loadParticleLevel);
+  const [scores, setScores] = useState<Record<DrillId, LevelScore | null>>({ counting: null, time: null, dates: null, counters: null, verbs: null, adjectives: null, particles: null });
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db), getVerbAttempts(db), getAdjectiveAttempts(db)]).then(
-      ([numbers, times, dates, counters, verbs, adjectives]) => {
+    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db), getVerbAttempts(db), getAdjectiveAttempts(db), getParticleAttempts(db)]).then(
+      ([numbers, times, dates, counters, verbs, adjectives, particles]) => {
         if (cancelled) return;
         setScores({
           counting: recentScore(numbers, numberLevel, NUMBERS),
@@ -55,6 +58,7 @@ function Drills() {
           counters: recentScore(counters, counterLevel, COUNTERS),
           verbs: recentScore(verbs, verbLevel, VERBS),
           adjectives: recentScore(adjectives, adjectiveLevel, ADJECTIVES),
+          particles: recentScore(particles, particleLevel, PARTICLES),
         });
       },
       console.error,
@@ -62,7 +66,7 @@ function Drills() {
     return () => {
       cancelled = true;
     };
-  }, [numberLevel, timeLevel, dateLevel, counterLevel, verbLevel, adjectiveLevel]);
+  }, [numberLevel, timeLevel, dateLevel, counterLevel, verbLevel, adjectiveLevel, particleLevel]);
 
   return (
     <div className="flex flex-col gap-5 lg:gap-8">
@@ -110,6 +114,19 @@ function Drills() {
         />
       </Group>
       <Group title="Grammar">
+        <Drill
+          name="Particles"
+          description="The small words after a noun: fill every gap in a sentence."
+          level={PARTICLE_LEVELS.indexOf(particleLevel) + 1}
+          levelName={PARTICLE_LEVEL_INFO[particleLevel].name}
+          score={scores.particles}
+          hash="#/particles"
+          icon={
+            <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
+              は·を
+            </span>
+          }
+        />
         <Drill
           name="Verbs"
           description="The polite forms: now and past, yes and no, and which one a sentence needs."

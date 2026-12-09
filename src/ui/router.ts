@@ -15,6 +15,7 @@ export type Route =
   | { name: 'counters' }
   | { name: 'verbs' }
   | { name: 'adjectives' }
+  | { name: 'particles' }
   | { name: 'game' }
   | { name: 'characters' }
   | { name: 'stats' }
@@ -41,6 +42,7 @@ export function parseHash(hash: string): Route {
   if (path === 'counters') return { name: 'counters' };
   if (path === 'verbs') return { name: 'verbs' };
   if (path === 'adjectives') return { name: 'adjectives' };
+  if (path === 'particles') return { name: 'particles' };
   if (path === 'game') return { name: 'game' };
   if (path === 'characters') return { name: 'characters' };
   if (path === 'stats') return { name: 'stats' };

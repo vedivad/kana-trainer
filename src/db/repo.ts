@@ -11,6 +11,7 @@ import type {
   TimeAttemptRecord,
   VerbAttemptRecord,
   AdjectiveAttemptRecord,
+  ParticleAttemptRecord,
   NumberAttemptRecord,
   DateAttemptRecord,
   CounterAttemptRecord,
@@ -307,4 +308,14 @@ export async function addAdjectiveAttempt(db: KanaDb, attempt: Omit<AdjectiveAtt
 
 export async function getAdjectiveAttempts(db: KanaDb): Promise<AdjectiveAttemptRecord[]> {
   return live(await db.adjectiveAttempts.toArray());
+}
+
+export async function addParticleAttempt(db: KanaDb, attempt: Omit<ParticleAttemptRecord, 'id' | 'at' | 'updatedAt' | 'deletedAt'>, now: Date): Promise<ParticleAttemptRecord> {
+  const record: ParticleAttemptRecord = stamp({ id: crypto.randomUUID(), ...attempt, at: iso(now) }, now);
+  await db.particleAttempts.add(record);
+  return record;
+}
+
+export async function getParticleAttempts(db: KanaDb): Promise<ParticleAttemptRecord[]> {
+  return live(await db.particleAttempts.toArray());
 }

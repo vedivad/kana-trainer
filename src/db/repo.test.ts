@@ -13,6 +13,7 @@ import {
   addTimeAttempt,
   addVerbAttempt,
   addAdjectiveAttempt,
+  addParticleAttempt,
   addWordAttempt,
   countReviewsToday,
   getCards,
@@ -75,6 +76,7 @@ async function populate() {
   await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, at(4));
   await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, at(4));
   await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, at(4));
+  await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -163,6 +165,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('counterAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('verbAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('adjectiveAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('particleAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -258,6 +261,7 @@ describe('resetProgress', () => {
     await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, NOW);
     await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, NOW);
     await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, NOW);
+    await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });
