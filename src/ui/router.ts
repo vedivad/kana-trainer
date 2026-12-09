@@ -7,14 +7,14 @@ export type Route =
   | { name: 'session'; kind: SessionKind; sets?: string[] }
   | { name: 'words' }
   | { name: 'sentences' }
-  /** The drills with numbers in them (counting, the time, dates, counters). */
-  | { name: 'numbers' }
-  /** `hub`: opened from the Numbers page, which closing goes back to. */
-  | { name: 'counting'; hub: boolean }
-  | { name: 'time'; hub: boolean }
-  | { name: 'dates'; hub: boolean }
-  | { name: 'counters'; hub: boolean }
+  /** The Language tab: the drills that aren't about kana (numbers, grammar). */
+  | { name: 'language' }
+  | { name: 'counting' }
+  | { name: 'time' }
+  | { name: 'dates' }
+  | { name: 'counters' }
   | { name: 'verbs' }
+  | { name: 'adjectives' }
   | { name: 'game' }
   | { name: 'characters' }
   | { name: 'stats' }
@@ -33,13 +33,14 @@ export function parseHash(hash: string): Route {
   }
   if (path === 'words') return { name: 'words' };
   if (path === 'sentences') return { name: 'sentences' };
-  const hub = new URLSearchParams(query).get('from') === 'numbers';
-  if (path === 'numbers') return { name: 'numbers' };
-  if (path === 'counting') return { name: 'counting', hub };
-  if (path === 'time') return { name: 'time', hub };
-  if (path === 'dates') return { name: 'dates', hub };
-  if (path === 'counters') return { name: 'counters', hub };
+  // 'numbers' was the drills' page before the Language tab.
+  if (path === 'language' || path === 'numbers') return { name: 'language' };
+  if (path === 'counting') return { name: 'counting' };
+  if (path === 'time') return { name: 'time' };
+  if (path === 'dates') return { name: 'dates' };
+  if (path === 'counters') return { name: 'counters' };
   if (path === 'verbs') return { name: 'verbs' };
+  if (path === 'adjectives') return { name: 'adjectives' };
   if (path === 'game') return { name: 'game' };
   if (path === 'characters') return { name: 'characters' };
   if (path === 'stats') return { name: 'stats' };

@@ -9,7 +9,7 @@ import { type ScriptState, loadScriptState } from '../state/appState.ts';
 import { applyScript } from '../theme.ts';
 import { Button } from './Button.tsx';
 
-export type Tab = 'study' | 'characters' | 'stats' | 'settings';
+export type Tab = 'study' | 'language' | 'characters' | 'stats' | 'settings';
 
 const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   {
@@ -17,6 +17,12 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
     label: 'Study',
     href: '#/',
     icon: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z" />,
+  },
+  {
+    tab: 'language',
+    label: 'Language',
+    href: '#/language',
+    icon: <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3.5 4.5h7m-7 3h4" />,
   },
   {
     tab: 'characters',

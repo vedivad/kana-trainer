@@ -10,6 +10,7 @@ import type {
   SentenceAttemptRecord,
   TimeAttemptRecord,
   VerbAttemptRecord,
+  AdjectiveAttemptRecord,
   NumberAttemptRecord,
   DateAttemptRecord,
   CounterAttemptRecord,
@@ -296,4 +297,14 @@ export async function resetProgress(db: KanaDb): Promise<void> {
   await db.transaction('rw', tables, async () => {
     for (const table of tables) await table.clear();
   });
+}
+
+export async function addAdjectiveAttempt(db: KanaDb, attempt: Omit<AdjectiveAttemptRecord, 'id' | 'at' | 'updatedAt' | 'deletedAt'>, now: Date): Promise<AdjectiveAttemptRecord> {
+  const record: AdjectiveAttemptRecord = stamp({ id: crypto.randomUUID(), ...attempt, at: iso(now) }, now);
+  await db.adjectiveAttempts.add(record);
+  return record;
+}
+
+export async function getAdjectiveAttempts(db: KanaDb): Promise<AdjectiveAttemptRecord[]> {
+  return live(await db.adjectiveAttempts.toArray());
 }

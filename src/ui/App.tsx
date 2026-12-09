@@ -2,14 +2,15 @@ import { useEffect } from 'react';
 import { db } from '../db/instance.ts';
 import { getSettings } from '../db/repo.ts';
 import { useRoute } from './router.ts';
+import { AdjectivePracticeScreen } from './screens/AdjectivePracticeScreen.tsx';
 import { CharacterScreen } from './screens/CharacterScreen.tsx';
 import { CharactersScreen } from './screens/CharactersScreen.tsx';
 import { CounterPracticeScreen } from './screens/CounterPracticeScreen.tsx';
 import { DatePracticeScreen } from './screens/DatePracticeScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
+import { LanguageScreen } from './screens/LanguageScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { NumberPracticeScreen } from './screens/NumberPracticeScreen.tsx';
-import { NumbersScreen } from './screens/NumbersScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
@@ -36,18 +37,20 @@ export function App() {
       return <WordPracticeScreen />;
     case 'sentences':
       return <SentencePracticeScreen />;
-    case 'numbers':
-      return <NumbersScreen />;
+    case 'language':
+      return <LanguageScreen />;
     case 'counting':
-      return <NumberPracticeScreen hub={route.hub} />;
+      return <NumberPracticeScreen />;
     case 'time':
-      return <TimePracticeScreen hub={route.hub} />;
+      return <TimePracticeScreen />;
     case 'dates':
-      return <DatePracticeScreen hub={route.hub} />;
+      return <DatePracticeScreen />;
     case 'counters':
-      return <CounterPracticeScreen hub={route.hub} />;
+      return <CounterPracticeScreen />;
     case 'verbs':
       return <VerbPracticeScreen />;
+    case 'adjectives':
+      return <AdjectivePracticeScreen />;
     case 'game':
       return <GameScreen />;
     case 'characters':

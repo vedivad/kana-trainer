@@ -35,10 +35,9 @@ type Active = Extract<DateView, { status: 'active' }>;
 
 /**
  * Dates: pick a level, then rounds of calendar pages to read aloud (typed in
- * romaji) and spoken dates to find on the calendar. `hub`: opened from the
- * Numbers page, which closing goes back to.
+ * romaji) and spoken dates to find on the calendar.
  */
-export function DatePracticeScreen({ hub = false }: { hub?: boolean }) {
+export function DatePracticeScreen() {
   const [level, setLevel] = useState<DateLevel>(loadDateLevel);
   /** Null on the start page; counts rounds, so each gets a fresh controller. */
   const [round, setRound] = useState<number | null>(null);
@@ -56,7 +55,7 @@ export function DatePracticeScreen({ hub = false }: { hub?: boolean }) {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate(hub ? '#/numbers' : '#/'));
+  const exit = () => void flush().then(() => navigate('#/language'));
   const choose = useCallback((next: DateLevel) => {
     saveDateLevel(next);
     setLevel(next);

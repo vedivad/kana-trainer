@@ -289,3 +289,18 @@ export const WRITING_FIT = {
   /** ...plus this much per unit of distance from them (the fitted size extrapolates less precisely). */
   placePerDistance: 0.25,
 } as const;
+
+/** Adjective forms (engine/adjectives.ts). */
+export const ADJECTIVES = {
+  roundSize: 10,
+  /** Share of a round's questions that are sentences (the form follows from the cue words) instead of "change it". */
+  sentenceShare: 0.5,
+  /** Each recent miss of a form or cue word adds this much to its weight (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Share of present sentences that open with きょう / いま. */
+  timeWithNow: 0.4,
+  /** Share of positive sentences that have とても / すごく. */
+  degreeWithPositive: 0.5,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;

@@ -299,3 +299,24 @@ export interface KanaStrokes {
   kanaId: string;
   glyphs: Glyph[];
 }
+
+/** Adjective forms: change an adjective into the form asked for, or type the form a sentence needs. */
+export interface AdjectiveAttemptRecord {
+  id: string;
+  /** The adjective's id (data/adjectives.ts): the romaji of its dictionary form. */
+  adjective: string;
+  /** The form asked for (engine/adjectives.ts `AdjectiveForm`). */
+  form: string;
+  /** The level it was asked at (engine/adjectives.ts `AdjectiveLevel`). */
+  level: string;
+  mode: VerbMode;
+  correct: boolean;
+  /** What was typed (normalized). */
+  answer: string;
+  /** Keys of the form and cue words asked and of those answered wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}

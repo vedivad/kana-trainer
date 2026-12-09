@@ -1,12 +1,16 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { getCounterAttempts, getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
+import { getCounterAttempts, getDateAttempts, getNumberAttempts, getAdjectiveAttempts, getTimeAttempts, getVerbAttempts } from '../../db/repo.ts';
+import { ADJECTIVE_LEVELS } from '../../engine/adjectives.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
-import { COUNTERS, DATES, NUMBERS, TIME } from '../../engine/config.ts';
+import { ADJECTIVES, COUNTERS, DATES, NUMBERS, TIME, VERBS } from '../../engine/config.ts';
 import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
+import { VERB_LEVELS } from '../../engine/verbs.ts';
+import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel } from '../adjectiveLevels.ts';
 import { Clock } from '../components/Clock.tsx';
+import { TabShell } from '../components/TabShell.tsx';
 import { ThingIcon } from '../components/Things.tsx';
 import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
 import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
@@ -14,70 +18,63 @@ import { type LevelScore, recentScore } from '../drill.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
 import { navigate } from '../router.ts';
 import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
+import { VERB_LEVEL_INFO, loadVerbLevel } from '../verbLevels.ts';
 
 /**
- * Numbers: the drills with numbers in them, each with its own levels and
- * start page. Phones reach them through this page (one Study tile for all);
- * desktops also have a button per drill on Study.
+ * The Language tab: the drills that aren't about kana, each with its own
+ * levels and start page. They are the same whichever script is being studied.
  */
-export function NumbersScreen() {
+export function LanguageScreen() {
+  return (
+    <TabShell tab="language">
+      <Drills />
+    </TabShell>
+  );
+}
+
+type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives';
+
+function Drills() {
   const [numberLevel] = useState(loadNumberLevel);
   const [timeLevel] = useState(loadTimeLevel);
   const [dateLevel] = useState(loadDateLevel);
   const [counterLevel] = useState(loadCounterLevel);
-  const [scores, setScores] = useState<Record<'counting' | 'time' | 'dates' | 'counters', LevelScore | null>>({
-    counting: null,
-    time: null,
-    dates: null,
-    counters: null,
-  });
+  const [verbLevel] = useState(loadVerbLevel);
+  const [adjectiveLevel] = useState(loadAdjectiveLevel);
+  const [scores, setScores] = useState<Record<DrillId, LevelScore | null>>({ counting: null, time: null, dates: null, counters: null, verbs: null, adjectives: null });
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db)]).then(([numbers, times, dates, counters]) => {
-      if (cancelled) return;
-      setScores({
-        counting: recentScore(numbers, numberLevel, NUMBERS),
-        time: recentScore(times, timeLevel, TIME),
-        dates: recentScore(dates, dateLevel, DATES),
-        counters: recentScore(counters, counterLevel, COUNTERS),
-      });
-    }, console.error);
+    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db), getVerbAttempts(db), getAdjectiveAttempts(db)]).then(
+      ([numbers, times, dates, counters, verbs, adjectives]) => {
+        if (cancelled) return;
+        setScores({
+          counting: recentScore(numbers, numberLevel, NUMBERS),
+          time: recentScore(times, timeLevel, TIME),
+          dates: recentScore(dates, dateLevel, DATES),
+          counters: recentScore(counters, counterLevel, COUNTERS),
+          verbs: recentScore(verbs, verbLevel, VERBS),
+          adjectives: recentScore(adjectives, adjectiveLevel, ADJECTIVES),
+        });
+      },
+      console.error,
+    );
     return () => {
       cancelled = true;
     };
-  }, [numberLevel, timeLevel, dateLevel, counterLevel]);
-
-  // Escape goes back to Study.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && navigate('#/');
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [numberLevel, timeLevel, dateLevel, counterLevel, verbLevel, adjectiveLevel]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
-      <header className="mb-2 flex min-h-11 items-center gap-3">
-        <button
-          type="button"
-          onClick={() => navigate('#/')}
-          aria-label="Close"
-          className="-ml-2 flex size-11 items-center justify-center rounded-full text-2xl text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
-        >
-          ×
-        </button>
-        <h1 className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Numbers</h1>
-      </header>
-      <ul className="flex flex-col gap-3 pt-1">
+    <div className="flex flex-col gap-5 lg:gap-8">
+      <Group title="Numbers">
         <Drill
           name="Counting"
           description="Say a number, or write down the one you hear."
           level={NUMBER_LEVELS.indexOf(numberLevel) + 1}
           levelName={NUMBER_LEVEL_INFO[numberLevel].name}
           score={scores.counting}
-          hash="#/counting?from=numbers"
+          hash="#/counting"
           icon={<span className="text-lg font-semibold tabular-nums text-accent-700 dark:text-accent-400">123</span>}
-          autoFocus
         />
         <Drill
           name="Time"
@@ -85,7 +82,7 @@ export function NumbersScreen() {
           level={TIME_LEVELS.indexOf(timeLevel) + 1}
           levelName={LEVELS[timeLevel].name}
           score={scores.time}
-          hash="#/time?from=numbers"
+          hash="#/time"
           icon={<Clock time={{ hour: 4, minute: 0 }} size="small" className="size-9" />}
         />
         <Drill
@@ -94,7 +91,7 @@ export function NumbersScreen() {
           level={DATE_LEVELS.indexOf(dateLevel) + 1}
           levelName={DATE_LEVEL_INFO[dateLevel].name}
           score={scores.dates}
-          hash="#/dates?from=numbers"
+          hash="#/dates"
           icon={
             <span className="flex size-9 flex-col overflow-hidden rounded-md bg-white text-center ring-1 ring-stone-300 dark:bg-stone-800 dark:ring-stone-600">
               <span className="h-2.5 bg-accent-600 dark:bg-accent-400" />
@@ -108,11 +105,48 @@ export function NumbersScreen() {
           level={COUNTER_LEVELS.indexOf(counterLevel) + 1}
           levelName={COUNTER_LEVEL_INFO[counterLevel].name}
           score={scores.counters}
-          hash="#/counters?from=numbers"
+          hash="#/counters"
           icon={<ThingIcon counter="hon" className="size-9 text-accent-700 dark:text-accent-300" />}
         />
-      </ul>
-    </main>
+      </Group>
+      <Group title="Grammar">
+        <Drill
+          name="Verbs"
+          description="The polite forms: now and past, yes and no, and which one a sentence needs."
+          level={VERB_LEVELS.indexOf(verbLevel) + 1}
+          levelName={VERB_LEVEL_INFO[verbLevel].name}
+          score={scores.verbs}
+          hash="#/verbs"
+          icon={
+            <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
+              ます
+            </span>
+          }
+        />
+        <Drill
+          name="Adjectives"
+          description="Is, isn’t, was and wasn’t, for both kinds of adjective."
+          level={ADJECTIVE_LEVELS.indexOf(adjectiveLevel) + 1}
+          levelName={ADJECTIVE_LEVEL_INFO[adjectiveLevel].name}
+          score={scores.adjectives}
+          hash="#/adjectives"
+          icon={
+            <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
+              い·な
+            </span>
+          }
+        />
+      </Group>
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{title}</h2>
+      <ul className="grid gap-3 lg:grid-cols-2">{children}</ul>
+    </section>
   );
 }
 
@@ -124,7 +158,6 @@ function Drill({
   score,
   hash,
   icon,
-  autoFocus = false,
 }: {
   name: string;
   description: string;
@@ -133,15 +166,13 @@ function Drill({
   score: LevelScore | null;
   hash: string;
   icon: ReactNode;
-  autoFocus?: boolean;
 }) {
   return (
     <li>
       <button
         type="button"
         onClick={() => navigate(hash)}
-        autoFocus={autoFocus}
-        className="flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 dark:bg-stone-800/60 dark:ring-stone-700"
+        className="flex h-full w-full items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-stone-200 transition-colors hover:ring-accent-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 dark:bg-stone-800/60 dark:ring-stone-700"
       >
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-100 dark:bg-accent-900/40">{icon}</span>
         <span className="flex min-w-0 flex-1 flex-col">

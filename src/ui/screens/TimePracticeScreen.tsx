@@ -37,10 +37,9 @@ type Active = Extract<TimeView, { status: 'active' }>;
 
 /**
  * Telling the time: pick a level, then rounds of clocks to say (typed in
- * romaji) and spoken times to find the clock for. `hub`: opened from the
- * Numbers page, which closing goes back to.
+ * romaji) and spoken times to find the clock for.
  */
-export function TimePracticeScreen({ hub = false }: { hub?: boolean }) {
+export function TimePracticeScreen() {
   const [level, setLevel] = useState<TimeLevel>(loadTimeLevel);
   /** Null on the start page; counts rounds, so each gets a fresh controller. */
   const [round, setRound] = useState<number | null>(null);
@@ -58,7 +57,7 @@ export function TimePracticeScreen({ hub = false }: { hub?: boolean }) {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate(hub ? '#/numbers' : '#/'));
+  const exit = () => void flush().then(() => navigate('#/language'));
   const choose = useCallback((next: TimeLevel) => {
     saveTimeLevel(next);
     setLevel(next);

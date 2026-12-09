@@ -57,7 +57,7 @@ export function VerbPracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/'));
+  const exit = () => void flush().then(() => navigate('#/language'));
   const choose = useCallback((next: VerbLevel) => {
     saveVerbLevel(next);
     setLevel(next);

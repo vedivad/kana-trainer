@@ -24,10 +24,9 @@ const MAX_DIGITS = 5;
 
 /**
  * Counting: pick a level, then rounds of numbers to say (typed in romaji) and
- * numbers said, to write down in digits. `hub`: opened from the Numbers page,
- * which closing goes back to.
+ * numbers said, to write down in digits.
  */
-export function NumberPracticeScreen({ hub = false }: { hub?: boolean }) {
+export function NumberPracticeScreen() {
   const [level, setLevel] = useState<NumberLevel>(loadNumberLevel);
   /** Null on the start page; counts rounds, so each gets a fresh controller. */
   const [round, setRound] = useState<number | null>(null);
@@ -45,7 +44,7 @@ export function NumberPracticeScreen({ hub = false }: { hub?: boolean }) {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate(hub ? '#/numbers' : '#/'));
+  const exit = () => void flush().then(() => navigate('#/language'));
   const choose = useCallback((next: NumberLevel) => {
     saveNumberLevel(next);
     setLevel(next);

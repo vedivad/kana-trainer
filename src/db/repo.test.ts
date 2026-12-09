@@ -12,6 +12,7 @@ import {
   addNumberAttempt,
   addTimeAttempt,
   addVerbAttempt,
+  addAdjectiveAttempt,
   addWordAttempt,
   countReviewsToday,
   getCards,
@@ -73,6 +74,7 @@ async function populate() {
   await addDateAttempt(db, { date: '4/14/', level: 'full', mode: 'type', correct: false, answer: 'yongatsu juuyokka', keys: ['m4', 'd14'], missed: ['m4'] }, at(4));
   await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, at(4));
   await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, at(4));
+  await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -160,6 +162,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('dateAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('counterAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('verbAttempts')).toEqual([at(4).toISOString()]);
+    expect(byTable('adjectiveAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -254,6 +257,7 @@ describe('resetProgress', () => {
     await addDateAttempt(db, { date: '4/14/', level: 'full', mode: 'type', correct: false, answer: 'yongatsu juuyokka', keys: ['m4', 'd14'], missed: ['m4'] }, NOW);
     await addCounterAttempt(db, { count: 'hon3', level: 'long', mode: 'type', correct: false, answer: 'sanhon', keys: ['hon3'], missed: ['hon3'] }, NOW);
     await addVerbAttempt(db, { verb: 'tabemasu', form: 'mashita', level: 'past', mode: 'sentence', correct: false, answer: 'tabemasu', keys: ['form:mashita', 'cue:kinou'], missed: ['cue:kinou'] }, NOW);
+    await addAdjectiveAttempt(db, { adjective: 'takai', form: 'past', level: 'iPast', mode: 'sentence', correct: false, answer: 'takai deshita', keys: ['form:i:past', 'cue:kinou'], missed: ['form:i:past'] }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });

@@ -35,10 +35,9 @@ type Active = Extract<CounterView, { status: 'active' }>;
 
 /**
  * Counters: pick a level, then rounds of pictures to count aloud (typed in
- * romaji) and spoken counts to find the picture for. `hub`: opened from the
- * Numbers page, which closing goes back to.
+ * romaji) and spoken counts to find the picture for.
  */
-export function CounterPracticeScreen({ hub = false }: { hub?: boolean }) {
+export function CounterPracticeScreen() {
   const [level, setLevel] = useState<CounterLevel>(loadCounterLevel);
   /** Null on the start page; counts rounds, so each gets a fresh controller. */
   const [round, setRound] = useState<number | null>(null);
@@ -56,7 +55,7 @@ export function CounterPracticeScreen({ hub = false }: { hub?: boolean }) {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate(hub ? '#/numbers' : '#/'));
+  const exit = () => void flush().then(() => navigate('#/language'));
   const choose = useCallback((next: CounterLevel) => {
     saveCounterLevel(next);
     setLevel(next);

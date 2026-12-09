@@ -14,8 +14,6 @@ import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
 import { lastReadingHash } from '../reading.ts';
-import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
-import { VERB_LEVEL_INFO, loadVerbLevel } from '../verbLevels.ts';
 import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
 
@@ -42,7 +40,6 @@ function Study() {
   const [version, setVersion] = useState(0);
   /** Phones: question types and sets together; desktops: custom practice (sets) only. */
   const [options, setOptions] = useState<'all' | 'custom' | null>(null);
-  const [numberLevel] = useState(loadNumberLevel);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,8 +138,8 @@ function Study() {
             )}
           </section>
 
-          {/* Phones: two wide tiles, then four narrow ones. */}
-          <div className="grid grid-cols-4 gap-3 lg:grid-cols-1">
+          {/* Phones: four tiles, two to a row. The drills that aren't about kana are on the Language tab. */}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             {today === 'test' ? (
               <Tile
                 title="Learn"
@@ -196,31 +193,6 @@ function Study() {
               onAction={() => navigate('#/words')}
               disabled={home.wordCount === 0}
               secondary={{ label: 'Read sentences', onClick: () => navigate('#/sentences'), disabled: home.sentenceCount === 0 }}
-              narrow
-            />
-            <Tile
-              title="Numbers"
-              detail={`Counting · ${NUMBER_LEVEL_INFO[numberLevel].name}`}
-              shortDetail="4 drills"
-              description="Numbers up to 99,999, the time, dates and counters: say what you see, find what you hear."
-              action="Count"
-              onClick={() => navigate('#/numbers')}
-              onAction={() => navigate('#/counting')}
-              secondary={[
-                { label: 'Time', onClick: () => navigate('#/time') },
-                { label: 'Dates', onClick: () => navigate('#/dates') },
-                { label: 'Counters', onClick: () => navigate('#/counters') },
-              ]}
-              narrow
-            />
-            <Tile
-              title="Verbs"
-              detail={VERB_LEVEL_INFO[loadVerbLevel()].name}
-              shortDetail="Forms"
-              description="The polite forms: now and past, yes and no, and which one a sentence needs."
-              action="Practice verbs"
-              onClick={() => navigate('#/verbs')}
-              narrow
             />
             <Tile
               title="Game"
@@ -229,7 +201,6 @@ function Study() {
               action="Play"
               onClick={() => navigate('#/game')}
               disabled={!home.hasLearned}
-              narrow
             />
           </div>
         </div>
@@ -289,7 +260,6 @@ function Tile({
   disabled,
   onOptions,
   secondary,
-  narrow = false,
 }: {
   title: string;
   detail: string;
@@ -308,12 +278,10 @@ function Tile({
   onOptions?: () => void;
   /** Desktops: further buttons next to the main one. */
   secondary?: TileAction | TileAction[];
-  /** Phones: a quarter of the row instead of half. */
-  narrow?: boolean;
 }) {
   return (
     <>
-      <div className={`relative lg:hidden ${narrow ? 'col-span-1' : 'col-span-2'}`}>
+      <div className="relative lg:hidden">
         <button
           type="button"
           onClick={onClick}
