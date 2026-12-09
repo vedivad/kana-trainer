@@ -109,6 +109,27 @@ export const SENTENCES = {
   similarPool: 6,
 } as const;
 
+/** Telling the time (engine/clock.ts): a generated drill, not scheduled. */
+export const TIME = {
+  roundSize: 10,
+  /** Clocks to pick from. */
+  options: 4,
+  /** Share of a round's questions that are "pick the clock" instead of "type it". */
+  pickShare: 0.4,
+  /** With audio on, the share of "pick the clock" questions that are only heard, not shown. */
+  heardShare: 0.5,
+  /** A piece's weak-spot count looks at this many of its latest attempts … */
+  recentAttempts: 5,
+  /** … and each miss among them adds this much to the weight of times containing it. */
+  missBonus: 1.5,
+  /** Weight of the times a level only revisits (full hours among half hours). */
+  reviewWeight: 0.3,
+  /** The minutes said as "… まえ": a quarter, ten and five to. */
+  maeMinutes: [45, 50, 55] as readonly number[],
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+} as const;
+
 export const WORDS = {
   roundSize: 10,
   /** Characters introduced within this many days count as recently learned. */

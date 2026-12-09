@@ -10,6 +10,7 @@ import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { SentencePracticeScreen } from './screens/SentencePracticeScreen.tsx';
+import { TimePracticeScreen } from './screens/TimePracticeScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
 import { applyScript, applyTheme } from './theme.ts';
 
@@ -30,6 +31,8 @@ export function App() {
       return <WordPracticeScreen />;
     case 'sentences':
       return <SentencePracticeScreen />;
+    case 'time':
+      return <TimePracticeScreen />;
     case 'game':
       return <GameScreen />;
     case 'characters':

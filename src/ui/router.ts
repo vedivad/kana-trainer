@@ -7,6 +7,7 @@ export type Route =
   | { name: 'session'; kind: SessionKind; sets?: string[] }
   | { name: 'words' }
   | { name: 'sentences' }
+  | { name: 'time' }
   | { name: 'game' }
   | { name: 'characters' }
   | { name: 'stats' }
@@ -25,6 +26,7 @@ export function parseHash(hash: string): Route {
   }
   if (path === 'words') return { name: 'words' };
   if (path === 'sentences') return { name: 'sentences' };
+  if (path === 'time') return { name: 'time' };
   if (path === 'game') return { name: 'game' };
   if (path === 'characters') return { name: 'characters' };
   if (path === 'stats') return { name: 'stats' };

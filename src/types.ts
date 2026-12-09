@@ -138,6 +138,27 @@ export interface SentenceAttemptRecord {
   deletedAt?: string;
 }
 
+/** Telling the time: type the time a clock shows, or pick the clock for a spoken time. */
+export type TimeMode = 'type' | 'pick';
+
+export interface TimeAttemptRecord {
+  id: string;
+  /** The time asked, as `timeKey` writes it: "4:15", "4:15pm". */
+  time: string;
+  /** The level it was asked at (engine/clock.ts `TimeLevel`). */
+  level: string;
+  mode: TimeMode;
+  correct: boolean;
+  /** What was typed (normalized), or the time of the clock picked. */
+  answer: string;
+  /** Keys of the pieces asked and of those answered wrong, for weak spots. */
+  keys: string[];
+  missed: string[];
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 /** One game of falling kana (stretch goal), for the best score. */
 export interface GameRunRecord {
   id: string;

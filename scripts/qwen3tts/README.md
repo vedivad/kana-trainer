@@ -1,7 +1,7 @@
 # Qwen3-TTS voices
 
 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) is an Apache-2.0 TTS model family from Alibaba. The app's
-kana and sentence clips are made with its Japanese preset voice `Ono_Anna` and stored as overrides
+kana, sentence and time clips are made with its Japanese preset voice `Ono_Anna` and stored as overrides
 (`public/audio/overrides/`); words stay VOICEVOX. It needs an NVIDIA GPU (a 1.7B model uses a few GB).
 
 ```
@@ -23,9 +23,14 @@ apart at the pauses (`cut.py`):
 |---|---|---|
 | `oneclip.py` | kana | A whole set per clip, each sound in quotes (`「か」、「き」、…`), monotone instruction; takes picked by ear (`CHOSEN`). Writes `.cache/qwen3tts/chosen/`. |
 | `sentences.py` | sentences | Four per clip with a teacher instruction, cut at the three longest pauses; per sentence the take of fitting length closest to the kana's pitch. Writes `.cache/qwen3tts/chosen-sentences/` and a review page. |
-| `apply.ts` | both | Encodes the chosen clips into `public/audio/overrides/` (`--remove` takes them out, `--only kana\|sentences`). Run `npm run gen:audio -- --manifest-only` afterwards. |
+| `times.py` | time pieces | The 76 pieces spoken times are put together from (hours, minutes, はん, ごぜん, ごご, まえ, です): four per clip as a flat word list; every take was picked by ear (`PICKS`). Writes `.cache/qwen3tts/chosen-times/` and a review page to hear the takes and whole times, choose among them and copy the choices as text. |
+| `apply.ts` | all three | Encodes the chosen clips into `public/audio/overrides/` (`--remove` takes them out, `--only kana\|sentences\|times`). Run `npm run gen:audio -- --manifest-only` afterwards. |
 | `rows.py`, `words.py`, `synth.py` | experiments | Rows as sentences, words and sentence layouts, and the first single-clip audition (`npm run audio:audition`). |
 
 Words were tried (`words.py`) and left with VOICEVOX: lists in kana with a short monotone instruction were
 the best variant, but not convincing by ear. The model reports no reading, so nothing here has the reading
 check the VOICEVOX clips have; sentences where VOICEVOX misread a kanji are flagged on the review page.
+
+The time pieces are word-like too, but a flat, even reading is what they need: the app plays them back to
+back (よじ + じゅうごふん + です), like a station announcement. They have no VOICEVOX clip underneath until
+`npm run gen:audio` runs with the engine, so removing them before that leaves spoken times silent.

@@ -1,19 +1,22 @@
 // Puts the chosen Qwen3-TTS clips into the app as overrides, or takes them out again: kana from
-// .cache/qwen3tts/chosen/ (written by oneclip.py) and sentences from .cache/qwen3tts/chosen-sentences/
-// (written by sentences.py). Overrides win over the generated VOICEVOX clips; words stay VOICEVOX.
+// .cache/qwen3tts/chosen/ (written by oneclip.py), sentences from .cache/qwen3tts/chosen-sentences/
+// (written by sentences.py) and the pieces of spoken times from .cache/qwen3tts/chosen-times/ (written by
+// times.py). Overrides win over the generated VOICEVOX clips; words stay VOICEVOX.
 //
 //   node scripts/qwen3tts/apply.ts                      # write public/audio/overrides/<id>.mp3
 //   node scripts/qwen3tts/apply.ts --remove             # delete them again
-//   node scripts/qwen3tts/apply.ts [--remove] --only kana|sentences
+//   node scripts/qwen3tts/apply.ts [--remove] --only kana|sentences|times
 //   npm run gen:audio -- --manifest-only      # afterwards, either way
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { KANA } from '../../src/data/kana.ts';
+import { timeClipPieces } from '../../src/engine/clock.ts';
 import { PROCESSING, clipTextForKana } from '../audio/lib.ts';
 import { ROOT, encode } from '../audio/render.ts';
 
 const CHOSEN = join(ROOT, '.cache/qwen3tts/chosen');
 const CHOSEN_SENTENCES = join(ROOT, '.cache/qwen3tts/chosen-sentences');
+const CHOSEN_TIMES = join(ROOT, '.cache/qwen3tts/chosen-times');
 const OVERRIDES = join(ROOT, 'public/audio/overrides');
 const remove = process.argv.includes('--remove');
 
@@ -22,8 +25,9 @@ const SENTENCE_IDS: string[] = (JSON.parse(readFileSync(join(ROOT, 'src/data/sen
 
 /** id -> the chosen clip it is made from. */
 const jobs: [id: string, label: string, wav: string][] = [
-  ...(only === 'sentences' ? [] : KANA.map((k): [string, string, string] => [k.id, k.char, join(CHOSEN, `${clipTextForKana(k)}.wav`)])),
-  ...(only === 'kana' ? [] : SENTENCE_IDS.map((id): [string, string, string] => [id, 'sentence', join(CHOSEN_SENTENCES, `${id}.wav`)])),
+  ...(only && only !== 'kana' ? [] : KANA.map((k): [string, string, string] => [k.id, k.char, join(CHOSEN, `${clipTextForKana(k)}.wav`)])),
+  ...(only && only !== 'sentences' ? [] : SENTENCE_IDS.map((id): [string, string, string] => [id, 'sentence', join(CHOSEN_SENTENCES, `${id}.wav`)])),
+  ...(only && only !== 'times' ? [] : timeClipPieces().map((p): [string, string, string] => [p.id, p.kana, join(CHOSEN_TIMES, `${p.id}.wav`)])),
 ];
 
 const missing: string[] = [];

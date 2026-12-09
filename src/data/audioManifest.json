@@ -7051,6 +7051,538 @@
       "hash": "000c6e2f6f83f9aa",
       "reading": "kafedehanbaagaaotabemasu",
       "override": true
+    },
+    "t-h1": {
+      "file": "audio/overrides/t-h1.mp3",
+      "text": "いちじ",
+      "hash": "971e58ae82515db4",
+      "reading": null,
+      "override": true
+    },
+    "t-h2": {
+      "file": "audio/overrides/t-h2.mp3",
+      "text": "にじ",
+      "hash": "563b66713c3facf4",
+      "reading": null,
+      "override": true
+    },
+    "t-h3": {
+      "file": "audio/overrides/t-h3.mp3",
+      "text": "さんじ",
+      "hash": "a604f73cd82781c6",
+      "reading": null,
+      "override": true
+    },
+    "t-h4": {
+      "file": "audio/overrides/t-h4.mp3",
+      "text": "よじ",
+      "hash": "00d6dfbf84d11941",
+      "reading": null,
+      "override": true
+    },
+    "t-h5": {
+      "file": "audio/overrides/t-h5.mp3",
+      "text": "ごじ",
+      "hash": "085d3f65d7ff4471",
+      "reading": null,
+      "override": true
+    },
+    "t-h6": {
+      "file": "audio/overrides/t-h6.mp3",
+      "text": "ろくじ",
+      "hash": "fa74717ed5d69e8f",
+      "reading": null,
+      "override": true
+    },
+    "t-h7": {
+      "file": "audio/overrides/t-h7.mp3",
+      "text": "しちじ",
+      "hash": "34fac7dd44cb8554",
+      "reading": null,
+      "override": true
+    },
+    "t-h8": {
+      "file": "audio/overrides/t-h8.mp3",
+      "text": "はちじ",
+      "hash": "fb4ad2c8ec38e2a5",
+      "reading": null,
+      "override": true
+    },
+    "t-h9": {
+      "file": "audio/overrides/t-h9.mp3",
+      "text": "くじ",
+      "hash": "8dc9ce379c81db3b",
+      "reading": null,
+      "override": true
+    },
+    "t-h10": {
+      "file": "audio/overrides/t-h10.mp3",
+      "text": "じゅうじ",
+      "hash": "02d56b4454c27fbe",
+      "reading": null,
+      "override": true
+    },
+    "t-h11": {
+      "file": "audio/overrides/t-h11.mp3",
+      "text": "じゅういちじ",
+      "hash": "70d2eaa3ce3c8a08",
+      "reading": null,
+      "override": true
+    },
+    "t-h12": {
+      "file": "audio/overrides/t-h12.mp3",
+      "text": "じゅうにじ",
+      "hash": "69f5ab940461c4d3",
+      "reading": null,
+      "override": true
+    },
+    "t-m1": {
+      "file": "audio/overrides/t-m1.mp3",
+      "text": "いっぷん",
+      "hash": "693e7bf96bd11f2f",
+      "reading": null,
+      "override": true
+    },
+    "t-m2": {
+      "file": "audio/overrides/t-m2.mp3",
+      "text": "にふん",
+      "hash": "5b4235fd69c82dfc",
+      "reading": null,
+      "override": true
+    },
+    "t-m3": {
+      "file": "audio/overrides/t-m3.mp3",
+      "text": "さんぷん",
+      "hash": "56c3676002116163",
+      "reading": null,
+      "override": true
+    },
+    "t-m4": {
+      "file": "audio/overrides/t-m4.mp3",
+      "text": "よんぷん",
+      "hash": "23719b659baf94c6",
+      "reading": null,
+      "override": true
+    },
+    "t-m5": {
+      "file": "audio/overrides/t-m5.mp3",
+      "text": "ごふん",
+      "hash": "52e85b013160f780",
+      "reading": null,
+      "override": true
+    },
+    "t-m6": {
+      "file": "audio/overrides/t-m6.mp3",
+      "text": "ろっぷん",
+      "hash": "dd4d05ead0c05283",
+      "reading": null,
+      "override": true
+    },
+    "t-m7": {
+      "file": "audio/overrides/t-m7.mp3",
+      "text": "ななふん",
+      "hash": "6dd786c10b114b99",
+      "reading": null,
+      "override": true
+    },
+    "t-m8": {
+      "file": "audio/overrides/t-m8.mp3",
+      "text": "はっぷん",
+      "hash": "4570ae8e42ca1ab8",
+      "reading": null,
+      "override": true
+    },
+    "t-m9": {
+      "file": "audio/overrides/t-m9.mp3",
+      "text": "きゅうふん",
+      "hash": "db8a0d33555b1f8b",
+      "reading": null,
+      "override": true
+    },
+    "t-m10": {
+      "file": "audio/overrides/t-m10.mp3",
+      "text": "じゅっぷん",
+      "hash": "957c42ebc6719c74",
+      "reading": null,
+      "override": true
+    },
+    "t-m11": {
+      "file": "audio/overrides/t-m11.mp3",
+      "text": "じゅういっぷん",
+      "hash": "dfa300219d35b070",
+      "reading": null,
+      "override": true
+    },
+    "t-m12": {
+      "file": "audio/overrides/t-m12.mp3",
+      "text": "じゅうにふん",
+      "hash": "811fa962f934e9bf",
+      "reading": null,
+      "override": true
+    },
+    "t-m13": {
+      "file": "audio/overrides/t-m13.mp3",
+      "text": "じゅうさんぷん",
+      "hash": "f32403068311a2dd",
+      "reading": null,
+      "override": true
+    },
+    "t-m14": {
+      "file": "audio/overrides/t-m14.mp3",
+      "text": "じゅうよんぷん",
+      "hash": "824c1be6bde32212",
+      "reading": null,
+      "override": true
+    },
+    "t-m15": {
+      "file": "audio/overrides/t-m15.mp3",
+      "text": "じゅうごふん",
+      "hash": "4b114fa74fdd5b23",
+      "reading": null,
+      "override": true
+    },
+    "t-m16": {
+      "file": "audio/overrides/t-m16.mp3",
+      "text": "じゅうろっぷん",
+      "hash": "2f2ff2b18fdda8a8",
+      "reading": null,
+      "override": true
+    },
+    "t-m17": {
+      "file": "audio/overrides/t-m17.mp3",
+      "text": "じゅうななふん",
+      "hash": "01ff919f52bfe667",
+      "reading": null,
+      "override": true
+    },
+    "t-m18": {
+      "file": "audio/overrides/t-m18.mp3",
+      "text": "じゅうはっぷん",
+      "hash": "6f8cdeae58f99f09",
+      "reading": null,
+      "override": true
+    },
+    "t-m19": {
+      "file": "audio/overrides/t-m19.mp3",
+      "text": "じゅうきゅうふん",
+      "hash": "331eb55d19690258",
+      "reading": null,
+      "override": true
+    },
+    "t-m20": {
+      "file": "audio/overrides/t-m20.mp3",
+      "text": "にじゅっぷん",
+      "hash": "7f5069825623aadd",
+      "reading": null,
+      "override": true
+    },
+    "t-m21": {
+      "file": "audio/overrides/t-m21.mp3",
+      "text": "にじゅういっぷん",
+      "hash": "951697ffd1168dfc",
+      "reading": null,
+      "override": true
+    },
+    "t-m22": {
+      "file": "audio/overrides/t-m22.mp3",
+      "text": "にじゅうにふん",
+      "hash": "339d6660821227d9",
+      "reading": null,
+      "override": true
+    },
+    "t-m23": {
+      "file": "audio/overrides/t-m23.mp3",
+      "text": "にじゅうさんぷん",
+      "hash": "88ce04c714f802e8",
+      "reading": null,
+      "override": true
+    },
+    "t-m24": {
+      "file": "audio/overrides/t-m24.mp3",
+      "text": "にじゅうよんぷん",
+      "hash": "0ea3beb630d3c3f8",
+      "reading": null,
+      "override": true
+    },
+    "t-m25": {
+      "file": "audio/overrides/t-m25.mp3",
+      "text": "にじゅうごふん",
+      "hash": "2968afad401aeac6",
+      "reading": null,
+      "override": true
+    },
+    "t-m26": {
+      "file": "audio/overrides/t-m26.mp3",
+      "text": "にじゅうろっぷん",
+      "hash": "2c1a1512f9bed7a0",
+      "reading": null,
+      "override": true
+    },
+    "t-m27": {
+      "file": "audio/overrides/t-m27.mp3",
+      "text": "にじゅうななふん",
+      "hash": "882d144d09bb8256",
+      "reading": null,
+      "override": true
+    },
+    "t-m28": {
+      "file": "audio/overrides/t-m28.mp3",
+      "text": "にじゅうはっぷん",
+      "hash": "8f55e9002ab55ea9",
+      "reading": null,
+      "override": true
+    },
+    "t-m29": {
+      "file": "audio/overrides/t-m29.mp3",
+      "text": "にじゅうきゅうふん",
+      "hash": "eb40721a7f0dd4a7",
+      "reading": null,
+      "override": true
+    },
+    "t-m30": {
+      "file": "audio/overrides/t-m30.mp3",
+      "text": "さんじゅっぷん",
+      "hash": "665b3f413b536d6f",
+      "reading": null,
+      "override": true
+    },
+    "t-m31": {
+      "file": "audio/overrides/t-m31.mp3",
+      "text": "さんじゅういっぷん",
+      "hash": "7dc853e74d90d763",
+      "reading": null,
+      "override": true
+    },
+    "t-m32": {
+      "file": "audio/overrides/t-m32.mp3",
+      "text": "さんじゅうにふん",
+      "hash": "29ab92f641640e82",
+      "reading": null,
+      "override": true
+    },
+    "t-m33": {
+      "file": "audio/overrides/t-m33.mp3",
+      "text": "さんじゅうさんぷん",
+      "hash": "40683fa176eb6ce0",
+      "reading": null,
+      "override": true
+    },
+    "t-m34": {
+      "file": "audio/overrides/t-m34.mp3",
+      "text": "さんじゅうよんぷん",
+      "hash": "ecafa6bb599bf3d4",
+      "reading": null,
+      "override": true
+    },
+    "t-m35": {
+      "file": "audio/overrides/t-m35.mp3",
+      "text": "さんじゅうごふん",
+      "hash": "8f60c31586820439",
+      "reading": null,
+      "override": true
+    },
+    "t-m36": {
+      "file": "audio/overrides/t-m36.mp3",
+      "text": "さんじゅうろっぷん",
+      "hash": "7a8421da28da9ea7",
+      "reading": null,
+      "override": true
+    },
+    "t-m37": {
+      "file": "audio/overrides/t-m37.mp3",
+      "text": "さんじゅうななふん",
+      "hash": "2c917c38141ba2d0",
+      "reading": null,
+      "override": true
+    },
+    "t-m38": {
+      "file": "audio/overrides/t-m38.mp3",
+      "text": "さんじゅうはっぷん",
+      "hash": "06991ee885a2f937",
+      "reading": null,
+      "override": true
+    },
+    "t-m39": {
+      "file": "audio/overrides/t-m39.mp3",
+      "text": "さんじゅうきゅうふん",
+      "hash": "1009546cc8f96b3a",
+      "reading": null,
+      "override": true
+    },
+    "t-m40": {
+      "file": "audio/overrides/t-m40.mp3",
+      "text": "よんじゅっぷん",
+      "hash": "66f24d413c6b4121",
+      "reading": null,
+      "override": true
+    },
+    "t-m41": {
+      "file": "audio/overrides/t-m41.mp3",
+      "text": "よんじゅういっぷん",
+      "hash": "2c23e87a4a20df24",
+      "reading": null,
+      "override": true
+    },
+    "t-m42": {
+      "file": "audio/overrides/t-m42.mp3",
+      "text": "よんじゅうにふん",
+      "hash": "e9ee366d5cea3f9f",
+      "reading": null,
+      "override": true
+    },
+    "t-m43": {
+      "file": "audio/overrides/t-m43.mp3",
+      "text": "よんじゅうさんぷん",
+      "hash": "303782a29845d798",
+      "reading": null,
+      "override": true
+    },
+    "t-m44": {
+      "file": "audio/overrides/t-m44.mp3",
+      "text": "よんじゅうよんぷん",
+      "hash": "9d81dc5ef9d54b84",
+      "reading": null,
+      "override": true
+    },
+    "t-m45": {
+      "file": "audio/overrides/t-m45.mp3",
+      "text": "よんじゅうごふん",
+      "hash": "f17ffcec3b18040d",
+      "reading": null,
+      "override": true
+    },
+    "t-m46": {
+      "file": "audio/overrides/t-m46.mp3",
+      "text": "よんじゅうろっぷん",
+      "hash": "7ae138dfe10f84f0",
+      "reading": null,
+      "override": true
+    },
+    "t-m47": {
+      "file": "audio/overrides/t-m47.mp3",
+      "text": "よんじゅうななふん",
+      "hash": "2d7a807b45ee8fbe",
+      "reading": null,
+      "override": true
+    },
+    "t-m48": {
+      "file": "audio/overrides/t-m48.mp3",
+      "text": "よんじゅうはっぷん",
+      "hash": "d9576dfac8a5aef1",
+      "reading": null,
+      "override": true
+    },
+    "t-m49": {
+      "file": "audio/overrides/t-m49.mp3",
+      "text": "よんじゅうきゅうふん",
+      "hash": "ba953239ed587ed2",
+      "reading": null,
+      "override": true
+    },
+    "t-m50": {
+      "file": "audio/overrides/t-m50.mp3",
+      "text": "ごじゅっぷん",
+      "hash": "f3859e4a8ffb8a18",
+      "reading": null,
+      "override": true
+    },
+    "t-m51": {
+      "file": "audio/overrides/t-m51.mp3",
+      "text": "ごじゅういっぷん",
+      "hash": "8f1e329417b34f7f",
+      "reading": null,
+      "override": true
+    },
+    "t-m52": {
+      "file": "audio/overrides/t-m52.mp3",
+      "text": "ごじゅうにふん",
+      "hash": "f974541c3782e28f",
+      "reading": null,
+      "override": true
+    },
+    "t-m53": {
+      "file": "audio/overrides/t-m53.mp3",
+      "text": "ごじゅうさんぷん",
+      "hash": "e8df9d105f7f09db",
+      "reading": null,
+      "override": true
+    },
+    "t-m54": {
+      "file": "audio/overrides/t-m54.mp3",
+      "text": "ごじゅうよんぷん",
+      "hash": "64877d74c6f3d9ff",
+      "reading": null,
+      "override": true
+    },
+    "t-m55": {
+      "file": "audio/overrides/t-m55.mp3",
+      "text": "ごじゅうごふん",
+      "hash": "0c1b9294489fc5dc",
+      "reading": null,
+      "override": true
+    },
+    "t-m56": {
+      "file": "audio/overrides/t-m56.mp3",
+      "text": "ごじゅうろっぷん",
+      "hash": "eae6625981184d5c",
+      "reading": null,
+      "override": true
+    },
+    "t-m57": {
+      "file": "audio/overrides/t-m57.mp3",
+      "text": "ごじゅうななふん",
+      "hash": "9595c99db1a72b63",
+      "reading": null,
+      "override": true
+    },
+    "t-m58": {
+      "file": "audio/overrides/t-m58.mp3",
+      "text": "ごじゅうはっぷん",
+      "hash": "e5e9b416ef589c9f",
+      "reading": null,
+      "override": true
+    },
+    "t-m59": {
+      "file": "audio/overrides/t-m59.mp3",
+      "text": "ごじゅうきゅうふん",
+      "hash": "2f082e42549b6271",
+      "reading": null,
+      "override": true
+    },
+    "t-han": {
+      "file": "audio/overrides/t-han.mp3",
+      "text": "はん",
+      "hash": "9175122758214a14",
+      "reading": null,
+      "override": true
+    },
+    "t-gozen": {
+      "file": "audio/overrides/t-gozen.mp3",
+      "text": "ごぜん",
+      "hash": "fddacdfc1d7b0730",
+      "reading": null,
+      "override": true
+    },
+    "t-gogo": {
+      "file": "audio/overrides/t-gogo.mp3",
+      "text": "ごご",
+      "hash": "172f109c4638db7a",
+      "reading": null,
+      "override": true
+    },
+    "t-mae": {
+      "file": "audio/overrides/t-mae.mp3",
+      "text": "まえ",
+      "hash": "936bbb7cdffb3bd1",
+      "reading": null,
+      "override": true
+    },
+    "t-desu": {
+      "file": "audio/overrides/t-desu.mp3",
+      "text": "です",
+      "hash": "4963e581c1f0d514",
+      "reading": null,
+      "override": true
     }
   }
 }

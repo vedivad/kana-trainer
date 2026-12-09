@@ -286,7 +286,7 @@ function About() {
         .
       </p>
       <p>
-        <span className="font-medium">Voice, kana and sentences:</span> the Ono_Anna voice of{' '}
+        <span className="font-medium">Voice, kana, sentences and times:</span> the Ono_Anna voice of{' '}
         <a href="https://github.com/QwenLM/Qwen3-TTS" target="_blank" rel="noreferrer" className={link}>
           Qwen3-TTS
         </a>{' '}

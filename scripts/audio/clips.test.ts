@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import manifest from '../../src/data/audioManifest.json';
 import { KANA } from '../../src/data/kana.ts';
 import sentences from '../../src/data/sentences.json';
+import { timeClipPieces } from '../../src/engine/clock.ts';
 
 const PUBLIC = join(import.meta.dirname, '../../public');
 
@@ -27,6 +28,17 @@ describe('audio clips', () => {
       expect(clip, s.id).toBeDefined();
       expect(existsSync(join(PUBLIC, clip!.file)), s.id).toBe(true);
       if (!clip!.override) expect(norm(clip!.reading ?? ''), s.id).toBe(norm(s.romaji));
+    }
+  });
+
+  it('has a clip on disk for every piece of a spoken time', () => {
+    const clips: Record<string, { file: string }> = manifest.clips;
+    for (const piece of timeClipPieces()) {
+      const clip = clips[piece.id];
+      expect(clip, piece.id).toBeDefined();
+      const path = join(PUBLIC, clip!.file);
+      expect(existsSync(path), path).toBe(true);
+      expect(statSync(path).size, path).toBeGreaterThan(1000);
     }
   });
 

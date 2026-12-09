@@ -8,12 +8,13 @@
 //
 // The engine's raw output is cached in .cache/audio, so changing PROCESSING
 // (scripts/audio/lib.ts) re-encodes without the engine.
-// Clips: every kana, word and sentence.
+// Clips: every kana, word and sentence, and the pieces spoken times are put together from.
 // Output: public/audio/<id>.mp3, src/data/audioManifest.json, docs/audio-checklist.md.
 // The app has no runtime dependency on VOICEVOX.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { KANA } from '../src/data/kana.ts';
+import { timeClipPieces } from '../src/engine/clock.ts';
 import { toRomaji } from '../src/engine/romaji.ts';
 import type { Sentence, Word } from '../src/types.ts';
 import {
@@ -102,6 +103,10 @@ function jobs(): Job[] {
         group: s.script === 'hiragana' ? 'Hiragana sentences' : 'Katakana sentences',
       }),
     ),
+    // The pieces of spoken times (hours, minutes, はん, ごぜん, ごご, まえ, です), played one after another.
+    ...timeClipPieces().map(
+      (p): Job => ({ id: p.id, display: p.kana, romaji: p.romaji, candidates: [p.kana], matches: wordReadingMatches, group: 'Time' }),
+    ),
   ];
 }
 
@@ -111,8 +116,9 @@ async function main() {
   const previous: Manifest | null = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : null;
   const all = jobs();
 
-  // The engine is only needed for raw audio that isn't cached yet.
-  const needsEngine = !manifestOnly && all.some((j) => j.candidates.some((t) => !isCached(t)));
+  // The engine is only needed for raw audio that isn't cached yet (never for clips that have an override).
+  const overridden = (j: Job) => existsSync(join(OVERRIDES_DIR, `${j.id}.mp3`));
+  const needsEngine = !manifestOnly && all.some((j) => !overridden(j) && j.candidates.some((t) => !isCached(t)));
   const engine = new Engine(engineArg?.slice('--engine='.length));
   const engineVersion = needsEngine ? await engine.version() : (previous?.engine ?? 'unknown');
 
