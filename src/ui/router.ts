@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { type SceneId, SCENES } from '../engine/story.ts';
 import type { SessionKind } from './state/sessionTypes.ts';
 
 export type Route =
@@ -16,6 +17,8 @@ export type Route =
   | { name: 'verbs' }
   | { name: 'adjectives' }
   | { name: 'particles' }
+  /** A scene: a conversation the learner takes one side of. */
+  | { name: 'scene'; id: SceneId }
   | { name: 'game' }
   | { name: 'characters' }
   | { name: 'stats' }
@@ -43,6 +46,8 @@ export function parseHash(hash: string): Route {
   if (path === 'verbs') return { name: 'verbs' };
   if (path === 'adjectives') return { name: 'adjectives' };
   if (path === 'particles') return { name: 'particles' };
+  const scene = SCENES.find((s) => path === `scene/${s.id}`);
+  if (scene) return { name: 'scene', id: scene.id };
   if (path === 'game') return { name: 'game' };
   if (path === 'characters') return { name: 'characters' };
   if (path === 'stats') return { name: 'stats' };

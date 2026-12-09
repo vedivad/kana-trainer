@@ -8,6 +8,7 @@ import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
 import { PARTICLE_LEVELS } from '../../engine/particles.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
+import { SCENES } from '../../engine/story.ts';
 import { VERB_LEVELS } from '../../engine/verbs.ts';
 import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel } from '../adjectiveLevels.ts';
 import { Clock } from '../components/Clock.tsx';
@@ -70,6 +71,22 @@ function Drills() {
 
   return (
     <div className="flex flex-col gap-5 lg:gap-8">
+      <Group title="Scenes">
+        {SCENES.map((scene) => (
+          <Row
+            key={scene.id}
+            name={scene.title}
+            description={scene.description}
+            detail={`You are the ${scene.you.toLowerCase()} · a conversation to take part in`}
+            hash={`#/scene/${scene.id}`}
+            icon={
+              <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
+                「」
+              </span>
+            }
+          />
+        ))}
+      </Group>
       <Group title="Numbers">
         <Drill
           name="Counting"
@@ -168,13 +185,10 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Drill({
-  name,
-  description,
   level,
   levelName,
   score,
-  hash,
-  icon,
+  ...row
 }: {
   name: string;
   description: string;
@@ -184,6 +198,10 @@ function Drill({
   hash: string;
   icon: ReactNode;
 }) {
+  return <Row {...row} detail={`Level ${level} · ${levelName}${score ? ` · last ${score.total}: ${score.right} right` : ''}`} />;
+}
+
+function Row({ name, description, detail, hash, icon }: { name: string; description: string; detail: string; hash: string; icon: ReactNode }) {
   return (
     <li>
       <button
@@ -195,10 +213,7 @@ function Drill({
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-lg font-semibold">{name}</span>
           <span className="text-sm text-stone-600 dark:text-stone-300">{description}</span>
-          <span className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Level {level} · {levelName}
-            {score && ` · last ${score.total}: ${score.right} right`}
-          </span>
+          <span className="mt-1 text-sm text-stone-500 dark:text-stone-400">{detail}</span>
         </span>
         <span className="text-xl text-stone-400" aria-hidden>
           ›
