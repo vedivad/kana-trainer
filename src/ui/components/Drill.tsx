@@ -106,10 +106,4 @@ export function PieceCell({
   );
 }
 
-export function Ja({ children }: { children: string }) {
-  return (
-    <span className="font-kana whitespace-nowrap" lang="ja">
-      {children}
-    </span>
-  );
-}
+export { Ja } from './Peek.tsx';

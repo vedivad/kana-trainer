@@ -39,7 +39,7 @@ src/
   engine/     rng.ts, romaji.ts, scheduler.ts, rating.ts, mastery.ts,
               session.ts, distractors.ts, words.ts, strokeGrader.ts,
               sentences.ts, game.ts, clock.ts (telling the time),
-              numbers.ts (counting), dates.ts (dates), counters.ts (counters), verbs.ts (verb forms), adjectives.ts (adjective forms), particles.ts (particles), pieces.ts (shared by the drills), …
+              numbers.ts (counting), dates.ts (dates), counters.ts (counters), verbs.ts (verb forms), adjectives.ts (adjective forms), particles.ts (particles), pieces.ts (shared by the drills), peek.ts (romaji on hover or tap), …
   db/         schema.ts, repo.ts, exportImport.ts
   ui/         screens/, components/
 scripts/      gen-audio.ts, build-strokes.ts, validate-content.ts
@@ -716,6 +716,13 @@ As built (Phase 10):
 - **Answers:** the solved sentence, then each word with its particle and job, and "you picked に" where a gap was wrong. For every wrong pick, a short sentence where that particle would have been right (`CONTRAST`: "に marks a destination, a point in time, or where something is: うちに かえります"). へ for に is right, with a note. A sentence counts as right when every gap is.
 - **Weak spots are jobs:** every attempt is logged with the jobs of its gaps and of those picked wrong, and the particles picked (`particleAttempts`, Dexie v10; in export/import, older exports still import; cleared by reset). Sentences with a job missed lately are asked more often. Which particle was picked instead is stored but not yet used for weighting.
 - Tests: the sentences (hiragana, a gap and a meaning each, only particles the level offers, every job used, the course's examples, the に / で pairs), rounds (no repeats, the share of earlier levels, weak-spot weighting), grading (へ, no particle, a gap given up on), the controller (rounds at every level, undo, grading at the last gap, logging).
+
+**Peeking at romaji** (agreed after the scenes were dropped)
+- The language drills are open from the start but written in kana, so a learner who hasn't finished the rows couldn't read them (particle sentences mix every row). One convention everywhere in these drills: **hover over a Japanese word to see its romaji; on a touch screen, tap it** (tap elsewhere to hide). Where the word is itself a button (the particle choices, the pieces that play their sound), a tap belongs to the button: there it is hover, or press and hold (350 ms; the click that follows is swallowed). Chosen over a "show romaji" switch and over romaji shown automatically for kana not yet learned: looking costs a small action, so the kana stay what is read. Nothing is logged and no score changes.
+- **What shows:** one word's romaji in a small bubble above it (`components/Peek.tsx`: `Peek`, and `Ja`, which splits a text into peekable words; the drills' Japanese text goes through `Ja`). `peekRomaji` (`engine/peek.ts`): strict Hepburn; a lone は / へ / を is the particle (wa / e / o); a word marked `attached` ends in a particle, which is set apart as the course writes it (すしを → "sushi o", えきまで → "eki made": the verbs' phrases and the adjectives' topics); nothing for what isn't a kana word (English, kanji, a lone っ). Verb and adjective forms show their own romaji as a whole.
+- **Where not:** what is being asked for has no kana on screen before it is answered (the stem and blank of a verb sentence stay plain). The only hint that peeking exists is one line at the top of the Language tab and a dotted underline while hovering.
+- Not built: romaji shown without asking for kana that haven't been introduced yet (the case of a learner with few rows, who has to peek at nearly every word); peeking in Reading, where the romaji is the answer.
+- Tests: `peekRomaji` (particles alone and attached, punctuation, what has no romaji, every phrase and topic of the drills). The hover, tap and press-and-hold behaviour was checked in the browser, with touch simulated.
 
 **Scenes** (tried after particles, and dropped)
 - A prototype of a scripted conversation to take part in: the course's restaurant dialogue with the learner as the guest, the waiter's lines heard one at a time, the learner's chosen among options or put together (two つ counts in the order), the total caught by ear, and each visit different. It was meant as the first of about eight scenes in the course's order, with the drills as their preparation.

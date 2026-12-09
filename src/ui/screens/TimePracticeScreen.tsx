@@ -146,8 +146,8 @@ function Start({
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
         <p className="text-2xl font-semibold">What time is it?</p>
-        <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
-          いま なんじ ですか
+        <p className="text-stone-500 dark:text-stone-400">
+          <Ja wrap>いま なんじ ですか</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -160,9 +160,7 @@ function Start({
           <p className="font-medium">{name}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
             {formatClock(example)} ·{' '}
-            <span className="font-kana" lang="ja">
-              {timeForms(example, level).primary.kana}
-            </span>
+            <Ja>{timeForms(example, level).primary.kana}</Ja>
             {score && ` · last ${score.total}: ${score.right} right`}
           </p>
         </div>
@@ -554,8 +552,8 @@ function Answer({
         </p>
       </div>
       {note && (
-        <p className="font-kana text-sm text-stone-600 dark:text-stone-300" lang="ja">
-          {note}
+        <p className="text-sm text-stone-600 dark:text-stone-300">
+          <Ja wrap>{note}</Ja>
         </p>
       )}
       {pieces ? (
@@ -567,9 +565,7 @@ function Answer({
                 {!ok && <Slip piece={piece} typed={typed} />}
               </span>
               <span className="flex items-baseline gap-2 whitespace-nowrap">
-                <span className="font-kana text-xl" lang="ja">
-                  {piece.kana}
-                </span>
+                <Ja className="text-xl">{piece.kana}</Ja>
                 <span className="text-sm text-stone-500 dark:text-stone-400">{piece.romaji}</span>
               </span>
             </li>
@@ -598,9 +594,7 @@ function TimeKana({ form, desu = false }: { form: TimeForm; desu?: boolean }) {
   return (
     <p className="flex flex-wrap justify-center gap-x-[0.4em] font-kana text-3xl" lang="ja">
       {form.pieces.map((piece, i) => (
-        <span key={i} className="whitespace-nowrap">
-          {piece.kana}
-        </span>
+        <Ja key={i}>{piece.kana}</Ja>
       ))}
       {desu && <span className="text-stone-400 dark:text-stone-500">です</span>}
     </p>
@@ -653,9 +647,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<TimeView, { status
               aria-label={`${form.kana}, play`}
             >
               {form.pieces.map((piece, n) => (
-                <span key={n} className="whitespace-nowrap">
-                  {piece.kana}
-                </span>
+                <Ja key={n}>{piece.kana}</Ja>
               ))}
             </button>
             {mode === 'pick' && <span className="text-xs text-stone-400">picked</span>}

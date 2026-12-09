@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { ADJECTIVE_LIST } from '../data/adjectives.ts';
+import { VERB_LIST } from '../data/verbs.ts';
+import { peekRomaji } from './peek.ts';
+
+describe('peekRomaji', () => {
+  it('reads a word in strict Hepburn', () => {
+    expect(peekRomaji('がっこう')).toBe('gakkou');
+    expect(peekRomaji('コーヒー')).toBe('koohii');
+    expect(peekRomaji('きんようび')).toBe("kin'youbi");
+  });
+
+  it('reads a lone は, へ or を as the particle', () => {
+    expect(['は', 'へ', 'を', 'に', 'も'].map((p) => peekRomaji(p))).toEqual(['wa', 'e', 'o', 'ni', 'mo']);
+  });
+
+  it('ignores punctuation around a word', () => {
+    expect(peekRomaji('は,')).toBe('wa');
+    expect(peekRomaji('あした、')).toBe('ashita');
+    expect(peekRomaji('(きのう)')).toBe('kinou');
+  });
+
+  it('has nothing for what is not a kana word', () => {
+    expect(peekRomaji('and')).toBeNull();
+    expect(peekRomaji('食べます')).toBeNull();
+    expect(peekRomaji('–')).toBeNull();
+    expect(peekRomaji('')).toBeNull();
+    // Pieces that can't be read alone.
+    expect(peekRomaji('っ')).toBeNull();
+  });
+
+  it('sets an attached particle apart and reads it as spoken', () => {
+    expect(peekRomaji('すしを', true)).toBe('sushi o');
+    expect(peekRomaji('がっこうへ', true)).toBe('gakkou e');
+    expect(peekRomaji('とけいは', true)).toBe('tokei wa');
+    expect(peekRomaji('えきまで', true)).toBe('eki made');
+    expect(peekRomaji('ともだちと', true)).toBe('tomodachi to');
+    // No particle to set apart, and a particle alone stays itself.
+    expect(peekRomaji('はやく', true)).toBe('hayaku');
+    expect(peekRomaji('は', true)).toBe('wa');
+  });
+
+  it('leaves a word whole unless told it carries a particle', () => {
+    expect(peekRomaji('とても')).toBe('totemo');
+    expect(peekRomaji('この')).toBe('kono');
+  });
+
+  it('reads the last word of every phrase and topic of the drills', () => {
+    const last = (kana: string) => kana.split(' ').at(-1)!;
+    for (const v of VERB_LIST) expect(peekRomaji(last(v.phrase.kana), true), v.phrase.kana).toMatch(/^[a-z']+( (o|e|wa|ni|de|to|made))?$/);
+    for (const a of ADJECTIVE_LIST) expect(peekRomaji(last(a.topic.kana), true), a.topic.kana).toMatch(/^[a-z']+ wa$/);
+  });
+});

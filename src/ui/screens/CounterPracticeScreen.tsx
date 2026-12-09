@@ -148,8 +148,8 @@ function Start({
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
         <p className="text-2xl font-semibold">How many?</p>
-        <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
-          いくつ ありますか
+        <p className="text-stone-500 dark:text-stone-400">
+          <Ja wrap>いくつ ありますか</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -162,9 +162,7 @@ function Start({
           <p className="font-medium">{name}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
             {formatCount(example)} ·{' '}
-            <span className="font-kana" lang="ja">
-              {countPiece(example).kana}
-            </span>
+            <Ja>{countPiece(example).kana}</Ja>
             {score && ` · last ${score.total}: ${score.right} right`}
           </p>
         </div>
@@ -176,9 +174,7 @@ function Start({
             {COUNTER_IDS.map((id) => (
               <li key={id} className="flex flex-col items-center text-center">
                 <ThingIcon counter={id} className="size-7 text-accent-700 dark:text-accent-300" />
-                <span className="font-kana text-lg" lang="ja">
-                  {COUNTER_INFO[id].kana}
-                </span>
+                <Ja className="text-lg">{COUNTER_INFO[id].kana}</Ja>
                 <span className="text-xs text-stone-500 dark:text-stone-400">{COUNTER_INFO[id].counts}</span>
               </li>
             ))}
@@ -254,9 +250,7 @@ function CounterTable({ counter, audioEnabled, fresh = false }: { counter: Count
         <span>
           {fresh && 'New at this level: '}
           {info.counts},{' '}
-          <span className="font-kana" lang="ja">
-            {info.kana}
-          </span>
+          <Ja>{info.kana}</Ja>
         </span>
       </h2>
       <div className="mt-1 grid grid-cols-2 gap-x-1 gap-y-0.5 sm:grid-cols-5">
@@ -441,8 +435,8 @@ function PickStep({ view, controller, onForms }: { view: Active; controller: Cou
         {item.heard && !feedback ? (
           <SpeakerButton onPlay={speak} label="Play the count again" />
         ) : (
-          <p className="font-kana text-3xl" lang="ja">
-            {item.piece.kana}
+          <p className="text-3xl">
+            <Ja wrap>{item.piece.kana}</Ja>
           </p>
         )}
       </div>
@@ -508,15 +502,15 @@ function Answer({
       <p className={`font-medium ${correct ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{verdict}</p>
       <div>
         {kana && (
-          <p className="font-kana text-3xl" lang="ja">
-            {piece.kana}
+          <p className="text-3xl">
+            <Ja wrap>{piece.kana}</Ja>
           </p>
         )}
         <p className="text-lg text-stone-600 dark:text-stone-300">{piece.romaji}</p>
       </div>
       {note && (
-        <p className="font-kana text-sm text-stone-600 dark:text-stone-300" lang="ja">
-          {note}
+        <p className="text-sm text-stone-600 dark:text-stone-300">
+          <Ja wrap>{note}</Ja>
         </p>
       )}
       {!correct && piece.not && (
@@ -563,7 +557,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<CounterView, { sta
             </span>
             <span className="w-24 shrink-0 text-sm text-stone-500 tabular-nums dark:text-stone-400">{formatCount(count)}</span>
             <button type="button" onClick={() => play(piece)} className="min-w-0 flex-1 text-left font-kana text-lg" lang="ja" aria-label={`${piece.kana}, play`}>
-              {piece.kana}
+              <Ja>{piece.kana}</Ja>
             </button>
             {mode === 'pick' && <span className="text-xs text-stone-400">picked</span>}
           </li>

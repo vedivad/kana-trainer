@@ -23,6 +23,7 @@ import type { AdjectiveAttemptRecord } from '../../types.ts';
 import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel, saveAdjectiveLevel } from '../adjectiveLevels.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader, Ja, LevelChips } from '../components/Drill.tsx';
+import { Peek } from '../components/Peek.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
 import { navigate } from '../router.ts';
@@ -181,8 +182,8 @@ function Start({
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
         <p className="text-2xl font-semibold">What is it like?</p>
-        <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
-          どうですか
+        <p className="text-stone-500 dark:text-stone-400">
+          <Ja wrap>どうですか</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -194,9 +195,7 @@ function Start({
         <div className="mt-1 text-center">
           <p className="font-medium">{name}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
-            <span className="font-kana" lang="ja">
-              {example}
-            </span>
+            <Ja>{example}</Ja>
             {score && ` · last ${score.total}: ${score.right} right`}
           </p>
         </div>
@@ -247,9 +246,11 @@ function FormTable({ adjective, shown = ADJECTIVE_FORMS }: { adjective: Adjectiv
 function FormKana({ piece, className = '' }: { piece: AdjectivePiece; className?: string }) {
   return (
     <span className={`font-kana ${className}`} lang="ja">
-      {piece.head}
-      <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.change}</span>
-      {piece.tail}
+      <Peek romaji={piece.romaji}>
+        {piece.head}
+        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.change}</span>
+        {piece.tail}
+      </Peek>
     </span>
   );
 }
@@ -261,9 +262,7 @@ function WordList({ title, words }: { title: string; words: readonly { key: stri
       <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 px-1">
         {words.map((w) => (
           <li key={w.key} className="flex items-baseline justify-between gap-2">
-            <span className="font-kana" lang="ja">
-              {w.kana}
-            </span>
+            <Ja>{w.kana}</Ja>
             <span className="text-right text-xs text-stone-500 dark:text-stone-400">{w.meaning}</span>
           </li>
         ))}
@@ -343,8 +342,9 @@ const ANSWER_BOX = {
 } as const;
 
 /** A sentence question's words in order; the adjective's place is after the last one. */
-function sentenceWords(q: AdjectiveQuestion): { kana: string; meaning: string }[] {
-  return [...(q.time ? [q.time] : []), q.adjective.topic, ...(q.degree ? [q.degree] : [])];
+/** The words in front of the adjective; `attached`: it ends in a particle (とけいは), which a peek reads apart. */
+function sentenceWords(q: AdjectiveQuestion): { kana: string; meaning: string; attached?: boolean }[] {
+  return [...(q.time ? [q.time] : []), { ...q.adjective.topic, attached: true }, ...(q.degree ? [q.degree] : [])];
 }
 
 const noop = () => {};
@@ -380,9 +380,7 @@ function Step({ view, controller, onForms }: { view: Active; controller: Adjecti
             <>
               <p className="flex flex-wrap items-baseline justify-center gap-x-[0.5em] gap-y-1 font-kana text-2xl" lang="ja">
                 {sentenceWords(question).map((w, i) => (
-                  <span key={i} className="whitespace-nowrap">
-                    {w.kana}
-                  </span>
+                  <Ja key={i} attached={w.attached}>{w.kana}</Ja>
                 ))}
                 <span className="text-accent-700 dark:text-accent-300">＿＿＿</span>
               </p>
@@ -467,23 +465,19 @@ function Answer({ item, feedback, onForms, onNext }: { item: AdjectiveItem; feed
         <p className="text-lg text-stone-600 dark:text-stone-300">{piece.romaji}</p>
         <p className="text-sm text-stone-500 dark:text-stone-400">
           {piece.meaning} ·{' '}
-          <span className="font-kana" lang="ja">
-            {piece.written}
-          </span>
+          <Ja>{piece.written}</Ja>
         </p>
       </div>
       {remarks(item, feedback).map((remark) => (
-        <p key={remark} className={`font-kana text-sm ${note ? 'text-stone-600 dark:text-stone-300' : 'text-red-700 dark:text-red-400'}`} lang="ja">
-          {remark}
+        <p key={remark} className={`text-sm ${note ? 'text-stone-600 dark:text-stone-300' : 'text-red-700 dark:text-red-400'}`}>
+          <Ja wrap>{remark}</Ja>
         </p>
       ))}
       {question.mode === 'sentence' && (
         <ul className="w-full divide-y divide-stone-200 rounded-2xl bg-white text-left ring-1 ring-stone-200 dark:divide-stone-700 dark:bg-stone-800 dark:ring-stone-700">
           {[...sentenceWords(question), { kana: piece.kana, meaning: piece.meaning }].map((w, i) => (
             <li key={i} className="flex items-baseline justify-between gap-3 px-4 py-1.5">
-              <span className="font-kana text-lg" lang="ja">
-                {w.kana}
-              </span>
+              <Ja className="text-lg">{w.kana}</Ja>
               <span className="text-sm text-stone-500 dark:text-stone-400">{w.meaning}</span>
             </li>
           ))}

@@ -70,6 +70,9 @@ function Drills() {
 
   return (
     <div className="flex flex-col gap-5 lg:gap-8">
+      <p className="text-sm text-stone-600 dark:text-stone-300">
+        Can’t read a word yet? In every drill, hover over a Japanese word to see its romaji, or tap it on a phone (on a button: press and hold).
+      </p>
       <Group title="Numbers">
         <Drill
           name="Counting"

@@ -22,6 +22,7 @@ import type { VerbAttemptRecord } from '../../types.ts';
 import { hasClips, playClips } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader, Ja, LevelChips } from '../components/Drill.tsx';
+import { Peek } from '../components/Peek.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
 import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
@@ -146,8 +147,8 @@ function Start({
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
         <p className="text-2xl font-semibold">Which form?</p>
-        <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
-          なにを しますか
+        <p className="text-stone-500 dark:text-stone-400">
+          <Ja wrap>なにを しますか</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -159,9 +160,7 @@ function Start({
         <div className="mt-1 text-center">
           <p className="font-medium">{name}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
-            <span className="font-kana" lang="ja">
-              {example}
-            </span>
+            <Ja>{example}</Ja>
             {score && ` · last ${score.total}: ${score.right} right`}
           </p>
         </div>
@@ -229,8 +228,10 @@ function FormTable({ shown, audioEnabled }: { shown: readonly VerbForm[]; audioE
 function FormKana({ piece, className = '' }: { piece: VerbPiece; className?: string }) {
   return (
     <span className={`font-kana ${className}`} lang="ja">
-      {piece.stem}
-      <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.ending}</span>
+      <Peek romaji={piece.romaji}>
+        {piece.stem}
+        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.ending}</span>
+      </Peek>
     </span>
   );
 }
@@ -242,9 +243,7 @@ function CueList({ title, cues }: { title: string; cues: readonly Cue[] }) {
       <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 px-1">
         {cues.map((c) => (
           <li key={c.key} className="flex items-baseline justify-between gap-2">
-            <span className="font-kana" lang="ja">
-              {c.kana}
-            </span>
+            <Ja>{c.kana}</Ja>
             <span className="text-xs text-stone-500 dark:text-stone-400">{c.meaning}</span>
           </li>
         ))}
@@ -270,9 +269,7 @@ function AllForms({ audioEnabled }: { audioEnabled: boolean }) {
         <ul className="mt-1 grid grid-cols-1 gap-x-3 gap-y-1 px-1 sm:grid-cols-2">
           {VERBS_ALL.map((v) => (
             <li key={v.id} className="flex items-baseline justify-between gap-2">
-              <span className="font-kana" lang="ja">
-                {v.masu}
-              </span>
+              <Ja>{v.masu}</Ja>
               <span className="text-xs text-stone-500 dark:text-stone-400">{v.meaning[0]}</span>
             </li>
           ))}
@@ -319,8 +316,9 @@ const ANSWER_BOX = {
 } as const;
 
 /** The words of a sentence question in front of the verb, in order. */
-function sentenceWords(q: VerbQuestion): { kana: string; meaning: string }[] {
-  return [...(q.time ? [q.time] : []), ...(q.frequency ? [q.frequency] : []), q.verb.phrase];
+/** The words in front of the verb; `attached`: it ends in a particle (すしを), which a peek reads apart. */
+function sentenceWords(q: VerbQuestion): { kana: string; meaning: string; attached?: boolean }[] {
+  return [...(q.time ? [q.time] : []), ...(q.frequency ? [q.frequency] : []), { ...q.verb.phrase, attached: true }];
 }
 
 function Step({ view, controller, onForms }: { view: Active; controller: VerbPracticeController; onForms: () => void }) {
@@ -361,9 +359,7 @@ function Step({ view, controller, onForms }: { view: Active; controller: VerbPra
             <>
               <p className="flex flex-wrap items-baseline justify-center gap-x-[0.5em] gap-y-1 font-kana text-2xl" lang="ja">
                 {sentenceWords(question).map((w, i) => (
-                  <span key={i} className="whitespace-nowrap">
-                    {w.kana}
-                  </span>
+                  <Ja key={i} attached={w.attached}>{w.kana}</Ja>
                 ))}
                 <span className="whitespace-nowrap">
                   {piece.stem}
@@ -438,23 +434,19 @@ function Answer({ item, feedback, speak, onForms, onNext }: { item: VerbItem; fe
         <p className="text-lg text-stone-600 dark:text-stone-300">{piece.romaji}</p>
         <p className="text-sm text-stone-500 dark:text-stone-400">
           {piece.meaning} ·{' '}
-          <span className="font-kana" lang="ja">
-            {piece.written}
-          </span>
+          <Ja>{piece.written}</Ja>
         </p>
       </div>
       {reasons(item, feedback).map((reason) => (
-        <p key={reason} className="font-kana text-sm text-red-700 dark:text-red-400" lang="ja">
-          {reason}
+        <p key={reason} className="text-sm text-red-700 dark:text-red-400">
+          <Ja wrap>{reason}</Ja>
         </p>
       ))}
       {question.mode === 'sentence' && (
         <ul className="w-full divide-y divide-stone-200 rounded-2xl bg-white text-left ring-1 ring-stone-200 dark:divide-stone-700 dark:bg-stone-800 dark:ring-stone-700">
           {[...sentenceWords(question), { kana: piece.kana, meaning: piece.meaning }].map((w, i) => (
             <li key={i} className="flex items-baseline justify-between gap-3 px-4 py-1.5">
-              <span className="font-kana text-lg" lang="ja">
-                {w.kana}
-              </span>
+              <Ja className="text-lg">{w.kana}</Ja>
               <span className="text-sm text-stone-500 dark:text-stone-400">{w.meaning}</span>
             </li>
           ))}

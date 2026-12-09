@@ -133,8 +133,8 @@ function Start({
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
         <p className="text-2xl font-semibold">How many?</p>
-        <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
-          いくつ ですか
+        <p className="text-stone-500 dark:text-stone-400">
+          <Ja wrap>いくつ ですか</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -147,9 +147,7 @@ function Start({
           <p className="font-medium">{name}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
             {formatNumber(example)} ·{' '}
-            <span className="font-kana" lang="ja">
-              {numberForms(example).primary.kana}
-            </span>
+            <Ja>{numberForms(example).primary.kana}</Ja>
             {score && ` · last ${score.total}: ${score.right} right`}
           </p>
         </div>
@@ -535,8 +533,8 @@ function Answer({
         </p>
       </div>
       {note && (
-        <p className="font-kana text-sm text-stone-600 dark:text-stone-300" lang="ja">
-          {note}
+        <p className="text-sm text-stone-600 dark:text-stone-300">
+          <Ja wrap>{note}</Ja>
         </p>
       )}
       {pieces && feedback.pieces.length > 1 ? (
@@ -548,9 +546,7 @@ function Answer({
                 {!ok && <Slip piece={piece} typed={typed} />}
               </span>
               <span className="flex items-baseline gap-2 whitespace-nowrap">
-                <span className="font-kana text-xl" lang="ja">
-                  {piece.kana}
-                </span>
+                <Ja className="text-xl">{piece.kana}</Ja>
                 <span className="text-sm text-stone-500 dark:text-stone-400">{piece.romaji}</span>
               </span>
             </li>
@@ -579,9 +575,7 @@ function NumberKana({ form }: { form: NumberForm }) {
   return (
     <p className="flex flex-wrap justify-center gap-x-[0.4em] font-kana text-3xl" lang="ja">
       {form.pieces.map((piece, i) => (
-        <span key={i} className="whitespace-nowrap">
-          {piece.kana}
-        </span>
+        <Ja key={i}>{piece.kana}</Ja>
       ))}
     </p>
   );
@@ -634,9 +628,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<NumberView, { stat
               aria-label={`${form.kana}, play`}
             >
               {form.pieces.map((piece, n) => (
-                <span key={n} className="whitespace-nowrap">
-                  {piece.kana}
-                </span>
+                <Ja key={n}>{piece.kana}</Ja>
               ))}
             </button>
             {mode === 'hear' && <span className="text-xs text-stone-400">digits</span>}

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
 import { getParticleAttempts } from '../../db/repo.ts';
 import { PARTICLES } from '../../engine/config.ts';
@@ -90,11 +90,13 @@ function Example({ text, className = '' }: { text: string; className?: string })
     <span className={`font-kana ${className}`} lang="ja">
       {text.split(/\[(.*?)\]/).map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className={ACCENT}>
+          <Ja key={i} className={ACCENT}>
             {part}
-          </span>
+          </Ja>
         ) : (
-          <Fragment key={i}>{part}</Fragment>
+          <Ja key={i} wrap>
+            {part}
+          </Ja>
         ),
       )}
     </span>
@@ -205,8 +207,8 @@ function Start({
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
         <p className="text-2xl font-semibold">Which particle?</p>
-        <p className="font-kana text-stone-500 dark:text-stone-400" lang="ja">
-          は、を、に、で
+        <p className="text-stone-500 dark:text-stone-400">
+          <Ja wrap>は、を、に、で</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -217,9 +219,7 @@ function Start({
         />
         <div className="mt-1 text-center">
           <p className="font-medium">
-            <span className="font-kana" lang="ja">
-              {name}
-            </span>
+            <Ja>{name}</Ja>
           </p>
           <p className="text-sm text-stone-500 dark:text-stone-400">
             {example}
@@ -275,9 +275,7 @@ function AllParticles() {
       {particles.map((p) => (
         <div key={p} className={CARD}>
           <h3 className="px-1 font-semibold">
-            <span className={`font-kana text-xl ${ACCENT}`} lang="ja">
-              {shown(p)}
-            </span>
+            <Ja className={`text-xl ${ACCENT}`}>{shown(p)}</Ja>
             {p === '' && <span className="ml-2 text-sm font-normal text-stone-500 dark:text-stone-400">no particle</span>}
             {p === 'へ' && <span className="ml-2 text-sm font-normal text-stone-500 dark:text-stone-400">a direction; as に for going somewhere</span>}
           </h3>
@@ -350,7 +348,7 @@ function Sentence({ tokens, gaps, className = '' }: { tokens: readonly Token[]; 
         const solved = gap?.tone === 'solved';
         return (
           <span key={i} className="whitespace-nowrap">
-            {token.kana}
+            <Ja>{token.kana}</Ja>
             {gap && (solved ? gap.text !== '' : true) && (
               <span className={`inline-block text-center font-semibold ${solved ? '' : 'mx-[0.12em] min-w-[1.3em] rounded-t-md border-b-2'} ${GAP[gap.tone]}`}>{gap.text || ' '}</span>
             )}
@@ -410,7 +408,7 @@ function Step({ view, controller, onForms, paused }: { view: Active; controller:
                   className="relative flex min-h-14 items-center justify-center rounded-xl bg-white font-kana text-2xl ring-1 ring-stone-300 transition-colors hover:ring-accent-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 dark:bg-stone-800 dark:ring-stone-600"
                   lang="ja"
                 >
-                  {shown(p)}
+                  <Ja>{shown(p)}</Ja>
                   <span className="absolute top-1 right-1.5 hidden font-sans text-[0.65rem] text-stone-400 lg:block">{(i + 1) % 10}</span>
                 </button>
               ))}
@@ -449,17 +447,15 @@ function Answer({ view, feedback, onForms, onNext }: { view: Active; feedback: P
           return (
             <li key={i} className="flex items-baseline justify-between gap-3 px-4 py-1.5">
               <span className="font-kana text-lg whitespace-nowrap" lang="ja">
-                {token.kana}
-                <span className={ACCENT}>{slot.answers[0]}</span>
+                <Ja>{token.kana}</Ja>
+                <Ja className={ACCENT}>{slot.answers[0]!}</Ja>
               </span>
               <span className="text-right text-sm text-stone-500 dark:text-stone-400">
                 {JOB_INFO[slot.job].label}
                 {!result.correct && result.picked !== null && (
                   <span className="block text-red-700 dark:text-red-400">
                     you picked{' '}
-                    <span className="font-kana" lang="ja">
-                      {shown(result.picked)}
-                    </span>
+                    <Ja>{shown(result.picked)}</Ja>
                   </span>
                 )}
               </span>
