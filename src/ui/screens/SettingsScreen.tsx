@@ -279,11 +279,18 @@ function About() {
     <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 text-sm ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
       <h2 className="text-lg font-semibold">About</h2>
       <p>
-        <span className="font-medium">Voice:</span> {VOICE_CREDIT}, generated with{' '}
+        <span className="font-medium">Voice, words:</span> {VOICE_CREDIT}, generated with{' '}
         <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noreferrer" className={link}>
           VOICEVOX
         </a>
         .
+      </p>
+      <p>
+        <span className="font-medium">Voice, kana and sentences:</span> the Ono_Anna voice of{' '}
+        <a href="https://github.com/QwenLM/Qwen3-TTS" target="_blank" rel="noreferrer" className={link}>
+          Qwen3-TTS
+        </a>{' '}
+        (Apache 2.0).
       </p>
       <p>
         <span className="font-medium">Stroke order:</span> based on{' '}

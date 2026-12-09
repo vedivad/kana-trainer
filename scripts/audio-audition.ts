@@ -1,6 +1,7 @@
 // Builds a local page for comparing voices and processing variants by ear.
 //
 //   npm run audio:audition      # then open audition/index.html in a browser
+//   npm run audio:audition -- --jobs   # print the samples as [{id, text}] for the outside voice scripts
 //
 // Uses the cached raw engine output (.cache/audio); the VOICEVOX engine is
 // only needed for samples that were never generated. To adopt a voice, set
@@ -43,6 +44,23 @@ const KOKORO = [
   { id: 'jf_tebukuro', voice: 'female, grade C' },
   { id: 'jm_kumo', voice: 'male, grade C−' },
 ].filter((v) => existsSync(join(KOKORO_DIR, v.id)));
+
+/**
+ * Qwen3-TTS (Apache-2.0) voices, rendered separately into .cache/qwen3tts/<voice>/<id>.wav
+ * (see scripts/qwen3tts/). Shown when present.
+ */
+const QWEN_DIR = join(ROOT, '.cache/qwen3tts');
+const QWEN = [
+  { id: 'ono_anna', title: 'Ono_Anna', voice: 'preset, female' },
+  { id: 'ono_anna_clear', title: 'Ono_Anna, clear', voice: 'asked to speak slowly and clearly' },
+  { id: 'designed_teacher', title: 'Designed', voice: 'described as a calm male teacher' },
+].filter((v) => existsSync(join(QWEN_DIR, v.id)));
+
+/** Outside voices: raw clips in <dir>/<voice id>/<sample>.wav, encoded into audition/<prefix>-<voice id>/. */
+const OUTSIDE = [
+  { prefix: 'kokoro', dir: KOKORO_DIR, voices: KOKORO },
+  { prefix: 'qwen', dir: QWEN_DIR, voices: QWEN },
+];
 
 /** Neutral processing for comparing voices: no filtering, generous bitrate. */
 const CLEAN: Processing = { filters: '', peakDb: -1, bitrate: '96k' };
@@ -102,6 +120,12 @@ function page(): string {
   voices C+ to C−.</p>
   ${table(KOKORO.map((v) => ({ dir: `kokoro-${v.id}`, title: v.id, subtitle: v.voice })))}`
     : '';
+  const qwen = QWEN.length
+    ? `<h2>Qwen3-TTS voices</h2>
+  <p>Qwen3-TTS, an open-source (Apache-2.0) voice model from Alibaba, unprocessed and at equal loudness. It has one
+  Japanese preset voice; the designed voice is made from a written description.</p>
+  ${table(QWEN.map((v) => ({ dir: `qwen-${v.id}`, title: v.title, subtitle: v.voice })))}`
+    : '';
   const variants = table(VARIANTS.map((v) => ({ dir: v.id, title: v.name, subtitle: v.description })));
   const all = (['hiragana', 'katakana'] as const)
     .map(
@@ -152,6 +176,8 @@ function page(): string {
 
   ${kokoro}
 
+  ${qwen}
+
   <h2>Processing</h2>
   <p>Ways to soften the current voice (${VOICE.credit}), at equal loudness. Processing applies to whichever voice is chosen.</p>
   ${variants}
@@ -198,9 +224,11 @@ async function main() {
     }
     const { wav } = await engine.wav(text);
     for (const v of VARIANTS) encode(wav, join(OUT, v.id, `${id}.mp3`), v);
-    for (const v of KOKORO) {
-      const raw = join(KOKORO_DIR, v.id, `${id}.wav`);
-      if (existsSync(raw)) encode(raw, join(OUT, `kokoro-${v.id}`, `${id}.mp3`), CLEAN);
+    for (const group of OUTSIDE) {
+      for (const v of group.voices) {
+        const raw = join(group.dir, v.id, `${id}.wav`);
+        if (existsSync(raw)) encode(raw, join(OUT, `${group.prefix}-${v.id}`, `${id}.mp3`), CLEAN);
+      }
     }
     process.stdout.write(`\r${++done}/${SAMPLES.length} samples`);
   }
@@ -209,4 +237,8 @@ async function main() {
   console.log(`\nWrote ${SAMPLES.length} samples × ${VOICES.length} voices and ${VARIANTS.length} variants. Open audition/index.html.`);
 }
 
-await main();
+if (process.argv.includes('--jobs')) {
+  console.log(JSON.stringify(SAMPLES.map((id) => ({ id, text: clipTextForKana(getKana(id)) }))));
+} else {
+  await main();
+}

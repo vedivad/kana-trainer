@@ -1,0 +1,49 @@
+// Puts the chosen Qwen3-TTS clips into the app as overrides, or takes them out again: kana from
+// .cache/qwen3tts/chosen/ (written by oneclip.py) and sentences from .cache/qwen3tts/chosen-sentences/
+// (written by sentences.py). Overrides win over the generated VOICEVOX clips; words stay VOICEVOX.
+//
+//   node scripts/qwen3tts/apply.ts                      # write public/audio/overrides/<id>.mp3
+//   node scripts/qwen3tts/apply.ts --remove             # delete them again
+//   node scripts/qwen3tts/apply.ts [--remove] --only kana|sentences
+//   npm run gen:audio -- --manifest-only      # afterwards, either way
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { KANA } from '../../src/data/kana.ts';
+import { PROCESSING, clipTextForKana } from '../audio/lib.ts';
+import { ROOT, encode } from '../audio/render.ts';
+
+const CHOSEN = join(ROOT, '.cache/qwen3tts/chosen');
+const CHOSEN_SENTENCES = join(ROOT, '.cache/qwen3tts/chosen-sentences');
+const OVERRIDES = join(ROOT, 'public/audio/overrides');
+const remove = process.argv.includes('--remove');
+
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+const SENTENCE_IDS: string[] = (JSON.parse(readFileSync(join(ROOT, 'src/data/sentences.json'), 'utf8')) as { id: string }[]).map((s) => s.id);
+
+/** id -> the chosen clip it is made from. */
+const jobs: [id: string, label: string, wav: string][] = [
+  ...(only === 'sentences' ? [] : KANA.map((k): [string, string, string] => [k.id, k.char, join(CHOSEN, `${clipTextForKana(k)}.wav`)])),
+  ...(only === 'kana' ? [] : SENTENCE_IDS.map((id): [string, string, string] => [id, 'sentence', join(CHOSEN_SENTENCES, `${id}.wav`)])),
+];
+
+const missing: string[] = [];
+let done = 0;
+for (const [id, label, wav] of jobs) {
+  const out = join(OVERRIDES, `${id}.mp3`);
+  if (remove) {
+    rmSync(out, { force: true });
+    done++;
+    continue;
+  }
+  if (!existsSync(wav)) {
+    missing.push(`${id} (${label})`);
+    continue;
+  }
+  encode(wav, out, PROCESSING);
+  done++;
+}
+console.log(remove ? `Removed ${done} overrides.` : `Wrote ${done} of ${jobs.length} overrides.`);
+if (missing.length) {
+  console.log(`No chosen clip for: ${missing.join(', ')}`);
+  process.exitCode = 1;
+}

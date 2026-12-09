@@ -4,1523 +4,1523 @@
   "credit": "VOICEVOX:青山龍星",
   "clips": {
     "h-a": {
-      "file": "audio/h-a.mp3",
+      "file": "audio/overrides/h-a.mp3",
       "text": "ア",
       "hash": "7a295c35d5fffa89",
       "reading": "a",
-      "override": false
+      "override": true
     },
     "h-i": {
-      "file": "audio/h-i.mp3",
+      "file": "audio/overrides/h-i.mp3",
       "text": "イ",
       "hash": "2dec1a4a30d0fa69",
       "reading": "i",
-      "override": false
+      "override": true
     },
     "h-u": {
-      "file": "audio/h-u.mp3",
+      "file": "audio/overrides/h-u.mp3",
       "text": "ウ",
       "hash": "e973d98d8d870728",
       "reading": "u",
-      "override": false
+      "override": true
     },
     "h-e": {
-      "file": "audio/h-e.mp3",
+      "file": "audio/overrides/h-e.mp3",
       "text": "エ",
       "hash": "ec7e7d4eceec1095",
       "reading": "e",
-      "override": false
+      "override": true
     },
     "h-o": {
-      "file": "audio/h-o.mp3",
+      "file": "audio/overrides/h-o.mp3",
       "text": "オ",
       "hash": "1b84b3f36db0f9b3",
       "reading": "o",
-      "override": false
+      "override": true
     },
     "h-ka": {
-      "file": "audio/h-ka.mp3",
+      "file": "audio/overrides/h-ka.mp3",
       "text": "カ",
       "hash": "ac7cc92890785182",
       "reading": "ka",
-      "override": false
+      "override": true
     },
     "h-ki": {
-      "file": "audio/h-ki.mp3",
+      "file": "audio/overrides/h-ki.mp3",
       "text": "キ",
       "hash": "13bd69ba4baadc48",
       "reading": "ki",
-      "override": false
+      "override": true
     },
     "h-ku": {
-      "file": "audio/h-ku.mp3",
+      "file": "audio/overrides/h-ku.mp3",
       "text": "ク",
       "hash": "4085af2ad1df420c",
       "reading": "ku",
-      "override": false
+      "override": true
     },
     "h-ke": {
-      "file": "audio/h-ke.mp3",
+      "file": "audio/overrides/h-ke.mp3",
       "text": "ケ",
       "hash": "9952840104f95da7",
       "reading": "ke",
-      "override": false
+      "override": true
     },
     "h-ko": {
-      "file": "audio/h-ko.mp3",
+      "file": "audio/overrides/h-ko.mp3",
       "text": "コ",
       "hash": "d4e81d38ad24a931",
       "reading": "ko",
-      "override": false
+      "override": true
     },
     "h-sa": {
-      "file": "audio/h-sa.mp3",
+      "file": "audio/overrides/h-sa.mp3",
       "text": "サ",
       "hash": "7de66095a5821c77",
       "reading": "sa",
-      "override": false
+      "override": true
     },
     "h-shi": {
-      "file": "audio/h-shi.mp3",
+      "file": "audio/overrides/h-shi.mp3",
       "text": "シ",
       "hash": "16c4f7dd743368b5",
       "reading": "shi",
-      "override": false
+      "override": true
     },
     "h-su": {
-      "file": "audio/h-su.mp3",
+      "file": "audio/overrides/h-su.mp3",
       "text": "ス",
       "hash": "358e10446607baac",
       "reading": "su",
-      "override": false
+      "override": true
     },
     "h-se": {
-      "file": "audio/h-se.mp3",
+      "file": "audio/overrides/h-se.mp3",
       "text": "セ",
       "hash": "9984a8cfbea77db6",
       "reading": "se",
-      "override": false
+      "override": true
     },
     "h-so": {
-      "file": "audio/h-so.mp3",
+      "file": "audio/overrides/h-so.mp3",
       "text": "ソ",
       "hash": "59a6f38e5d6a079e",
       "reading": "so",
-      "override": false
+      "override": true
     },
     "h-ta": {
-      "file": "audio/h-ta.mp3",
+      "file": "audio/overrides/h-ta.mp3",
       "text": "タ",
       "hash": "9bc74ff656642e4d",
       "reading": "ta",
-      "override": false
+      "override": true
     },
     "h-chi": {
-      "file": "audio/h-chi.mp3",
+      "file": "audio/overrides/h-chi.mp3",
       "text": "チ",
       "hash": "df374349374be7ce",
       "reading": "chi",
-      "override": false
+      "override": true
     },
     "h-tsu": {
-      "file": "audio/h-tsu.mp3",
+      "file": "audio/overrides/h-tsu.mp3",
       "text": "ツ",
       "hash": "5a8bea0c2b6b1e8c",
       "reading": "tsu",
-      "override": false
+      "override": true
     },
     "h-te": {
-      "file": "audio/h-te.mp3",
+      "file": "audio/overrides/h-te.mp3",
       "text": "テ",
       "hash": "f995973bb8deacb1",
       "reading": "te",
-      "override": false
+      "override": true
     },
     "h-to": {
-      "file": "audio/h-to.mp3",
+      "file": "audio/overrides/h-to.mp3",
       "text": "ト",
       "hash": "dbc3712bd72f6267",
       "reading": "to",
-      "override": false
+      "override": true
     },
     "h-na": {
-      "file": "audio/h-na.mp3",
+      "file": "audio/overrides/h-na.mp3",
       "text": "ナ",
       "hash": "49de1e2497fd78e0",
       "reading": "na",
-      "override": false
+      "override": true
     },
     "h-ni": {
-      "file": "audio/h-ni.mp3",
+      "file": "audio/overrides/h-ni.mp3",
       "text": "ニ",
       "hash": "afcae468208b81e2",
       "reading": "ni",
-      "override": false
+      "override": true
     },
     "h-nu": {
-      "file": "audio/h-nu.mp3",
+      "file": "audio/overrides/h-nu.mp3",
       "text": "ヌ",
       "hash": "c5448c0164534116",
       "reading": "nu",
-      "override": false
+      "override": true
     },
     "h-ne": {
-      "file": "audio/h-ne.mp3",
+      "file": "audio/overrides/h-ne.mp3",
       "text": "ネ",
       "hash": "ac0f2bdccc97763e",
       "reading": "ne",
-      "override": false
+      "override": true
     },
     "h-no": {
-      "file": "audio/h-no.mp3",
+      "file": "audio/overrides/h-no.mp3",
       "text": "ノ",
       "hash": "b1827886ab3d1671",
       "reading": "no",
-      "override": false
+      "override": true
     },
     "h-ha": {
-      "file": "audio/h-ha.mp3",
+      "file": "audio/overrides/h-ha.mp3",
       "text": "ハ",
       "hash": "ae9b0aee0d7cf465",
       "reading": "ha",
-      "override": false
+      "override": true
     },
     "h-hi": {
-      "file": "audio/h-hi.mp3",
+      "file": "audio/overrides/h-hi.mp3",
       "text": "ヒ",
       "hash": "d99baebcccc0629b",
       "reading": "hi",
-      "override": false
+      "override": true
     },
     "h-fu": {
-      "file": "audio/h-fu.mp3",
+      "file": "audio/overrides/h-fu.mp3",
       "text": "フ",
       "hash": "dc27eff94b7eab08",
       "reading": "fu",
-      "override": false
+      "override": true
     },
     "h-he": {
-      "file": "audio/h-he.mp3",
+      "file": "audio/overrides/h-he.mp3",
       "text": "ヘ",
       "hash": "2a65bdfaf9b37b03",
       "reading": "he",
-      "override": false
+      "override": true
     },
     "h-ho": {
-      "file": "audio/h-ho.mp3",
+      "file": "audio/overrides/h-ho.mp3",
       "text": "ホ",
       "hash": "02726dc0355e494e",
       "reading": "ho",
-      "override": false
+      "override": true
     },
     "h-ma": {
-      "file": "audio/h-ma.mp3",
+      "file": "audio/overrides/h-ma.mp3",
       "text": "マ",
       "hash": "2eb9ff2f215b77bd",
       "reading": "ma",
-      "override": false
+      "override": true
     },
     "h-mi": {
-      "file": "audio/h-mi.mp3",
+      "file": "audio/overrides/h-mi.mp3",
       "text": "ミ",
       "hash": "8be32d1a34fc0825",
       "reading": "mi",
-      "override": false
+      "override": true
     },
     "h-mu": {
-      "file": "audio/h-mu.mp3",
+      "file": "audio/overrides/h-mu.mp3",
       "text": "ム",
       "hash": "6da479bfbff89f3d",
       "reading": "mu",
-      "override": false
+      "override": true
     },
     "h-me": {
-      "file": "audio/h-me.mp3",
+      "file": "audio/overrides/h-me.mp3",
       "text": "メ",
       "hash": "fe4e9e3af725f9b7",
       "reading": "me",
-      "override": false
+      "override": true
     },
     "h-mo": {
-      "file": "audio/h-mo.mp3",
+      "file": "audio/overrides/h-mo.mp3",
       "text": "モ",
       "hash": "cc2bda14e529e44b",
       "reading": "mo",
-      "override": false
+      "override": true
     },
     "h-ya": {
-      "file": "audio/h-ya.mp3",
+      "file": "audio/overrides/h-ya.mp3",
       "text": "ヤ",
       "hash": "d5f52313bb887ee1",
       "reading": "ya",
-      "override": false
+      "override": true
     },
     "h-yu": {
-      "file": "audio/h-yu.mp3",
+      "file": "audio/overrides/h-yu.mp3",
       "text": "ユ",
       "hash": "3e89c19cc1e05b19",
       "reading": "yu",
-      "override": false
+      "override": true
     },
     "h-yo": {
-      "file": "audio/h-yo.mp3",
+      "file": "audio/overrides/h-yo.mp3",
       "text": "ヨ",
       "hash": "d70085175a18963c",
       "reading": "yo",
-      "override": false
+      "override": true
     },
     "h-ra": {
-      "file": "audio/h-ra.mp3",
+      "file": "audio/overrides/h-ra.mp3",
       "text": "ラ",
       "hash": "63f63de93121fbae",
       "reading": "ra",
-      "override": false
+      "override": true
     },
     "h-ri": {
-      "file": "audio/h-ri.mp3",
+      "file": "audio/overrides/h-ri.mp3",
       "text": "リ",
       "hash": "e863b2ce45b83066",
       "reading": "ri",
-      "override": false
+      "override": true
     },
     "h-ru": {
-      "file": "audio/h-ru.mp3",
+      "file": "audio/overrides/h-ru.mp3",
       "text": "ル",
       "hash": "8a794655becc696c",
       "reading": "ru",
-      "override": false
+      "override": true
     },
     "h-re": {
-      "file": "audio/h-re.mp3",
+      "file": "audio/overrides/h-re.mp3",
       "text": "レ",
       "hash": "59d1c0a8893ae015",
       "reading": "re",
-      "override": false
+      "override": true
     },
     "h-ro": {
-      "file": "audio/h-ro.mp3",
+      "file": "audio/overrides/h-ro.mp3",
       "text": "ロ",
       "hash": "99880307ceb6a593",
       "reading": "ro",
-      "override": false
+      "override": true
     },
     "h-wa": {
-      "file": "audio/h-wa.mp3",
+      "file": "audio/overrides/h-wa.mp3",
       "text": "ワ",
       "hash": "69dce7e59599425c",
       "reading": "wa",
-      "override": false
+      "override": true
     },
     "h-wo": {
-      "file": "audio/h-wo.mp3",
+      "file": "audio/overrides/h-wo.mp3",
       "text": "ヲ",
       "hash": "a4628d8c0e608b82",
       "reading": "o",
-      "override": false
+      "override": true
     },
     "h-n": {
-      "file": "audio/h-n.mp3",
+      "file": "audio/overrides/h-n.mp3",
       "text": "ン",
       "hash": "1259c6ab4955e0a6",
       "reading": "n",
-      "override": false
+      "override": true
     },
     "h-ga": {
-      "file": "audio/h-ga.mp3",
+      "file": "audio/overrides/h-ga.mp3",
       "text": "ガ",
       "hash": "dc00ac886558e6eb",
       "reading": "ga",
-      "override": false
+      "override": true
     },
     "h-gi": {
-      "file": "audio/h-gi.mp3",
+      "file": "audio/overrides/h-gi.mp3",
       "text": "ギ",
       "hash": "75a3247775fd00ff",
       "reading": "gi",
-      "override": false
+      "override": true
     },
     "h-gu": {
-      "file": "audio/h-gu.mp3",
+      "file": "audio/overrides/h-gu.mp3",
       "text": "グ",
       "hash": "246da8f19dbfbd04",
       "reading": "gu",
-      "override": false
+      "override": true
     },
     "h-ge": {
-      "file": "audio/h-ge.mp3",
+      "file": "audio/overrides/h-ge.mp3",
       "text": "ゲ",
       "hash": "0b22894b94ad4df2",
       "reading": "ge",
-      "override": false
+      "override": true
     },
     "h-go": {
-      "file": "audio/h-go.mp3",
+      "file": "audio/overrides/h-go.mp3",
       "text": "ゴ",
       "hash": "9d51fb4ce799263b",
       "reading": "go",
-      "override": false
+      "override": true
     },
     "h-za": {
-      "file": "audio/h-za.mp3",
+      "file": "audio/overrides/h-za.mp3",
       "text": "ザ",
       "hash": "5c49494cf315abb7",
       "reading": "za",
-      "override": false
+      "override": true
     },
     "h-ji": {
-      "file": "audio/h-ji.mp3",
+      "file": "audio/overrides/h-ji.mp3",
       "text": "ジ",
       "hash": "a21f71ccd4e48927",
       "reading": "ji",
-      "override": false
+      "override": true
     },
     "h-zu": {
-      "file": "audio/h-zu.mp3",
+      "file": "audio/overrides/h-zu.mp3",
       "text": "ズ",
       "hash": "be83efe835c3a9bd",
       "reading": "zu",
-      "override": false
+      "override": true
     },
     "h-ze": {
-      "file": "audio/h-ze.mp3",
+      "file": "audio/overrides/h-ze.mp3",
       "text": "ゼ",
       "hash": "fd7240a82192eb65",
       "reading": "ze",
-      "override": false
+      "override": true
     },
     "h-zo": {
-      "file": "audio/h-zo.mp3",
+      "file": "audio/overrides/h-zo.mp3",
       "text": "ゾ",
       "hash": "bef32259de364e74",
       "reading": "zo",
-      "override": false
+      "override": true
     },
     "h-da": {
-      "file": "audio/h-da.mp3",
+      "file": "audio/overrides/h-da.mp3",
       "text": "ダ",
       "hash": "40a532193f67f75e",
       "reading": "da",
-      "override": false
+      "override": true
     },
     "h-dji": {
-      "file": "audio/h-dji.mp3",
+      "file": "audio/overrides/h-dji.mp3",
       "text": "ヂ",
       "hash": "e995d25e21681031",
       "reading": "ji",
-      "override": false
+      "override": true
     },
     "h-dzu": {
-      "file": "audio/h-dzu.mp3",
+      "file": "audio/overrides/h-dzu.mp3",
       "text": "ヅ",
       "hash": "c89a9cd860b59bfd",
       "reading": "zu",
-      "override": false
+      "override": true
     },
     "h-de": {
-      "file": "audio/h-de.mp3",
+      "file": "audio/overrides/h-de.mp3",
       "text": "デ",
       "hash": "b9629fd3e8a2da20",
       "reading": "de",
-      "override": false
+      "override": true
     },
     "h-do": {
-      "file": "audio/h-do.mp3",
+      "file": "audio/overrides/h-do.mp3",
       "text": "ド",
       "hash": "e095447d23115652",
       "reading": "do",
-      "override": false
+      "override": true
     },
     "h-ba": {
-      "file": "audio/h-ba.mp3",
+      "file": "audio/overrides/h-ba.mp3",
       "text": "バ",
       "hash": "94ac14b3b7940279",
       "reading": "ba",
-      "override": false
+      "override": true
     },
     "h-bi": {
-      "file": "audio/h-bi.mp3",
+      "file": "audio/overrides/h-bi.mp3",
       "text": "ビ",
       "hash": "d3d5036d6670c881",
       "reading": "bi",
-      "override": false
+      "override": true
     },
     "h-bu": {
-      "file": "audio/h-bu.mp3",
+      "file": "audio/overrides/h-bu.mp3",
       "text": "ブ",
       "hash": "82df46769d521df7",
       "reading": "bu",
-      "override": false
+      "override": true
     },
     "h-be": {
-      "file": "audio/h-be.mp3",
+      "file": "audio/overrides/h-be.mp3",
       "text": "ベ",
       "hash": "df2bece137cf3cfa",
       "reading": "be",
-      "override": false
+      "override": true
     },
     "h-bo": {
-      "file": "audio/h-bo.mp3",
+      "file": "audio/overrides/h-bo.mp3",
       "text": "ボ",
       "hash": "966cefdb9b6f6690",
       "reading": "bo",
-      "override": false
+      "override": true
     },
     "h-pa": {
-      "file": "audio/h-pa.mp3",
+      "file": "audio/overrides/h-pa.mp3",
       "text": "パ",
       "hash": "aba98a0c196f9305",
       "reading": "pa",
-      "override": false
+      "override": true
     },
     "h-pi": {
-      "file": "audio/h-pi.mp3",
+      "file": "audio/overrides/h-pi.mp3",
       "text": "ピ",
       "hash": "77ff0688e1bb591a",
       "reading": "pi",
-      "override": false
+      "override": true
     },
     "h-pu": {
-      "file": "audio/h-pu.mp3",
+      "file": "audio/overrides/h-pu.mp3",
       "text": "プ",
       "hash": "158509f74dfb7645",
       "reading": "pu",
-      "override": false
+      "override": true
     },
     "h-pe": {
-      "file": "audio/h-pe.mp3",
+      "file": "audio/overrides/h-pe.mp3",
       "text": "ペ",
       "hash": "49bc55270adf8cb2",
       "reading": "pe",
-      "override": false
+      "override": true
     },
     "h-po": {
-      "file": "audio/h-po.mp3",
+      "file": "audio/overrides/h-po.mp3",
       "text": "ポ",
       "hash": "d6bf37be7026a651",
       "reading": "po",
-      "override": false
+      "override": true
     },
     "h-kya": {
-      "file": "audio/h-kya.mp3",
+      "file": "audio/overrides/h-kya.mp3",
       "text": "キャ",
       "hash": "46e2fcc21ad9678a",
       "reading": "kya",
-      "override": false
+      "override": true
     },
     "h-kyu": {
-      "file": "audio/h-kyu.mp3",
+      "file": "audio/overrides/h-kyu.mp3",
       "text": "キュ",
       "hash": "18d4d416cc6ce847",
       "reading": "kyu",
-      "override": false
+      "override": true
     },
     "h-kyo": {
-      "file": "audio/h-kyo.mp3",
+      "file": "audio/overrides/h-kyo.mp3",
       "text": "キョ",
       "hash": "e446b3c4a076826c",
       "reading": "kyo",
-      "override": false
+      "override": true
     },
     "h-sha": {
-      "file": "audio/h-sha.mp3",
+      "file": "audio/overrides/h-sha.mp3",
       "text": "シャ",
       "hash": "2d06b91f9fa17182",
       "reading": "sha",
-      "override": false
+      "override": true
     },
     "h-shu": {
-      "file": "audio/h-shu.mp3",
+      "file": "audio/overrides/h-shu.mp3",
       "text": "シュ",
       "hash": "fb4e9eb3464c35c6",
       "reading": "shu",
-      "override": false
+      "override": true
     },
     "h-sho": {
-      "file": "audio/h-sho.mp3",
+      "file": "audio/overrides/h-sho.mp3",
       "text": "ショ",
       "hash": "d7751d836fb3cc99",
       "reading": "sho",
-      "override": false
+      "override": true
     },
     "h-cha": {
-      "file": "audio/h-cha.mp3",
+      "file": "audio/overrides/h-cha.mp3",
       "text": "チャ",
       "hash": "25e7cc0741cb400b",
       "reading": "cha",
-      "override": false
+      "override": true
     },
     "h-chu": {
-      "file": "audio/h-chu.mp3",
+      "file": "audio/overrides/h-chu.mp3",
       "text": "チュ",
       "hash": "f3099d37aeaf46db",
       "reading": "chu",
-      "override": false
+      "override": true
     },
     "h-cho": {
-      "file": "audio/h-cho.mp3",
+      "file": "audio/overrides/h-cho.mp3",
       "text": "チョ",
       "hash": "029ce35bbf8fa1d8",
       "reading": "cho",
-      "override": false
+      "override": true
     },
     "h-nya": {
-      "file": "audio/h-nya.mp3",
+      "file": "audio/overrides/h-nya.mp3",
       "text": "ニャ",
       "hash": "c88ab43a29b72562",
       "reading": "nya",
-      "override": false
+      "override": true
     },
     "h-nyu": {
-      "file": "audio/h-nyu.mp3",
+      "file": "audio/overrides/h-nyu.mp3",
       "text": "ニュ",
       "hash": "026b869827da556e",
       "reading": "nyu",
-      "override": false
+      "override": true
     },
     "h-nyo": {
-      "file": "audio/h-nyo.mp3",
+      "file": "audio/overrides/h-nyo.mp3",
       "text": "ニョ",
       "hash": "c7c0b21dfcc8807d",
       "reading": "nyo",
-      "override": false
+      "override": true
     },
     "h-hya": {
-      "file": "audio/h-hya.mp3",
+      "file": "audio/overrides/h-hya.mp3",
       "text": "ヒャ",
       "hash": "6ccf20a05c4b547d",
       "reading": "hya",
-      "override": false
+      "override": true
     },
     "h-hyu": {
-      "file": "audio/h-hyu.mp3",
+      "file": "audio/overrides/h-hyu.mp3",
       "text": "ヒュ",
       "hash": "753d7a192e1ca31f",
       "reading": "hyu",
-      "override": false
+      "override": true
     },
     "h-hyo": {
-      "file": "audio/h-hyo.mp3",
+      "file": "audio/overrides/h-hyo.mp3",
       "text": "ヒョ",
       "hash": "c9cb8bd2b887a058",
       "reading": "hyo",
-      "override": false
+      "override": true
     },
     "h-mya": {
-      "file": "audio/h-mya.mp3",
+      "file": "audio/overrides/h-mya.mp3",
       "text": "ミャ",
       "hash": "f063efe09b1e6592",
       "reading": "mya",
-      "override": false
+      "override": true
     },
     "h-myu": {
-      "file": "audio/h-myu.mp3",
+      "file": "audio/overrides/h-myu.mp3",
       "text": "ミュ",
       "hash": "21cf6463cd15e7a4",
       "reading": "myu",
-      "override": false
+      "override": true
     },
     "h-myo": {
-      "file": "audio/h-myo.mp3",
+      "file": "audio/overrides/h-myo.mp3",
       "text": "ミョ",
       "hash": "559719b129e2f361",
       "reading": "myo",
-      "override": false
+      "override": true
     },
     "h-rya": {
-      "file": "audio/h-rya.mp3",
+      "file": "audio/overrides/h-rya.mp3",
       "text": "リャ",
       "hash": "2986bfbfcc73ce82",
       "reading": "rya",
-      "override": false
+      "override": true
     },
     "h-ryu": {
-      "file": "audio/h-ryu.mp3",
+      "file": "audio/overrides/h-ryu.mp3",
       "text": "リュ",
       "hash": "107fe685ee5d8f0b",
       "reading": "ryu",
-      "override": false
+      "override": true
     },
     "h-ryo": {
-      "file": "audio/h-ryo.mp3",
+      "file": "audio/overrides/h-ryo.mp3",
       "text": "リョ",
       "hash": "927dd3c22ebf48f7",
       "reading": "ryo",
-      "override": false
+      "override": true
     },
     "h-gya": {
-      "file": "audio/h-gya.mp3",
+      "file": "audio/overrides/h-gya.mp3",
       "text": "ギャ",
       "hash": "909819cb57b0b17b",
       "reading": "gya",
-      "override": false
+      "override": true
     },
     "h-gyu": {
-      "file": "audio/h-gyu.mp3",
+      "file": "audio/overrides/h-gyu.mp3",
       "text": "ギュ",
       "hash": "f568f7657a16270a",
       "reading": "gyu",
-      "override": false
+      "override": true
     },
     "h-gyo": {
-      "file": "audio/h-gyo.mp3",
+      "file": "audio/overrides/h-gyo.mp3",
       "text": "ギョ",
       "hash": "1836fd39c87b5d75",
       "reading": "gyo",
-      "override": false
+      "override": true
     },
     "h-ja": {
-      "file": "audio/h-ja.mp3",
+      "file": "audio/overrides/h-ja.mp3",
       "text": "ジャ",
       "hash": "162f19a59c98d8ee",
       "reading": "ja",
-      "override": false
+      "override": true
     },
     "h-ju": {
-      "file": "audio/h-ju.mp3",
+      "file": "audio/overrides/h-ju.mp3",
       "text": "ジュ",
       "hash": "0c5d776625ce307a",
       "reading": "ju",
-      "override": false
+      "override": true
     },
     "h-jo": {
-      "file": "audio/h-jo.mp3",
+      "file": "audio/overrides/h-jo.mp3",
       "text": "ジョ",
       "hash": "e8630b5b3c55cbd2",
       "reading": "jo",
-      "override": false
+      "override": true
     },
     "h-bya": {
-      "file": "audio/h-bya.mp3",
+      "file": "audio/overrides/h-bya.mp3",
       "text": "ビャ",
       "hash": "f60a131692becdd1",
       "reading": "bya",
-      "override": false
+      "override": true
     },
     "h-byu": {
-      "file": "audio/h-byu.mp3",
+      "file": "audio/overrides/h-byu.mp3",
       "text": "ビュ",
       "hash": "9235b3096d7b7b15",
       "reading": "byu",
-      "override": false
+      "override": true
     },
     "h-byo": {
-      "file": "audio/h-byo.mp3",
+      "file": "audio/overrides/h-byo.mp3",
       "text": "ビョ",
       "hash": "2d5d99bf788654cd",
       "reading": "byo",
-      "override": false
+      "override": true
     },
     "h-pya": {
-      "file": "audio/h-pya.mp3",
+      "file": "audio/overrides/h-pya.mp3",
       "text": "ピャ",
       "hash": "82b0d3c14b03ea4d",
       "reading": "pya",
-      "override": false
+      "override": true
     },
     "h-pyu": {
-      "file": "audio/h-pyu.mp3",
+      "file": "audio/overrides/h-pyu.mp3",
       "text": "ピュ",
       "hash": "cbee6baaf94ae149",
       "reading": "pyu",
-      "override": false
+      "override": true
     },
     "h-pyo": {
-      "file": "audio/h-pyo.mp3",
+      "file": "audio/overrides/h-pyo.mp3",
       "text": "ピョ",
       "hash": "f0a8a0bbc4f4f6a2",
       "reading": "pyo",
-      "override": false
+      "override": true
     },
     "k-a": {
-      "file": "audio/k-a.mp3",
+      "file": "audio/overrides/k-a.mp3",
       "text": "ア",
       "hash": "7a295c35d5fffa89",
       "reading": "a",
-      "override": false
+      "override": true
     },
     "k-i": {
-      "file": "audio/k-i.mp3",
+      "file": "audio/overrides/k-i.mp3",
       "text": "イ",
       "hash": "2dec1a4a30d0fa69",
       "reading": "i",
-      "override": false
+      "override": true
     },
     "k-u": {
-      "file": "audio/k-u.mp3",
+      "file": "audio/overrides/k-u.mp3",
       "text": "ウ",
       "hash": "e973d98d8d870728",
       "reading": "u",
-      "override": false
+      "override": true
     },
     "k-e": {
-      "file": "audio/k-e.mp3",
+      "file": "audio/overrides/k-e.mp3",
       "text": "エ",
       "hash": "ec7e7d4eceec1095",
       "reading": "e",
-      "override": false
+      "override": true
     },
     "k-o": {
-      "file": "audio/k-o.mp3",
+      "file": "audio/overrides/k-o.mp3",
       "text": "オ",
       "hash": "1b84b3f36db0f9b3",
       "reading": "o",
-      "override": false
+      "override": true
     },
     "k-ka": {
-      "file": "audio/k-ka.mp3",
+      "file": "audio/overrides/k-ka.mp3",
       "text": "カ",
       "hash": "ac7cc92890785182",
       "reading": "ka",
-      "override": false
+      "override": true
     },
     "k-ki": {
-      "file": "audio/k-ki.mp3",
+      "file": "audio/overrides/k-ki.mp3",
       "text": "キ",
       "hash": "13bd69ba4baadc48",
       "reading": "ki",
-      "override": false
+      "override": true
     },
     "k-ku": {
-      "file": "audio/k-ku.mp3",
+      "file": "audio/overrides/k-ku.mp3",
       "text": "ク",
       "hash": "4085af2ad1df420c",
       "reading": "ku",
-      "override": false
+      "override": true
     },
     "k-ke": {
-      "file": "audio/k-ke.mp3",
+      "file": "audio/overrides/k-ke.mp3",
       "text": "ケ",
       "hash": "9952840104f95da7",
       "reading": "ke",
-      "override": false
+      "override": true
     },
     "k-ko": {
-      "file": "audio/k-ko.mp3",
+      "file": "audio/overrides/k-ko.mp3",
       "text": "コ",
       "hash": "d4e81d38ad24a931",
       "reading": "ko",
-      "override": false
+      "override": true
     },
     "k-sa": {
-      "file": "audio/k-sa.mp3",
+      "file": "audio/overrides/k-sa.mp3",
       "text": "サ",
       "hash": "7de66095a5821c77",
       "reading": "sa",
-      "override": false
+      "override": true
     },
     "k-shi": {
-      "file": "audio/k-shi.mp3",
+      "file": "audio/overrides/k-shi.mp3",
       "text": "シ",
       "hash": "16c4f7dd743368b5",
       "reading": "shi",
-      "override": false
+      "override": true
     },
     "k-su": {
-      "file": "audio/k-su.mp3",
+      "file": "audio/overrides/k-su.mp3",
       "text": "ス",
       "hash": "358e10446607baac",
       "reading": "su",
-      "override": false
+      "override": true
     },
     "k-se": {
-      "file": "audio/k-se.mp3",
+      "file": "audio/overrides/k-se.mp3",
       "text": "セ",
       "hash": "9984a8cfbea77db6",
       "reading": "se",
-      "override": false
+      "override": true
     },
     "k-so": {
-      "file": "audio/k-so.mp3",
+      "file": "audio/overrides/k-so.mp3",
       "text": "ソ",
       "hash": "59a6f38e5d6a079e",
       "reading": "so",
-      "override": false
+      "override": true
     },
     "k-ta": {
-      "file": "audio/k-ta.mp3",
+      "file": "audio/overrides/k-ta.mp3",
       "text": "タ",
       "hash": "9bc74ff656642e4d",
       "reading": "ta",
-      "override": false
+      "override": true
     },
     "k-chi": {
-      "file": "audio/k-chi.mp3",
+      "file": "audio/overrides/k-chi.mp3",
       "text": "チ",
       "hash": "df374349374be7ce",
       "reading": "chi",
-      "override": false
+      "override": true
     },
     "k-tsu": {
-      "file": "audio/k-tsu.mp3",
+      "file": "audio/overrides/k-tsu.mp3",
       "text": "ツ",
       "hash": "5a8bea0c2b6b1e8c",
       "reading": "tsu",
-      "override": false
+      "override": true
     },
     "k-te": {
-      "file": "audio/k-te.mp3",
+      "file": "audio/overrides/k-te.mp3",
       "text": "テ",
       "hash": "f995973bb8deacb1",
       "reading": "te",
-      "override": false
+      "override": true
     },
     "k-to": {
-      "file": "audio/k-to.mp3",
+      "file": "audio/overrides/k-to.mp3",
       "text": "ト",
       "hash": "dbc3712bd72f6267",
       "reading": "to",
-      "override": false
+      "override": true
     },
     "k-na": {
-      "file": "audio/k-na.mp3",
+      "file": "audio/overrides/k-na.mp3",
       "text": "ナ",
       "hash": "49de1e2497fd78e0",
       "reading": "na",
-      "override": false
+      "override": true
     },
     "k-ni": {
-      "file": "audio/k-ni.mp3",
+      "file": "audio/overrides/k-ni.mp3",
       "text": "ニ",
       "hash": "afcae468208b81e2",
       "reading": "ni",
-      "override": false
+      "override": true
     },
     "k-nu": {
-      "file": "audio/k-nu.mp3",
+      "file": "audio/overrides/k-nu.mp3",
       "text": "ヌ",
       "hash": "c5448c0164534116",
       "reading": "nu",
-      "override": false
+      "override": true
     },
     "k-ne": {
-      "file": "audio/k-ne.mp3",
+      "file": "audio/overrides/k-ne.mp3",
       "text": "ネ",
       "hash": "ac0f2bdccc97763e",
       "reading": "ne",
-      "override": false
+      "override": true
     },
     "k-no": {
-      "file": "audio/k-no.mp3",
+      "file": "audio/overrides/k-no.mp3",
       "text": "ノ",
       "hash": "b1827886ab3d1671",
       "reading": "no",
-      "override": false
+      "override": true
     },
     "k-ha": {
-      "file": "audio/k-ha.mp3",
+      "file": "audio/overrides/k-ha.mp3",
       "text": "ハ",
       "hash": "ae9b0aee0d7cf465",
       "reading": "ha",
-      "override": false
+      "override": true
     },
     "k-hi": {
-      "file": "audio/k-hi.mp3",
+      "file": "audio/overrides/k-hi.mp3",
       "text": "ヒ",
       "hash": "d99baebcccc0629b",
       "reading": "hi",
-      "override": false
+      "override": true
     },
     "k-fu": {
-      "file": "audio/k-fu.mp3",
+      "file": "audio/overrides/k-fu.mp3",
       "text": "フ",
       "hash": "dc27eff94b7eab08",
       "reading": "fu",
-      "override": false
+      "override": true
     },
     "k-he": {
-      "file": "audio/k-he.mp3",
+      "file": "audio/overrides/k-he.mp3",
       "text": "ヘ",
       "hash": "2a65bdfaf9b37b03",
       "reading": "he",
-      "override": false
+      "override": true
     },
     "k-ho": {
-      "file": "audio/k-ho.mp3",
+      "file": "audio/overrides/k-ho.mp3",
       "text": "ホ",
       "hash": "02726dc0355e494e",
       "reading": "ho",
-      "override": false
+      "override": true
     },
     "k-ma": {
-      "file": "audio/k-ma.mp3",
+      "file": "audio/overrides/k-ma.mp3",
       "text": "マ",
       "hash": "2eb9ff2f215b77bd",
       "reading": "ma",
-      "override": false
+      "override": true
     },
     "k-mi": {
-      "file": "audio/k-mi.mp3",
+      "file": "audio/overrides/k-mi.mp3",
       "text": "ミ",
       "hash": "8be32d1a34fc0825",
       "reading": "mi",
-      "override": false
+      "override": true
     },
     "k-mu": {
-      "file": "audio/k-mu.mp3",
+      "file": "audio/overrides/k-mu.mp3",
       "text": "ム",
       "hash": "6da479bfbff89f3d",
       "reading": "mu",
-      "override": false
+      "override": true
     },
     "k-me": {
-      "file": "audio/k-me.mp3",
+      "file": "audio/overrides/k-me.mp3",
       "text": "メ",
       "hash": "fe4e9e3af725f9b7",
       "reading": "me",
-      "override": false
+      "override": true
     },
     "k-mo": {
-      "file": "audio/k-mo.mp3",
+      "file": "audio/overrides/k-mo.mp3",
       "text": "モ",
       "hash": "cc2bda14e529e44b",
       "reading": "mo",
-      "override": false
+      "override": true
     },
     "k-ya": {
-      "file": "audio/k-ya.mp3",
+      "file": "audio/overrides/k-ya.mp3",
       "text": "ヤ",
       "hash": "d5f52313bb887ee1",
       "reading": "ya",
-      "override": false
+      "override": true
     },
     "k-yu": {
-      "file": "audio/k-yu.mp3",
+      "file": "audio/overrides/k-yu.mp3",
       "text": "ユ",
       "hash": "3e89c19cc1e05b19",
       "reading": "yu",
-      "override": false
+      "override": true
     },
     "k-yo": {
-      "file": "audio/k-yo.mp3",
+      "file": "audio/overrides/k-yo.mp3",
       "text": "ヨ",
       "hash": "d70085175a18963c",
       "reading": "yo",
-      "override": false
+      "override": true
     },
     "k-ra": {
-      "file": "audio/k-ra.mp3",
+      "file": "audio/overrides/k-ra.mp3",
       "text": "ラ",
       "hash": "63f63de93121fbae",
       "reading": "ra",
-      "override": false
+      "override": true
     },
     "k-ri": {
-      "file": "audio/k-ri.mp3",
+      "file": "audio/overrides/k-ri.mp3",
       "text": "リ",
       "hash": "e863b2ce45b83066",
       "reading": "ri",
-      "override": false
+      "override": true
     },
     "k-ru": {
-      "file": "audio/k-ru.mp3",
+      "file": "audio/overrides/k-ru.mp3",
       "text": "ル",
       "hash": "8a794655becc696c",
       "reading": "ru",
-      "override": false
+      "override": true
     },
     "k-re": {
-      "file": "audio/k-re.mp3",
+      "file": "audio/overrides/k-re.mp3",
       "text": "レ",
       "hash": "59d1c0a8893ae015",
       "reading": "re",
-      "override": false
+      "override": true
     },
     "k-ro": {
-      "file": "audio/k-ro.mp3",
+      "file": "audio/overrides/k-ro.mp3",
       "text": "ロ",
       "hash": "99880307ceb6a593",
       "reading": "ro",
-      "override": false
+      "override": true
     },
     "k-wa": {
-      "file": "audio/k-wa.mp3",
+      "file": "audio/overrides/k-wa.mp3",
       "text": "ワ",
       "hash": "69dce7e59599425c",
       "reading": "wa",
-      "override": false
+      "override": true
     },
     "k-wo": {
-      "file": "audio/k-wo.mp3",
+      "file": "audio/overrides/k-wo.mp3",
       "text": "ヲ",
       "hash": "a4628d8c0e608b82",
       "reading": "o",
-      "override": false
+      "override": true
     },
     "k-n": {
-      "file": "audio/k-n.mp3",
+      "file": "audio/overrides/k-n.mp3",
       "text": "ン",
       "hash": "1259c6ab4955e0a6",
       "reading": "n",
-      "override": false
+      "override": true
     },
     "k-ga": {
-      "file": "audio/k-ga.mp3",
+      "file": "audio/overrides/k-ga.mp3",
       "text": "ガ",
       "hash": "dc00ac886558e6eb",
       "reading": "ga",
-      "override": false
+      "override": true
     },
     "k-gi": {
-      "file": "audio/k-gi.mp3",
+      "file": "audio/overrides/k-gi.mp3",
       "text": "ギ",
       "hash": "75a3247775fd00ff",
       "reading": "gi",
-      "override": false
+      "override": true
     },
     "k-gu": {
-      "file": "audio/k-gu.mp3",
+      "file": "audio/overrides/k-gu.mp3",
       "text": "グ",
       "hash": "246da8f19dbfbd04",
       "reading": "gu",
-      "override": false
+      "override": true
     },
     "k-ge": {
-      "file": "audio/k-ge.mp3",
+      "file": "audio/overrides/k-ge.mp3",
       "text": "ゲ",
       "hash": "0b22894b94ad4df2",
       "reading": "ge",
-      "override": false
+      "override": true
     },
     "k-go": {
-      "file": "audio/k-go.mp3",
+      "file": "audio/overrides/k-go.mp3",
       "text": "ゴ",
       "hash": "9d51fb4ce799263b",
       "reading": "go",
-      "override": false
+      "override": true
     },
     "k-za": {
-      "file": "audio/k-za.mp3",
+      "file": "audio/overrides/k-za.mp3",
       "text": "ザ",
       "hash": "5c49494cf315abb7",
       "reading": "za",
-      "override": false
+      "override": true
     },
     "k-ji": {
-      "file": "audio/k-ji.mp3",
+      "file": "audio/overrides/k-ji.mp3",
       "text": "ジ",
       "hash": "a21f71ccd4e48927",
       "reading": "ji",
-      "override": false
+      "override": true
     },
     "k-zu": {
-      "file": "audio/k-zu.mp3",
+      "file": "audio/overrides/k-zu.mp3",
       "text": "ズ",
       "hash": "be83efe835c3a9bd",
       "reading": "zu",
-      "override": false
+      "override": true
     },
     "k-ze": {
-      "file": "audio/k-ze.mp3",
+      "file": "audio/overrides/k-ze.mp3",
       "text": "ゼ",
       "hash": "fd7240a82192eb65",
       "reading": "ze",
-      "override": false
+      "override": true
     },
     "k-zo": {
-      "file": "audio/k-zo.mp3",
+      "file": "audio/overrides/k-zo.mp3",
       "text": "ゾ",
       "hash": "bef32259de364e74",
       "reading": "zo",
-      "override": false
+      "override": true
     },
     "k-da": {
-      "file": "audio/k-da.mp3",
+      "file": "audio/overrides/k-da.mp3",
       "text": "ダ",
       "hash": "40a532193f67f75e",
       "reading": "da",
-      "override": false
+      "override": true
     },
     "k-dji": {
-      "file": "audio/k-dji.mp3",
+      "file": "audio/overrides/k-dji.mp3",
       "text": "ヂ",
       "hash": "e995d25e21681031",
       "reading": "ji",
-      "override": false
+      "override": true
     },
     "k-dzu": {
-      "file": "audio/k-dzu.mp3",
+      "file": "audio/overrides/k-dzu.mp3",
       "text": "ヅ",
       "hash": "c89a9cd860b59bfd",
       "reading": "zu",
-      "override": false
+      "override": true
     },
     "k-de": {
-      "file": "audio/k-de.mp3",
+      "file": "audio/overrides/k-de.mp3",
       "text": "デ",
       "hash": "b9629fd3e8a2da20",
       "reading": "de",
-      "override": false
+      "override": true
     },
     "k-do": {
-      "file": "audio/k-do.mp3",
+      "file": "audio/overrides/k-do.mp3",
       "text": "ド",
       "hash": "e095447d23115652",
       "reading": "do",
-      "override": false
+      "override": true
     },
     "k-ba": {
-      "file": "audio/k-ba.mp3",
+      "file": "audio/overrides/k-ba.mp3",
       "text": "バ",
       "hash": "94ac14b3b7940279",
       "reading": "ba",
-      "override": false
+      "override": true
     },
     "k-bi": {
-      "file": "audio/k-bi.mp3",
+      "file": "audio/overrides/k-bi.mp3",
       "text": "ビ",
       "hash": "d3d5036d6670c881",
       "reading": "bi",
-      "override": false
+      "override": true
     },
     "k-bu": {
-      "file": "audio/k-bu.mp3",
+      "file": "audio/overrides/k-bu.mp3",
       "text": "ブ",
       "hash": "82df46769d521df7",
       "reading": "bu",
-      "override": false
+      "override": true
     },
     "k-be": {
-      "file": "audio/k-be.mp3",
+      "file": "audio/overrides/k-be.mp3",
       "text": "ベ",
       "hash": "df2bece137cf3cfa",
       "reading": "be",
-      "override": false
+      "override": true
     },
     "k-bo": {
-      "file": "audio/k-bo.mp3",
+      "file": "audio/overrides/k-bo.mp3",
       "text": "ボ",
       "hash": "966cefdb9b6f6690",
       "reading": "bo",
-      "override": false
+      "override": true
     },
     "k-pa": {
-      "file": "audio/k-pa.mp3",
+      "file": "audio/overrides/k-pa.mp3",
       "text": "パ",
       "hash": "aba98a0c196f9305",
       "reading": "pa",
-      "override": false
+      "override": true
     },
     "k-pi": {
-      "file": "audio/k-pi.mp3",
+      "file": "audio/overrides/k-pi.mp3",
       "text": "ピ",
       "hash": "77ff0688e1bb591a",
       "reading": "pi",
-      "override": false
+      "override": true
     },
     "k-pu": {
-      "file": "audio/k-pu.mp3",
+      "file": "audio/overrides/k-pu.mp3",
       "text": "プ",
       "hash": "158509f74dfb7645",
       "reading": "pu",
-      "override": false
+      "override": true
     },
     "k-pe": {
-      "file": "audio/k-pe.mp3",
+      "file": "audio/overrides/k-pe.mp3",
       "text": "ペ",
       "hash": "49bc55270adf8cb2",
       "reading": "pe",
-      "override": false
+      "override": true
     },
     "k-po": {
-      "file": "audio/k-po.mp3",
+      "file": "audio/overrides/k-po.mp3",
       "text": "ポ",
       "hash": "d6bf37be7026a651",
       "reading": "po",
-      "override": false
+      "override": true
     },
     "k-kya": {
-      "file": "audio/k-kya.mp3",
+      "file": "audio/overrides/k-kya.mp3",
       "text": "キャ",
       "hash": "46e2fcc21ad9678a",
       "reading": "kya",
-      "override": false
+      "override": true
     },
     "k-kyu": {
-      "file": "audio/k-kyu.mp3",
+      "file": "audio/overrides/k-kyu.mp3",
       "text": "キュ",
       "hash": "18d4d416cc6ce847",
       "reading": "kyu",
-      "override": false
+      "override": true
     },
     "k-kyo": {
-      "file": "audio/k-kyo.mp3",
+      "file": "audio/overrides/k-kyo.mp3",
       "text": "キョ",
       "hash": "e446b3c4a076826c",
       "reading": "kyo",
-      "override": false
+      "override": true
     },
     "k-sha": {
-      "file": "audio/k-sha.mp3",
+      "file": "audio/overrides/k-sha.mp3",
       "text": "シャ",
       "hash": "2d06b91f9fa17182",
       "reading": "sha",
-      "override": false
+      "override": true
     },
     "k-shu": {
-      "file": "audio/k-shu.mp3",
+      "file": "audio/overrides/k-shu.mp3",
       "text": "シュ",
       "hash": "fb4e9eb3464c35c6",
       "reading": "shu",
-      "override": false
+      "override": true
     },
     "k-sho": {
-      "file": "audio/k-sho.mp3",
+      "file": "audio/overrides/k-sho.mp3",
       "text": "ショ",
       "hash": "d7751d836fb3cc99",
       "reading": "sho",
-      "override": false
+      "override": true
     },
     "k-cha": {
-      "file": "audio/k-cha.mp3",
+      "file": "audio/overrides/k-cha.mp3",
       "text": "チャ",
       "hash": "25e7cc0741cb400b",
       "reading": "cha",
-      "override": false
+      "override": true
     },
     "k-chu": {
-      "file": "audio/k-chu.mp3",
+      "file": "audio/overrides/k-chu.mp3",
       "text": "チュ",
       "hash": "f3099d37aeaf46db",
       "reading": "chu",
-      "override": false
+      "override": true
     },
     "k-cho": {
-      "file": "audio/k-cho.mp3",
+      "file": "audio/overrides/k-cho.mp3",
       "text": "チョ",
       "hash": "029ce35bbf8fa1d8",
       "reading": "cho",
-      "override": false
+      "override": true
     },
     "k-nya": {
-      "file": "audio/k-nya.mp3",
+      "file": "audio/overrides/k-nya.mp3",
       "text": "ニャ",
       "hash": "c88ab43a29b72562",
       "reading": "nya",
-      "override": false
+      "override": true
     },
     "k-nyu": {
-      "file": "audio/k-nyu.mp3",
+      "file": "audio/overrides/k-nyu.mp3",
       "text": "ニュ",
       "hash": "026b869827da556e",
       "reading": "nyu",
-      "override": false
+      "override": true
     },
     "k-nyo": {
-      "file": "audio/k-nyo.mp3",
+      "file": "audio/overrides/k-nyo.mp3",
       "text": "ニョ",
       "hash": "c7c0b21dfcc8807d",
       "reading": "nyo",
-      "override": false
+      "override": true
     },
     "k-hya": {
-      "file": "audio/k-hya.mp3",
+      "file": "audio/overrides/k-hya.mp3",
       "text": "ヒャ",
       "hash": "6ccf20a05c4b547d",
       "reading": "hya",
-      "override": false
+      "override": true
     },
     "k-hyu": {
-      "file": "audio/k-hyu.mp3",
+      "file": "audio/overrides/k-hyu.mp3",
       "text": "ヒュ",
       "hash": "753d7a192e1ca31f",
       "reading": "hyu",
-      "override": false
+      "override": true
     },
     "k-hyo": {
-      "file": "audio/k-hyo.mp3",
+      "file": "audio/overrides/k-hyo.mp3",
       "text": "ヒョ",
       "hash": "c9cb8bd2b887a058",
       "reading": "hyo",
-      "override": false
+      "override": true
     },
     "k-mya": {
-      "file": "audio/k-mya.mp3",
+      "file": "audio/overrides/k-mya.mp3",
       "text": "ミャ",
       "hash": "f063efe09b1e6592",
       "reading": "mya",
-      "override": false
+      "override": true
     },
     "k-myu": {
-      "file": "audio/k-myu.mp3",
+      "file": "audio/overrides/k-myu.mp3",
       "text": "ミュ",
       "hash": "21cf6463cd15e7a4",
       "reading": "myu",
-      "override": false
+      "override": true
     },
     "k-myo": {
-      "file": "audio/k-myo.mp3",
+      "file": "audio/overrides/k-myo.mp3",
       "text": "ミョ",
       "hash": "559719b129e2f361",
       "reading": "myo",
-      "override": false
+      "override": true
     },
     "k-rya": {
-      "file": "audio/k-rya.mp3",
+      "file": "audio/overrides/k-rya.mp3",
       "text": "リャ",
       "hash": "2986bfbfcc73ce82",
       "reading": "rya",
-      "override": false
+      "override": true
     },
     "k-ryu": {
-      "file": "audio/k-ryu.mp3",
+      "file": "audio/overrides/k-ryu.mp3",
       "text": "リュ",
       "hash": "107fe685ee5d8f0b",
       "reading": "ryu",
-      "override": false
+      "override": true
     },
     "k-ryo": {
-      "file": "audio/k-ryo.mp3",
+      "file": "audio/overrides/k-ryo.mp3",
       "text": "リョ",
       "hash": "927dd3c22ebf48f7",
       "reading": "ryo",
-      "override": false
+      "override": true
     },
     "k-gya": {
-      "file": "audio/k-gya.mp3",
+      "file": "audio/overrides/k-gya.mp3",
       "text": "ギャ",
       "hash": "909819cb57b0b17b",
       "reading": "gya",
-      "override": false
+      "override": true
     },
     "k-gyu": {
-      "file": "audio/k-gyu.mp3",
+      "file": "audio/overrides/k-gyu.mp3",
       "text": "ギュ",
       "hash": "f568f7657a16270a",
       "reading": "gyu",
-      "override": false
+      "override": true
     },
     "k-gyo": {
-      "file": "audio/k-gyo.mp3",
+      "file": "audio/overrides/k-gyo.mp3",
       "text": "ギョ",
       "hash": "1836fd39c87b5d75",
       "reading": "gyo",
-      "override": false
+      "override": true
     },
     "k-ja": {
-      "file": "audio/k-ja.mp3",
+      "file": "audio/overrides/k-ja.mp3",
       "text": "ジャ",
       "hash": "162f19a59c98d8ee",
       "reading": "ja",
-      "override": false
+      "override": true
     },
     "k-ju": {
-      "file": "audio/k-ju.mp3",
+      "file": "audio/overrides/k-ju.mp3",
       "text": "ジュ",
       "hash": "0c5d776625ce307a",
       "reading": "ju",
-      "override": false
+      "override": true
     },
     "k-jo": {
-      "file": "audio/k-jo.mp3",
+      "file": "audio/overrides/k-jo.mp3",
       "text": "ジョ",
       "hash": "e8630b5b3c55cbd2",
       "reading": "jo",
-      "override": false
+      "override": true
     },
     "k-bya": {
-      "file": "audio/k-bya.mp3",
+      "file": "audio/overrides/k-bya.mp3",
       "text": "ビャ",
       "hash": "f60a131692becdd1",
       "reading": "bya",
-      "override": false
+      "override": true
     },
     "k-byu": {
-      "file": "audio/k-byu.mp3",
+      "file": "audio/overrides/k-byu.mp3",
       "text": "ビュ",
       "hash": "9235b3096d7b7b15",
       "reading": "byu",
-      "override": false
+      "override": true
     },
     "k-byo": {
-      "file": "audio/k-byo.mp3",
+      "file": "audio/overrides/k-byo.mp3",
       "text": "ビョ",
       "hash": "2d5d99bf788654cd",
       "reading": "byo",
-      "override": false
+      "override": true
     },
     "k-pya": {
-      "file": "audio/k-pya.mp3",
+      "file": "audio/overrides/k-pya.mp3",
       "text": "ピャ",
       "hash": "82b0d3c14b03ea4d",
       "reading": "pya",
-      "override": false
+      "override": true
     },
     "k-pyu": {
-      "file": "audio/k-pyu.mp3",
+      "file": "audio/overrides/k-pyu.mp3",
       "text": "ピュ",
       "hash": "cbee6baaf94ae149",
       "reading": "pyu",
-      "override": false
+      "override": true
     },
     "k-pyo": {
-      "file": "audio/k-pyo.mp3",
+      "file": "audio/overrides/k-pyo.mp3",
       "text": "ピョ",
       "hash": "f0a8a0bbc4f4f6a2",
       "reading": "pyo",
-      "override": false
+      "override": true
     },
     "k-fa": {
-      "file": "audio/k-fa.mp3",
+      "file": "audio/overrides/k-fa.mp3",
       "text": "ファ",
       "hash": "8bf01222b05e775e",
       "reading": "fa",
-      "override": false
+      "override": true
     },
     "k-fi": {
-      "file": "audio/k-fi.mp3",
+      "file": "audio/overrides/k-fi.mp3",
       "text": "フィ",
       "hash": "ce67d6ab66927d0e",
       "reading": "fi",
-      "override": false
+      "override": true
     },
     "k-fe": {
-      "file": "audio/k-fe.mp3",
+      "file": "audio/overrides/k-fe.mp3",
       "text": "フェ",
       "hash": "11b2ead4c8dfa68e",
       "reading": "fe",
-      "override": false
+      "override": true
     },
     "k-fo": {
-      "file": "audio/k-fo.mp3",
+      "file": "audio/overrides/k-fo.mp3",
       "text": "フォ",
       "hash": "d466f729a76654cd",
       "reading": "fo",
-      "override": false
+      "override": true
     },
     "k-ti": {
-      "file": "audio/k-ti.mp3",
+      "file": "audio/overrides/k-ti.mp3",
       "text": "ティ",
       "hash": "580a76906a1f88b6",
       "reading": "ti",
-      "override": false
+      "override": true
     },
     "k-di": {
-      "file": "audio/k-di.mp3",
+      "file": "audio/overrides/k-di.mp3",
       "text": "ディ",
       "hash": "24407343c88b3b53",
       "reading": "di",
-      "override": false
+      "override": true
     },
     "k-wi": {
-      "file": "audio/k-wi.mp3",
+      "file": "audio/overrides/k-wi.mp3",
       "text": "ウィ",
       "hash": "c5e89b3343ed032d",
       "reading": "wi",
-      "override": false
+      "override": true
     },
     "k-we": {
-      "file": "audio/k-we.mp3",
+      "file": "audio/overrides/k-we.mp3",
       "text": "ウェ",
       "hash": "520d77008179fec2",
       "reading": "we",
-      "override": false
+      "override": true
     },
     "k-vu": {
-      "file": "audio/k-vu.mp3",
+      "file": "audio/overrides/k-vu.mp3",
       "text": "ヴ",
       "hash": "a1126ec7fb46f41e",
       "reading": "vu",
-      "override": false
+      "override": true
     },
     "wh-ohayou": {
       "file": "audio/wh-ohayou.mp3",
@@ -5394,1663 +5394,1663 @@
       "override": false
     },
     "sh-001": {
-      "file": "audio/sh-001.mp3",
+      "file": "audio/overrides/sh-001.mp3",
       "text": "夏は暑い。",
       "hash": "564a37f3a9ff30dc",
       "reading": "natsuwaatsui",
-      "override": false
+      "override": true
     },
     "sh-002": {
-      "file": "audio/sh-002.mp3",
+      "file": "audio/overrides/sh-002.mp3",
       "text": "海に行きます。",
       "hash": "616707b2c1be15ea",
       "reading": "uminiikimasu",
-      "override": false
+      "override": true
     },
     "sh-003": {
-      "file": "audio/sh-003.mp3",
+      "file": "audio/overrides/sh-003.mp3",
       "text": "うちにいました。",
       "hash": "dc57f3faff58db84",
       "reading": "uchiniimashita",
-      "override": false
+      "override": true
     },
     "sh-004": {
-      "file": "audio/sh-004.mp3",
+      "file": "audio/overrides/sh-004.mp3",
       "text": "山は高い。",
       "hash": "9b46a9e74b906d7e",
       "reading": "yamawatakai",
-      "override": false
+      "override": true
     },
     "sh-005": {
-      "file": "audio/sh-005.mp3",
+      "file": "audio/overrides/sh-005.mp3",
       "text": "冬は寒い。",
       "hash": "5abc9a7f0e91724c",
       "reading": "fuyuwasamui",
-      "override": false
+      "override": true
     },
     "sh-006": {
-      "file": "audio/sh-006.mp3",
+      "file": "audio/overrides/sh-006.mp3",
       "text": "この店は安い。",
       "hash": "729f73d7b853c671",
       "reading": "konomisewayasui",
-      "override": false
+      "override": true
     },
     "sh-007": {
-      "file": "audio/sh-007.mp3",
+      "file": "audio/overrides/sh-007.mp3",
       "text": "姉は優しい。",
       "hash": "ddcb426f4d4bff10",
       "reading": "anewayasashii",
-      "override": false
+      "override": true
     },
     "sh-008": {
-      "file": "audio/sh-008.mp3",
+      "file": "audio/overrides/sh-008.mp3",
       "text": "山に行きます。",
       "hash": "8be20d866edfedc0",
       "reading": "yamaniikimasu",
-      "override": false
+      "override": true
     },
     "sh-009": {
-      "file": "audio/sh-009.mp3",
+      "file": "audio/overrides/sh-009.mp3",
       "text": "朝早く起きます。",
       "hash": "5c7781f5357b4aaa",
       "reading": "asahayakuokimasu",
-      "override": false
+      "override": true
     },
     "sh-010": {
-      "file": "audio/sh-010.mp3",
+      "file": "audio/overrides/sh-010.mp3",
       "text": "明日は休みます。",
       "hash": "017ba1f2ea6b6d8d",
       "reading": "ashitawayasumimasu",
-      "override": false
+      "override": true
     },
     "sh-011": {
-      "file": "audio/sh-011.mp3",
+      "file": "audio/overrides/sh-011.mp3",
       "text": "空は青い。",
       "hash": "aefd5cf6b7662daa",
       "reading": "sorawaaoi",
-      "override": false
+      "override": true
     },
     "sh-012": {
-      "file": "audio/sh-012.mp3",
+      "file": "audio/overrides/sh-012.mp3",
       "text": "海は広い。",
       "hash": "f2c3afa9308b0dbf",
       "reading": "umiwahiroi",
-      "override": false
+      "override": true
     },
     "sh-013": {
-      "file": "audio/sh-013.mp3",
+      "file": "audio/overrides/sh-013.mp3",
       "text": "うちに帰ります。",
       "hash": "f6d12f590079ed04",
       "reading": "uchinikaerimasu",
-      "override": false
+      "override": true
     },
     "sh-014": {
-      "file": "audio/sh-014.mp3",
+      "file": "audio/overrides/sh-014.mp3",
       "text": "夜早く寝ます。",
       "hash": "d90ff8fbfebc0507",
       "reading": "yoruhayakunemasu",
-      "override": false
+      "override": true
     },
     "sh-015": {
-      "file": "audio/sh-015.mp3",
+      "file": "audio/overrides/sh-015.mp3",
       "text": "犬と歩きます。",
       "hash": "13d22ec7d2798e81",
       "reading": "inutoarukimasu",
-      "override": false
+      "override": true
     },
     "sh-016": {
-      "file": "audio/sh-016.mp3",
+      "file": "audio/overrides/sh-016.mp3",
       "text": "猫はかわいい。",
       "hash": "bd7b609a725afbfa",
       "reading": "nekowakawaii",
-      "override": false
+      "override": true
     },
     "sh-017": {
-      "file": "audio/sh-017.mp3",
+      "file": "audio/overrides/sh-017.mp3",
       "text": "本を読みます。",
       "hash": "1060d531a8dfe7ec",
       "reading": "honoyomimasu",
-      "override": false
+      "override": true
     },
     "sh-018": {
-      "file": "audio/sh-018.mp3",
+      "file": "audio/overrides/sh-018.mp3",
       "text": "花を見ます。",
       "hash": "e9d3c7cfb99472dc",
       "reading": "hanaomimasu",
-      "override": false
+      "override": true
     },
     "sh-019": {
-      "file": "audio/sh-019.mp3",
+      "file": "audio/overrides/sh-019.mp3",
       "text": "公園を走ります。",
       "hash": "daef06bce1c5f4fc",
       "reading": "kooenohashirimasu",
-      "override": false
+      "override": true
     },
     "sh-020": {
-      "file": "audio/sh-020.mp3",
+      "file": "audio/overrides/sh-020.mp3",
       "text": "名前を書きます。",
       "hash": "1b98263357e1f797",
       "reading": "namaeokakimasu",
-      "override": false
+      "override": true
     },
     "sh-021": {
-      "file": "audio/sh-021.mp3",
+      "file": "audio/overrides/sh-021.mp3",
       "text": "歌を歌います。",
       "hash": "82e3697bad19d94d",
       "reading": "utaoutaimasu",
-      "override": false
+      "override": true
     },
     "sh-022": {
-      "file": "audio/sh-022.mp3",
+      "file": "audio/overrides/sh-022.mp3",
       "text": "魚を買います。",
       "hash": "b933a07dbd4411d4",
       "reading": "sakanaokaimasu",
-      "override": false
+      "override": true
     },
     "sh-023": {
-      "file": "audio/sh-023.mp3",
+      "file": "audio/overrides/sh-023.mp3",
       "text": "薬を飲みます。",
       "hash": "d75bc6cb03621dbe",
       "reading": "kusurionomimasu",
-      "override": false
+      "override": true
     },
     "sh-024": {
-      "file": "audio/sh-024.mp3",
+      "file": "audio/overrides/sh-024.mp3",
       "text": "手を洗います。",
       "hash": "6dd418ac8031a8c6",
       "reading": "teoaraimasu",
-      "override": false
+      "override": true
     },
     "sh-025": {
-      "file": "audio/sh-025.mp3",
+      "file": "audio/overrides/sh-025.mp3",
       "text": "椅子に座ります。",
       "hash": "dd6d6ed3c148986c",
       "reading": "isunisuwarimasu",
-      "override": false
+      "override": true
     },
     "sh-026": {
-      "file": "audio/sh-026.mp3",
+      "file": "audio/overrides/sh-026.mp3",
       "text": "韓国から来ました。",
       "hash": "842f40f63711e7a0",
       "reading": "kankokukarakimashita",
-      "override": false
+      "override": true
     },
     "sh-027": {
-      "file": "audio/sh-027.mp3",
+      "file": "audio/overrides/sh-027.mp3",
       "text": "明日何をしますか。",
       "hash": "5f7a643b1f7eec1d",
       "reading": "ashitananioshimasuka",
-      "override": false
+      "override": true
     },
     "sh-028": {
-      "file": "audio/sh-028.mp3",
+      "file": "audio/overrides/sh-028.mp3",
       "text": "昨日何をしましたか。",
       "hash": "23cefce179040837",
       "reading": "kinoonanioshimashitaka",
-      "override": false
+      "override": true
     },
     "sh-029": {
-      "file": "audio/sh-029.mp3",
+      "file": "audio/overrides/sh-029.mp3",
       "text": "なつやすみににほんにいきました",
       "hash": "25e65de43c8e4c7c",
       "reading": "natsuyasumininihonniikimashita",
-      "override": false
+      "override": true
     },
     "sh-030": {
-      "file": "audio/sh-030.mp3",
+      "file": "audio/overrides/sh-030.mp3",
       "text": "らいねんにほんへいきます",
       "hash": "db518a645e0fb0dc",
       "reading": "rainennihoneikimasu",
-      "override": false
+      "override": true
     },
     "sh-031": {
-      "file": "audio/sh-031.mp3",
+      "file": "audio/overrides/sh-031.mp3",
       "text": "唐揚げ一つお願いします。",
       "hash": "7dacf0c936c4b088",
       "reading": "karaagehitotsuonegaishimasu",
-      "override": false
+      "override": true
     },
     "sh-032": {
-      "file": "audio/sh-032.mp3",
+      "file": "audio/overrides/sh-032.mp3",
       "text": "お会計お願いします。",
       "hash": "cbd4caec84bb83d3",
       "reading": "okaikeeonegaishimasu",
-      "override": false
+      "override": true
     },
     "sh-033": {
-      "file": "audio/sh-033.mp3",
+      "file": "audio/overrides/sh-033.mp3",
       "text": "よく音楽を聞きます。",
       "hash": "a849cb7dbb76096f",
       "reading": "yokuongakuokikimasu",
-      "override": false
+      "override": true
     },
     "sh-034": {
-      "file": "audio/sh-034.mp3",
+      "file": "audio/overrides/sh-034.mp3",
       "text": "机の上に本があります。",
       "hash": "71b67481672c3452",
       "reading": "tsukuenouenihongaarimasu",
-      "override": false
+      "override": true
     },
     "sh-035": {
-      "file": "audio/sh-035.mp3",
+      "file": "audio/overrides/sh-035.mp3",
       "text": "駅の前に銀行があります。",
       "hash": "e6e1a3560d5e1762",
       "reading": "ekinomaeniginkoogaarimasu",
-      "override": false
+      "override": true
     },
     "sh-036": {
-      "file": "audio/sh-036.mp3",
+      "file": "audio/overrides/sh-036.mp3",
       "text": "庭に犬がいます。",
       "hash": "29cebba211251099",
       "reading": "niwaniinugaimasu",
-      "override": false
+      "override": true
     },
     "sh-037": {
-      "file": "audio/sh-037.mp3",
+      "file": "audio/overrides/sh-037.mp3",
       "text": "人がたくさんいますね。",
       "hash": "514bce63d07bb2c9",
       "reading": "hitogatakusanimasune",
-      "override": false
+      "override": true
     },
     "sh-038": {
-      "file": "audio/sh-038.mp3",
+      "file": "audio/overrides/sh-038.mp3",
       "text": "雨が降っています。",
       "hash": "ff01d5693fe50c1e",
       "reading": "amegafutteimasu",
-      "override": false
+      "override": true
     },
     "sh-039": {
-      "file": "audio/sh-039.mp3",
+      "file": "audio/overrides/sh-039.mp3",
       "text": "雪が降っています。",
       "hash": "7fac1a8fc8eb0bbe",
       "reading": "yukigafutteimasu",
-      "override": false
+      "override": true
     },
     "sh-040": {
-      "file": "audio/sh-040.mp3",
+      "file": "audio/overrides/sh-040.mp3",
       "text": "おなかがすきました",
       "hash": "aed8528407d913a3",
       "reading": "onakagasukimashita",
-      "override": false
+      "override": true
     },
     "sh-041": {
-      "file": "audio/sh-041.mp3",
+      "file": "audio/overrides/sh-041.mp3",
       "text": "日本語がよく分かりません。",
       "hash": "3792ada7c0d81f7c",
       "reading": "nihongogayokuwakarimasen",
-      "override": false
+      "override": true
     },
     "sh-042": {
-      "file": "audio/sh-042.mp3",
+      "file": "audio/overrides/sh-042.mp3",
       "text": "全然お酒を飲みません。",
       "hash": "f44c98ffe2f47a65",
       "reading": "zenzenosakeonomimasen",
-      "override": false
+      "override": true
     },
     "sh-043": {
-      "file": "audio/sh-043.mp3",
+      "file": "audio/overrides/sh-043.mp3",
       "text": "何時に起きますか。",
       "hash": "f79d6c15f11649b8",
       "reading": "nanjiniokimasuka",
-      "override": false
+      "override": true
     },
     "sh-044": {
-      "file": "audio/sh-044.mp3",
+      "file": "audio/overrides/sh-044.mp3",
       "text": "大抵七時に起きます。",
       "hash": "48c0c3a5d504353b",
       "reading": "taiteeshichijiniokimasu",
-      "override": false
+      "override": true
     },
     "sh-045": {
-      "file": "audio/sh-045.mp3",
+      "file": "audio/overrides/sh-045.mp3",
       "text": "六時ごろうちに帰ります。",
       "hash": "7733f989c6c70bf1",
       "reading": "rokujigorouchinikaerimasu",
-      "override": false
+      "override": true
     },
     "sh-046": {
-      "file": "audio/sh-046.mp3",
+      "file": "audio/overrides/sh-046.mp3",
       "text": "私は学生です。",
       "hash": "15f26183735e3563",
       "reading": "watashiwagakuseedesu",
-      "override": false
+      "override": true
     },
     "sh-047": {
-      "file": "audio/sh-047.mp3",
+      "file": "audio/overrides/sh-047.mp3",
       "text": "母は先生です。",
       "hash": "9a0f45b75af38e0b",
       "reading": "hahawasenseedesu",
-      "override": false
+      "override": true
     },
     "sh-048": {
-      "file": "audio/sh-048.mp3",
+      "file": "audio/overrides/sh-048.mp3",
       "text": "姉は銀行員です。",
       "hash": "2dae672043630a29",
       "reading": "anewaginkooindesu",
-      "override": false
+      "override": true
     },
     "sh-049": {
-      "file": "audio/sh-049.mp3",
+      "file": "audio/overrides/sh-049.mp3",
       "text": "おしごとはなんですか",
       "hash": "4a5f1bcbd4b51640",
       "reading": "oshigotowanandesuka",
-      "override": false
+      "override": true
     },
     "sh-050": {
-      "file": "audio/sh-050.mp3",
+      "file": "audio/overrides/sh-050.mp3",
       "text": "おなまえはなんですか",
       "hash": "ccb0b027ce7730c7",
       "reading": "onamaewanandesuka",
-      "override": false
+      "override": true
     },
     "sh-051": {
-      "file": "audio/sh-051.mp3",
+      "file": "audio/overrides/sh-051.mp3",
       "text": "お国はどちらですか。",
       "hash": "17f4254fbc1fac66",
       "reading": "okuniwadochiradesuka",
-      "override": false
+      "override": true
     },
     "sh-052": {
-      "file": "audio/sh-052.mp3",
+      "file": "audio/overrides/sh-052.mp3",
       "text": "うちはどこですか。",
       "hash": "c463f6e5cb45489f",
       "reading": "uchiwadokodesuka",
-      "override": false
+      "override": true
     },
     "sh-053": {
-      "file": "audio/sh-053.mp3",
+      "file": "audio/overrides/sh-053.mp3",
       "text": "何歳ですか。",
       "hash": "276d9b6121e92172",
       "reading": "nansaidesuka",
-      "override": false
+      "override": true
     },
     "sh-054": {
-      "file": "audio/sh-054.mp3",
+      "file": "audio/overrides/sh-054.mp3",
       "text": "お元気ですか。",
       "hash": "fb6b79ce9f595f36",
       "reading": "ogenkidesuka",
-      "override": false
+      "override": true
     },
     "sh-055": {
-      "file": "audio/sh-055.mp3",
+      "file": "audio/overrides/sh-055.mp3",
       "text": "はい、元気です。",
       "hash": "be2f3437fa6a8741",
       "reading": "haigenkidesu",
-      "override": false
+      "override": true
     },
     "sh-056": {
-      "file": "audio/sh-056.mp3",
+      "file": "audio/overrides/sh-056.mp3",
       "text": "どうぞよろしくお願いします。",
       "hash": "42ea2f7d07ecf715",
       "reading": "doozoyoroshikuonegaishimasu",
-      "override": false
+      "override": true
     },
     "sh-057": {
-      "file": "audio/sh-057.mp3",
+      "file": "audio/overrides/sh-057.mp3",
       "text": "どうもありがとうございます。",
       "hash": "b53645c1af004105",
       "reading": "doomoarigatoogozaimasu",
-      "override": false
+      "override": true
     },
     "sh-058": {
-      "file": "audio/sh-058.mp3",
+      "file": "audio/overrides/sh-058.mp3",
       "text": "今何時ですか。",
       "hash": "c777db60d74f1117",
       "reading": "imananjidesuka",
-      "override": false
+      "override": true
     },
     "sh-059": {
-      "file": "audio/sh-059.mp3",
+      "file": "audio/overrides/sh-059.mp3",
       "text": "一時半です。",
       "hash": "4fd2b0fd1c68c2eb",
       "reading": "ichijihandesu",
-      "override": false
+      "override": true
     },
     "sh-060": {
-      "file": "audio/sh-060.mp3",
+      "file": "audio/overrides/sh-060.mp3",
       "text": "午後三時です。",
       "hash": "0dab77eb4b8c59c2",
       "reading": "gogosanjidesu",
-      "override": false
+      "override": true
     },
     "sh-061": {
-      "file": "audio/sh-061.mp3",
+      "file": "audio/overrides/sh-061.mp3",
       "text": "午前九時です。",
       "hash": "6db86e54714c7735",
       "reading": "gozenkujidesu",
-      "override": false
+      "override": true
     },
     "sh-062": {
-      "file": "audio/sh-062.mp3",
+      "file": "audio/overrides/sh-062.mp3",
       "text": "明日は休みです。",
       "hash": "32592501204779a2",
       "reading": "ashitawayasumidesu",
-      "override": false
+      "override": true
     },
     "sh-063": {
-      "file": "audio/sh-063.mp3",
+      "file": "audio/overrides/sh-063.mp3",
       "text": "これはいくらですか。",
       "hash": "c91fa3018b854be9",
       "reading": "korewaikuradesuka",
-      "override": false
+      "override": true
     },
     "sh-064": {
-      "file": "audio/sh-064.mp3",
+      "file": "audio/overrides/sh-064.mp3",
       "text": "この本はいくらですか。",
       "hash": "22ad4b7cb6884e34",
       "reading": "konohonwaikuradesuka",
-      "override": false
+      "override": true
     },
     "sh-065": {
-      "file": "audio/sh-065.mp3",
+      "file": "audio/overrides/sh-065.mp3",
       "text": "それは三千円です。",
       "hash": "4c3ca919dbc34230",
       "reading": "sorewasanzenendesu",
-      "override": false
+      "override": true
     },
     "sh-066": {
-      "file": "audio/sh-066.mp3",
+      "file": "audio/overrides/sh-066.mp3",
       "text": "これをください。",
       "hash": "39c5dae854df7c6f",
       "reading": "koreokudasai",
-      "override": false
+      "override": true
     },
     "sh-067": {
-      "file": "audio/sh-067.mp3",
+      "file": "audio/overrides/sh-067.mp3",
       "text": "これはなんですか",
       "hash": "c36ac49bd3d0e263",
       "reading": "korewanandesuka",
-      "override": false
+      "override": true
     },
     "sh-068": {
-      "file": "audio/sh-068.mp3",
+      "file": "audio/overrides/sh-068.mp3",
       "text": "それは私の傘です。",
       "hash": "43fc00b9916034c7",
       "reading": "sorewawatashinokasadesu",
-      "override": false
+      "override": true
     },
     "sh-069": {
-      "file": "audio/sh-069.mp3",
+      "file": "audio/overrides/sh-069.mp3",
       "text": "なんのほんですか",
       "hash": "3c92a852628bf8fe",
       "reading": "nannohondesuka",
-      "override": false
+      "override": true
     },
     "sh-070": {
-      "file": "audio/sh-070.mp3",
+      "file": "audio/overrides/sh-070.mp3",
       "text": "水をください。",
       "hash": "dcf50799d623e5e3",
       "reading": "mizuokudasai",
-      "override": false
+      "override": true
     },
     "sh-071": {
-      "file": "audio/sh-071.mp3",
+      "file": "audio/overrides/sh-071.mp3",
       "text": "おすすめはなんですか",
       "hash": "714132ac3aec0c1b",
       "reading": "osusumewanandesuka",
-      "override": false
+      "override": true
     },
     "sh-072": {
-      "file": "audio/sh-072.mp3",
+      "file": "audio/overrides/sh-072.mp3",
       "text": "こちらへどうぞ。",
       "hash": "e13f47d9688ae536",
       "reading": "kochiraedoozo",
-      "override": false
+      "override": true
     },
     "sh-073": {
-      "file": "audio/sh-073.mp3",
+      "file": "audio/overrides/sh-073.mp3",
       "text": "このうどんはおいしいです。",
       "hash": "21d9cb98f9c911b4",
       "reading": "konoudonwaoishiidesu",
-      "override": false
+      "override": true
     },
     "sh-074": {
-      "file": "audio/sh-074.mp3",
+      "file": "audio/overrides/sh-074.mp3",
       "text": "とてもおいしかったです。",
       "hash": "d406bd7bad3d8568",
       "reading": "totemooishikattadesu",
-      "override": false
+      "override": true
     },
     "sh-075": {
-      "file": "audio/sh-075.mp3",
+      "file": "audio/overrides/sh-075.mp3",
       "text": "時々映画を見ます。",
       "hash": "82d4d7ec4cc65ea3",
       "reading": "tokidokieegaomimasu",
-      "override": false
+      "override": true
     },
     "sh-076": {
-      "file": "audio/sh-076.mp3",
+      "file": "audio/overrides/sh-076.mp3",
       "text": "うちで映画を見ます。",
       "hash": "93f187dbc57c034a",
       "reading": "uchideeegaomimasu",
-      "override": false
+      "override": true
     },
     "sh-077": {
-      "file": "audio/sh-077.mp3",
+      "file": "audio/overrides/sh-077.mp3",
       "text": "大学で日本語を話します。",
       "hash": "3963294ab82c5aaa",
       "reading": "daigakudenihongoohanashimasu",
-      "override": false
+      "override": true
     },
     "sh-078": {
-      "file": "audio/sh-078.mp3",
+      "file": "audio/overrides/sh-078.mp3",
       "text": "誰が来ますか。",
       "hash": "d1d15ceff4136830",
       "reading": "daregakimasuka",
-      "override": false
+      "override": true
     },
     "sh-079": {
-      "file": "audio/sh-079.mp3",
+      "file": "audio/overrides/sh-079.mp3",
       "text": "どこにも行きませんでした。",
       "hash": "311d7d3aa019a313",
       "reading": "dokonimoikimasendeshita",
-      "override": false
+      "override": true
     },
     "sh-080": {
-      "file": "audio/sh-080.mp3",
+      "file": "audio/overrides/sh-080.mp3",
       "text": "昨日友達に会いました。",
       "hash": "73eef147c6f17249",
       "reading": "kinootomodachiniaimashita",
-      "override": false
+      "override": true
     },
     "sh-081": {
-      "file": "audio/sh-081.mp3",
+      "file": "audio/overrides/sh-081.mp3",
       "text": "どこへ行きますか。",
       "hash": "3ca8d1cac28f3208",
       "reading": "dokoeikimasuka",
-      "override": false
+      "override": true
     },
     "sh-082": {
-      "file": "audio/sh-082.mp3",
+      "file": "audio/overrides/sh-082.mp3",
       "text": "友達と映画を見ます。",
       "hash": "674a7bd73200373e",
       "reading": "tomodachitoeegaomimasu",
-      "override": false
+      "override": true
     },
     "sh-083": {
-      "file": "audio/sh-083.mp3",
+      "file": "audio/overrides/sh-083.mp3",
       "text": "駅はどこですか。",
       "hash": "c5d65de5ba88a1f5",
       "reading": "ekiwadokodesuka",
-      "override": false
+      "override": true
     },
     "sh-084": {
-      "file": "audio/sh-084.mp3",
+      "file": "audio/overrides/sh-084.mp3",
       "text": "昨日は寒かったです。",
       "hash": "ea4bdc9fc52e69bf",
       "reading": "kinoowasamukattadesu",
-      "override": false
+      "override": true
     },
     "sh-085": {
-      "file": "audio/sh-085.mp3",
+      "file": "audio/overrides/sh-085.mp3",
       "text": "にほんはあつかったです",
       "hash": "6a223bd98c3767ba",
       "reading": "nihonwaatsukattadesu",
-      "override": false
+      "override": true
     },
     "sh-086": {
-      "file": "audio/sh-086.mp3",
+      "file": "audio/overrides/sh-086.mp3",
       "text": "海はきれいでした。",
       "hash": "51c2430975320909",
       "reading": "umiwakireideshita",
-      "override": false
+      "override": true
     },
     "sh-087": {
-      "file": "audio/sh-087.mp3",
+      "file": "audio/overrides/sh-087.mp3",
       "text": "天気はよくなかったです。",
       "hash": "ff4f6efa565e360f",
       "reading": "tenkiwayokunakattadesu",
-      "override": false
+      "override": true
     },
     "sh-088": {
-      "file": "audio/sh-088.mp3",
+      "file": "audio/overrides/sh-088.mp3",
       "text": "その映画は面白かったです。",
       "hash": "1a89ab38ddd18fd1",
       "reading": "sonoeegawaomoshirokattadesu",
-      "override": false
+      "override": true
     },
     "sh-089": {
-      "file": "audio/sh-089.mp3",
+      "file": "audio/overrides/sh-089.mp3",
       "text": "この本はつまらないです。",
       "hash": "202aa0dc9703ee6c",
       "reading": "konohonwatsumaranaidesu",
-      "override": false
+      "override": true
     },
     "sh-090": {
-      "file": "audio/sh-090.mp3",
+      "file": "audio/overrides/sh-090.mp3",
       "text": "この部屋は静かです。",
       "hash": "f1efe9de22c199c0",
       "reading": "konoheyawashizukadesu",
-      "override": false
+      "override": true
     },
     "sh-091": {
-      "file": "audio/sh-091.mp3",
+      "file": "audio/overrides/sh-091.mp3",
       "text": "私の時計は古いです。",
       "hash": "4c8a8d144f75835f",
       "reading": "watashinotokeewafuruidesu",
-      "override": false
+      "override": true
     },
     "sh-092": {
-      "file": "audio/sh-092.mp3",
+      "file": "audio/overrides/sh-092.mp3",
       "text": "この靴は安いです。",
       "hash": "b3e362732947d770",
       "reading": "konokutsuwayasuidesu",
-      "override": false
+      "override": true
     },
     "sh-093": {
-      "file": "audio/sh-093.mp3",
+      "file": "audio/overrides/sh-093.mp3",
       "text": "高い時計ですね。",
       "hash": "321dde02c214c872",
       "reading": "takaitokeedesune",
-      "override": false
+      "override": true
     },
     "sh-094": {
-      "file": "audio/sh-094.mp3",
+      "file": "audio/overrides/sh-094.mp3",
       "text": "きれいな町ですね。",
       "hash": "9a5934a1137ea4d0",
       "reading": "kireinamachidesune",
-      "override": false
+      "override": true
     },
     "sh-095": {
-      "file": "audio/sh-095.mp3",
+      "file": "audio/overrides/sh-095.mp3",
       "text": "大きい部屋ですね。",
       "hash": "f67c25ba57692c84",
       "reading": "ookiiheyadesune",
-      "override": false
+      "override": true
     },
     "sh-096": {
-      "file": "audio/sh-096.mp3",
+      "file": "audio/overrides/sh-096.mp3",
       "text": "かわいい猫ですね。",
       "hash": "bf0f8d26a26c097d",
       "reading": "kawaiinekodesune",
-      "override": false
+      "override": true
     },
     "sh-097": {
-      "file": "audio/sh-097.mp3",
+      "file": "audio/overrides/sh-097.mp3",
       "text": "日本語は難しいです。",
       "hash": "e7bba3852c053133",
       "reading": "nihongowamuzukashiidesu",
-      "override": false
+      "override": true
     },
     "sh-098": {
-      "file": "audio/sh-098.mp3",
+      "file": "audio/overrides/sh-098.mp3",
       "text": "日本語は楽しいです。",
       "hash": "52db66ca3f19d418",
       "reading": "nihongowatanoshiidesu",
-      "override": false
+      "override": true
     },
     "sh-099": {
-      "file": "audio/sh-099.mp3",
+      "file": "audio/overrides/sh-099.mp3",
       "text": "父は忙しいです。",
       "hash": "497f72b75fd594cb",
       "reading": "chichiwaisogashiidesu",
-      "override": false
+      "override": true
     },
     "sh-100": {
-      "file": "audio/sh-100.mp3",
+      "file": "audio/overrides/sh-100.mp3",
       "text": "母は元気です。",
       "hash": "7027dc29e0133c2e",
       "reading": "hahawagenkidesu",
-      "override": false
+      "override": true
     },
     "sh-101": {
-      "file": "audio/sh-101.mp3",
+      "file": "audio/overrides/sh-101.mp3",
       "text": "私は猫が好きです。",
       "hash": "6451e5c55f28216a",
       "reading": "watashiwanekogasukidesu",
-      "override": false
+      "override": true
     },
     "sh-102": {
-      "file": "audio/sh-102.mp3",
+      "file": "audio/overrides/sh-102.mp3",
       "text": "私は犬が好きです。",
       "hash": "bf7427ea12f6e0c5",
       "reading": "watashiwainugasukidesu",
-      "override": false
+      "override": true
     },
     "sh-103": {
-      "file": "audio/sh-103.mp3",
+      "file": "audio/overrides/sh-103.mp3",
       "text": "どんな飲み物が好きですか。",
       "hash": "29bfdf16de0b70f7",
       "reading": "donnanomimonogasukidesuka",
-      "override": false
+      "override": true
     },
     "sh-104": {
-      "file": "audio/sh-104.mp3",
+      "file": "audio/overrides/sh-104.mp3",
       "text": "何が好きですか。",
       "hash": "1ddfbb07a95a23d2",
       "reading": "nanigasukidesuka",
-      "override": false
+      "override": true
     },
     "sh-105": {
-      "file": "audio/sh-105.mp3",
+      "file": "audio/overrides/sh-105.mp3",
       "text": "魚が大好きです。",
       "hash": "4414b5634e8a0f9d",
       "reading": "sakanagadaisukidesu",
-      "override": false
+      "override": true
     },
     "sh-106": {
-      "file": "audio/sh-106.mp3",
+      "file": "audio/overrides/sh-106.mp3",
       "text": "肉も好きです。",
       "hash": "683148cadb41b8dd",
       "reading": "nikumosukidesu",
-      "override": false
+      "override": true
     },
     "sh-107": {
-      "file": "audio/sh-107.mp3",
+      "file": "audio/overrides/sh-107.mp3",
       "text": "肉と野菜が好きです。",
       "hash": "db62e392571b44e2",
       "reading": "nikutoyasaigasukidesu",
-      "override": false
+      "override": true
     },
     "sh-108": {
-      "file": "audio/sh-108.mp3",
+      "file": "audio/overrides/sh-108.mp3",
       "text": "弟は野菜が嫌いです。",
       "hash": "6ae8470398eaf48d",
       "reading": "otootowayasaigakiraidesu",
-      "override": false
+      "override": true
     },
     "sh-109": {
-      "file": "audio/sh-109.mp3",
+      "file": "audio/overrides/sh-109.mp3",
       "text": "にほんのえいががすきです",
       "hash": "64d078dba87239a9",
       "reading": "nihonnoeigagasukidesu",
-      "override": false
+      "override": true
     },
     "sh-110": {
-      "file": "audio/sh-110.mp3",
+      "file": "audio/overrides/sh-110.mp3",
       "text": "風が強いです。",
       "hash": "776e44b0c237ceb2",
       "reading": "kazegatsuyoidesu",
-      "override": false
+      "override": true
     },
     "sh-111": {
-      "file": "audio/sh-111.mp3",
+      "file": "audio/overrides/sh-111.mp3",
       "text": "頭が痛いです。",
       "hash": "43ace4cdd3617d7c",
       "reading": "atamagaitaidesu",
-      "override": false
+      "override": true
     },
     "sh-112": {
-      "file": "audio/sh-112.mp3",
+      "file": "audio/overrides/sh-112.mp3",
       "text": "喉が渇きました。",
       "hash": "13723871dd0459d7",
       "reading": "nodogakawakimashita",
-      "override": false
+      "override": true
     },
     "sh-113": {
-      "file": "audio/sh-113.mp3",
+      "file": "audio/overrides/sh-113.mp3",
       "text": "少し待ってください。",
       "hash": "1ecae15a112071db",
       "reading": "sukoshimattekudasai",
-      "override": false
+      "override": true
     },
     "sh-114": {
-      "file": "audio/sh-114.mp3",
+      "file": "audio/overrides/sh-114.mp3",
       "text": "ゆっくり話してください。",
       "hash": "9bbc335463d0809d",
       "reading": "yukkurihanashitekudasai",
-      "override": false
+      "override": true
     },
     "sh-115": {
-      "file": "audio/sh-115.mp3",
+      "file": "audio/overrides/sh-115.mp3",
       "text": "もう一度お願いします。",
       "hash": "a4288fcb95be5fda",
       "reading": "mooichidoonegaishimasu",
-      "override": false
+      "override": true
     },
     "sh-116": {
-      "file": "audio/sh-116.mp3",
+      "file": "audio/overrides/sh-116.mp3",
       "text": "電話番号は何番ですか。",
       "hash": "97077dd666a298f3",
       "reading": "denwabangoowananbandesuka",
-      "override": false
+      "override": true
     },
     "sh-117": {
-      "file": "audio/sh-117.mp3",
+      "file": "audio/overrides/sh-117.mp3",
       "text": "明日は日曜日です。",
       "hash": "01c2266fbffc8f28",
       "reading": "ashitawanichiyoobidesu",
-      "override": false
+      "override": true
     },
     "sh-118": {
-      "file": "audio/sh-118.mp3",
+      "file": "audio/overrides/sh-118.mp3",
       "text": "そのかばんはいくらですか。",
       "hash": "309f4b962570565b",
       "reading": "sonokabanwaikuradesuka",
-      "override": false
+      "override": true
     },
     "sh-119": {
-      "file": "audio/sh-119.mp3",
+      "file": "audio/overrides/sh-119.mp3",
       "text": "あの帽子はいくらですか。",
       "hash": "633ab9d59b49c8bf",
       "reading": "anobooshiwaikuradesuka",
-      "override": false
+      "override": true
     },
     "sh-120": {
-      "file": "audio/sh-120.mp3",
+      "file": "audio/overrides/sh-120.mp3",
       "text": "これは私のかばんです。",
       "hash": "bd8480f5b9491f7e",
       "reading": "korewawatashinokabandesu",
-      "override": false
+      "override": true
     },
     "sh-121": {
-      "file": "audio/sh-121.mp3",
+      "file": "audio/overrides/sh-121.mp3",
       "text": "別々でお願いします。",
       "hash": "e8c1bb951066df66",
       "reading": "betsubetsudeonegaishimasu",
-      "override": false
+      "override": true
     },
     "sh-122": {
-      "file": "audio/sh-122.mp3",
+      "file": "audio/overrides/sh-122.mp3",
       "text": "あまり肉を食べません。",
       "hash": "695835808d39cf8c",
       "reading": "amarinikuotabemasen",
-      "override": false
+      "override": true
     },
     "sh-123": {
-      "file": "audio/sh-123.mp3",
+      "file": "audio/overrides/sh-123.mp3",
       "text": "どこで昼ご飯を食べますか。",
       "hash": "2fac100a11209e68",
       "reading": "dokodehirugohanotabemasuka",
-      "override": false
+      "override": true
     },
     "sh-124": {
-      "file": "audio/sh-124.mp3",
+      "file": "audio/overrides/sh-124.mp3",
       "text": "日曜日に友達と遊びます。",
       "hash": "b2698e9c6ee4f951",
       "reading": "nichiyoobinitomodachitoasobimasu",
-      "override": false
+      "override": true
     },
     "sh-125": {
-      "file": "audio/sh-125.mp3",
+      "file": "audio/overrides/sh-125.mp3",
       "text": "月曜日に映画を見ました。",
       "hash": "9bba8a3aaa05e41f",
       "reading": "getsuyoobinieegaomimashita",
-      "override": false
+      "override": true
     },
     "sh-126": {
-      "file": "audio/sh-126.mp3",
+      "file": "audio/overrides/sh-126.mp3",
       "text": "朝ご飯を食べませんでした。",
       "hash": "34d9b42aa6dbf81a",
       "reading": "asagohanotabemasendeshita",
-      "override": false
+      "override": true
     },
     "sh-127": {
-      "file": "audio/sh-127.mp3",
+      "file": "audio/overrides/sh-127.mp3",
       "text": "家族と晩ご飯を食べます。",
       "hash": "fb0e338846b56c30",
       "reading": "kazokutobangohanotabemasu",
-      "override": false
+      "override": true
     },
     "sh-128": {
-      "file": "audio/sh-128.mp3",
+      "file": "audio/overrides/sh-128.mp3",
       "text": "箸でご飯を食べます。",
       "hash": "02c4516c06e87bf0",
       "reading": "hashidegohanotabemasu",
-      "override": false
+      "override": true
     },
     "sh-129": {
-      "file": "audio/sh-129.mp3",
+      "file": "audio/overrides/sh-129.mp3",
       "text": "肉も魚も食べます。",
       "hash": "5d375ce7e384f628",
       "reading": "nikumosakanamotabemasu",
-      "override": false
+      "override": true
     },
     "sh-130": {
-      "file": "audio/sh-130.mp3",
+      "file": "audio/overrides/sh-130.mp3",
       "text": "かばんの中に鍵があります。",
       "hash": "944ecf729f5eb0c2",
       "reading": "kabannonakanikagigaarimasu",
-      "override": false
+      "override": true
     },
     "sh-131": {
-      "file": "audio/sh-131.mp3",
+      "file": "audio/overrides/sh-131.mp3",
       "text": "食べ物はとてもおいしかったです。",
       "hash": "1e2cab5c10f33174",
       "reading": "tabemonowatotemooishikattadesu",
-      "override": false
+      "override": true
     },
     "sh-132": {
-      "file": "audio/sh-132.mp3",
+      "file": "audio/overrides/sh-132.mp3",
       "text": "このかばんは高いです。",
       "hash": "075335886f21fd9b",
       "reading": "konokabanwatakaidesu",
-      "override": false
+      "override": true
     },
     "sh-133": {
-      "file": "audio/sh-133.mp3",
+      "file": "audio/overrides/sh-133.mp3",
       "text": "どんな食べ物が好きですか。",
       "hash": "1ffee78d606d64bd",
       "reading": "donnatabemonogasukidesuka",
-      "override": false
+      "override": true
     },
     "sh-134": {
-      "file": "audio/sh-134.mp3",
+      "file": "audio/overrides/sh-134.mp3",
       "text": "夏が一番好きです。",
       "hash": "d2f1a6a06e462f63",
       "reading": "natsugaichibansukidesu",
-      "override": false
+      "override": true
     },
     "sh-135": {
-      "file": "audio/sh-135.mp3",
+      "file": "audio/overrides/sh-135.mp3",
       "text": "父は医者です。",
       "hash": "6841ee4f3ad8fd52",
       "reading": "chichiwaishadesu",
-      "override": false
+      "override": true
     },
     "sh-136": {
-      "file": "audio/sh-136.mp3",
+      "file": "audio/overrides/sh-136.mp3",
       "text": "中国から来ました。",
       "hash": "b4dc0925c7dcf998",
       "reading": "chuugokukarakimashita",
-      "override": false
+      "override": true
     },
     "sh-137": {
-      "file": "audio/sh-137.mp3",
+      "file": "audio/overrides/sh-137.mp3",
       "text": "趣味は読書です。",
       "hash": "6293353ba2fb3513",
       "reading": "shumiwadokushodesu",
-      "override": false
+      "override": true
     },
     "sh-138": {
-      "file": "audio/sh-138.mp3",
+      "file": "audio/overrides/sh-138.mp3",
       "text": "趣味は音楽です。",
       "hash": "f67da1414071d2bf",
       "reading": "shumiwaongakudesu",
-      "override": false
+      "override": true
     },
     "sh-139": {
-      "file": "audio/sh-139.mp3",
+      "file": "audio/overrides/sh-139.mp3",
       "text": "ごしゅみはなんですか",
       "hash": "08875be3a1740a58",
       "reading": "goshumiwanandesuka",
-      "override": false
+      "override": true
     },
     "sh-140": {
-      "file": "audio/sh-140.mp3",
+      "file": "audio/overrides/sh-140.mp3",
       "text": "今日は何曜日ですか。",
       "hash": "fedc5274d677f7a4",
       "reading": "kyoowananyoobidesuka",
-      "override": false
+      "override": true
     },
     "sh-141": {
-      "file": "audio/sh-141.mp3",
+      "file": "audio/overrides/sh-141.mp3",
       "text": "今日は金曜日です。",
       "hash": "a3d31ff1fe483214",
       "reading": "kyoowakinyoobidesu",
-      "override": false
+      "override": true
     },
     "sh-142": {
-      "file": "audio/sh-142.mp3",
+      "file": "audio/overrides/sh-142.mp3",
       "text": "今日は何日ですか。",
       "hash": "07df778c15c0f8ec",
       "reading": "kyoowanannichidesuka",
-      "override": false
+      "override": true
     },
     "sh-143": {
-      "file": "audio/sh-143.mp3",
+      "file": "audio/overrides/sh-143.mp3",
       "text": "お茶を二つください。",
       "hash": "d8079dfe81725537",
       "reading": "ochaofutatsukudasai",
-      "override": false
+      "override": true
     },
     "sh-144": {
-      "file": "audio/sh-144.mp3",
+      "file": "audio/overrides/sh-144.mp3",
       "text": "私は毎日お茶を飲みます。",
       "hash": "d7620bdaf4d32810",
       "reading": "watashiwamainichiochaonomimasu",
-      "override": false
+      "override": true
     },
     "sh-145": {
-      "file": "audio/sh-145.mp3",
+      "file": "audio/overrides/sh-145.mp3",
       "text": "大抵図書館で勉強します。",
       "hash": "c2223f9635e284ca",
       "reading": "taiteetoshokandebenkyooshimasu",
-      "override": false
+      "override": true
     },
     "sh-146": {
-      "file": "audio/sh-146.mp3",
+      "file": "audio/overrides/sh-146.mp3",
       "text": "写真を撮ります。",
       "hash": "cfe1a1a0d34a3bc5",
       "reading": "shashinotorimasu",
-      "override": false
+      "override": true
     },
     "sh-147": {
-      "file": "audio/sh-147.mp3",
+      "file": "audio/overrides/sh-147.mp3",
       "text": "電車に乗ります。",
       "hash": "cd81c8c416ede3a5",
       "reading": "denshaninorimasu",
-      "override": false
+      "override": true
     },
     "sh-148": {
-      "file": "audio/sh-148.mp3",
+      "file": "audio/overrides/sh-148.mp3",
       "text": "週末どこに行きましたか。",
       "hash": "5c1e2447a27533c5",
       "reading": "shuumatsudokoniikimashitaka",
-      "override": false
+      "override": true
     },
     "sh-149": {
-      "file": "audio/sh-149.mp3",
+      "file": "audio/overrides/sh-149.mp3",
       "text": "電車で学校に行きます。",
       "hash": "f76d124284135d21",
       "reading": "denshadegakkooniikimasu",
-      "override": false
+      "override": true
     },
     "sh-150": {
-      "file": "audio/sh-150.mp3",
+      "file": "audio/overrides/sh-150.mp3",
       "text": "兄弟がいますか。",
       "hash": "f1c304b047090d22",
       "reading": "kyoodaigaimasuka",
-      "override": false
+      "override": true
     },
     "sh-151": {
-      "file": "audio/sh-151.mp3",
+      "file": "audio/overrides/sh-151.mp3",
       "text": "今日は寒いです。",
       "hash": "1427ea7ce7973e67",
       "reading": "kyoowasamuidesu",
-      "override": false
+      "override": true
     },
     "sh-152": {
-      "file": "audio/sh-152.mp3",
+      "file": "audio/overrides/sh-152.mp3",
       "text": "今日は寒くないです。",
       "hash": "b956b4cf977cdf90",
       "reading": "kyoowasamukunaidesu",
-      "override": false
+      "override": true
     },
     "sh-153": {
-      "file": "audio/sh-153.mp3",
+      "file": "audio/overrides/sh-153.mp3",
       "text": "今日は暑いです。",
       "hash": "e017f4a8a86cf779",
       "reading": "kyoowaatsuidesu",
-      "override": false
+      "override": true
     },
     "sh-154": {
-      "file": "audio/sh-154.mp3",
+      "file": "audio/overrides/sh-154.mp3",
       "text": "東京はとても賑やかです。",
       "hash": "8a50471fcc576d8d",
       "reading": "tookyoowatotemonigiyakadesu",
-      "override": false
+      "override": true
     },
     "sh-155": {
-      "file": "audio/sh-155.mp3",
+      "file": "audio/overrides/sh-155.mp3",
       "text": "趣味は料理です。",
       "hash": "47f71a49380daefe",
       "reading": "shumiwaryooridesu",
-      "override": false
+      "override": true
     },
     "sh-156": {
-      "file": "audio/sh-156.mp3",
+      "file": "audio/overrides/sh-156.mp3",
       "text": "旅行は楽しかったです。",
       "hash": "60d8f49b4450d5ce",
       "reading": "ryokoowatanoshikattadesu",
-      "override": false
+      "override": true
     },
     "sh-157": {
-      "file": "audio/sh-157.mp3",
+      "file": "audio/overrides/sh-157.mp3",
       "text": "私は学生じゃないです。",
       "hash": "c780c4753ebc8c2b",
       "reading": "watashiwagakuseejanaidesu",
-      "override": false
+      "override": true
     },
     "sh-158": {
-      "file": "audio/sh-158.mp3",
+      "file": "audio/overrides/sh-158.mp3",
       "text": "二十九歳です。",
       "hash": "f9100c9061536376",
       "reading": "nijuukyuusaidesu",
-      "override": false
+      "override": true
     },
     "sh-159": {
-      "file": "audio/sh-159.mp3",
+      "file": "audio/overrides/sh-159.mp3",
       "text": "お誕生日はいつですか。",
       "hash": "c96a942cab86a24b",
       "reading": "otanjoobiwaitsudesuka",
-      "override": false
+      "override": true
     },
     "sh-160": {
-      "file": "audio/sh-160.mp3",
+      "file": "audio/overrides/sh-160.mp3",
       "text": "父の誕生日は六月二十日です。",
       "hash": "c969528a25e17dcd",
       "reading": "chichinotanjoobiwarokugatsuhatsukadesu",
-      "override": false
+      "override": true
     },
     "sh-161": {
-      "file": "audio/sh-161.mp3",
+      "file": "audio/overrides/sh-161.mp3",
       "text": "じゃあ、これください。",
       "hash": "741b35b5d096b54b",
       "reading": "jaakorekudasai",
-      "override": false
+      "override": true
     },
     "sh-162": {
-      "file": "audio/sh-162.mp3",
+      "file": "audio/overrides/sh-162.mp3",
       "text": "十一時に寝ます。",
       "hash": "59443a1d7a6f22e9",
       "reading": "juuichijininemasu",
-      "override": false
+      "override": true
     },
     "sh-163": {
-      "file": "audio/sh-163.mp3",
+      "file": "audio/overrides/sh-163.mp3",
       "text": "この町は静かじゃないです。",
       "hash": "47b5fddb24c2d4ba",
       "reading": "konomachiwashizukajanaidesu",
-      "override": false
+      "override": true
     },
     "sh-164": {
-      "file": "audio/sh-164.mp3",
+      "file": "audio/overrides/sh-164.mp3",
       "text": "魚は好きじゃないです。",
       "hash": "7496bb416fd9142d",
       "reading": "sakanawasukijanaidesu",
-      "override": false
+      "override": true
     },
     "sh-165": {
-      "file": "audio/sh-165.mp3",
+      "file": "audio/overrides/sh-165.mp3",
       "text": "あまり好きじゃないです。",
       "hash": "244d22ac93542c56",
       "reading": "amarisukijanaidesu",
-      "override": false
+      "override": true
     },
     "sh-166": {
-      "file": "audio/sh-166.mp3",
+      "file": "audio/overrides/sh-166.mp3",
       "text": "あの家は大きい。",
       "hash": "ba7bb0a0be73280b",
       "reading": "anoiewaookii",
-      "override": false
+      "override": true
     },
     "sh-167": {
-      "file": "audio/sh-167.mp3",
+      "file": "audio/overrides/sh-167.mp3",
       "text": "その椅子は小さい。",
       "hash": "b8c82327a6fb3bee",
       "reading": "sonoisuwachiisai",
-      "override": false
+      "override": true
     },
     "sh-168": {
-      "file": "audio/sh-168.mp3",
+      "file": "audio/overrides/sh-168.mp3",
       "text": "ここは暑い。",
       "hash": "fef0bb6d042c1a82",
       "reading": "kokowaatsui",
-      "override": false
+      "override": true
     },
     "sh-169": {
-      "file": "audio/sh-169.mp3",
+      "file": "audio/overrides/sh-169.mp3",
       "text": "うちは駅に近い。",
       "hash": "ab5eaef63bced531",
       "reading": "uchiwaekinichikai",
-      "override": false
+      "override": true
     },
     "sh-170": {
-      "file": "audio/sh-170.mp3",
+      "file": "audio/overrides/sh-170.mp3",
       "text": "この傘は高い。",
       "hash": "981f38dc1603db2d",
       "reading": "konokasawatakai",
-      "override": false
+      "override": true
     },
     "sh-171": {
-      "file": "audio/sh-171.mp3",
+      "file": "audio/overrides/sh-171.mp3",
       "text": "昨日は暑かった。",
       "hash": "db9c68c553916bc2",
       "reading": "kinoowaatsukatta",
-      "override": false
+      "override": true
     },
     "sh-172": {
-      "file": "audio/sh-172.mp3",
+      "file": "audio/overrides/sh-172.mp3",
       "text": "今朝は暑くなかった。",
       "hash": "4067a1ac1145d7bd",
       "reading": "kesawaatsukunakatta",
-      "override": false
+      "override": true
     },
     "sh-173": {
-      "file": "audio/sh-173.mp3",
+      "file": "audio/overrides/sh-173.mp3",
       "text": "この寿司はおいしくない。",
       "hash": "b8e8aea652784ad5",
       "reading": "konosushiwaoishikunai",
-      "override": false
+      "override": true
     },
     "sh-174": {
-      "file": "audio/sh-174.mp3",
+      "file": "audio/overrides/sh-174.mp3",
       "text": "うちの犬は小さい。",
       "hash": "10d001339b1a1251",
       "reading": "uchinoinuwachiisai",
-      "override": false
+      "override": true
     },
     "sh-175": {
-      "file": "audio/sh-175.mp3",
+      "file": "audio/overrides/sh-175.mp3",
       "text": "あの池は深い。",
       "hash": "1fbf345c19b32cc6",
       "reading": "anoikewafukai",
-      "override": false
+      "override": true
     },
     "sh-176": {
-      "file": "audio/sh-176.mp3",
+      "file": "audio/overrides/sh-176.mp3",
       "text": "その靴は赤い。",
       "hash": "49b807f9884b1ea3",
       "reading": "sonokutsuwaakai",
-      "override": false
+      "override": true
     },
     "sh-177": {
-      "file": "audio/sh-177.mp3",
+      "file": "audio/overrides/sh-177.mp3",
       "text": "この魚はおいしかった。",
       "hash": "6de52c21fc954100",
       "reading": "konosakanawaoishikatta",
-      "override": false
+      "override": true
     },
     "sh-178": {
-      "file": "audio/sh-178.mp3",
+      "file": "audio/overrides/sh-178.mp3",
       "text": "あの子は賢い。",
       "hash": "30c4e0650dc456bb",
       "reading": "anokowakashikoi",
-      "override": false
+      "override": true
     },
     "sh-179": {
-      "file": "audio/sh-179.mp3",
+      "file": "audio/overrides/sh-179.mp3",
       "text": "このお菓子は甘い。",
       "hash": "eb23afa27c96c2fa",
       "reading": "konookashiwaamai",
-      "override": false
+      "override": true
     },
     "sh-180": {
-      "file": "audio/sh-180.mp3",
+      "file": "audio/overrides/sh-180.mp3",
       "text": "朝は寒い。",
       "hash": "cb351b5c8010febb",
       "reading": "asawasamui",
-      "override": false
+      "override": true
     },
     "sh-181": {
-      "file": "audio/sh-181.mp3",
+      "file": "audio/overrides/sh-181.mp3",
       "text": "夏は海に行きます。",
       "hash": "fa2e4ef6bd7c033d",
       "reading": "natsuwauminiikimasu",
-      "override": false
+      "override": true
     },
     "sh-182": {
-      "file": "audio/sh-182.mp3",
+      "file": "audio/overrides/sh-182.mp3",
       "text": "今、店に行きます。",
       "hash": "1bef14538d30531a",
       "reading": "imamiseniikimasu",
-      "override": false
+      "override": true
     },
     "sh-183": {
-      "file": "audio/sh-183.mp3",
+      "file": "audio/overrides/sh-183.mp3",
       "text": "いつもうちにいます。",
       "hash": "05f3a0c90d7a572e",
       "reading": "itsumouchiniimasu",
-      "override": false
+      "override": true
     },
     "sh-184": {
-      "file": "audio/sh-184.mp3",
+      "file": "audio/overrides/sh-184.mp3",
       "text": "明日も来ます。",
       "hash": "1b6cf13247b0e18a",
       "reading": "ashitamokimasu",
-      "override": false
+      "override": true
     },
     "sh-185": {
-      "file": "audio/sh-185.mp3",
+      "file": "audio/overrides/sh-185.mp3",
       "text": "姉と話します。",
       "hash": "01c8bb341466bff9",
       "reading": "anetohanashimasu",
-      "override": false
+      "override": true
     },
     "sh-186": {
-      "file": "audio/sh-186.mp3",
+      "file": "audio/overrides/sh-186.mp3",
       "text": "毎日駅に行きます。",
       "hash": "f495dc1b84abb1b3",
       "reading": "mainichiekiniikimasu",
-      "override": false
+      "override": true
     },
     "sh-187": {
-      "file": "audio/sh-187.mp3",
+      "file": "audio/overrides/sh-187.mp3",
       "text": "この店も高い。",
       "hash": "a4bb53adf2d29562",
       "reading": "konomisemotakai",
-      "override": false
+      "override": true
     },
     "sh-188": {
-      "file": "audio/sh-188.mp3",
+      "file": "audio/overrides/sh-188.mp3",
       "text": "あの店の寿司はおいしい。",
       "hash": "b3baa274cc6facdf",
       "reading": "anomisenosushiwaoishii",
-      "override": false
+      "override": true
     },
     "sh-189": {
-      "file": "audio/sh-189.mp3",
+      "file": "audio/overrides/sh-189.mp3",
       "text": "明日姉に会います。",
       "hash": "2c2a5809e6e67e29",
       "reading": "ashitaaneniaimasu",
-      "override": false
+      "override": true
     },
     "sh-190": {
-      "file": "audio/sh-190.mp3",
+      "file": "audio/overrides/sh-190.mp3",
       "text": "猫は机の上にいます。",
       "hash": "d79cf09ce92cfbeb",
       "reading": "nekowatsukuenoueniimasu",
-      "override": false
+      "override": true
     },
     "sh-191": {
-      "file": "audio/sh-191.mp3",
+      "file": "audio/overrides/sh-191.mp3",
       "text": "犬は外にいます。",
       "hash": "e120fa51dba170ad",
       "reading": "inuwasotoniimasu",
-      "override": false
+      "override": true
     },
     "sk-001": {
-      "file": "audio/sk-001.mp3",
+      "file": "audio/overrides/sk-001.mp3",
       "text": "サッカーが大好きです。",
       "hash": "de1e3aa6f257f2e8",
       "reading": "sakkaagadaisukidesu",
-      "override": false
+      "override": true
     },
     "sk-002": {
-      "file": "audio/sk-002.mp3",
+      "file": "audio/overrides/sk-002.mp3",
       "text": "スイスから来ました。",
       "hash": "0b7b2fc0155a0e4e",
       "reading": "suisukarakimashita",
-      "override": false
+      "override": true
     },
     "sk-003": {
-      "file": "audio/sk-003.mp3",
+      "file": "audio/overrides/sk-003.mp3",
       "text": "日本語のテストはいつですか。",
       "hash": "3668db8af343fdbb",
       "reading": "nihongonotesutowaitsudesuka",
-      "override": false
+      "override": true
     },
     "sk-004": {
-      "file": "audio/sk-004.mp3",
+      "file": "audio/overrides/sk-004.mp3",
       "text": "テニスをします。",
       "hash": "95ee96ec72aa666d",
       "reading": "tenisuoshimasu",
-      "override": false
+      "override": true
     },
     "sk-005": {
-      "file": "audio/sk-005.mp3",
+      "file": "audio/overrides/sk-005.mp3",
       "text": "週末テニスをします。",
       "hash": "4b23216e0dad5707",
       "reading": "shuumatsutenisuoshimasu",
-      "override": false
+      "override": true
     },
     "sk-006": {
-      "file": "audio/sk-006.mp3",
+      "file": "audio/overrides/sk-006.mp3",
       "text": "趣味はテニスです。",
       "hash": "9d429a0c71f6a299",
       "reading": "shumiwatenisudesu",
-      "override": false
+      "override": true
     },
     "sk-007": {
-      "file": "audio/sk-007.mp3",
+      "file": "audio/overrides/sk-007.mp3",
       "text": "コーヒーを飲みます。",
       "hash": "0b80ead0364adadb",
       "reading": "koohiionomimasu",
-      "override": false
+      "override": true
     },
     "sk-008": {
-      "file": "audio/sk-008.mp3",
+      "file": "audio/overrides/sk-008.mp3",
       "text": "毎日コーヒーを飲みます。",
       "hash": "aa3683dd27df513b",
       "reading": "mainichikoohiionomimasu",
-      "override": false
+      "override": true
     },
     "sk-009": {
-      "file": "audio/sk-009.mp3",
+      "file": "audio/overrides/sk-009.mp3",
       "text": "私はコーヒーが好きです。",
       "hash": "7a7f0a316a57c0ea",
       "reading": "watashiwakoohiigasukidesu",
-      "override": false
+      "override": true
     },
     "sk-010": {
-      "file": "audio/sk-010.mp3",
+      "file": "audio/overrides/sk-010.mp3",
       "text": "メールを書きます。",
       "hash": "fbe14df9757997bf",
       "reading": "meeruokakimasu",
-      "override": false
+      "override": true
     },
     "sk-011": {
-      "file": "audio/sk-011.mp3",
+      "file": "audio/overrides/sk-011.mp3",
       "text": "カレーを食べました。",
       "hash": "f70a981c1708f96d",
       "reading": "kareeotabemashita",
-      "override": false
+      "override": true
     },
     "sk-012": {
-      "file": "audio/sk-012.mp3",
+      "file": "audio/overrides/sk-012.mp3",
       "text": "このカメラは高いです。",
       "hash": "0d8a3af6ebd6aea8",
       "reading": "konokamerawatakaidesu",
-      "override": false
+      "override": true
     },
     "sk-013": {
-      "file": "audio/sk-013.mp3",
+      "file": "audio/overrides/sk-013.mp3",
       "text": "コーラを二つください。",
       "hash": "d77c6d1557b043db",
       "reading": "kooraofutatsukudasai",
-      "override": false
+      "override": true
     },
     "sk-014": {
-      "file": "audio/sk-014.mp3",
+      "file": "audio/overrides/sk-014.mp3",
       "text": "アイスクリームを一つください。",
       "hash": "1da3662d8e28b250",
       "reading": "aisukuriimuohitotsukudasai",
-      "override": false
+      "override": true
     },
     "sk-015": {
-      "file": "audio/sk-015.mp3",
+      "file": "audio/overrides/sk-015.mp3",
       "text": "ホテルは新しかったです。",
       "hash": "276055c79c73197e",
       "reading": "hoteruwaatarashikattadesu",
-      "override": false
+      "override": true
     },
     "sk-016": {
-      "file": "audio/sk-016.mp3",
+      "file": "audio/overrides/sk-016.mp3",
       "text": "ホテルは大きくなかったです。",
       "hash": "5f45569754987c25",
       "reading": "hoteruwaookikunakattadesu",
-      "override": false
+      "override": true
     },
     "sk-017": {
-      "file": "audio/sk-017.mp3",
+      "file": "audio/overrides/sk-017.mp3",
       "text": "スイスのホテルは高いです。",
       "hash": "d29b751aea033662",
       "reading": "suisunohoteruwatakaidesu",
-      "override": false
+      "override": true
     },
     "sk-018": {
-      "file": "audio/sk-018.mp3",
+      "file": "audio/overrides/sk-018.mp3",
       "text": "レストランで昼ご飯を食べます。",
       "hash": "6bdf86a42ecdae5b",
       "reading": "resutorandehirugohanotabemasu",
-      "override": false
+      "override": true
     },
     "sk-019": {
-      "file": "audio/sk-019.mp3",
+      "file": "audio/overrides/sk-019.mp3",
       "text": "レストランに行きました。",
       "hash": "4b6122b034bc032a",
       "reading": "resutoranniikimashita",
-      "override": false
+      "override": true
     },
     "sk-020": {
-      "file": "audio/sk-020.mp3",
+      "file": "audio/overrides/sk-020.mp3",
       "text": "ラーメンが好きです。",
       "hash": "b6ba3230a8809393",
       "reading": "raamengasukidesu",
-      "override": false
+      "override": true
     },
     "sk-021": {
-      "file": "audio/sk-021.mp3",
+      "file": "audio/overrides/sk-021.mp3",
       "text": "フランスから来ました。",
       "hash": "d814fac5eaceebfb",
       "reading": "furansukarakimashita",
-      "override": false
+      "override": true
     },
     "sk-022": {
-      "file": "audio/sk-022.mp3",
+      "file": "audio/overrides/sk-022.mp3",
       "text": "レストランは静かじゃなかったです。",
       "hash": "0684a42b082bd2f4",
       "reading": "resutoranwashizukajanakattadesu",
-      "override": false
+      "override": true
     },
     "sk-023": {
-      "file": "audio/sk-023.mp3",
+      "file": "audio/overrides/sk-023.mp3",
       "text": "ゲームをします。",
       "hash": "9e9f483e3880ec29",
       "reading": "geemuoshimasu",
-      "override": false
+      "override": true
     },
     "sk-024": {
-      "file": "audio/sk-024.mp3",
+      "file": "audio/overrides/sk-024.mp3",
       "text": "私はエンジニアです。",
       "hash": "d02cce280efc442b",
       "reading": "watashiwaenjiniadesu",
-      "override": false
+      "override": true
     },
     "sk-025": {
-      "file": "audio/sk-025.mp3",
+      "file": "audio/overrides/sk-025.mp3",
       "text": "ドイツから来ました。",
       "hash": "2594e100e407fa5b",
       "reading": "doitsukarakimashita",
-      "override": false
+      "override": true
     },
     "sk-026": {
-      "file": "audio/sk-026.mp3",
+      "file": "audio/overrides/sk-026.mp3",
       "text": "そのカレンダーはいくらですか。",
       "hash": "cac096c63633b67c",
       "reading": "sonokarendaawaikuradesuka",
-      "override": false
+      "override": true
     },
     "sk-027": {
-      "file": "audio/sk-027.mp3",
+      "file": "audio/overrides/sk-027.mp3",
       "text": "カードでいいですか。",
       "hash": "9b317d56304cc0fd",
       "reading": "kaadodeiidesuka",
-      "override": false
+      "override": true
     },
     "sk-028": {
-      "file": "audio/sk-028.mp3",
+      "file": "audio/overrides/sk-028.mp3",
       "text": "ドイツの車は高いです。",
       "hash": "de4cbc809334e5be",
       "reading": "doitsunokurumawatakaidesu",
-      "override": false
+      "override": true
     },
     "sk-029": {
-      "file": "audio/sk-029.mp3",
+      "file": "audio/overrides/sk-029.mp3",
       "text": "時々ビールを飲みます。",
       "hash": "894ba1a5bd19771b",
       "reading": "tokidokibiiruonomimasu",
-      "override": false
+      "override": true
     },
     "sk-030": {
-      "file": "audio/sk-030.mp3",
+      "file": "audio/overrides/sk-030.mp3",
       "text": "全然ビールを飲みません。",
       "hash": "add4f820e5ab8ba0",
       "reading": "zenzenbiiruonomimasen",
-      "override": false
+      "override": true
     },
     "sk-031": {
-      "file": "audio/sk-031.mp3",
+      "file": "audio/overrides/sk-031.mp3",
       "text": "テレビを見ます。",
       "hash": "b5fb124a9f75e970",
       "reading": "terebiomimasu",
-      "override": false
+      "override": true
     },
     "sk-032": {
-      "file": "audio/sk-032.mp3",
+      "file": "audio/overrides/sk-032.mp3",
       "text": "夜テレビを見ます。",
       "hash": "e664a477c69ca798",
       "reading": "yoruterebiomimasu",
-      "override": false
+      "override": true
     },
     "sk-033": {
-      "file": "audio/sk-033.mp3",
+      "file": "audio/overrides/sk-033.mp3",
       "text": "ビールはあまり好きじゃないです。",
       "hash": "c32589e45c6d0a85",
       "reading": "biiruwaamarisukijanaidesu",
-      "override": false
+      "override": true
     },
     "sk-034": {
-      "file": "audio/sk-034.mp3",
+      "file": "audio/overrides/sk-034.mp3",
       "text": "生ビールを三つください。",
       "hash": "2fc5c14bb4830aaa",
       "reading": "namabiiruomittsukudasai",
-      "override": false
+      "override": true
     },
     "sk-035": {
-      "file": "audio/sk-035.mp3",
+      "file": "audio/overrides/sk-035.mp3",
       "text": "にほんのテレビはおもしろいです",
       "hash": "aeddb8ec2783bde1",
       "reading": "nihonnoterebiwaomoshiroidesu",
-      "override": false
+      "override": true
     },
     "sk-036": {
-      "file": "audio/sk-036.mp3",
+      "file": "audio/overrides/sk-036.mp3",
       "text": "プールで泳ぎます。",
       "hash": "463e913d76293deb",
       "reading": "puurudeoyogimasu",
-      "override": false
+      "override": true
     },
     "sk-037": {
-      "file": "audio/sk-037.mp3",
+      "file": "audio/overrides/sk-037.mp3",
       "text": "スーパーで野菜を買います。",
       "hash": "2ca3ce442d546c11",
       "reading": "suupaadeyasaiokaimasu",
-      "override": false
+      "override": true
     },
     "sk-038": {
-      "file": "audio/sk-038.mp3",
+      "file": "audio/overrides/sk-038.mp3",
       "text": "どんなスポーツが好きですか。",
       "hash": "f9277891b3ffedba",
       "reading": "donnasupootsugasukidesuka",
-      "override": false
+      "override": true
     },
     "sk-039": {
-      "file": "audio/sk-039.mp3",
+      "file": "audio/overrides/sk-039.mp3",
       "text": "このパソコンは新しいです。",
       "hash": "e417373ec0030de2",
       "reading": "konopasokonwaatarashiidesu",
-      "override": false
+      "override": true
     },
     "sk-040": {
-      "file": "audio/sk-040.mp3",
+      "file": "audio/overrides/sk-040.mp3",
       "text": "サラダとパスタをお願いします。",
       "hash": "364ae355ee731648",
       "reading": "saradatopasutaoonegaishimasu",
-      "override": false
+      "override": true
     },
     "sk-041": {
-      "file": "audio/sk-041.mp3",
+      "file": "audio/overrides/sk-041.mp3",
       "text": "夏休みにスペインに行きました。",
       "hash": "f09578405a7c4613",
       "reading": "natsuyasuminisupeinniikimashita",
-      "override": false
+      "override": true
     },
     "sk-042": {
-      "file": "audio/sk-042.mp3",
+      "file": "audio/overrides/sk-042.mp3",
       "text": "趣味はキャンプです。",
       "hash": "d82061047d21f578",
       "reading": "shumiwakyanpudesu",
-      "override": false
+      "override": true
     },
     "sk-043": {
-      "file": "audio/sk-043.mp3",
+      "file": "audio/overrides/sk-043.mp3",
       "text": "あのシャツはいくらですか。",
       "hash": "5ebee62df99d748f",
       "reading": "anoshatsuwaikuradesuka",
-      "override": false
+      "override": true
     },
     "sk-044": {
-      "file": "audio/sk-044.mp3",
+      "file": "audio/overrides/sk-044.mp3",
       "text": "ジュースを飲みます。",
       "hash": "68d8f9eede4e9dfe",
       "reading": "juusuonomimasu",
-      "override": false
+      "override": true
     },
     "sk-045": {
-      "file": "audio/sk-045.mp3",
+      "file": "audio/overrides/sk-045.mp3",
       "text": "カフェでコーヒーを飲みます。",
       "hash": "f5ab82ba8df06f83",
       "reading": "kafedekoohiionomimasu",
-      "override": false
+      "override": true
     },
     "sk-046": {
-      "file": "audio/sk-046.mp3",
+      "file": "audio/overrides/sk-046.mp3",
       "text": "カフェでハンバーガーを食べます。",
       "hash": "000c6e2f6f83f9aa",
       "reading": "kafedehanbaagaaotabemasu",
-      "override": false
+      "override": true
     }
   }
 }
