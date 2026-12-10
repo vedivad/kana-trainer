@@ -28,6 +28,8 @@ PICKS = {
     'wh-ohayou': 110, 'wh-mikan': 109, 'wh-ichigo': 8, 'wh-suika': 9, 'wh-soba': 9, 'wh-nori': 8, 'wh-kitsune': 9,
     'sh-008': 8, 'sh-011': 9, 'sh-012': 7, 'sh-013': 7, 'sh-014': 9,
     'wh-ebi': 209, 'wh-negi': 210, 'wh-usagi': 207, 'wh-nezumi': 209, 'wh-karasu': 107, 'wh-suzume': 108, 'wh-yagi': 210, 'wh-risu': 210,
+    # The two words with a single passing take.
+    'wh-chuugoku': 15, 'wh-kaidan': 7,
 }
 # Other spellings to try where every take was misread: id -> texts. Their takes are numbered in hundreds
 # (107 is seed 7 of the first spelling, 207 of the second). お早う and 蜜柑 were misread from their kanji.
