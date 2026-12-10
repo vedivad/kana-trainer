@@ -107,6 +107,8 @@ Rules:
 
 **Homophones** (identical romaji): じ/ぢ, ず/づ, お/を, and their katakana equivalents. They also sound identical, so ぢ, づ, を (and ヂ, ヅ, ヲ) get **no listening cards**.
 
+**Telling them apart where romaji is the question** (added after the vocabulary): a writing card or a "pick the kana" question for を showed only "o", the same as お's. The later kana of each pair now shows its second spelling in smaller, muted type: **o (wo)**, **ji (di)**, **zu (du)** (`otherSpelling` in `engine/homophones.ts`, `components/RomajiPrompt.tsx`; writing cards, romaji → kana questions and the quick check's second pass). These are Nihon-shiki's spellings, printed this way on many kana charts and what a Japanese keyboard takes. They are never an answer: typed romaji stays `o`, `ji`, `zu` (§3.3), and every other screen shows the plain romaji.
+
 ### 3.3 Typed answers
 Typed answers must match the strict Hepburn string exactly, after lowercasing and trimming whitespace. No alternative spellings are accepted.
 

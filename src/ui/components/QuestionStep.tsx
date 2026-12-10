@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { playClip, useClip } from '../audio.ts';
 import type { AudioPrefs, QuestionStep as Question } from '../state/sessionTypes.ts';
 import { Button, KeyHint } from './Button.tsx';
+import { RomajiPrompt } from './RomajiPrompt.tsx';
 import { SpeakerButton } from './SpeakerButton.tsx';
 
 interface Props {
@@ -48,7 +49,7 @@ export function QuestionStep({ step, audio, revealed, onAnswer, onReveal, onSelf
         ) : mode === 'listening' ? (
           <SpeakerButton size="large" onPlay={replay} label="Play the sound again" />
         ) : (
-          <p className="text-7xl font-semibold tracking-wide sm:text-8xl">{kana.romaji}</p>
+          <RomajiPrompt kana={kana} className="text-7xl font-semibold tracking-wide sm:text-8xl" />
         )}
       </div>
 

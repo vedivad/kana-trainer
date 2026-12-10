@@ -4,6 +4,7 @@ import { playClip } from '../audio.ts';
 import type { AudioPrefs, WritingStep } from '../state/sessionTypes.ts';
 import { useStrokes } from '../strokes.ts';
 import { Button, KeyHint } from './Button.tsx';
+import { RomajiPrompt } from './RomajiPrompt.tsx';
 import { StrokeOrder } from './StrokeOrder.tsx';
 import { WritingPad } from './WritingPad.tsx';
 
@@ -33,7 +34,7 @@ export function WritingQuestion({
   return (
     <div className="flex flex-1 flex-col items-center gap-4 pt-4 text-center">
       <p className="text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Write the {kana.script}</p>
-      <p className="text-5xl font-semibold tracking-wide">{kana.romaji}</p>
+      <RomajiPrompt kana={kana} className="text-5xl font-semibold tracking-wide" />
       {feedback && !feedback.correct ? (
         // A failed card shows the stroke order.
         <StrokeOrder kanaId={kana.id} className="w-full max-w-80" />

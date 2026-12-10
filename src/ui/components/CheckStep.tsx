@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Step } from '../state/sessionTypes.ts';
 import { Button, KeyHint } from './Button.tsx';
+import { RomajiPrompt } from './RomajiPrompt.tsx';
 
 type Check = Extract<Step, { kind: 'check' }>;
 
@@ -75,7 +76,7 @@ export function CheckStep({
         <>
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <p className="text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Which kana is this?</p>
-            <p className="text-7xl font-semibold tracking-wide sm:text-8xl">{kana.romaji}</p>
+            <RomajiPrompt kana={kana} className="text-7xl font-semibold tracking-wide sm:text-8xl" />
           </div>
           <div className="grid grid-cols-2 gap-3" role="group" aria-label="Answer options">
             {step.options.map((option, i) => (

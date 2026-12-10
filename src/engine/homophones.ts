@@ -23,3 +23,21 @@ export function homophoneGroups(kana: readonly Kana[]): Kana[][] {
 export function listeningExcludedIds(kana: readonly Kana[]): Set<string> {
   return new Set(homophoneGroups(kana).flatMap((g) => g.slice(1).map((k) => k.id)));
 }
+
+/**
+ * The second spelling of the kana that sound like an earlier one: Nihon-shiki's,
+ * which is also what a Japanese keyboard takes. Never an accepted answer (§3.3).
+ */
+const OTHER_SPELLINGS: Readonly<Record<string, string>> = {
+  を: 'wo',
+  ぢ: 'di',
+  づ: 'du',
+  ヲ: 'wo',
+  ヂ: 'di',
+  ヅ: 'du',
+};
+
+/** "wo" for を, "di" for ぢ, "du" for づ (and their katakana); null for every other kana. */
+export function otherSpelling(kana: Kana): string | null {
+  return OTHER_SPELLINGS[kana.char] ?? null;
+}

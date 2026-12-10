@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KANA } from '../data/kana.ts';
-import { homophoneGroups, listeningExcludedIds } from './homophones.ts';
+import { homophoneGroups, listeningExcludedIds, otherSpelling } from './homophones.ts';
 
 describe('homophones', () => {
   it('detects exactly じ/ぢ, ず/づ, お/を and their katakana equivalents', () => {
@@ -28,5 +28,24 @@ describe('homophones', () => {
     expect([...listeningExcludedIds(KANA)].sort()).toEqual(
       ['h-dji', 'h-dzu', 'h-wo', 'k-dji', 'k-dzu', 'k-wo'].sort(),
     );
+  });
+  it('gives every kana that sounds like an earlier one a second spelling, and no other kana', () => {
+    const later = new Set(homophoneGroups(KANA).flatMap((g) => g.slice(1).map((k) => k.id)));
+    for (const kana of KANA) {
+      if (later.has(kana.id)) expect(otherSpelling(kana), kana.char).not.toBeNull();
+      else expect(otherSpelling(kana), kana.char).toBeNull();
+    }
+  });
+
+  it('spells を wo, ぢ di and づ du, in both scripts', () => {
+    const spelling = (char: string) => otherSpelling(KANA.find((k) => k.char === char)!);
+    expect(['を', 'ぢ', 'づ', 'ヲ', 'ヂ', 'ヅ'].map(spelling)).toEqual(['wo', 'di', 'du', 'wo', 'di', 'du']);
+  });
+
+  it('keeps the questions of a homophone pair apart', () => {
+    for (const group of homophoneGroups(KANA)) {
+      const shown = group.map((k) => `${k.romaji} ${otherSpelling(k) ?? ''}`);
+      expect(new Set(shown).size).toBe(group.length);
+    }
   });
 });
