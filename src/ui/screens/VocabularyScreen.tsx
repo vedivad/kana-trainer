@@ -4,6 +4,7 @@ import { VOCAB_TOPICS, type VocabTopic } from '../../data/vocabularyLessons.ts';
 import { db } from '../../db/instance.ts';
 import { getVocabReviews } from '../../db/repo.ts';
 import { VOCAB } from '../../engine/config.ts';
+import { GROUP_INFO } from '../../engine/verbGroups.ts';
 import {
   type VocabState,
   type VocabWord,
@@ -371,6 +372,11 @@ function WordList({ words, loaded, now, search = false }: { words: readonly Voca
                 {w.written && (
                   <span className="font-kana text-sm text-stone-400 dark:text-stone-500" lang="ja">
                     {w.written}
+                  </span>
+                )}
+                {w.group && (
+                  <span className="rounded-full bg-stone-100 px-2 text-xs text-stone-500 dark:bg-stone-700/60 dark:text-stone-400" lang={w.group === 'irregular' ? undefined : 'ja'}>
+                    {w.group === 'irregular' ? 'irregular' : GROUP_INFO[w.group].name}
                   </span>
                 )}
               </span>

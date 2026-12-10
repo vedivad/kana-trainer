@@ -8,6 +8,7 @@ import { type Rng, rngFromTime } from '../../engine/rng.ts';
 import { normalizeTypedAnswer } from '../../engine/rating.ts';
 import { RATING } from '../../engine/scheduler.ts';
 import { sentenceWords } from '../../engine/sentences.ts';
+import { groupLabel } from '../../engine/verbGroups.ts';
 import {
   type TypedWordResult,
   type VocabOption,
@@ -216,6 +217,11 @@ function Intro({ word, prefs, onNext }: { word: VocabWord; prefs: Prefs; onNext:
           </p>
         </div>
         <p className="text-3xl font-semibold">{word.meaning}</p>
+        {word.group && (
+          <p className="rounded-full bg-accent-100 px-3 py-1 text-sm text-accent-800 dark:bg-accent-900/40 dark:text-accent-100">
+            <Ja wrap>{groupLabel(word.group, word.kana)}</Ja>
+          </p>
+        )}
         {clip && <SpeakerButton onPlay={speak} />}
         {example && (
           <div className="mt-2 w-full rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">

@@ -1,3 +1,4 @@
+import { groupOfDictionary } from '../engine/verbGroups.ts';
 import type { VocabWord } from '../engine/vocab.ts';
 import type { Word } from '../types.ts';
 import vocabularyJson from './vocabulary.json';
@@ -11,7 +12,9 @@ const BY_ID = new Map((wordsJson as Word[]).map((w) => [w.id, w]));
 export const VOCABULARY: readonly VocabWord[] = (vocabularyJson as { id: string; lesson: number }[]).map(({ id, lesson }) => {
   const word = BY_ID.get(id);
   if (!word) throw new Error(`vocabulary.json: no word "${id}"`);
-  return { id, kana: word.kana, romaji: word.romaji, meaning: word.meaning, ...(word.kanji ? { written: word.kanji } : {}), lesson };
+  // Verbs are listed in their dictionary form, whose ending (nearly always) says the group.
+  const group = word.category === 'verbs' ? { group: groupOfDictionary(word.kana, word.kanji) } : {};
+  return { id, kana: word.kana, romaji: word.romaji, meaning: word.meaning, ...(word.kanji ? { written: word.kanji } : {}), lesson, ...group };
 });
 
 export const VOCABULARY_BY_ID: ReadonlyMap<string, VocabWord> = new Map(VOCABULARY.map((w) => [w.id, w]));

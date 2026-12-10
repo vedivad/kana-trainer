@@ -132,7 +132,7 @@ function Drills() {
         />
         <Drill
           name="Verbs"
-          description="The polite forms: now and past, yes and no, and which one a sentence needs."
+          description="From the dictionary form: the verb’s group and ます form, then now and past, yes and no."
           level={VERB_LEVELS.indexOf(verbLevel) + 1}
           levelName={VERB_LEVEL_INFO[verbLevel].name}
           score={scores.verbs}

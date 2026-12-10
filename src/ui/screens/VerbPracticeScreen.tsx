@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
 import { getVerbAttempts } from '../../db/repo.ts';
 import { VERBS } from '../../engine/config.ts';
+import { type DictionaryPiece, type VerbGroup, GROUP_INFO, VERB_GROUPS, dictionaryPiece, isCompound, isTrap } from '../../engine/verbGroups.ts';
 import {
   type Cue,
+  type Verb,
   type VerbForm,
   type VerbLevel,
   type VerbPiece,
@@ -16,6 +18,7 @@ import {
   VERB_FORMS,
   VERB_LEVELS,
   conjugate,
+  isGroupLevel,
   verbById,
 } from '../../engine/verbs.ts';
 import type { VerbAttemptRecord } from '../../types.ts';
@@ -34,12 +37,31 @@ import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<VerbView, { status: 'active' }>;
 
-/** The verb the rules are shown on. */
+const verbs = (...ids: string[]) => ids.map((id) => verbById(id)!);
+
+/** The verb the four forms are shown on, and the verbs each group's rule is shown on. */
 const EXAMPLE = verbById('tabemasu')!;
+const EXAMPLES: Record<'ru' | 'u', readonly Verb[]> = {
+  ru: verbs('tabemasu', 'mimasu', 'shimasu', 'kimasu'),
+  u: verbs('kakimasu', 'nomimasu', 'kaimasu', 'machimasu', 'hanashimasu', 'tsukurimasu'),
+};
+/** う-verbs that end like る-verbs. */
+const TRAPS = VERBS_ALL.filter(isTrap);
+
+/** "る-verb (Group 2)" */
+const groupName = (group: VerbGroup) => `${GROUP_INFO[group].name} (${GROUP_INFO[group].number})`;
+/** How a group gets from the dictionary form to what the ending goes on. */
+function stemRule(verb: Verb): string {
+  if (verb.group === 'ru') return 'drop る';
+  const masu = conjugate(verb, 'masu');
+  const change = `${dictionaryPiece(verb).tail} becomes ${masu.kana.slice(masu.head.length, -2)}`;
+  return verb.group === 'u' ? change : `${isCompound(verb) ? 'like する' : 'no rule'}: ${change}`;
+}
 
 /**
- * Verb forms: pick a level, then rounds of verbs to change into the form asked
- * for and sentences whose cue words decide the form.
+ * Verbs, from the dictionary form: pick a level, then rounds. The first three
+ * levels ask for the ます form (and the group), the last three for one of the
+ * four polite forms, alone or as a sentence's cue words decide it.
  */
 export function VerbPracticeScreen() {
   const [level, setLevel] = useState<VerbLevel>(loadVerbLevel);
@@ -128,7 +150,7 @@ function Start({
     };
   }, []);
 
-  // Enter starts; 1–3 and the arrow keys choose the level.
+  // Enter starts; 1–6 and the arrow keys choose the level.
   useEffect(() => {
     if (paused) return;
     const onKey = (e: KeyboardEvent) => {
@@ -147,9 +169,9 @@ function Start({
   return (
     <div className="flex flex-1 flex-col gap-4 pt-1">
       <div className="text-center">
-        <p className="text-2xl font-semibold">Which form?</p>
+        <p className="text-2xl font-semibold">From the dictionary form</p>
         <p className="text-stone-500 dark:text-stone-400">
-          <Ja wrap>なにを しますか</Ja>
+          <Ja wrap>じしょけい</Ja>
         </p>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -166,23 +188,30 @@ function Start({
           </p>
         </div>
       </div>
-      <section className={CARD} aria-label="The rule at this level">
-        <h2 className="px-1 text-sm text-stone-500 dark:text-stone-400">
-          {level === 'all' ? 'All four endings, chosen by the words around the verb' : 'New at this level: two endings'}
-        </h2>
-        <FormTable shown={LEVEL_FORMS[level]} audioEnabled={audioEnabled} />
-        <p className={NOTE}>
-          {level === 'all' ? (
-            <>
-              <Ja>きのう</Ja> and <Ja>せんしゅう</Ja> need the past; <Ja>あまり</Ja> and <Ja>ぜんぜん</Ja> need the negative.
-            </>
-          ) : (
-            <>
-              Only the ending changes, and it is the same for every verb and every person: <Ja>たべます</Ja> is “I eat”, “you eat” and “they eat”.
-            </>
-          )}
-        </p>
-      </section>
+      {level === 'group' ? (
+        <GroupingRule />
+      ) : level === 'ru' || level === 'u' ? (
+        <GroupRule level={level} />
+      ) : (
+        <section className={CARD} aria-label="The rule at this level">
+          <h2 className="px-1 text-sm text-stone-500 dark:text-stone-400">
+            {level === 'all' ? 'All four endings, chosen by the words around the verb' : 'New at this level: two endings'}
+          </h2>
+          <FormTable shown={LEVEL_FORMS[level]} audioEnabled={audioEnabled} />
+          <p className={NOTE}>
+            {level === 'all' ? (
+              <>
+                <Ja>きのう</Ja> and <Ja>せんしゅう</Ja> need the past; <Ja>あまり</Ja> and <Ja>ぜんぜん</Ja> need the negative.
+              </>
+            ) : (
+              <>
+                The ending goes where <Ja>ます</Ja> goes, so the group’s rule is all there is to work out: <Ja>たべる</Ja> → <Ja>たべ</Ja> →{' '}
+                <Ja>{conjugate(EXAMPLE, LEVEL_FORMS[level][1]!).kana}</Ja>. It is the same for every person: “I”, “you” and “they”.
+              </>
+            )}
+          </p>
+        </section>
+      )}
       <Button onClick={() => onStart(level)} className="mt-auto">
         Start <KeyHint>Enter</KeyHint>
       </Button>
@@ -225,15 +254,113 @@ function FormTable({ shown, audioEnabled }: { shown: readonly VerbForm[]; audioE
   );
 }
 
-/** A verb form with its ending in the accent colour. */
-function FormKana({ piece, className = '' }: { piece: VerbPiece; className?: string }) {
+/**
+ * A verb form with a part in the accent colour: its ending (the four polite
+ * forms), or everything the dictionary form didn't have (the group levels).
+ */
+function FormKana({ piece, mark = 'ending', className = '' }: { piece: VerbPiece; mark?: 'ending' | 'change'; className?: string }) {
+  const plain = mark === 'ending' ? piece.stem : piece.head;
   return (
     <span className={`font-kana ${className}`} lang="ja">
       <Peek romaji={piece.romaji}>
-        {piece.stem}
-        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.ending}</span>
+        {plain}
+        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.kana.slice(plain.length)}</span>
       </Peek>
     </span>
+  );
+}
+
+/** A dictionary form with the part that changes in the accent colour. */
+function DictionaryKana({ piece, className = '' }: { piece: DictionaryPiece; className?: string }) {
+  return (
+    <span className={`font-kana ${className}`} lang="ja">
+      <Peek romaji={piece.romaji}>
+        {piece.head}
+        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.tail}</span>
+      </Peek>
+    </span>
+  );
+}
+
+/** A verb's dictionary form and its ます form side by side, with its meaning. */
+function Pair({ verb, note }: { verb: Verb; note?: string }) {
+  return (
+    <li className="flex items-baseline gap-2 px-1 py-1">
+      <DictionaryKana piece={dictionaryPiece(verb)} className="text-lg whitespace-nowrap" />
+      <span className="text-stone-400" aria-label="becomes">
+        →
+      </span>
+      <FormKana piece={conjugate(verb, 'masu')} mark="change" className="text-lg whitespace-nowrap" />
+      <span className="ml-auto text-right text-xs text-stone-500 dark:text-stone-400">{note ?? verb.meaning[0]}</span>
+    </li>
+  );
+}
+
+/** Levels 1 and 2: one group's rule, on a few verbs. */
+function GroupRule({ level }: { level: 'ru' | 'u' }) {
+  return (
+    <section className={CARD} aria-label="The rule at this level">
+      <h2 className="px-1 text-sm text-stone-500 dark:text-stone-400">
+        New at this level: {level === 'ru' ? `${GROUP_INFO.ru.name}s (${GROUP_INFO.ru.number}), and する and くる` : `${GROUP_INFO.u.name}s (${GROUP_INFO.u.number})`}
+      </h2>
+      <ul className="mt-1">
+        {EXAMPLES[level].map((v) => (
+          <Pair key={v.id} verb={v} />
+        ))}
+      </ul>
+      <p className={NOTE}>
+        {level === 'ru' ? (
+          <>
+            Drop <Ja>る</Ja>, add <Ja>ます</Ja>: the rest of the verb never changes. <Ja>する</Ja> and <Ja>くる</Ja> follow no rule ({GROUP_INFO.irregular.number}), and every{' '}
+            <Ja>～する</Ja> verb goes like <Ja>する</Ja>: <Ja>べんきょうします</Ja>.
+          </>
+        ) : (
+          <>
+            The last kana keeps its consonant and changes its vowel from u to i, then <Ja>ます</Ja>: <Ja>く</Ja> → <Ja>き</Ja>, <Ja>む</Ja> → <Ja>み</Ja>, <Ja>う</Ja> →{' '}
+            <Ja>い</Ja>, <Ja>つ</Ja> → <Ja>ち</Ja>, <Ja>す</Ja> → <Ja>し</Ja>, <Ja>る</Ja> → <Ja>り</Ja>.
+          </>
+        )}
+      </p>
+    </section>
+  );
+}
+
+/** Level 3: telling the group from the dictionary form's ending, and the few verbs that end like the other group. */
+function GroupingRule() {
+  const line = 'flex items-baseline gap-2 px-1 py-0.5 text-sm';
+  const arrow = <span className="text-stone-400">→</span>;
+  return (
+    <section className={CARD} aria-label="The rule at this level">
+      <h2 className="px-1 text-sm font-semibold">The ending tells you the group</h2>
+      <ul className="mt-1 text-stone-600 dark:text-stone-300">
+        <li className={line}>
+          <span className="flex-1">
+            Not <Ja>る</Ja>: <Ja>かく</Ja>, <Ja>のむ</Ja>
+          </span>
+          {arrow} {GROUP_INFO.u.name}
+        </li>
+        <li className={line}>
+          <span className="flex-1">
+            <Ja>る</Ja> after a, u or o: <Ja>つくる</Ja>, <Ja>のる</Ja>
+          </span>
+          {arrow} {GROUP_INFO.u.name}
+        </li>
+        <li className={line}>
+          <span className="flex-1">
+            <Ja>る</Ja> after i or e: <Ja>みる</Ja>, <Ja>たべる</Ja>
+          </span>
+          {arrow} {GROUP_INFO.ru.name}
+        </li>
+      </ul>
+      <p className={NOTE}>
+        Except these, which end like {GROUP_INFO.ru.name}s and are {GROUP_INFO.u.name}s. <Ja>する</Ja> and <Ja>くる</Ja> are the only irregular verbs.
+      </p>
+      <ul className="mt-1">
+        {TRAPS.map((v) => (
+          <Pair key={v.id} verb={v} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -253,7 +380,7 @@ function CueList({ title, cues }: { title: string; cues: readonly Cue[] }) {
   );
 }
 
-/** The whole reference, in a sheet: the four forms, the cue words and the verbs. */
+/** The whole reference, in a sheet: the four forms, the cue words and the verbs by group. */
 function AllForms({ audioEnabled }: { audioEnabled: boolean }) {
   return (
     <div className="flex flex-col gap-3">
@@ -265,20 +392,30 @@ function AllForms({ audioEnabled }: { audioEnabled: boolean }) {
       <CueList title="Words that keep it now or future" cues={TIME_CUES.now} />
       <CueList title="Words that need the past" cues={TIME_CUES.past} />
       <CueList title="Words that need the negative" cues={NEGATIVE_CUES} />
-      <div className={CARD}>
-        <h3 className="px-1 text-sm font-semibold">The verbs</h3>
-        <ul className="mt-1 grid grid-cols-1 gap-x-3 gap-y-1 px-1 sm:grid-cols-2">
-          {VERBS_ALL.map((v) => (
-            <li key={v.id} className="flex items-baseline justify-between gap-2">
-              <Ja>{v.masu}</Ja>
-              <span className="text-xs text-stone-500 dark:text-stone-400">{v.meaning[0]}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {VERB_GROUPS.map((group) => (
+        <div className={CARD} key={group}>
+          <h3 className="px-1 text-sm font-semibold">
+            {group === 'irregular' ? 'する and くる' : `${GROUP_INFO[group].name}s`} · {GROUP_INFO[group].number}
+          </h3>
+          <p className={NOTE}>
+            <Ja wrap>{GROUP_RULE[group]}</Ja>
+          </p>
+          <ul className="mt-1">
+            {VERBS_ALL.filter((v) => v.group === group).map((v) => (
+              <Pair key={v.id} verb={v} note={isTrap(v) ? `${v.meaning[0]} · ends like a る-verb` : undefined} />
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
+
+const GROUP_RULE: Record<VerbGroup, string> = {
+  u: 'The last kana changes its vowel from u to i (く → き), then ます.',
+  ru: 'Drop る, add ます.',
+  irregular: 'No rule. Every ～する verb goes like する.',
+};
 
 // ---- A round ----
 
@@ -296,7 +433,7 @@ function Round({
   onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
-  useRoundSounds(view.status === 'active' ? view.feedback?.grade ?? null : null, view.status === 'done', view.audio.effects);
+  useRoundSounds(view.status === 'active' ? (view.feedback?.grade ?? null) : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader
@@ -305,7 +442,12 @@ function Round({
         levelName={VERB_LEVEL_INFO[view.level].name}
         progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined}
       />
-      {view.status === 'active' && <Step key={view.position} view={view} controller={controller} onForms={onForms} />}
+      {view.status === 'active' &&
+        (view.item.question.mode === 'group' ? (
+          <GroupStep key={view.position} view={view} controller={controller} onForms={onForms} />
+        ) : (
+          <Step key={view.position} view={view} controller={controller} onForms={onForms} />
+        ))}
       {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} />}
     </>
   );
@@ -317,15 +459,17 @@ const ANSWER_BOX = {
   wrong: 'bg-red-100 text-red-900 ring-2 ring-red-600 dark:bg-red-900/50 dark:text-red-100',
 } as const;
 
-/** The words of a sentence question in front of the verb, in order. */
+const QUESTION_CARD = 'flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700';
+
 /** The words in front of the verb; `attached`: it ends in a particle (すしを), which a peek reads apart. */
 function sentenceWords(q: VerbQuestion): { kana: string; meaning: string; attached?: boolean }[] {
-  return [...(q.time ? [q.time] : []), ...(q.frequency ? [q.frequency] : []), { ...q.verb.phrase, attached: true }];
+  return [...(q.time ? [q.time] : []), ...(q.frequency ? [q.frequency] : []), ...(q.verb.phrase ? [{ ...q.verb.phrase, attached: true }] : [])];
 }
 
+/** A form to type: the verb in its dictionary form and the form asked for, or a sentence with the verb left out. */
 function Step({ view, controller, onForms }: { view: Active; controller: VerbPracticeController; onForms: () => void }) {
   const { item, feedback } = view;
-  const { question, piece } = item;
+  const { question, piece, dictionary } = item;
   const [typed, setTyped] = useState('');
   const speak = useCallback(() => {
     if (view.spoken) playClips([piece.id]);
@@ -348,28 +492,28 @@ function Step({ view, controller, onForms }: { view: Active; controller: VerbPra
         }}
       >
         <p className={PROMPT}>{question.mode === 'change' ? 'Change it' : 'Finish the sentence'}</p>
-        <div className="flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+        <div className={QUESTION_CARD}>
           {question.mode === 'change' ? (
             <>
-              <FormKana piece={conjugate(question.verb, question.from ?? 'masu')} className="text-3xl" />
-              <p className="text-sm text-stone-500 dark:text-stone-400">{conjugate(question.verb, question.from ?? 'masu').meaning}</p>
+              {/* Plain: marking what changes would give the group away. */}
+              <Ja className="text-3xl">{dictionary.kana}</Ja>
+              <p className="text-sm text-stone-500 dark:text-stone-400">{question.verb.meaning[0]} · dictionary form</p>
               <p className="rounded-full bg-accent-100 px-3 py-1 text-sm text-accent-800 dark:bg-accent-900/40 dark:text-accent-100">
-                → {piece.meaning} · {FORM_INFO[question.target].label}
+                → {isGroupLevel(view.level) ? 'ます form' : `${piece.meaning} · ${FORM_INFO[question.target].label}`}
               </p>
             </>
           ) : (
             <>
               <p className="flex flex-wrap items-baseline justify-center gap-x-[0.5em] gap-y-1 font-kana text-2xl" lang="ja">
                 {sentenceWords(question).map((w, i) => (
-                  <Ja key={i} attached={w.attached}>{w.kana}</Ja>
+                  <Ja key={i} attached={w.attached}>
+                    {w.kana}
+                  </Ja>
                 ))}
-                <span className="whitespace-nowrap">
-                  {piece.stem}
-                  <span className="text-accent-700 dark:text-accent-300">＿＿＿</span>
-                </span>
+                <span className="text-accent-700 dark:text-accent-300">＿＿＿</span>
               </p>
               <p className="text-sm text-stone-500 dark:text-stone-400">
-                <Ja>{question.verb.masu}</Ja> · {question.verb.meaning[0]}. Type the whole verb.
+                <Ja>{dictionary.kana}</Ja> · {question.verb.meaning[0]}. Type the verb in the form the sentence needs.
               </p>
             </>
           )}
@@ -404,46 +548,159 @@ function Step({ view, controller, onForms }: { view: Active; controller: VerbPra
           </div>
         )}
       </form>
-      {feedback && <Answer item={item} feedback={feedback} speak={view.spoken ? speak : null} onForms={onForms} onNext={next} />}
+      {feedback && <Answer item={item} feedback={feedback} level={view.level} speak={view.spoken ? speak : null} onForms={onForms} onNext={next} />}
     </div>
   );
 }
 
-/** Why a wrong form was wrong: the cue word it ignored, or the form it was instead. */
+const GROUP_CHOICE: Record<VerbGroup, string> = { u: 'う-verb', ru: 'る-verb', irregular: 'する / くる' };
+const noSound = () => {};
+
+/** The group to pick for a verb in its dictionary form (keys 1–3). */
+function GroupStep({ view, controller, onForms }: { view: Active; controller: VerbPracticeController; onForms: () => void }) {
+  const { item, feedback } = view;
+  const { question, dictionary } = item;
+  const next = useCallback(() => controller.next(), [controller]);
+  useAnsweredKeys(feedback !== null, noSound, next);
+
+  useEffect(() => {
+    if (feedback) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement | null)?.closest('[role=dialog]')) return;
+      const group = VERB_GROUPS[Number(e.key) - 1];
+      if (group) controller.pick(group);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [feedback, controller]);
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-col items-center gap-3 pt-4 text-center">
+        <p className={PROMPT}>Which group?</p>
+        <div className={QUESTION_CARD}>
+          <Ja className="text-3xl">{dictionary.kana}</Ja>
+          <p className="text-sm text-stone-500 dark:text-stone-400">{question.verb.meaning[0]} · dictionary form</p>
+        </div>
+        <div className="grid w-full grid-cols-3 gap-2" role="group" aria-label="The verb’s group">
+          {VERB_GROUPS.map((group, i) => {
+            const state = !feedback ? 'idle' : group === question.verb.group ? 'correct' : feedback.answer === group ? 'wrong' : 'dim';
+            return (
+              <button
+                key={group}
+                type="button"
+                disabled={feedback !== null}
+                onClick={() => controller.pick(group)}
+                className={`flex min-h-16 flex-col items-center justify-center rounded-2xl px-1 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${
+                  state === 'idle' ? `${ANSWER_BOX.idle} hover:ring-accent-400` : state === 'dim' ? `${ANSWER_BOX.idle} opacity-40` : ANSWER_BOX[state]
+                }`}
+              >
+                <span className="font-medium whitespace-nowrap" lang="ja">
+                  {GROUP_CHOICE[group]}
+                </span>
+                <span className="text-xs text-stone-500 dark:text-stone-400">
+                  {GROUP_INFO[group].number} <KeyHint>{String(i + 1)}</KeyHint>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {!feedback && (
+          <Button variant="secondary" onClick={() => controller.dontKnow()} className="w-full">
+            I don’t know
+          </Button>
+        )}
+      </div>
+      {feedback && <Answer item={item} feedback={feedback} level={view.level} speak={null} onForms={onForms} onNext={next} />}
+    </div>
+  );
+}
+
+/** Why a wrong answer was wrong: the group it took the verb for, the cue word it ignored, or the form it was instead. */
 function reasons(item: VerbItem, feedback: VerbFeedback): string[] {
   const { question } = item;
   const { grade } = feedback;
-  if (grade.typed === null) return [];
-  if (question.mode === 'change') return [`You typed “${conjugate(question.verb, grade.typed).meaning}”.`];
-  const want = FORM_INFO[question.target];
+  const shown = item.dictionary.kana;
   const out: string[] = [];
+  if (grade.mistake === 'asRu') {
+    out.push(
+      isTrap(question.verb)
+        ? `${shown} is an う-verb, although it ends like a る-verb.`
+        : shown.endsWith('る')
+          ? `${shown} is an う-verb: a る-verb has an i- or e-sound before its る.`
+          : `${shown} is an う-verb: it doesn’t end in る.`,
+    );
+  } else if (grade.mistake === 'asU') out.push(question.mode === 'group' ? `${shown} is a る-verb: る after an i- or e-sound.` : `${shown} is a る-verb: only its る goes.`);
+  else if (grade.mistake === 'irregular') out.push(isCompound(question.verb) ? `${shown} goes like する, which follows no rule.` : `${shown} follows no rule.`);
+  else if (question.mode === 'group' && feedback.answer === 'irregular') out.push('Only する, くる and the ～する verbs are irregular.');
+  if (grade.typed === null || grade.typed === question.target) return out;
+  if (question.mode === 'change') return [...out, `You typed the form for “${conjugate(question.verb, grade.typed).meaning}”.`];
+  const want = FORM_INFO[question.target];
   if (grade.tense) out.push(question.time ? `${question.time.kana} (${question.time.meaning}) ${want.past ? 'needs the past' : 'isn’t past'}.` : 'Nothing here is past.');
   if (grade.polarity) out.push(question.frequency ? `${question.frequency.kana} (${question.frequency.meaning}) needs the negative.` : 'Nothing here makes it negative.');
   return out;
 }
 
-/** After answering: the verdict, the form taken apart, why a wrong one was wrong, a sentence's words, replay and Next. */
-function Answer({ item, feedback, speak, onForms, onNext }: { item: VerbItem; feedback: VerbFeedback; speak: (() => void) | null; onForms: () => void; onNext: () => void }) {
-  const { question, piece } = item;
+/**
+ * After answering: the verdict, the form with what was changed, why a wrong
+ * one was wrong, the verb's group and its rule, a sentence's words, and Next.
+ */
+function Answer({
+  item,
+  feedback,
+  level,
+  speak,
+  onForms,
+  onNext,
+}: {
+  item: VerbItem;
+  feedback: VerbFeedback;
+  level: VerbLevel;
+  speak: (() => void) | null;
+  onForms: () => void;
+  onNext: () => void;
+}) {
+  const { question, piece, dictionary } = item;
   const { correct } = feedback.grade;
+  const { verb } = question;
   return (
     <div className="mt-4 flex flex-col items-center gap-2.5 text-center" aria-live="polite">
       <p className={`font-medium ${correct ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
         {correct ? 'Correct' : feedback.answer === '' ? 'It’s' : 'Not quite, it’s'}
       </p>
-      <div>
-        <FormKana piece={piece} className="text-3xl" />
-        <p className="text-lg text-stone-600 dark:text-stone-300">{piece.romaji}</p>
-        <p className="text-sm text-stone-500 dark:text-stone-400">
-          {piece.meaning} ·{' '}
-          <Ja>{piece.written}</Ja>
-        </p>
-      </div>
+      {question.mode === 'group' ? (
+        <div>
+          <p className="text-2xl font-semibold" lang="ja">
+            {GROUP_INFO[verb.group].name}
+          </p>
+          <p className="text-lg">
+            <DictionaryKana piece={dictionary} />
+            <span className="mx-2 text-stone-400">→</span>
+            <FormKana piece={piece} mark="change" />
+          </p>
+        </div>
+      ) : (
+        <div>
+          <FormKana piece={piece} mark={isGroupLevel(level) ? 'change' : 'ending'} className="text-3xl" />
+          <p className="text-lg text-stone-600 dark:text-stone-300">{piece.romaji}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            {piece.meaning} · <Ja>{piece.written}</Ja>
+          </p>
+        </div>
+      )}
       {reasons(item, feedback).map((reason) => (
         <p key={reason} className="text-sm text-red-700 dark:text-red-400">
           <Ja wrap>{reason}</Ja>
         </p>
       ))}
+      <p className="w-full rounded-2xl bg-white px-4 py-2 text-sm ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+        <Ja>{dictionary.kana}</Ja>
+        <span className="font-medium"> · {groupName(verb.group)}</span>
+        <span className="text-stone-600 dark:text-stone-300">
+          {' · '}
+          <Ja wrap>{stemRule(verb)}</Ja>
+        </span>
+      </p>
       {question.mode === 'sentence' && (
         <ul className="w-full divide-y divide-stone-200 rounded-2xl bg-white text-left ring-1 ring-stone-200 dark:divide-stone-700 dark:bg-stone-800 dark:ring-stone-700">
           {[...sentenceWords(question), { kana: piece.kana, meaning: piece.meaning }].map((w, i) => (
@@ -473,6 +730,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<VerbView, { status
   const correct = view.results.filter((r) => r.correct).length;
   const next = VERB_LEVELS[VERB_LEVELS.indexOf(view.level) + 1];
   const levelUp = next !== undefined && correct >= VERBS.levelUpScore;
+  const byGroup = isGroupLevel(view.level);
   const play = (piece: VerbPiece) => view.audio.enabled && hasClips([piece.id]) && playClips([piece.id]);
   return (
     <div className="flex flex-1 flex-col gap-5 pt-6">
@@ -482,19 +740,21 @@ function Summary({ view, onLevels, onStart }: { view: Extract<VerbView, { status
         </p>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           {VERB_LEVEL_INFO[view.level].name}
-          {levelUp && `. Ready for the next level: ${VERB_LEVEL_INFO[next].name.toLowerCase()}.`}
+          {levelUp && `. Ready for the next level: ${VERB_LEVEL_INFO[next].name}.`}
         </p>
       </div>
       <ul className="flex flex-col divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200 dark:divide-stone-700 dark:bg-stone-800 dark:ring-stone-700">
         {view.results.map(({ item, correct: ok }, i) => (
-          <li key={i} className="flex items-center gap-3 px-4 py-2">
+          <li key={i} className="flex items-baseline gap-3 px-4 py-2">
             <span className={ok ? 'text-emerald-600' : 'text-red-600'} aria-label={ok ? 'right' : 'wrong'}>
               {ok ? '✓' : '✗'}
             </span>
             <button type="button" onClick={() => play(item.piece)} className="min-w-0 flex-1 text-left" aria-label={`${item.piece.kana}, play`}>
-              <FormKana piece={item.piece} className="text-lg" />
+              <Ja className="text-lg text-stone-500 dark:text-stone-400">{item.dictionary.kana}</Ja>
+              <span className="mx-2 text-stone-400">→</span>
+              <FormKana piece={item.piece} mark={byGroup ? 'change' : 'ending'} className="text-lg" />
             </button>
-            <span className="shrink-0 text-sm text-stone-500 dark:text-stone-400">{item.piece.meaning}</span>
+            <span className="shrink-0 text-sm text-stone-500 dark:text-stone-400">{byGroup ? GROUP_INFO[item.question.verb.group].name : item.piece.meaning}</span>
           </li>
         ))}
       </ul>

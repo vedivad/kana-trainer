@@ -47,7 +47,9 @@ describe('peekRomaji', () => {
 
   it('reads the last word of every phrase and topic of the drills', () => {
     const last = (kana: string) => kana.split(' ').at(-1)!;
-    for (const v of VERB_LIST) expect(peekRomaji(last(v.phrase.kana), true), v.phrase.kana).toMatch(/^[a-z']+( (o|e|wa|ni|de|to|made))?$/);
+    for (const v of VERB_LIST) {
+      if (v.phrase) expect(peekRomaji(last(v.phrase.kana), true), v.phrase.kana).toMatch(/^[a-z']+( (o|e|wa|ga|ni|de|to|made))?$/);
+    }
     for (const a of ADJECTIVE_LIST) expect(peekRomaji(last(a.topic.kana), true), a.topic.kana).toMatch(/^[a-z']+ wa$/);
   });
 });

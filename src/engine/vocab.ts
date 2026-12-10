@@ -1,3 +1,4 @@
+import type { VerbGroup } from './verbGroups.ts';
 import type { Rating, SerializedFsrsCard, VocabCardRecord, VocabReviewRecord, VocabSide } from '../types.ts';
 import { VOCAB } from './config.ts';
 import { normalizeTypedAnswer, rateTyped } from './rating.ts';
@@ -19,6 +20,8 @@ export interface VocabWord {
   written?: string;
   /** The course lesson it belongs to (1–18). */
   lesson: number;
+  /** For a verb (always in its dictionary form): its group, which decides how its other forms are made. */
+  group?: VerbGroup;
 }
 
 export type { VocabSide };

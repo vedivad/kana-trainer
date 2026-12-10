@@ -160,13 +160,14 @@ export interface NumberAttemptRecord {
 }
 
 /** Verb forms: change a verb into the form asked for, or type the form a sentence needs. */
-export type VerbMode = 'change' | 'sentence';
+/** 'group': the verb's group is picked, not a form typed. */
+export type VerbMode = 'change' | 'sentence' | 'group';
 
 export interface VerbAttemptRecord {
   id: string;
   /** The verb's id (data/verbs.ts): the romaji of its ます form. */
   verb: string;
-  /** The form asked for (engine/verbs.ts `VerbForm`). */
+  /** The form asked for (engine/verbs.ts `VerbForm`); 'group' where the group itself was asked. */
   form: string;
   /** The level it was asked at (engine/verbs.ts `VerbLevel`). */
   level: string;

@@ -150,10 +150,14 @@ export const VERBS = {
   sentenceShare: 0.5,
   /** Each recent miss of a form or cue word adds this much to its weight (as TIME.missBonus). */
   missBonus: 1.5,
-  /** Share of negative sentences that have a time word in front of あまり / ぜんぜん. */
-  timeWithFrequency: 0.5,
   /** Right answers in a round from which the next level is suggested. */
   levelUpScore: 8,
+  /** At "which group?", how much more often a verb that looks like the other group is asked (かえる). */
+  trapWeight: 3,
+  /** In the group levels, ～する verbs all go like する, so each is asked this much less often than another verb. */
+  compoundWeight: 0.25,
+  /** At "which group?", the share of a round's questions that only ask for the group (picked), not the ます form (typed): 4 of 10. */
+  groupPickShare: 0.4,
 } as const;
 
 export const COUNTERS = {
