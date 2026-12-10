@@ -348,7 +348,7 @@ export const VOCAB = {
   solidDays: 3,
 } as const;
 
-/** Vocabulary practice (a prototype): free rounds on learned words that never touch the schedule. */
+/** Vocabulary practice: free rounds on learned words that never touch the schedule. */
 export const VOCAB_PRACTICE = {
   /** Steps in a round (pairs alone: `pairBoards` boards). */
   roundSize: 10,

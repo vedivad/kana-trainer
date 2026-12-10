@@ -1,8 +1,8 @@
 import { VOCAB_TOPICS } from '../data/vocabularyLessons.ts';
 import { PRACTICE_FORMS, type PracticeForm } from '../engine/vocabPractice.ts';
 
-// Vocabulary practice (a prototype): its forms as the card names them, and
-// the choices remembered on this device.
+// Vocabulary practice: its forms as the card names them, and the choices
+// remembered on this device.
 
 export const PRACTICE_HASH = '#/vocabulary/practice';
 
@@ -17,24 +17,26 @@ export const FORM_INFO: Record<PracticeForm, { label: string; description: strin
 };
 
 export interface PracticeOptions {
-  /** The topic practised (its place in the course), or null for every learned word. */
-  topic: number | null;
+  /** The topics practised (their places in the course, in course order); none means every learned word. */
+  topics: number[];
   /** The forms a round is put together from; at least one. */
   forms: PracticeForm[];
 }
 
 const KEY = 'kana-trainer:vocab-practice:v2';
-const DEFAULTS: PracticeOptions = { topic: null, forms: [...PRACTICE_FORMS] };
+const DEFAULTS: PracticeOptions = { topics: [], forms: [...PRACTICE_FORMS] };
 
 export function loadPracticeOptions(): PracticeOptions {
   try {
-    // The first prototype kept four question types under this key.
+    // An early version kept four question types under this key.
     localStorage.removeItem('kana-trainer:vocab-practice');
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<PracticeOptions> | null;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as (Partial<PracticeOptions> & { topic?: unknown }) | null;
     if (!raw || typeof raw !== 'object') return DEFAULTS;
     const forms = Array.isArray(raw.forms) ? PRACTICE_FORMS.filter((f) => raw.forms!.includes(f)) : [];
-    const topic = typeof raw.topic === 'number' && VOCAB_TOPICS[raw.topic] ? raw.topic : null;
-    return { topic, forms: forms.length ? forms : DEFAULTS.forms };
+    // Until several topics could be chosen, one was stored as `topic`.
+    const stored: unknown[] = Array.isArray(raw.topics) ? raw.topics : typeof raw.topic === 'number' ? [raw.topic] : [];
+    const topics = VOCAB_TOPICS.map((_, index) => index).filter((index) => stored.includes(index));
+    return { topics, forms: forms.length ? forms : DEFAULTS.forms };
   } catch {
     return DEFAULTS;
   }
@@ -54,8 +56,19 @@ export function usableForms(forms: readonly PracticeForm[], voice: boolean, gaps
   return usable.length ? usable : ['meaning'];
 }
 
-/** The lessons of the chosen topic, or undefined for every word. */
+/** The lessons of these topics, or undefined (every word) for none. */
+export function topicLessons(topics: readonly number[]): ReadonlySet<number> | undefined {
+  const lessons = topics.flatMap((index) => VOCAB_TOPICS[index]?.lessons.map((l) => l.lesson) ?? []);
+  return lessons.length ? new Set(lessons) : undefined;
+}
+
+/** The lessons of the chosen topics, or undefined for every word. */
 export function practiceLessons(options: PracticeOptions): ReadonlySet<number> | undefined {
-  const topic = options.topic === null ? undefined : VOCAB_TOPICS[options.topic];
-  return topic && new Set(topic.lessons.map((l) => l.lesson));
+  return topicLessons(options.topics);
+}
+
+/** What is practised, in a few words: for the card's link. */
+export function practiceTopicsLabel(topics: readonly number[]): string {
+  if (topics.length === 0) return 'All my words';
+  return topics.length === 1 ? VOCAB_TOPICS[topics[0]!]!.name : `${topics.length} topics`;
 }

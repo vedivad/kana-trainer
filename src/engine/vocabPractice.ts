@@ -9,7 +9,7 @@ import { isSentenceEligible, sentenceWords } from './sentences.ts';
 import type { Sentence, VocabPracticeForm } from '../types.ts';
 import { type VocabOption, type VocabState, type VocabWord, VOCAB_SIDES, buildVocabOptions, cardId } from './vocab.ts';
 
-// Vocabulary practice (a prototype): free rounds on the words already
+// Vocabulary practice: free rounds on the words already
 // learned. Nothing here touches a card: practice never changes the schedule
 // (the screen keeps only the words missed).
 // A round is put together from the forms switched on: four kinds of single

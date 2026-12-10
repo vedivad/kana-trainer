@@ -35,7 +35,7 @@ interface Loaded {
 }
 
 /**
- * Vocabulary practice (a prototype): free rounds on the learned words. Nothing
+ * Vocabulary practice: free rounds on the learned words. Nothing
  * is graded, so the schedule stays as it is; only a miss is kept, as kana
  * practice keeps its confusions.
  */

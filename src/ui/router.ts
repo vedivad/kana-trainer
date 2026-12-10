@@ -12,7 +12,7 @@ export type Route =
   /** The Vocabulary tab, and its two sessions. */
   | { name: 'vocabulary' }
   | { name: 'vocabSession'; kind: 'learn' | 'test' }
-  /** Vocabulary practice (a prototype). */
+  /** Vocabulary practice. */
   | { name: 'vocabPractice' }
   | { name: 'counting' }
   | { name: 'time' }

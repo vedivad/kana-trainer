@@ -32,7 +32,7 @@ import { VOCAB_LIST } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { navigate } from '../router.ts';
 import { loadVocab } from '../state/vocab.ts';
-import { FORM_INFO, PRACTICE_HASH, type PracticeOptions, loadPracticeOptions, practiceLessons, savePracticeOptions, usableForms } from '../vocabPractice.ts';
+import { FORM_INFO, PRACTICE_HASH, type PracticeOptions, loadPracticeOptions, practiceTopicsLabel, savePracticeOptions, topicLessons, usableForms } from '../vocabPractice.ts';
 
 /** The Vocabulary tab: what the words mean, learned a few at a time and tested on a schedule. */
 export function VocabularyScreen() {
@@ -297,7 +297,7 @@ const CHIP_ON = 'bg-accent-700 text-white ring-accent-700';
 const CHIP_OFF = 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 disabled:opacity-50 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600';
 
 /**
- * Practice (a prototype): free rounds on the learned words that never touch
+ * Practice: free rounds on the learned words that never touch
  * the schedule. On the card: what a round is put together from (single
  * questions, pairs, words to build). Behind the link: which words.
  */
@@ -309,14 +309,13 @@ function Practice({ loaded, testDue, main }: { loaded: Loaded; testDue: boolean;
     setOptions(next);
   };
   const learned = practicePool(WORDS, loaded.state).length;
-  const topics = VOCAB_TOPICS.map((topic, index) => ({ topic, index, count: practicePool(WORDS, loaded.state, new Set(topic.lessons.map((l) => l.lesson))).length })).filter(
-    (t) => t.count >= VOCAB_PRACTICE.minWords,
-  );
-  // A topic chosen earlier counts only while it has enough learned words.
-  const chosen = topics.find((t) => t.index === options.topic);
-  const count = chosen ? practicePool(WORDS, loaded.state, practiceLessons(options)).length : learned;
+  const topics = VOCAB_TOPICS.map((topic, index) => ({ topic, index, count: practicePool(WORDS, loaded.state, topicLessons([index])).length })).filter((t) => t.count >= VOCAB_PRACTICE.minWords);
+  // Topics chosen earlier count only while they have enough learned words; none chosen means every learned word.
+  const chosen = topics.map((t) => t.index).filter((index) => options.topics.includes(index));
+  const pool = practicePool(WORDS, loaded.state, topicLessons(chosen));
+  const count = pool.length;
   // How many of the words stand in a sentence that can be read: those can be asked as gaps.
-  const gapWords = gapSentences(practicePool(WORDS, loaded.state, chosen ? practiceLessons(options) : undefined), SENTENCES, loaded.known).size;
+  const gapWords = gapSentences(pool, SENTENCES, loaded.known).size;
   // Why a form can't be asked right now, if it can't.
   const blocked = (form: PracticeForm) => (form === 'listen' && !loaded.voice ? 'The voice is off' : form === 'gap' && gapWords === 0 ? 'None of these words is in a sentence you can read yet' : null);
   // What a round will really hold.
@@ -326,10 +325,8 @@ function Practice({ loaded, testDue, main }: { loaded: Loaded; testDue: boolean;
     // A form that can't be asked right now stays chosen, for when it can.
     update({ ...options, forms: PRACTICE_FORMS.filter((f) => next.includes(f) || (blocked(f) !== null && options.forms.includes(f))) });
   };
-  const pickWords = (topic: number | null) => {
-    update({ ...options, topic });
-    setSheet(false);
-  };
+  /** The choice stays until it is changed, as the kana sets do. */
+  const toggleTopic = (index: number) => update({ ...options, topics: topics.map((t) => t.index).filter((i) => (i === index ? !chosen.includes(i) : chosen.includes(i))) });
 
   if (learned < VOCAB_PRACTICE.minWords) {
     return (
@@ -346,8 +343,8 @@ function Practice({ loaded, testDue, main }: { loaded: Loaded; testDue: boolean;
     <section className={`flex flex-col gap-3 p-4 sm:p-5 ${CARD}`}>
       <div className="flex items-center justify-between gap-3">
         <h2 className={LABEL}>Practice</h2>
-        <Button variant="ghost" onClick={() => setSheet(true)} aria-label={`Words to practise: ${chosen ? chosen.topic.name : 'all my words'}. Change`} className="-my-2 -mr-3 min-h-10! gap-1! px-3 text-sm text-accent-700! dark:text-accent-400!">
-          {chosen ? chosen.topic.name : 'All my words'}
+        <Button variant="ghost" onClick={() => setSheet(true)} aria-label={`Words to practise: ${practiceTopicsLabel(chosen).toLowerCase()}. Change`} className="-my-2 -mr-3 min-h-10! gap-1! px-3 text-sm text-accent-700! dark:text-accent-400!">
+          {practiceTopicsLabel(chosen)}
           <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="m6 9 6 6 6-6" />
           </svg>
@@ -391,16 +388,24 @@ function Practice({ loaded, testDue, main }: { loaded: Loaded; testDue: boolean;
       {sheet && (
         <Sheet title="Which words" onClose={() => setSheet(false)}>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="Words to practise">
-            <button type="button" aria-pressed={!chosen} onClick={() => pickWords(null)} className={`${CHIP} ${!chosen ? CHIP_ON : CHIP_OFF}`}>
+            <button type="button" aria-pressed={chosen.length === 0} onClick={() => update({ ...options, topics: [] })} className={`col-span-full ${CHIP} ${chosen.length === 0 ? CHIP_ON : CHIP_OFF}`}>
               All my words · {learned}
             </button>
-            {topics.map(({ topic, index, count: n }) => (
-              <button key={topic.name} type="button" aria-pressed={chosen?.index === index} onClick={() => pickWords(index)} className={`${CHIP} ${chosen?.index === index ? CHIP_ON : CHIP_OFF}`}>
-                {topic.name} · {n}
-              </button>
-            ))}
+            {topics.map(({ topic, index, count: n }) => {
+              const on = chosen.includes(index);
+              return (
+                <button key={topic.name} type="button" aria-pressed={on} onClick={() => toggleTopic(index)} className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF}`}>
+                  {topic.name} · {n}
+                </button>
+              );
+            })}
           </div>
-          <p className="text-sm text-stone-500 dark:text-stone-400">A topic appears here once you’ve learned {VOCAB_PRACTICE.minWords} of its words.</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            Or any topics; the choice stays until you change it. A topic appears here once you’ve learned {VOCAB_PRACTICE.minWords} of its words.
+          </p>
+          <Button onClick={() => setSheet(false)} className="w-full">
+            Done
+          </Button>
         </Sheet>
       )}
     </section>
