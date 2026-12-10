@@ -80,3 +80,13 @@
   0%, 60% { opacity: 1; }
   to { opacity: 0; }
 }
+
+/* Vocabulary practice: a wrong pair, or a wrongly built word, shakes once. */
+@keyframes miss-shake {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+.miss-shake { animation: miss-shake 0.35s ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .miss-shake { animation: none; }
+}

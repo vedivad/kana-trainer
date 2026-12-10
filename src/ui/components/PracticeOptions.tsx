@@ -16,7 +16,8 @@ export function QuestionTypes({ script, settings, onChange }: { script: Script; 
   return (
     <div className="flex flex-col gap-2">
       <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Question types</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Question types">
+      {/* Equal columns, so the row is filled whatever the labels' widths. */}
+      <div className="grid grid-cols-5 gap-2" role="group" aria-label="Question types">
         {QUESTION_TYPES.map(({ mode, label, description }) => {
           const on = selected.includes(mode);
           const noAudio = mode === 'listening' && !settings.audioEnabled;
@@ -29,7 +30,7 @@ export function QuestionTypes({ script, settings, onChange }: { script: Script; 
               title={noAudio ? 'Audio is off' : description}
               disabled={noAudio || (on && selected.length === 1)}
               onClick={() => toggle(mode)}
-              className={`min-h-10 rounded-xl px-3 text-sm ring-1 transition-colors disabled:cursor-not-allowed ${
+              className={`min-h-10 rounded-xl px-1 text-sm whitespace-nowrap ring-1 transition-colors disabled:cursor-not-allowed ${
                 on && !noAudio
                   ? 'bg-accent-700 text-white ring-accent-700'
                   : 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 disabled:opacity-50 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600'

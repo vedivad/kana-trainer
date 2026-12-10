@@ -7,6 +7,14 @@ export const CARD = 'rounded-2xl bg-white p-3 ring-1 ring-stone-200 dark:bg-ston
 export const NOTE = 'mt-2 px-1 text-sm text-stone-600 dark:text-stone-300';
 export const PROMPT = 'text-sm font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400';
 
+/** How a choice looks before and after answering. */
+export const OPTION = {
+  idle: 'bg-white ring-stone-300 hover:bg-stone-100 active:bg-stone-200 dark:bg-stone-800 dark:ring-stone-600 dark:hover:bg-stone-700',
+  correct: 'bg-emerald-100 ring-2 ring-emerald-600 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100',
+  wrong: 'bg-red-100 ring-2 ring-red-600 text-red-900 dark:bg-red-900/50 dark:text-red-100',
+  dim: 'bg-white ring-stone-200 opacity-50 dark:bg-stone-800 dark:ring-stone-700',
+} as const;
+
 export interface LevelScore {
   right: number;
   total: number;

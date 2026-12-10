@@ -341,3 +341,20 @@ export const VOCAB = {
   /** A word is solid once both its cards are in review with this much stability (as a kana card is learned). */
   solidDays: 3,
 } as const;
+
+/** Vocabulary practice (a prototype): free rounds on learned words that never touch the schedule. */
+export const VOCAB_PRACTICE = {
+  /** Steps in a round (pairs alone: `pairBoards` boards). */
+  roundSize: 10,
+  /** Learned words from which practice is offered. */
+  minWords: 4,
+  /** Pairs: words on a board, boards in a round of pairs alone (one among other forms), and the fewest words a board is worth showing for. */
+  pairSize: 5,
+  pairBoards: 3,
+  pairMin: 3,
+  /** Building a word: wrong tiles among the word's own (look-alikes and sound-alikes first). */
+  extraTiles: 3,
+  /** A word's weight is 1, plus this much for a card that is all but forgotten, plus `missedBonus` if it was missed last time. */
+  weakBonus: 3,
+  missedBonus: 2,
+} as const;

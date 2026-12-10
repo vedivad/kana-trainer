@@ -15,6 +15,7 @@ import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { SentencePracticeScreen } from './screens/SentencePracticeScreen.tsx';
+import { VocabPracticeScreen } from './screens/VocabPracticeScreen.tsx';
 import { VocabSessionScreen } from './screens/VocabSessionScreen.tsx';
 import { VocabularyScreen } from './screens/VocabularyScreen.tsx';
 import { VerbPracticeScreen } from './screens/VerbPracticeScreen.tsx';
@@ -45,6 +46,8 @@ export function App() {
       return <VocabularyScreen />;
     case 'vocabSession':
       return <VocabSessionScreen key={route.kind} kind={route.kind} />;
+    case 'vocabPractice':
+      return <VocabPracticeScreen />;
     case 'counting':
       return <NumberPracticeScreen />;
     case 'time':

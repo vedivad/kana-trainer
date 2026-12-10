@@ -12,6 +12,8 @@ export type Route =
   /** The Vocabulary tab, and its two sessions. */
   | { name: 'vocabulary' }
   | { name: 'vocabSession'; kind: 'learn' | 'test' }
+  /** Vocabulary practice (a prototype). */
+  | { name: 'vocabPractice' }
   | { name: 'counting' }
   | { name: 'time' }
   | { name: 'dates' }
@@ -41,6 +43,7 @@ export function parseHash(hash: string): Route {
   if (path === 'vocabulary') return { name: 'vocabulary' };
   if (path === 'vocabulary/learn') return { name: 'vocabSession', kind: 'learn' };
   if (path === 'vocabulary/test') return { name: 'vocabSession', kind: 'test' };
+  if (path === 'vocabulary/practice') return { name: 'vocabPractice' };
   if (path === 'counting') return { name: 'counting' };
   if (path === 'time') return { name: 'time' };
   if (path === 'dates') return { name: 'dates' };

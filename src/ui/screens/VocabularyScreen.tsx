@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import sentencesJson from '../../data/sentences.json';
 import { VOCABULARY as WORDS } from '../../data/vocabulary.ts';
 import { VOCAB_TOPICS, type VocabTopic } from '../../data/vocabularyLessons.ts';
 import { db } from '../../db/instance.ts';
 import { getVocabReviews } from '../../db/repo.ts';
-import { VOCAB } from '../../engine/config.ts';
+import { VOCAB, VOCAB_PRACTICE } from '../../engine/config.ts';
 import { GROUP_INFO } from '../../engine/verbGroups.ts';
 import {
   type VocabState,
@@ -20,6 +21,8 @@ import {
   wordDue,
   wordStatus,
 } from '../../engine/vocab.ts';
+import { PRACTICE_FORMS, type PracticeForm, gapSentences, practicePool } from '../../engine/vocabPractice.ts';
+import type { Sentence } from '../../types.ts';
 import { clipUrl, playClip } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { Ja } from '../components/Peek.tsx';
@@ -29,6 +32,7 @@ import { VOCAB_LIST } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { navigate } from '../router.ts';
 import { loadVocab } from '../state/vocab.ts';
+import { FORM_INFO, PRACTICE_HASH, type PracticeOptions, loadPracticeOptions, practiceLessons, savePracticeOptions, usableForms } from '../vocabPractice.ts';
 
 /** The Vocabulary tab: what the words mean, learned a few at a time and tested on a schedule. */
 export function VocabularyScreen() {
@@ -47,6 +51,7 @@ interface Loaded {
   pace: number;
 }
 
+const SENTENCES = sentencesJson as Sentence[];
 const CARD = 'rounded-3xl bg-white ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700';
 const LABEL = 'text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400';
 const NOTE = 'border-l-2 border-accent-400 pl-3 text-sm text-stone-600 dark:border-accent-500 dark:text-stone-300';
@@ -75,17 +80,20 @@ function Vocabulary() {
   const today = !loaded ? 'idle' : due > 0 ? 'test' : upcoming.length > 0 ? 'learn' : 'idle';
   const startTest = () => navigate('#/vocabulary/test');
   const startLearn = () => navigate('#/vocabulary/learn');
+  const canPractise = loaded !== null && practicePool(WORDS, loaded.state).length >= VOCAB_PRACTICE.minWords;
+  // With nothing to test or learn, practice is what there is to do.
+  const main = today === 'test' ? '#/vocabulary/test' : today === 'learn' ? '#/vocabulary/learn' : canPractise ? PRACTICE_HASH : null;
 
-  // Enter starts today's main action, unless something else has the focus (the search field, a button).
+  // Enter starts today's main action, unless something else has the focus (the search field, a button) or a sheet is open.
   useEffect(() => {
-    if (today === 'idle' || open) return;
+    if (main === null || open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || (e.target as HTMLElement | null)?.closest('button, input, select, textarea, a')) return;
-      navigate(today === 'test' ? '#/vocabulary/test' : '#/vocabulary/learn');
+      if (e.key !== 'Enter' || e.repeat || (e.target as HTMLElement | null)?.closest('button, input, select, textarea, a, [role=dialog]')) return;
+      navigate(main);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [today, open]);
+  }, [main, open]);
 
   if (!loaded) return <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>;
   const { state, known } = loaded;
@@ -179,6 +187,8 @@ function Vocabulary() {
               </Button>
             </section>
           )}
+
+          <Practice loaded={loaded} testDue={today === 'test'} main={today === 'idle'} />
 
           <YourWords loaded={loaded} now={now} />
         </div>
@@ -278,6 +288,121 @@ function Bar({ total, learned, solid }: { total: number; learned: number; solid:
       <span className="bg-emerald-500" style={{ width: `${(solid / total) * 100}%` }} />
       <span className="bg-amber-400 dark:bg-amber-600" style={{ width: `${((learned - solid) / total) * 100}%` }} />
     </span>
+  );
+}
+
+const CHIP = 'min-h-10 rounded-xl px-1 text-sm ring-1 transition-colors disabled:cursor-not-allowed';
+const CHIP_ON = 'bg-accent-700 text-white ring-accent-700';
+const CHIP_OFF = 'bg-white text-stone-700 ring-stone-300 hover:ring-stone-400 disabled:opacity-50 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600';
+
+/**
+ * Practice (a prototype): free rounds on the learned words that never touch
+ * the schedule. On the card: what a round is put together from (single
+ * questions, pairs, words to build). Behind the link: which words.
+ */
+function Practice({ loaded, testDue, main }: { loaded: Loaded; testDue: boolean; main: boolean }) {
+  const [options, setOptions] = useState<PracticeOptions>(loadPracticeOptions);
+  const [sheet, setSheet] = useState(false);
+  const update = (next: PracticeOptions) => {
+    savePracticeOptions(next);
+    setOptions(next);
+  };
+  const learned = practicePool(WORDS, loaded.state).length;
+  const topics = VOCAB_TOPICS.map((topic, index) => ({ topic, index, count: practicePool(WORDS, loaded.state, new Set(topic.lessons.map((l) => l.lesson))).length })).filter(
+    (t) => t.count >= VOCAB_PRACTICE.minWords,
+  );
+  // A topic chosen earlier counts only while it has enough learned words.
+  const chosen = topics.find((t) => t.index === options.topic);
+  const count = chosen ? practicePool(WORDS, loaded.state, practiceLessons(options)).length : learned;
+  // How many of the words stand in a sentence that can be read: those can be asked as gaps.
+  const gapWords = gapSentences(practicePool(WORDS, loaded.state, chosen ? practiceLessons(options) : undefined), SENTENCES, loaded.known).size;
+  // Why a form can't be asked right now, if it can't.
+  const blocked = (form: PracticeForm) => (form === 'listen' && !loaded.voice ? 'The voice is off' : form === 'gap' && gapWords === 0 ? 'None of these words is in a sentence you can read yet' : null);
+  // What a round will really hold.
+  const usable = usableForms(options.forms, loaded.voice, gapWords > 0);
+  const toggle = (form: PracticeForm) => {
+    const next = usable.includes(form) ? usable.filter((f) => f !== form) : [...usable, form];
+    // A form that can't be asked right now stays chosen, for when it can.
+    update({ ...options, forms: PRACTICE_FORMS.filter((f) => next.includes(f) || (blocked(f) !== null && options.forms.includes(f))) });
+  };
+  const pickWords = (topic: number | null) => {
+    update({ ...options, topic });
+    setSheet(false);
+  };
+
+  if (learned < VOCAB_PRACTICE.minWords) {
+    return (
+      <section className={`flex flex-col gap-1 p-4 sm:p-5 ${CARD}`}>
+        <h2 className={LABEL}>Practice</h2>
+        <p className="text-sm text-stone-500 dark:text-stone-400">
+          Free rounds on the words you’ve learned: questions, pairs to match, words to build from kana, sentences to complete. Opens once you’ve learned {VOCAB_PRACTICE.minWords} words.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section className={`flex flex-col gap-3 p-4 sm:p-5 ${CARD}`}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className={LABEL}>Practice</h2>
+        <Button variant="ghost" onClick={() => setSheet(true)} aria-label={`Words to practise: ${chosen ? chosen.topic.name : 'all my words'}. Change`} className="-my-2 -mr-3 min-h-10! gap-1! px-3 text-sm text-accent-700! dark:text-accent-400!">
+          {chosen ? chosen.topic.name : 'All my words'}
+          <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </Button>
+      </div>
+      <p className="text-sm text-stone-500 dark:text-stone-400">
+        {count} {count === 1 ? 'word' : 'words'}, weakest first. Doesn’t change your schedule.
+      </p>
+      {testDue && <p className={NOTE}>Best after the test: practising right before it makes the test easier than it should be.</p>}
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">In a round</p>
+        {/* Two rows, each filled to the edge: three longer labels, then four short ones. */}
+        <div className="flex flex-col gap-2" role="group" aria-label="In a round">
+          {[PRACTICE_FORMS.slice(0, 3), PRACTICE_FORMS.slice(3)].map((row) => (
+            <div key={row[0]} className="flex gap-2">
+              {row.map((form) => {
+                const why = blocked(form);
+                const on = usable.includes(form) && why === null;
+                return (
+                  <button
+                    key={form}
+                    type="button"
+                    aria-pressed={on}
+                    title={why ?? (form === 'gap' ? `${FORM_INFO.gap.description} · ${gapWords} of these words have one` : FORM_INFO[form].description)}
+                    disabled={why !== null || (on && usable.length === 1)}
+                    onClick={() => toggle(form)}
+                    className={`flex-1 basis-0 ${CHIP} ${on ? CHIP_ON : CHIP_OFF}`}
+                  >
+                    {FORM_INFO[form].label}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+      <Button variant={main ? 'primary' : 'secondary'} onClick={() => navigate(PRACTICE_HASH)} className="w-full">
+        Start practice {main && <KeyHint>Enter</KeyHint>}
+      </Button>
+
+      {sheet && (
+        <Sheet title="Which words" onClose={() => setSheet(false)}>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Words to practise">
+            <button type="button" aria-pressed={!chosen} onClick={() => pickWords(null)} className={`${CHIP} ${!chosen ? CHIP_ON : CHIP_OFF}`}>
+              All my words · {learned}
+            </button>
+            {topics.map(({ topic, index, count: n }) => (
+              <button key={topic.name} type="button" aria-pressed={chosen?.index === index} onClick={() => pickWords(index)} className={`${CHIP} ${chosen?.index === index ? CHIP_ON : CHIP_OFF}`}>
+                {topic.name} · {n}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-stone-500 dark:text-stone-400">A topic appears here once you’ve learned {VOCAB_PRACTICE.minWords} of its words.</p>
+        </Sheet>
+      )}
+    </section>
   );
 }
 
