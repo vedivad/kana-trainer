@@ -96,6 +96,17 @@ export const LEARN = {
   ruleSetsPerPaceSet: 3,
 } as const;
 
+/** Placement ("Kana I already know", engine/placement.ts). */
+export const PLACEMENT = {
+  /**
+   * A placed character's other cards (romaji → kana, typing, listening) first
+   * come up this many characters a day, from tomorrow: about 45 cards.
+   */
+  charactersPerDay: 15,
+  /** For "about 3 minutes" on the start page. */
+  secondsPerCharacter: 4,
+} as const;
+
 /** Word practice (§7.3): not scheduled; rounds of a few words. */
 /** Sentence reading (Phase 10). */
 export const SENTENCES = {
@@ -236,7 +247,6 @@ export const DEFAULT_SETTINGS: Settings = {
   audioEnabled: true,
   autoplayAudio: true,
   soundEffects: true,
-  katakanaUnlockedManually: false,
   activeScript: 'hiragana',
   practiceModes: ['recognition', 'recall', 'listening'],
 };

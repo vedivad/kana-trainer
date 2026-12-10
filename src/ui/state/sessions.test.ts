@@ -183,7 +183,8 @@ describe('learn', () => {
     expect(cards.filter((c) => c.mode === 'recognition').every((c) => c.fsrs.reps === 1)).toBe(true);
     // A first Good gives stability ≈ 2.3 days ≥ 1, so recall unlocks, due from tomorrow.
     expect(cards.filter((c) => c.mode === 'recall').every((c) => c.fsrs.due === '2026-10-09T00:00:00.000Z')).toBe(true);
-    expect((await getSetUnlocks(db)).map((r) => r.setId)).toEqual(['h-a-row']);
+    // Only the first set of each script (katakana is open from the start): a-row isn't learned yet.
+    expect((await getSetUnlocks(db)).map((r) => r.setId)).toEqual(['h-a-row', 'k-a-row']);
 
     const home = await loadHomeState(db, minutes(5), MODES);
     expect(home.dueCount).toBe(0);
@@ -556,16 +557,22 @@ describe('learn advice', () => {
 });
 
 describe('katakana mode', () => {
-  it('stays in hiragana until katakana is unlocked', async () => {
+  it('is open from the start, with one line of advice until it is begun', async () => {
+    expect((await loadHomeState(db, NOW, MODES)).katakanaNotice).toBe(false); // hiragana mode
     await saveSettings(db, { activeScript: 'katakana' }, NOW);
     const home = await loadHomeState(db, NOW, MODES);
-    expect(home.script).toBe('hiragana');
-    expect(home.learnSet?.id).toBe('h-a-row');
+    expect(home.script).toBe('katakana');
+    expect(home.learnSet?.id).toBe('k-a-row');
+    expect(home.setStatuses.get('k-a-row')).toBe('new');
+    expect(home.katakanaNotice).toBe(true);
+
+    await play(await start('learn', { at: minutes(1) }));
+    expect((await loadHomeState(db, minutes(30), MODES)).katakanaNotice).toBe(false);
   });
 
   it('is a separate course: its own Learn, Test and Practice', async () => {
     await play(await start('learn'));
-    await saveSettings(db, { activeScript: 'katakana', katakanaUnlockedManually: true }, NOW);
+    await saveSettings(db, { activeScript: 'katakana' }, NOW);
 
     const fresh = await loadHomeState(db, minutes(1), MODES);
     expect(fresh).toMatchObject({ script: 'katakana', learnSet: { id: 'k-a-row' }, advice: null, hasLearned: false, setsStartedToday: 0 });
@@ -748,7 +755,7 @@ describe('custom practice', () => {
   });
 
   it('works before anything has been learned', async () => {
-    await saveSettings(db, { activeScript: 'katakana', katakanaUnlockedManually: true }, NOW);
+    await saveSettings(db, { activeScript: 'katakana' }, NOW);
     const controller = await startSession(db, {
       kind: 'practice',
       sets: ['k-ka-row'],

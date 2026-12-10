@@ -8,7 +8,6 @@ import { SCRIPT_NAMES } from '../labels.ts';
 import { ShellContext } from '../shell.ts';
 import { type ScriptState, loadScriptState } from '../state/appState.ts';
 import { applyScript } from '../theme.ts';
-import { Button } from './Button.tsx';
 
 export type Tab = 'study' | 'vocabulary' | 'language' | 'stats' | 'settings';
 
@@ -55,7 +54,6 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const [state, setState] = useState<ScriptState | null>(null);
   const [version, setVersion] = useState(0);
   const [headerVersion, setHeaderVersion] = useState(0);
-  const [confirmKatakana, setConfirmKatakana] = useState(false);
   // Words due for their test: a dot on the Vocabulary tab, since that test is out of sight from the other tabs.
   const [wordsDue, setWordsDue] = useState(false);
 
@@ -72,15 +70,11 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
     };
   }, [version, headerVersion]);
 
-  const switchTo = async (target: Script, unlockKatakana = false) => {
+  // Katakana is never locked; the Kana tab advises on its first set while the basic hiragana aren't solid.
+  const switchTo = async (target: Script) => {
     if (!state || target === state.script) return;
-    if (target === 'katakana' && !state.katakanaUnlocked && !unlockKatakana) {
-      setConfirmKatakana(true);
-      return;
-    }
-    setConfirmKatakana(false);
     // The look switches together with the content, once the new mode has loaded.
-    await saveSettings(db, unlockKatakana ? { activeScript: target, katakanaUnlockedManually: true } : { activeScript: target }, new Date());
+    await saveSettings(db, { activeScript: target }, new Date());
     setVersion((v) => v + 1);
   };
 
@@ -131,31 +125,6 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
       </aside>
 
       <div className="flex flex-1 flex-col">
-
-        {confirmKatakana && state && (
-          <div
-            role="alertdialog"
-            aria-labelledby="katakana-title"
-            className="mt-3 flex flex-col gap-3 rounded-2xl bg-amber-50 p-4 lg:mt-0 lg:mb-4 ring-1 ring-amber-300 dark:bg-amber-900/30 dark:ring-amber-700"
-          >
-            <p id="katakana-title" className="font-medium">
-              Start katakana now?
-            </p>
-            <p className="text-sm text-stone-600 dark:text-stone-300">
-              Katakana is easier once the basic hiragana are solid. You’ve mastered {state.baseHiraganaMastered} of{' '}
-              {state.baseHiraganaTotal} so far. You can switch back and forth any time.
-            </p>
-            <div className="flex gap-3">
-              <Button variant="secondary" onClick={() => setConfirmKatakana(false)} className="flex-1">
-                Not yet
-              </Button>
-              <Button onClick={() => void switchTo('katakana', true)} className="flex-1" autoFocus>
-                Start katakana
-              </Button>
-            </div>
-          </div>
-        )}
-
         <main key={version} className="mt-3 flex flex-1 flex-col gap-3 sm:mt-4 sm:gap-4 lg:mt-0">
           <ShellContext.Provider value={{ reload: () => setVersion((v) => v + 1), refreshHeader: () => setHeaderVersion((v) => v + 1) }}>
             {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}

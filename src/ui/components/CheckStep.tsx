@@ -8,7 +8,8 @@ type Check = Extract<Step, { kind: 'check' }>;
 /**
  * Learn's quick check. Pass 1: type the romaji for each kana. Pass 2: pick
  * the kana for each romaji typed correctly. No right/wrong feedback; "I
- * don't know" is always available.
+ * don't know" is always available. The placement check uses the first pass
+ * alone, with its own wording.
  */
 export function CheckStep({
   step,
@@ -16,12 +17,19 @@ export function CheckStep({
   onPick,
   onDontKnow,
   onSkip,
+  title = 'Quick check: do you already know these?',
+  subtitle,
+  skipLabel = 'I’m new to these, skip the check',
 }: {
   step: Check;
   onType: (answer: string) => void;
   onPick: (index: number) => void;
   onDontKnow: () => void;
   onSkip: () => void;
+  title?: string;
+  /** Replaces "Part 1 of 2: …". */
+  subtitle?: string;
+  skipLabel?: string;
 }) {
   const [typed, setTyped] = useState('');
   const { kana, position, total } = step;
@@ -30,9 +38,9 @@ export function CheckStep({
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col items-center gap-1 text-center">
-        <p className="font-medium">Quick check: do you already know these?</p>
+        <p className="font-medium">{title}</p>
         <p className="text-sm text-stone-500 dark:text-stone-400">
-          {typing ? 'Part 1 of 2: type the romaji' : 'Part 2 of 2: pick the kana'} · {position} of {total}
+          {subtitle ?? (typing ? 'Part 1 of 2: type the romaji' : 'Part 2 of 2: pick the kana')} · {position} of {total}
         </p>
       </div>
 
@@ -104,7 +112,7 @@ export function CheckStep({
         onClick={onSkip}
         className="mt-4 self-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
       >
-        I’m new to these, skip the check
+        {skipLabel}
       </button>
     </div>
   );

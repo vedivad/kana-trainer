@@ -128,9 +128,23 @@ function Study() {
                   </p>
                 </div>
                 {home.advice && <Advice advice={home.advice} />}
+                {home.katakanaNotice && (
+                  <TestFirst>
+                    Katakana is easier once the basic hiragana are solid. Start whenever you like; you can switch back and forth any time.
+                  </TestFirst>
+                )}
                 <Button onClick={startLearn} className="w-full">
                   Learn {learnSet.name} <KeyHint>Enter</KeyHint>
                 </Button>
+                {!home.hasLearned && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('#/placement')}
+                    className="self-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+                  >
+                    Already know some {SCRIPT_NAMES[script].english.toLowerCase()}? Skip ahead
+                  </button>
+                )}
               </>
             )}
             {today === 'practice' && (
@@ -386,7 +400,7 @@ function Advice({ advice }: { advice: LearnAdvice }) {
   );
 }
 
-/** Shown while a test is due: a nudge, not a gate. */
+/** One calm line of advice (a test is due; katakana before the hiragana are solid): a nudge, not a gate. */
 function TestFirst({ children }: { children: ReactNode }) {
   return (
     <p className="border-l-2 border-accent-400 pl-3 text-sm text-stone-600 dark:border-accent-500 dark:text-stone-300">{children}</p>

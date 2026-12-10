@@ -101,6 +101,8 @@ export interface ConfusionRecord {
 export interface IntroducedRecord {
   kanaId: string;
   at: string;
+  /** Introduced by a placement check (already known), not taught by Learn; doesn't count towards the day's pace. */
+  placed?: boolean;
   updatedAt: string;
   deletedAt?: string;
 }
@@ -274,7 +276,6 @@ export interface Settings {
   autoplayAudio: boolean;
   /** Short sounds for right and wrong answers and in the game; independent of audioEnabled (the voice). */
   soundEffects: boolean;
-  katakanaUnlockedManually: boolean;
   /** The Home mode: each script is its own course with its own Test, Learn and Practice. */
   activeScript: Script;
   /** Question types in Practice (free training, so any type works for any introduced character). */

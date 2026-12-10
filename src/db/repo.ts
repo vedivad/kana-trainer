@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS } from '../engine/config.ts';
+import { RATING } from '../engine/scheduler.ts';
 import { startOfLocalDay } from '../engine/time.ts';
 import type {
   CardRecord,
@@ -41,7 +42,8 @@ const live = <T extends { deletedAt?: string }>(records: T[]) => records.filter(
 export async function getSettings(db: KanaDb): Promise<Settings> {
   const stored = await db.settings.get(SETTINGS_ID);
   if (!stored) return { ...DEFAULT_SETTINGS };
-  const { id: _id, updatedAt: _u, deletedAt: _d, ...settings } = stored;
+  // katakanaUnlockedManually: katakana was locked at first, with a switch to unlock it early.
+  const { id: _id, updatedAt: _u, deletedAt: _d, katakanaUnlockedManually: _k, ...settings } = stored as SettingsRecord & { katakanaUnlockedManually?: boolean };
   return { ...DEFAULT_SETTINGS, ...settings };
 }
 
@@ -74,6 +76,41 @@ export async function introduceKana(db: KanaDb, kanaId: string, cards: readonly 
   await db.transaction('rw', db.introduced, db.cards, async () => {
     await db.introduced.put(stamp({ kanaId, at: iso(now) }, now));
     await saveCards(db, cards, now);
+  });
+}
+
+export interface PlacementInput {
+  kanaId: string;
+  /** The kana → romaji card as the typed answer left it. */
+  recognition: CardRecord;
+  /** The character's other cards, with their first due dates. */
+  others: readonly CardRecord[];
+  /** The typed answer, when it was given and how long it took. */
+  answer: string;
+  responseMs: number;
+  at: Date;
+}
+
+/**
+ * Saves a placement check atomically: every character typed right is
+ * introduced (marked `placed`) with its cards and the review that started its
+ * kana → romaji card, and the characters' sets are opened (as manual unlocks).
+ */
+export async function recordPlacement(db: KanaDb, placements: readonly PlacementInput[], setIds: readonly string[], now: Date): Promise<void> {
+  await db.transaction('rw', db.introduced, db.cards, db.reviewLogs, db.setUnlocks, async () => {
+    await db.introduced.bulkPut(placements.map((p) => stamp({ kanaId: p.kanaId, at: iso(p.at), placed: true }, now)));
+    await saveCards(
+      db,
+      placements.flatMap((p) => [p.recognition, ...p.others]),
+      now,
+    );
+    await db.reviewLogs.bulkAdd(
+      placements.map(
+        (p): ReviewLogRecord =>
+          stamp({ id: crypto.randomUUID(), cardId: p.recognition.id, rating: RATING.Easy, correct: true, responseMs: p.responseMs, answer: p.answer, reviewedAt: iso(p.at) }, now),
+      ),
+    );
+    await unlockSets(db, setIds, true, now);
   });
 }
 

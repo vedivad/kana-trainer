@@ -88,9 +88,10 @@ export function nextDueAt(cards: readonly CardRecord[], enabledModes?: ReadonlyS
 
 // ---- Learn: introduce one set ----
 
-function firstIntroBySet(introduced: readonly IntroducedRecord[]): Map<string, number> {
+function firstIntroBySet(introduced: readonly IntroducedRecord[], taughtOnly = false): Map<string, number> {
   const firstIntro = new Map<string, number>();
   for (const r of introduced) {
+    if (taughtOnly && r.placed) continue;
     const setId = KANA_BY_ID.get(r.kanaId)?.setId;
     if (!setId) continue;
     const at = new Date(r.at).getTime();
@@ -101,9 +102,13 @@ function firstIntroBySet(introduced: readonly IntroducedRecord[]): Map<string, n
 
 const inScript = (setId: string, script: Script | undefined) => !script || SETS_BY_ID.get(setId)?.script === script;
 
-/** Sets started today (a set is started on the day its first character is introduced). */
+/**
+ * Sets started today (a set is started on the day its first character is
+ * taught). Characters placed as already known aren't new material, so they
+ * don't start a set.
+ */
 export function setsStartedToday(introduced: readonly IntroducedRecord[], now: Date, script?: Script): number {
-  return [...firstIntroBySet(introduced)].filter(
+  return [...firstIntroBySet(introduced, true)].filter(
     ([setId, at]) => inScript(setId, script) && isSameLocalDay(new Date(at).toISOString(), now),
   ).length;
 }
@@ -164,10 +169,10 @@ export function learnAdvice({
   confusions,
   now,
 }: LearnAdviceInput): LearnAdvice | null {
-  const started = firstIntroBySet(introduced);
-  if (started.has(learnSet.id)) return null; // finishing a partly introduced set
+  if (firstIntroBySet(introduced).has(learnSet.id)) return null; // finishing a partly introduced set
 
-  const setsToday = [...started]
+  // The day's pace counts what was taught, not what a placement check found already known.
+  const setsToday = [...firstIntroBySet(introduced, true)]
     .filter(([setId, at]) => inScript(setId, learnSet.script) && isSameLocalDay(new Date(at).toISOString(), now))
     .map(([setId]) => SETS_BY_ID.get(setId)!);
   // Voiced rows weigh less: LEARN.ruleSetsPerPaceSet of them make one set of the pace.

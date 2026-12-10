@@ -11,6 +11,7 @@ import { LanguageScreen } from './screens/LanguageScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { NumberPracticeScreen } from './screens/NumberPracticeScreen.tsx';
 import { ParticlePracticeScreen } from './screens/ParticlePracticeScreen.tsx';
+import { PlacementScreen } from './screens/PlacementScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
@@ -64,6 +65,8 @@ export function App() {
       return <ParticlePracticeScreen />;
     case 'game':
       return <GameScreen />;
+    case 'placement':
+      return <PlacementScreen from={route.from} />;
     case 'stats':
       return <StatsScreen />;
     case 'settings':

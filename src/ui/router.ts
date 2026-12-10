@@ -22,6 +22,8 @@ export type Route =
   | { name: 'adjectives' }
   | { name: 'particles' }
   | { name: 'game' }
+  /** "Kana I already know"; `from` is where closing it leads back to. */
+  | { name: 'placement'; from: 'home' | 'settings' }
   | { name: 'stats' }
   | { name: 'settings' }
   | { name: 'character'; kanaId: string };
@@ -52,6 +54,7 @@ export function parseHash(hash: string): Route {
   if (path === 'adjectives') return { name: 'adjectives' };
   if (path === 'particles') return { name: 'particles' };
   if (path === 'game') return { name: 'game' };
+  if (path === 'placement') return { name: 'placement', from: new URLSearchParams(query).get('from') === 'settings' ? 'settings' : 'home' };
   // 'characters' was a tab of its own; Stats shows every character by set.
   if (path === 'stats' || path === 'characters') return { name: 'stats' };
   if (path === 'settings') return { name: 'settings' };

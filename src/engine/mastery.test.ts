@@ -5,11 +5,11 @@ import type { CardRecord } from '../types.ts';
 import { type CardsByMode, indexCardsByKana } from './cards.ts';
 import {
   charScore,
+  baseHiraganaMastery,
   computeSetUnlocks,
   isCardLearned,
   isCharLearned,
   isCharMastered,
-  isKatakanaUnlocked,
   setStatus,
 } from './mastery.ts';
 import { NOW, type FakeCardOptions, daysFrom, fakeCard, unlockRecord } from './testing.ts';
@@ -75,13 +75,13 @@ describe('learned and mastered', () => {
 });
 
 describe('set unlocks', () => {
-  const unlocks = (cards: CardRecord[], records = [unlockRecord('h-a-row')], katakana = false) =>
-    computeSetUnlocks(indexCardsByKana(cards), records, katakana);
+  const unlocks = (cards: CardRecord[], records = [unlockRecord('h-a-row'), unlockRecord('k-a-row')]) =>
+    computeSetUnlocks(indexCardsByKana(cards), records);
 
-  it('always unlocks the first hiragana set', () => {
+  it('always unlocks the first set of each script: katakana is open from the start', () => {
     const state = unlocks([], []);
-    expect([...state.unlocked]).toEqual(['h-a-row']);
-    expect(state.newlyUnlocked).toEqual(['h-a-row']);
+    expect([...state.unlocked]).toEqual(['h-a-row', 'k-a-row']);
+    expect(state.newlyUnlocked).toEqual(['h-a-row', 'k-a-row']);
   });
 
   it('unlocks the next set when every character in the current set is learned', () => {
@@ -98,7 +98,7 @@ describe('set unlocks', () => {
   });
 
   it('honours manual unlocks and cascades from them', () => {
-    const records = [unlockRecord('h-a-row'), unlockRecord('h-sa-row', true)];
+    const records = [unlockRecord('h-a-row'), unlockRecord('k-a-row'), unlockRecord('h-sa-row', true)];
     const state = unlocks(charCards(setKana('h-sa-row'), LEARNED), records);
     expect(state.unlocked.has('h-ka-row')).toBe(false);
     expect(state.unlocked.has('h-sa-row')).toBe(true);
@@ -106,37 +106,34 @@ describe('set unlocks', () => {
   });
 
   it('keeps recorded unlocks even after characters lapse', () => {
-    const records = [unlockRecord('h-a-row'), unlockRecord('h-ka-row')];
+    const records = [unlockRecord('h-a-row'), unlockRecord('k-a-row'), unlockRecord('h-ka-row')];
     const state = unlocks(charCards(setKana('h-a-row'), { state: 'Relearning', stability: 1 }), records);
     expect(state.unlocked.has('h-ka-row')).toBe(true);
     expect(state.newlyUnlocked).toEqual([]);
   });
 
-  it('unlocks katakana sets only once katakana is unlocked', () => {
-    expect([...unlocks([]).unlocked].some((id) => id.startsWith('k-'))).toBe(false);
-    const state = unlocks([], [unlockRecord('h-a-row')], true);
-    expect(state.newlyUnlocked).toEqual(['k-a-row']);
+  it('unlocks a script’s sets by its own characters only', () => {
+    const state = unlocks(charCards(setKana('k-a-row'), LEARNED));
+    expect(state.newlyUnlocked).toEqual(['k-ka-row']);
   });
 });
 
-describe('katakana unlock', () => {
+describe('basic hiragana mastered (for the advice on starting katakana)', () => {
   const baseHiragana = kanaForScript('hiragana')
     .filter((k) => k.kind === 'base')
     .map((k) => k.id);
 
-  it('unlocks when all hiragana sets 1–10 are mastered', () => {
-    const index = indexCardsByKana(charCards(baseHiragana, MASTERED));
-    expect(isKatakanaUnlocked(index, { katakanaUnlockedManually: false })).toBe(true);
-  });
-
-  it('stays locked if any base hiragana is not mastered', () => {
+  it('counts the mastered ones among the 46', () => {
+    expect(baseHiraganaMastery(new Map())).toEqual({ mastered: 0, total: 46 });
     const [first, ...rest] = baseHiragana;
     const cards = [...charCards(rest, MASTERED), ...charCards([first!], LEARNED)];
-    expect(isKatakanaUnlocked(indexCardsByKana(cards), { katakanaUnlockedManually: false })).toBe(false);
+    expect(baseHiraganaMastery(indexCardsByKana(cards))).toEqual({ mastered: 45, total: 46 });
+    expect(baseHiraganaMastery(indexCardsByKana(charCards(baseHiragana, MASTERED)))).toEqual({ mastered: 46, total: 46 });
   });
 
-  it('unlocks via the manual override', () => {
-    expect(isKatakanaUnlocked(new Map(), { katakanaUnlockedManually: true })).toBe(true);
+  it('ignores the voiced rows and katakana', () => {
+    const cards = charCards([...setKana('h-ga-row'), ...setKana('k-a-row')], MASTERED);
+    expect(baseHiraganaMastery(indexCardsByKana(cards)).mastered).toBe(0);
   });
 });
 

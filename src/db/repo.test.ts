@@ -36,6 +36,7 @@ import {
   getVerbAttempts,
   getWordAttempts,
   introduceKana,
+  recordPlacement,
   recordReview,
   resetProgress,
   saveCards,
@@ -102,6 +103,27 @@ describe('repository writes', () => {
     await introduceKana(db, 'h-a', [createCardRecord('h-a', 'recognition', NOW)], NOW);
     expect(await getIntroduced(db)).toEqual([{ kanaId: 'h-a', at: NOW.toISOString(), updatedAt: NOW.toISOString() }]);
     expect((await getCards(db)).map((c) => c.id)).toEqual(['h-a:recognition']);
+  });
+
+  it('records a placement: the character marked as placed, its cards, the review and its set', async () => {
+    const answeredAt = at(-2);
+    const fresh = createCardRecord('h-ka', 'recognition', answeredAt);
+    const recognition = { ...fresh, fsrs: reviewFsrsCard(fresh.fsrs, RATING.Easy, answeredAt) };
+    const others = [createCardRecord('h-ka', 'recall', NOW)];
+    await unlockSets(db, ['h-a-row'], false, at(-5));
+    await recordPlacement(db, [{ kanaId: 'h-ka', recognition, others, answer: 'ka', responseMs: 1200, at: answeredAt }], ['h-a-row', 'h-ka-row'], NOW);
+
+    expect(await getIntroduced(db)).toEqual([{ kanaId: 'h-ka', at: answeredAt.toISOString(), placed: true, updatedAt: NOW.toISOString() }]);
+    const cards = await getCards(db);
+    expect(cards.map((c) => c.id).sort()).toEqual(['h-ka:recall', 'h-ka:recognition']);
+    expect(cards.every((c) => c.updatedAt === NOW.toISOString())).toBe(true);
+    expect(await getReviewLogs(db)).toMatchObject([
+      { cardId: 'h-ka:recognition', rating: RATING.Easy, correct: true, answer: 'ka', responseMs: 1200, reviewedAt: answeredAt.toISOString(), updatedAt: NOW.toISOString() },
+    ]);
+    // A set that was already open keeps its record; the other is opened by hand.
+    const unlocks = await getSetUnlocks(db);
+    expect(unlocks.find((u) => u.setId === 'h-a-row')).toMatchObject({ manual: false, at: at(-5).toISOString() });
+    expect(unlocks.find((u) => u.setId === 'h-ka-row')).toMatchObject({ manual: true, at: NOW.toISOString() });
   });
 
   it('records a review with its log, and a confusion only for a wrong MC answer', async () => {

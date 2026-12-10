@@ -1,4 +1,4 @@
-import { KANA_BY_ID, getKana, kanaForScript } from '../../data/kana.ts';
+import { KANA, KANA_BY_ID, getKana, kanaForScript } from '../../data/kana.ts';
 import { setsForScript } from '../../data/sets.ts';
 import { type CardsByMode, createUnlockedCardRecord, indexCardsByKana, modesToCreate } from '../../engine/cards.ts';
 import {
@@ -6,8 +6,7 @@ import {
   charScore,
   computeSetUnlocks,
   isCharLearned,
-  isCharMastered,
-  isKatakanaUnlocked,
+  baseHiraganaMastery,
   setStatus,
 } from '../../engine/mastery.ts';
 import { LEARN } from '../../engine/config.ts';
@@ -60,8 +59,7 @@ export interface SyncedState {
   introduced: IntroducedRecord[];
   cardsByKana: Map<string, CardsByMode>;
   unlockedSetIds: Set<string>;
-  katakanaUnlocked: boolean;
-  /** The active mode; katakana only once unlocked (by mastery or the manual switch). */
+  /** The active mode (settings.activeScript). */
   script: Script;
   /** Modes that can be reviewed right now: listening needs audio switched on. */
   reviewModes: ReadonlySet<Mode>;
@@ -94,11 +92,10 @@ export async function syncDerivedState(db: KanaDb, now: Date, enabledModes: Read
   const cards = [...storedCards, ...created];
   cardsByKana = indexCardsByKana(cards);
 
-  const katakanaUnlocked = isKatakanaUnlocked(cardsByKana, settings);
-  const { unlocked, newlyUnlocked } = computeSetUnlocks(cardsByKana, unlockRecords, katakanaUnlocked);
+  const { unlocked, newlyUnlocked } = computeSetUnlocks(cardsByKana, unlockRecords);
   if (newlyUnlocked.length > 0) await unlockSets(db, newlyUnlocked, false, now);
 
-  const script: Script = settings.activeScript === 'katakana' && katakanaUnlocked ? 'katakana' : 'hiragana';
+  const script = settings.activeScript;
   // Listening cards are still created without audio, so they're ready when it's switched back on.
   const reviewModes = new Set([...enabledModes].filter((m) => m !== 'listening' || settings.audioEnabled));
   return {
@@ -107,7 +104,6 @@ export async function syncDerivedState(db: KanaDb, now: Date, enabledModes: Read
     introduced,
     cardsByKana,
     unlockedSetIds: unlocked,
-    katakanaUnlocked,
     script,
     reviewModes,
     reviewsToday,
@@ -137,9 +133,13 @@ export interface HomeState extends SyncedState {
   sentenceCount: number;
   /** Best falling-kana score in the active script, or null before the first game. */
   bestGameScore: number | null;
-  /** Basic hiragana mastered, for the katakana switch's advice. */
-  baseHiraganaMastered: number;
-  baseHiraganaTotal: number;
+  /**
+   * Starting katakana before the basic hiragana are mastered: one line of
+   * advice on the first katakana set (never a barrier). Not in hiragana mode,
+   * nor once katakana is started. It gives no count: mastery lags what someone
+   * placed by "Kana I already know" can already read.
+   */
+  katakanaNotice: boolean;
   setStatuses: Map<string, SetStatus>;
   /** Per set of the active script: characters introduced and learned, of how many. */
   setProgress: Map<string, { introduced: number; learned: number; total: number }>;
@@ -156,7 +156,8 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
   const scores = gameRuns.filter((r) => r.script === s.script).map((r) => r.score);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   const learnSet = nextLearnSet(s.introduced, s.script);
-  const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
+  const hasLearned = kanaForScript(s.script).some((k) => introducedIds.has(k.id));
+  const base = baseHiraganaMastery(s.cardsByKana);
   const testInput = {
     cards: s.cards,
     settings: s.settings,
@@ -185,12 +186,11 @@ export async function loadHomeState(db: KanaDb, now: Date, enabledModes: Readonl
         })
       : null,
     setsStartedToday: setsStartedToday(s.introduced, now, s.script),
-    hasLearned: kanaForScript(s.script).some((k) => introducedIds.has(k.id)),
+    hasLearned,
     wordCount: eligibleWords(wordsJson as Word[], introducedIds, s.script).length,
     sentenceCount: eligibleSentences(sentencesJson as Sentence[], introducedIds, s.script).length,
     bestGameScore: scores.length > 0 ? Math.max(...scores) : null,
-    baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
-    baseHiraganaTotal: baseHiragana.length,
+    katakanaNotice: s.script === 'katakana' && !hasLearned && base.mastered < base.total,
     setStatuses: new Map(
       setsForScript(s.script).map((set) => [set.id, setStatus(set, s.unlockedSetIds, introducedIds, s.cardsByKana)]),
     ),
@@ -272,34 +272,25 @@ export async function loadStatsState(db: KanaDb, now: Date, enabledModes: Readon
 
 export interface ScriptState {
   script: Script;
-  katakanaUnlocked: boolean;
-  /** Basic hiragana mastered, for the katakana switch's advice. */
-  baseHiraganaMastered: number;
-  baseHiraganaTotal: number;
 }
 
 /** What the script toggle needs (the tab shell's header). */
 export async function loadScriptState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<ScriptState> {
   const s = await syncDerivedState(db, now, enabledModes);
-  const baseHiragana = kanaForScript('hiragana').filter((k) => k.kind === 'base');
-  return {
-    script: s.script,
-    katakanaUnlocked: s.katakanaUnlocked,
-    baseHiraganaMastered: baseHiragana.filter((k) => isCharMastered(s.cardsByKana.get(k.id))).length,
-    baseHiraganaTotal: baseHiragana.length,
-  };
+  return { script: s.script };
 }
 
 export interface SettingsState {
   settings: Settings;
-  /** Katakana unlocked by mastering the basic hiragana (the early-unlock switch is moot then). */
-  katakanaByMastery: boolean;
+  /** Characters of either script not introduced yet (for "Kana I already know"). */
+  notIntroduced: number;
 }
 
 export async function loadSettingsState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<SettingsState> {
   const s = await syncDerivedState(db, now, enabledModes);
+  const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
   return {
     settings: s.settings,
-    katakanaByMastery: isKatakanaUnlocked(s.cardsByKana, { ...s.settings, katakanaUnlockedManually: false }),
+    notIntroduced: KANA.filter((k) => !introducedIds.has(k.id)).length,
   };
 }

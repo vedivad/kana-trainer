@@ -1,6 +1,6 @@
 import { kanaForScript } from '../data/kana.ts';
 import { setsForScript } from '../data/sets.ts';
-import type { CardRecord, KanaSet, Script, SetUnlockRecord, Settings } from '../types.ts';
+import type { CardRecord, KanaSet, Script, SetUnlockRecord } from '../types.ts';
 import type { CardsByMode } from './cards.ts';
 import { LEARNED_STABILITY_DAYS, MASTERED_STABILITY_DAYS, SCORE_FULL_STABILITY_DAYS } from './config.ts';
 import { retrievability } from './scheduler.ts';
@@ -49,15 +49,14 @@ export function learnedKanaIds(cardsByKana: ReadonlyMap<string, CardsByMode>): S
   return new Set([...cardsByKana].filter(([, cards]) => isCharLearned(cards)).map(([id]) => id));
 }
 
-/** All hiragana sets 1–10 mastered, or the manual override in Settings. */
-export function isKatakanaUnlocked(
-  cardsByKana: ReadonlyMap<string, CardsByMode>,
-  settings: Pick<Settings, 'katakanaUnlockedManually'>,
-): boolean {
-  if (settings.katakanaUnlockedManually) return true;
-  return kanaForScript('hiragana')
-    .filter((k) => k.kind === 'base')
-    .every((k) => isCharMastered(cardsByKana.get(k.id)));
+/**
+ * How many of the basic hiragana (sets 1–10) are mastered. Katakana is never
+ * locked; while this isn't all of them, starting katakana gets one line of
+ * advice ("easier once the basic hiragana are solid").
+ */
+export function baseHiraganaMastery(cardsByKana: ReadonlyMap<string, CardsByMode>): { mastered: number; total: number } {
+  const base = kanaForScript('hiragana').filter((k) => k.kind === 'base');
+  return { mastered: base.filter((k) => isCharMastered(cardsByKana.get(k.id))).length, total: base.length };
 }
 
 export type SetStatus = 'locked' | 'new' | 'in-progress' | 'learned' | 'mastered';
@@ -83,15 +82,14 @@ export interface SetUnlockState {
 }
 
 /**
- * Unlocked sets per script, in order. The first hiragana set is always
- * unlocked, the first katakana set once katakana is unlocked. A set unlocks
- * the next one when all its characters are learned. Persisted unlock records
+ * Unlocked sets per script, in order. The first set of each script is always
+ * unlocked (katakana is a course of its own, open from the start). A set
+ * unlocks the next one when all its characters are learned. Persisted unlock records
  * (automatic or manual) stay unlocked even if a character later lapses.
  */
 export function computeSetUnlocks(
   cardsByKana: ReadonlyMap<string, CardsByMode>,
   records: readonly SetUnlockRecord[],
-  katakanaUnlocked: boolean,
 ): SetUnlockState {
   const unlocked = new Set(records.map((r) => r.setId));
   const newlyUnlocked: string[] = [];
@@ -101,7 +99,7 @@ export function computeSetUnlocks(
     newlyUnlocked.push(setId);
   };
 
-  const scripts: Script[] = katakanaUnlocked ? ['hiragana', 'katakana'] : ['hiragana'];
+  const scripts: Script[] = ['hiragana', 'katakana'];
   for (const script of scripts) {
     const sets = setsForScript(script);
     unlock(sets[0]!.id);

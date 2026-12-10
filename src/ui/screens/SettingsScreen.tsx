@@ -10,6 +10,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { promptInstall, useInstallState } from '../install.ts';
+import { navigate } from '../router.ts';
 import { useShell } from '../shell.ts';
 import { type SettingsState, loadSettingsState } from '../state/appState.ts';
 import { applyTheme } from '../theme.ts';
@@ -45,12 +46,11 @@ function SettingsContent() {
   if (!state) return <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>;
   const { settings } = state;
 
-  /** Saves a change right away; `refreshHeader` when the header's script may change. */
-  const save = async (patch: Partial<Settings>, refreshHeader = false) => {
+  /** Saves a change right away. */
+  const save = async (patch: Partial<Settings>) => {
     setState({ ...state, settings: { ...settings, ...patch } });
     await saveSettings(db, patch, new Date());
     if (patch.theme) applyTheme(patch.theme);
-    if (refreshHeader) shell.refreshHeader();
   };
 
   return (
@@ -82,26 +82,19 @@ function SettingsContent() {
           step={5}
           onChange={(newWordsPerDay) => void save({ newWordsPerDay })}
         />
-      </Card>
-
-      <Card title="Katakana">
-        <Switch
-          label="Unlock katakana early"
-          description={
-            state.katakanaByMastery
-              ? 'Unlocked: you’ve mastered the basic hiragana.'
-              : 'Katakana unlocks by itself once the basic hiragana are mastered. Turn this on to start sooner.'
-          }
-          checked={state.katakanaByMastery || settings.katakanaUnlockedManually}
-          disabled={state.katakanaByMastery}
-          onChange={(on) =>
-            void save(
-              // Locking it again while in katakana mode goes back to hiragana.
-              on ? { katakanaUnlockedManually: true } : { katakanaUnlockedManually: false, activeScript: 'hiragana' },
-              true,
-            )
-          }
-        />
+        <div className="flex items-center justify-between gap-4 py-1">
+          <div className="flex flex-col">
+            <span className="font-medium">Kana I already know</span>
+            <span className="text-sm text-stone-500 dark:text-stone-400">
+              {state.notIntroduced > 0
+                ? 'Already read some hiragana or katakana? Type them once, and the ones you know skip Learn.'
+                : 'Every character has been started.'}
+            </span>
+          </div>
+          <Button variant="secondary" disabled={state.notIntroduced === 0} onClick={() => navigate('#/placement?from=settings')} className="shrink-0">
+            Check
+          </Button>
+        </div>
       </Card>
 
       <Card title="Appearance">
