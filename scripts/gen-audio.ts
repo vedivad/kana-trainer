@@ -18,7 +18,6 @@ import { timeClipPieces } from '../src/engine/clock.ts';
 import { counterClipPieces } from '../src/engine/counters.ts';
 import { dateClipPieces } from '../src/engine/dates.ts';
 import { numberClipPieces } from '../src/engine/numbers.ts';
-import { toRomaji } from '../src/engine/romaji.ts';
 import type { Sentence, Word } from '../src/types.ts';
 import {
   type ClipEntry,
@@ -88,7 +87,8 @@ function jobs(): Job[] {
       (w): Job => ({
         id: w.id,
         display: w.kanji ? `${w.kana} (${w.kanji})` : w.kana,
-        romaji: toRomaji(w.kana),
+        // The word's own romaji: こんにちは is read "konnichiwa".
+        romaji: w.romaji,
         candidates: w.kanji ? [w.kanji, w.kana] : [w.kana],
         matches: wordReadingMatches,
         group: w.script === 'hiragana' ? 'Hiragana words' : 'Katakana words',

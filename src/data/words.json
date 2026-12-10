@@ -7199,5 +7199,608 @@
     "kanji": "景色",
     "script": "hiragana",
     "category": "travel"
+  },
+  {
+    "id": "wh-konnichiwa",
+    "kana": "こんにちは",
+    "romaji": "konnichiwa",
+    "meaning": "hello",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-konbanwa",
+    "kana": "こんばんは",
+    "romaji": "konbanwa",
+    "meaning": "good evening",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-oyasuminasai",
+    "kana": "おやすみなさい",
+    "romaji": "oyasuminasai",
+    "meaning": "good night (polite)",
+    "kanji": "お休みなさい",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-hajimemashite",
+    "kana": "はじめまして",
+    "romaji": "hajimemashite",
+    "meaning": "nice to meet you",
+    "kanji": "初めまして",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-douitashimashite",
+    "kana": "どういたしまして",
+    "romaji": "douitashimashite",
+    "meaning": "you’re welcome",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-irasshaimase",
+    "kana": "いらっしゃいませ",
+    "romaji": "irasshaimase",
+    "meaning": "welcome (said in a shop)",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-itterasshai",
+    "kana": "いってらっしゃい",
+    "romaji": "itterasshai",
+    "meaning": "see you later (to someone leaving)",
+    "kanji": "行ってらっしゃい",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-okaerinasai",
+    "kana": "おかえりなさい",
+    "romaji": "okaerinasai",
+    "meaning": "welcome home",
+    "kanji": "お帰りなさい",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-gochisousamadeshita",
+    "kana": "ごちそうさまでした",
+    "romaji": "gochisousamadeshita",
+    "meaning": "thank you for the meal",
+    "script": "hiragana",
+    "category": "greetings"
+  },
+  {
+    "id": "wh-gakusei",
+    "kana": "がくせい",
+    "romaji": "gakusei",
+    "meaning": "student",
+    "kanji": "学生",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-ryuugakusei",
+    "kana": "りゅうがくせい",
+    "romaji": "ryuugakusei",
+    "meaning": "exchange student",
+    "kanji": "留学生",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-senkou",
+    "kana": "せんこう",
+    "romaji": "senkou",
+    "meaning": "major (field of study)",
+    "kanji": "専攻",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-sensei",
+    "kana": "せんせい",
+    "romaji": "sensei",
+    "meaning": "teacher",
+    "kanji": "先生",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-kyoushi",
+    "kana": "きょうし",
+    "romaji": "kyoushi",
+    "meaning": "teacher (as a profession)",
+    "kanji": "教師",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-isha",
+    "kana": "いしゃ",
+    "romaji": "isha",
+    "meaning": "doctor",
+    "kanji": "医者",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wk-enjinia",
+    "kana": "エンジニア",
+    "romaji": "enjinia",
+    "meaning": "engineer",
+    "script": "katakana",
+    "category": "people"
+  },
+  {
+    "id": "wh-bengoshi",
+    "kana": "べんごし",
+    "romaji": "bengoshi",
+    "meaning": "lawyer",
+    "kanji": "弁護士",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-shufu",
+    "kana": "しゅふ",
+    "romaji": "shufu",
+    "meaning": "housewife",
+    "kanji": "主婦",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-ginkouin",
+    "kana": "ぎんこういん",
+    "romaji": "ginkouin",
+    "meaning": "bank employee",
+    "kanji": "銀行員",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-boku",
+    "kana": "ぼく",
+    "romaji": "boku",
+    "meaning": "I, me (used by men)",
+    "kanji": "僕",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-hito",
+    "kana": "ひと",
+    "romaji": "hito",
+    "meaning": "person",
+    "kanji": "人",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-nihonjin",
+    "kana": "にほんじん",
+    "romaji": "nihonjin",
+    "meaning": "Japanese person",
+    "kanji": "日本人",
+    "script": "hiragana",
+    "category": "people"
+  },
+  {
+    "id": "wh-chuugoku",
+    "kana": "ちゅうごく",
+    "romaji": "chuugoku",
+    "meaning": "China",
+    "kanji": "中国",
+    "script": "hiragana",
+    "category": "places"
+  },
+  {
+    "id": "wh-kankoku",
+    "kana": "かんこく",
+    "romaji": "kankoku",
+    "meaning": "South Korea",
+    "kanji": "韓国",
+    "script": "hiragana",
+    "category": "places"
+  },
+  {
+    "id": "wk-porutogaru",
+    "kana": "ポルトガル",
+    "romaji": "porutogaru",
+    "meaning": "Portugal",
+    "script": "katakana",
+    "category": "countries"
+  },
+  {
+    "id": "wk-oosutoria",
+    "kana": "オーストリア",
+    "romaji": "oosutoria",
+    "meaning": "Austria",
+    "script": "katakana",
+    "category": "countries"
+  },
+  {
+    "id": "wk-poorando",
+    "kana": "ポーランド",
+    "romaji": "poorando",
+    "meaning": "Poland",
+    "script": "katakana",
+    "category": "countries"
+  },
+  {
+    "id": "wh-sofu",
+    "kana": "そふ",
+    "romaji": "sofu",
+    "meaning": "(my) grandfather",
+    "kanji": "祖父",
+    "script": "hiragana",
+    "category": "family"
+  },
+  {
+    "id": "wh-sobo",
+    "kana": "そぼ",
+    "romaji": "sobo",
+    "meaning": "(my) grandmother",
+    "kanji": "祖母",
+    "script": "hiragana",
+    "category": "family"
+  },
+  {
+    "id": "wh-otoutosan",
+    "kana": "おとうとさん",
+    "romaji": "otoutosan",
+    "meaning": "(someone’s) younger brother",
+    "kanji": "弟さん",
+    "script": "hiragana",
+    "category": "family"
+  },
+  {
+    "id": "wh-imoutosan",
+    "kana": "いもうとさん",
+    "romaji": "imoutosan",
+    "meaning": "(someone’s) younger sister",
+    "kanji": "妹さん",
+    "script": "hiragana",
+    "category": "family"
+  },
+  {
+    "id": "wh-kareshi",
+    "kana": "かれし",
+    "romaji": "kareshi",
+    "meaning": "boyfriend",
+    "kanji": "彼氏",
+    "script": "hiragana",
+    "category": "family"
+  },
+  {
+    "id": "wh-kanojo",
+    "kana": "かのじょ",
+    "romaji": "kanojo",
+    "meaning": "girlfriend",
+    "kanji": "彼女",
+    "script": "hiragana",
+    "category": "family"
+  },
+  {
+    "id": "wh-gyuuniku",
+    "kana": "ぎゅうにく",
+    "romaji": "gyuuniku",
+    "meaning": "beef",
+    "kanji": "牛肉",
+    "script": "hiragana",
+    "category": "food"
+  },
+  {
+    "id": "wh-butaniku",
+    "kana": "ぶたにく",
+    "romaji": "butaniku",
+    "meaning": "pork",
+    "kanji": "豚肉",
+    "script": "hiragana",
+    "category": "food"
+  },
+  {
+    "id": "wh-toriniku",
+    "kana": "とりにく",
+    "romaji": "toriniku",
+    "meaning": "chicken (meat)",
+    "kanji": "鶏肉",
+    "script": "hiragana",
+    "category": "food"
+  },
+  {
+    "id": "wh-tonkatsu",
+    "kana": "とんかつ",
+    "romaji": "tonkatsu",
+    "meaning": "pork cutlet",
+    "script": "hiragana",
+    "category": "food"
+  },
+  {
+    "id": "wh-ryokucha",
+    "kana": "りょくちゃ",
+    "romaji": "ryokucha",
+    "meaning": "green tea",
+    "kanji": "緑茶",
+    "script": "hiragana",
+    "category": "food"
+  },
+  {
+    "id": "wk-chiizubaagaa",
+    "kana": "チーズバーガー",
+    "romaji": "chiizubaagaa",
+    "meaning": "cheeseburger",
+    "script": "katakana",
+    "category": "food"
+  },
+  {
+    "id": "wk-esupuresso",
+    "kana": "エスプレッソ",
+    "romaji": "esupuresso",
+    "meaning": "espresso",
+    "script": "katakana",
+    "category": "drinks"
+  },
+  {
+    "id": "wk-kaferate",
+    "kana": "カフェラテ",
+    "romaji": "kaferate",
+    "meaning": "caffè latte",
+    "script": "katakana",
+    "category": "drinks"
+  },
+  {
+    "id": "wh-abiru",
+    "kana": "あびる",
+    "romaji": "abiru",
+    "meaning": "to take (a shower)",
+    "kanji": "浴びる",
+    "script": "hiragana",
+    "category": "verbs"
+  },
+  {
+    "id": "wh-maishuu",
+    "kana": "まいしゅう",
+    "romaji": "maishuu",
+    "meaning": "every week",
+    "kanji": "毎週",
+    "script": "hiragana",
+    "category": "time"
+  },
+  {
+    "id": "wh-senshuu",
+    "kana": "せんしゅう",
+    "romaji": "senshuu",
+    "meaning": "last week",
+    "kanji": "先週",
+    "script": "hiragana",
+    "category": "time"
+  },
+  {
+    "id": "wh-ototoi",
+    "kana": "おととい",
+    "romaji": "ototoi",
+    "meaning": "the day before yesterday",
+    "script": "hiragana",
+    "category": "time"
+  },
+  {
+    "id": "wh-kongetsu",
+    "kana": "こんげつ",
+    "romaji": "kongetsu",
+    "meaning": "this month",
+    "kanji": "今月",
+    "script": "hiragana",
+    "category": "time"
+  },
+  {
+    "id": "wh-raigetsu",
+    "kana": "らいげつ",
+    "romaji": "raigetsu",
+    "meaning": "next month",
+    "kanji": "来月",
+    "script": "hiragana",
+    "category": "time"
+  },
+  {
+    "id": "wh-sengetsu",
+    "kana": "せんげつ",
+    "romaji": "sengetsu",
+    "meaning": "last month",
+    "kanji": "先月",
+    "script": "hiragana",
+    "category": "time"
+  },
+  {
+    "id": "wh-okuru",
+    "kana": "おくる",
+    "romaji": "okuru",
+    "meaning": "to send",
+    "kanji": "送る",
+    "script": "hiragana",
+    "category": "verbs"
+  },
+  {
+    "id": "wh-ageru",
+    "kana": "あげる",
+    "romaji": "ageru",
+    "meaning": "to give",
+    "script": "hiragana",
+    "category": "verbs"
+  },
+  {
+    "id": "wk-sunooboodo",
+    "kana": "スノーボード",
+    "romaji": "sunooboodo",
+    "meaning": "snowboarding",
+    "script": "katakana",
+    "category": "sports"
+  },
+  {
+    "id": "wk-saafin",
+    "kana": "サーフィン",
+    "romaji": "saafin",
+    "meaning": "surfing",
+    "script": "katakana",
+    "category": "sports"
+  },
+  {
+    "id": "wk-borudaringu",
+    "kana": "ボルダリング",
+    "romaji": "borudaringu",
+    "meaning": "bouldering",
+    "script": "katakana",
+    "category": "sports"
+  },
+  {
+    "id": "wh-aikidou",
+    "kana": "あいきどう",
+    "romaji": "aikidou",
+    "meaning": "aikido",
+    "kanji": "合気道",
+    "script": "hiragana",
+    "category": "leisure"
+  },
+  {
+    "id": "wh-toru",
+    "kana": "とる",
+    "romaji": "toru",
+    "meaning": "to take (a photo)",
+    "kanji": "撮る",
+    "script": "hiragana",
+    "category": "verbs"
+  },
+  {
+    "id": "wh-dekiru",
+    "kana": "できる",
+    "romaji": "dekiru",
+    "meaning": "to be able to do",
+    "script": "hiragana",
+    "category": "verbs"
+  },
+  {
+    "id": "wh-tsumaranai",
+    "kana": "つまらない",
+    "romaji": "tsumaranai",
+    "meaning": "boring",
+    "script": "hiragana",
+    "category": "adjectives"
+  },
+  {
+    "id": "wh-kowai",
+    "kana": "こわい",
+    "romaji": "kowai",
+    "meaning": "scary",
+    "kanji": "怖い",
+    "script": "hiragana",
+    "category": "adjectives"
+  },
+  {
+    "id": "wh-honya",
+    "kana": "ほんや",
+    "romaji": "hon'ya",
+    "meaning": "bookshop",
+    "kanji": "本屋",
+    "script": "hiragana",
+    "category": "places"
+  },
+  {
+    "id": "wh-gakushoku",
+    "kana": "がくしょく",
+    "romaji": "gakushoku",
+    "meaning": "student cafeteria",
+    "kanji": "学食",
+    "script": "hiragana",
+    "category": "places"
+  },
+  {
+    "id": "wh-saifu",
+    "kana": "さいふ",
+    "romaji": "saifu",
+    "meaning": "wallet",
+    "kanji": "財布",
+    "script": "hiragana",
+    "category": "shopping"
+  },
+  {
+    "id": "wh-zasshi",
+    "kana": "ざっし",
+    "romaji": "zasshi",
+    "meaning": "magazine",
+    "kanji": "雑誌",
+    "script": "hiragana",
+    "category": "shopping"
+  },
+  {
+    "id": "wh-dore",
+    "kana": "どれ",
+    "romaji": "dore",
+    "meaning": "which one",
+    "script": "hiragana",
+    "category": "shopping"
+  },
+  {
+    "id": "wh-dono",
+    "kana": "どの",
+    "romaji": "dono",
+    "meaning": "which (before a noun)",
+    "script": "hiragana",
+    "category": "shopping"
+  },
+  {
+    "id": "wk-furan",
+    "kana": "フラン",
+    "romaji": "furan",
+    "meaning": "franc (Swiss money)",
+    "script": "katakana",
+    "category": "shopping"
+  },
+  {
+    "id": "wk-yuuro",
+    "kana": "ユーロ",
+    "romaji": "yuuro",
+    "meaning": "euro",
+    "script": "katakana",
+    "category": "shopping"
+  },
+  {
+    "id": "wk-deeto",
+    "kana": "デート",
+    "romaji": "deeto",
+    "meaning": "date (with someone)",
+    "script": "katakana",
+    "category": "leisure"
+  },
+  {
+    "id": "wh-dakara",
+    "kana": "だから",
+    "romaji": "dakara",
+    "meaning": "so, that’s why",
+    "script": "hiragana",
+    "category": "basics"
+  },
+  {
+    "id": "wh-sugoku",
+    "kana": "すごく",
+    "romaji": "sugoku",
+    "meaning": "really, extremely",
+    "script": "hiragana",
+    "category": "basics"
+  },
+  {
+    "id": "wh-fuyuyasumi",
+    "kana": "ふゆやすみ",
+    "romaji": "fuyuyasumi",
+    "meaning": "winter holidays",
+    "kanji": "冬休み",
+    "script": "hiragana",
+    "category": "travel"
   }
 ]

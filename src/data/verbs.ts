@@ -119,4 +119,11 @@ export const VERB_LIST: readonly ListedVerb[] = [
   verb('つきます', '着きます', 'arrive', 'arrived', 'はやく', 'early'),
   verb('りょこうします', '旅行します', 'travel', 'travelled', 'かぞくと', 'with my family', 'irregular'),
   verb('のぼります', '登ります', 'climb', 'climbed', 'やまに', 'a mountain'),
+  // Added with the words of the user's course (its verb sheet and group overview).
+  verb('おくります', '送ります', 'send', 'sent', 'てがみを', 'a letter'),
+  verb('あげます', 'あげます', 'give', 'gave', 'はなを', 'flowers', 'ru'),
+  // シャワーを あびます: the drill's sentences are in hiragana, so it is only asked as "change it".
+  verb('あびます', '浴びます', 'take a shower', 'took a shower', null, '', 'ru'),
+  verb('できます', 'できます', 'can do', 'could do', 'にほんごが', 'Japanese', 'ru', { not: ['can’t do', 'couldn’t do'] }),
+  verb('わかります', '分かります', 'understand', 'understood', 'にほんごが', 'Japanese'),
 ];

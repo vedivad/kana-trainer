@@ -74,6 +74,11 @@ const DICTIONARY: Record<string, [kana: string, written: string]> = {
   着きます: ['つく', '着く'],
   旅行します: ['りょこうする', '旅行する'],
   登ります: ['のぼる', '登る'],
+  送ります: ['おくる', '送る'],
+  あげます: ['あげる', 'あげる'],
+  浴びます: ['あびる', '浴びる'],
+  できます: ['できる', 'できる'],
+  分かります: ['わかる', '分かる'],
 };
 
 const verb = (id: string) => verbById(id)!;
@@ -110,7 +115,7 @@ describe('dictionary forms', () => {
 describe('groups', () => {
   it('has verbs of every group', () => {
     const count = (group: VerbGroup) => VERBS_ALL.filter((v) => v.group === group).length;
-    expect([count('ru'), count('u'), count('irregular')]).toEqual([21, 34, 12]);
+    expect([count('ru'), count('u'), count('irregular')]).toEqual([24, 36, 12]);
   });
 
   it('finds the う-verbs that end like る-verbs', () => {
@@ -133,10 +138,10 @@ describe('groups', () => {
 
 /** Every verb of the word list with its group, written out by hand. */
 const WORD_GROUPS: Record<VerbGroup, string> = {
-  ru: 'たべる みる ねる おきる おしえる あける しめる わすれる おぼえる はじめる きる いれる きがえる いる かりる おりる のりかえる あたためる',
+  ru: 'たべる みる ねる おきる おしえる あける しめる わすれる おぼえる はじめる きる いれる きがえる いる かりる おりる のりかえる あたためる あびる あげる できる',
   u:
     'いく かえる のむ きく はなす よむ かく かう うる あるく はしる およぐ あそぶ まつ あう わかる ならう つくる すわる たつ もつ あらう うたう わらう なく すむ はたらく やすむ つかう おもう なる のる おわる ' +
-    'ある はいる ぬぐ かす とまる かかる おす ひく つく のぼる',
+    'ある はいる ぬぐ かす とまる かかる おす ひく つく のぼる おくる とる',
   irregular: 'くる する しょうかいする でんわする べんきょうする うんどうする そうじする りょこうする',
 };
 
@@ -166,7 +171,7 @@ describe('the group of a word', () => {
   it('is on every verb of the vocabulary, and on nothing else', () => {
     const ids = new Set(verbs.map((w) => w.id));
     const withGroup = VOCABULARY.filter((w) => w.group !== undefined);
-    expect(withGroup).toHaveLength(40);
+    expect(withGroup).toHaveLength(53);
     for (const w of VOCABULARY) expect(w.group !== undefined, w.kana).toBe(ids.has(w.id));
     const group = (kana: string) => VOCABULARY.find((w) => w.kana === kana)?.group;
     expect([group('たべる'), group('はいる'), group('きる'), group('いる'), group('ある'), group('くる'), group('でんわする')]).toEqual(['ru', 'u', 'ru', 'ru', 'u', 'irregular', 'irregular']);

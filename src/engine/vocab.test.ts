@@ -3,7 +3,6 @@ import { KANA } from '../data/kana.ts';
 import { VOCABULARY } from '../data/vocabulary.ts';
 import { VOCAB } from './config.ts';
 import { mulberry32 } from './rng.ts';
-import { toRomaji } from './romaji.ts';
 import { RATING } from './scheduler.ts';
 import { NOW, daysFrom } from './testing.ts';
 import {
@@ -37,7 +36,7 @@ import {
   vocabProgress,
 } from './vocab.ts';
 import { type VocabStep, checkSteps, teachSteps, testSteps, withComeback } from './vocabSession.ts';
-import { requiredKanaIds } from './words.ts';
+import { requiredKanaIds, wordRomaji } from './words.ts';
 
 const WORDS: readonly VocabWord[] = VOCABULARY;
 const ALL_KANA = new Set(KANA.map((k) => k.id));
@@ -48,7 +47,7 @@ describe('the vocabulary list', () => {
   it('has unique ids, strict romaji and lessons 1 to 18 in order', () => {
     expect(new Set(WORDS.map((w) => w.id)).size).toBe(WORDS.length);
     for (const w of WORDS) {
-      expect(w.romaji, w.kana).toBe(toRomaji(w.kana));
+      expect(w.romaji, w.kana).toBe(wordRomaji(w.kana));
       expect(() => requiredKanaIds(w.kana)).not.toThrow();
       expect(w.meaning).not.toBe('');
     }

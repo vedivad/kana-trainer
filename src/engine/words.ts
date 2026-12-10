@@ -30,6 +30,17 @@ export function isWordEligible(word: Pick<Word, 'kana'>, knownKanaIds: ReadonlyS
   return requiredKanaIds(word.kana).every((id) => knownKanaIds.has(id));
 }
 
+/**
+ * The two set phrases whose は is read "wa": the only words whose romaji isn't
+ * their kana read literally. Too basic to leave out of the vocabulary.
+ */
+export const IRREGULAR_READINGS: Readonly<Record<string, string>> = { こんにちは: 'konnichiwa', こんばんは: 'konbanwa' };
+
+/** A word's romaji: toRomaji of its kana, apart from IRREGULAR_READINGS. */
+export function wordRomaji(kana: string): string {
+  return IRREGULAR_READINGS[kana] ?? toRomaji(kana);
+}
+
 /** Content checks for the word list (CLAUDE.md §3.4). Returns error messages; empty means valid. */
 export function validateWords(words: readonly Word[]): string[] {
   const errors: string[] = [];
@@ -43,7 +54,7 @@ export function validateWords(words: readonly Word[]): string[] {
     if (!sameScript) errors.push(`${w.id}: "${w.kana}" mixes in kana from outside ${w.script}`);
 
     try {
-      const expected = toRomaji(w.kana);
+      const expected = wordRomaji(w.kana);
       if (w.romaji !== expected) errors.push(`${w.id}: romaji "${w.romaji}" should be "${expected}"`);
       requiredKanaIds(w.kana);
     } catch (e) {

@@ -6,7 +6,7 @@ import { indexCardsByKana } from './cards.ts';
 import { learnedKanaIds } from './mastery.ts';
 import { mulberry32 } from './rng.ts';
 import { NOW, daysFrom, fakeCard, introducedAt } from './testing.ts';
-import { eligibleWords, isWordEligible, pickWordRound, requiredKanaIds, validateWords } from './words.ts';
+import { IRREGULAR_READINGS, eligibleWords, isWordEligible, pickWordRound, requiredKanaIds, validateWords, wordRomaji } from './words.ts';
 
 function word(kana: string, romaji: string, script: Word['script'] = 'katakana', id = kana): Word {
   return { id, kana, romaji, meaning: '', script, category: 'test' };
@@ -84,6 +84,16 @@ describe('validateWords', () => {
     expect(errors[2]).toMatch(/^b: .*unsupported character/);
     expect(errors[3]).toMatch(/^c: .*outside katakana/);
     expect(errors[4]).toMatch(/^d: .*outside hiragana/);
+  });
+
+  it('reads は as "wa" in こんにちは and こんばんは, and nowhere else', () => {
+    expect(wordRomaji('こんにちは')).toBe('konnichiwa');
+    expect(wordRomaji('こんばんは')).toBe('konbanwa');
+    expect(wordRomaji('はな')).toBe('hana');
+    expect(Object.keys(IRREGULAR_READINGS)).toHaveLength(2);
+    expect(
+      validateWords([word('こんにちは', 'konnichiwa', 'hiragana', 'a'), word('こんばんは', 'konbanha', 'hiragana', 'b'), word('にわ', 'niha', 'hiragana', 'c')]),
+    ).toEqual(['b: romaji "konbanha" should be "konbanwa"', 'c: romaji "niha" should be "niwa"']);
   });
 });
 

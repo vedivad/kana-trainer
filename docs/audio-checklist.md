@@ -1,6 +1,6 @@
 # Audio QA checklist
 
-Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-12-09.
+Voice: VOICEVOX:青山龍星 (style 13), VOICEVOX engine 0.25.2. Generated 2026-12-10.
 
 Listen to every clip and tick it off. If one sounds wrong, put a replacement at
 `public/audio/overrides/<id>.mp3` and run `npm run gen:audio -- --manifest-only`; overrides take precedence.
@@ -852,6 +852,63 @@ None: the engine read every clip as its expected romaji.
 | [ ] | `wh-zehi` | ぜひ | zehi | (override) | [audio/overrides/wh-zehi.mp3](../public/audio/overrides/wh-zehi.mp3) |
 | [ ] | `wh-doushite` | どうして | doushite | (override) | [audio/overrides/wh-doushite.mp3](../public/audio/overrides/wh-doushite.mp3) |
 | [ ] | `wh-keshiki` | けしき (景色) | keshiki | (override) | [audio/overrides/wh-keshiki.mp3](../public/audio/overrides/wh-keshiki.mp3) |
+| [ ] | `wh-konnichiwa` | こんにちは | konnichiwa | (override) | [audio/overrides/wh-konnichiwa.mp3](../public/audio/overrides/wh-konnichiwa.mp3) |
+| [ ] | `wh-konbanwa` | こんばんは | konbanwa | (override) | [audio/overrides/wh-konbanwa.mp3](../public/audio/overrides/wh-konbanwa.mp3) |
+| [ ] | `wh-oyasuminasai` | おやすみなさい (お休みなさい) | oyasuminasai | (override) | [audio/overrides/wh-oyasuminasai.mp3](../public/audio/overrides/wh-oyasuminasai.mp3) |
+| [ ] | `wh-hajimemashite` | はじめまして (初めまして) | hajimemashite | (override) | [audio/overrides/wh-hajimemashite.mp3](../public/audio/overrides/wh-hajimemashite.mp3) |
+| [ ] | `wh-douitashimashite` | どういたしまして | douitashimashite | (override) | [audio/overrides/wh-douitashimashite.mp3](../public/audio/overrides/wh-douitashimashite.mp3) |
+| [ ] | `wh-irasshaimase` | いらっしゃいませ | irasshaimase | (override) | [audio/overrides/wh-irasshaimase.mp3](../public/audio/overrides/wh-irasshaimase.mp3) |
+| [ ] | `wh-itterasshai` | いってらっしゃい (行ってらっしゃい) | itterasshai | (override) | [audio/overrides/wh-itterasshai.mp3](../public/audio/overrides/wh-itterasshai.mp3) |
+| [ ] | `wh-okaerinasai` | おかえりなさい (お帰りなさい) | okaerinasai | (override) | [audio/overrides/wh-okaerinasai.mp3](../public/audio/overrides/wh-okaerinasai.mp3) |
+| [ ] | `wh-gochisousamadeshita` | ごちそうさまでした | gochisousamadeshita | (override) | [audio/overrides/wh-gochisousamadeshita.mp3](../public/audio/overrides/wh-gochisousamadeshita.mp3) |
+| [ ] | `wh-gakusei` | がくせい (学生) | gakusei | (override) | [audio/overrides/wh-gakusei.mp3](../public/audio/overrides/wh-gakusei.mp3) |
+| [ ] | `wh-ryuugakusei` | りゅうがくせい (留学生) | ryuugakusei | (override) | [audio/overrides/wh-ryuugakusei.mp3](../public/audio/overrides/wh-ryuugakusei.mp3) |
+| [ ] | `wh-senkou` | せんこう (専攻) | senkou | (override) | [audio/overrides/wh-senkou.mp3](../public/audio/overrides/wh-senkou.mp3) |
+| [ ] | `wh-sensei` | せんせい (先生) | sensei | (override) | [audio/overrides/wh-sensei.mp3](../public/audio/overrides/wh-sensei.mp3) |
+| [ ] | `wh-kyoushi` | きょうし (教師) | kyoushi | (override) | [audio/overrides/wh-kyoushi.mp3](../public/audio/overrides/wh-kyoushi.mp3) |
+| [ ] | `wh-isha` | いしゃ (医者) | isha | (override) | [audio/overrides/wh-isha.mp3](../public/audio/overrides/wh-isha.mp3) |
+| [ ] | `wh-bengoshi` | べんごし (弁護士) | bengoshi | (override) | [audio/overrides/wh-bengoshi.mp3](../public/audio/overrides/wh-bengoshi.mp3) |
+| [ ] | `wh-shufu` | しゅふ (主婦) | shufu | (override) | [audio/overrides/wh-shufu.mp3](../public/audio/overrides/wh-shufu.mp3) |
+| [ ] | `wh-ginkouin` | ぎんこういん (銀行員) | ginkouin | (override) | [audio/overrides/wh-ginkouin.mp3](../public/audio/overrides/wh-ginkouin.mp3) |
+| [ ] | `wh-boku` | ぼく (僕) | boku | (override) | [audio/overrides/wh-boku.mp3](../public/audio/overrides/wh-boku.mp3) |
+| [ ] | `wh-hito` | ひと (人) | hito | (override) | [audio/overrides/wh-hito.mp3](../public/audio/overrides/wh-hito.mp3) |
+| [ ] | `wh-nihonjin` | にほんじん (日本人) | nihonjin | (override) | [audio/overrides/wh-nihonjin.mp3](../public/audio/overrides/wh-nihonjin.mp3) |
+| [ ] | `wh-chuugoku` | ちゅうごく (中国) | chuugoku | (override) | [audio/overrides/wh-chuugoku.mp3](../public/audio/overrides/wh-chuugoku.mp3) |
+| [ ] | `wh-kankoku` | かんこく (韓国) | kankoku | (override) | [audio/overrides/wh-kankoku.mp3](../public/audio/overrides/wh-kankoku.mp3) |
+| [ ] | `wh-sofu` | そふ (祖父) | sofu | (override) | [audio/overrides/wh-sofu.mp3](../public/audio/overrides/wh-sofu.mp3) |
+| [ ] | `wh-sobo` | そぼ (祖母) | sobo | (override) | [audio/overrides/wh-sobo.mp3](../public/audio/overrides/wh-sobo.mp3) |
+| [ ] | `wh-otoutosan` | おとうとさん (弟さん) | otoutosan | (override) | [audio/overrides/wh-otoutosan.mp3](../public/audio/overrides/wh-otoutosan.mp3) |
+| [ ] | `wh-imoutosan` | いもうとさん (妹さん) | imoutosan | (override) | [audio/overrides/wh-imoutosan.mp3](../public/audio/overrides/wh-imoutosan.mp3) |
+| [ ] | `wh-kareshi` | かれし (彼氏) | kareshi | (override) | [audio/overrides/wh-kareshi.mp3](../public/audio/overrides/wh-kareshi.mp3) |
+| [ ] | `wh-kanojo` | かのじょ (彼女) | kanojo | (override) | [audio/overrides/wh-kanojo.mp3](../public/audio/overrides/wh-kanojo.mp3) |
+| [ ] | `wh-gyuuniku` | ぎゅうにく (牛肉) | gyuuniku | (override) | [audio/overrides/wh-gyuuniku.mp3](../public/audio/overrides/wh-gyuuniku.mp3) |
+| [ ] | `wh-butaniku` | ぶたにく (豚肉) | butaniku | (override) | [audio/overrides/wh-butaniku.mp3](../public/audio/overrides/wh-butaniku.mp3) |
+| [ ] | `wh-toriniku` | とりにく (鶏肉) | toriniku | (override) | [audio/overrides/wh-toriniku.mp3](../public/audio/overrides/wh-toriniku.mp3) |
+| [ ] | `wh-tonkatsu` | とんかつ | tonkatsu | (override) | [audio/overrides/wh-tonkatsu.mp3](../public/audio/overrides/wh-tonkatsu.mp3) |
+| [ ] | `wh-ryokucha` | りょくちゃ (緑茶) | ryokucha | (override) | [audio/overrides/wh-ryokucha.mp3](../public/audio/overrides/wh-ryokucha.mp3) |
+| [ ] | `wh-abiru` | あびる (浴びる) | abiru | (override) | [audio/overrides/wh-abiru.mp3](../public/audio/overrides/wh-abiru.mp3) |
+| [ ] | `wh-maishuu` | まいしゅう (毎週) | maishuu | (override) | [audio/overrides/wh-maishuu.mp3](../public/audio/overrides/wh-maishuu.mp3) |
+| [ ] | `wh-senshuu` | せんしゅう (先週) | senshuu | (override) | [audio/overrides/wh-senshuu.mp3](../public/audio/overrides/wh-senshuu.mp3) |
+| [ ] | `wh-ototoi` | おととい | ototoi | (override) | [audio/overrides/wh-ototoi.mp3](../public/audio/overrides/wh-ototoi.mp3) |
+| [ ] | `wh-kongetsu` | こんげつ (今月) | kongetsu | (override) | [audio/overrides/wh-kongetsu.mp3](../public/audio/overrides/wh-kongetsu.mp3) |
+| [ ] | `wh-raigetsu` | らいげつ (来月) | raigetsu | (override) | [audio/overrides/wh-raigetsu.mp3](../public/audio/overrides/wh-raigetsu.mp3) |
+| [ ] | `wh-sengetsu` | せんげつ (先月) | sengetsu | (override) | [audio/overrides/wh-sengetsu.mp3](../public/audio/overrides/wh-sengetsu.mp3) |
+| [ ] | `wh-okuru` | おくる (送る) | okuru | (override) | [audio/overrides/wh-okuru.mp3](../public/audio/overrides/wh-okuru.mp3) |
+| [ ] | `wh-ageru` | あげる | ageru | (override) | [audio/overrides/wh-ageru.mp3](../public/audio/overrides/wh-ageru.mp3) |
+| [ ] | `wh-aikidou` | あいきどう (合気道) | aikidou | (override) | [audio/overrides/wh-aikidou.mp3](../public/audio/overrides/wh-aikidou.mp3) |
+| [ ] | `wh-toru` | とる (撮る) | toru | (override) | [audio/overrides/wh-toru.mp3](../public/audio/overrides/wh-toru.mp3) |
+| [ ] | `wh-dekiru` | できる | dekiru | (override) | [audio/overrides/wh-dekiru.mp3](../public/audio/overrides/wh-dekiru.mp3) |
+| [ ] | `wh-tsumaranai` | つまらない | tsumaranai | (override) | [audio/overrides/wh-tsumaranai.mp3](../public/audio/overrides/wh-tsumaranai.mp3) |
+| [ ] | `wh-kowai` | こわい (怖い) | kowai | (override) | [audio/overrides/wh-kowai.mp3](../public/audio/overrides/wh-kowai.mp3) |
+| [ ] | `wh-honya` | ほんや (本屋) | hon'ya | (override) | [audio/overrides/wh-honya.mp3](../public/audio/overrides/wh-honya.mp3) |
+| [ ] | `wh-gakushoku` | がくしょく (学食) | gakushoku | (override) | [audio/overrides/wh-gakushoku.mp3](../public/audio/overrides/wh-gakushoku.mp3) |
+| [ ] | `wh-saifu` | さいふ (財布) | saifu | (override) | [audio/overrides/wh-saifu.mp3](../public/audio/overrides/wh-saifu.mp3) |
+| [ ] | `wh-zasshi` | ざっし (雑誌) | zasshi | (override) | [audio/overrides/wh-zasshi.mp3](../public/audio/overrides/wh-zasshi.mp3) |
+| [ ] | `wh-dore` | どれ | dore | (override) | [audio/overrides/wh-dore.mp3](../public/audio/overrides/wh-dore.mp3) |
+| [ ] | `wh-dono` | どの | dono | (override) | [audio/overrides/wh-dono.mp3](../public/audio/overrides/wh-dono.mp3) |
+| [ ] | `wh-dakara` | だから | dakara | (override) | [audio/overrides/wh-dakara.mp3](../public/audio/overrides/wh-dakara.mp3) |
+| [ ] | `wh-sugoku` | すごく | sugoku | (override) | [audio/overrides/wh-sugoku.mp3](../public/audio/overrides/wh-sugoku.mp3) |
+| [ ] | `wh-fuyuyasumi` | ふゆやすみ (冬休み) | fuyuyasumi | (override) | [audio/overrides/wh-fuyuyasumi.mp3](../public/audio/overrides/wh-fuyuyasumi.mp3) |
 
 ## Katakana words
 
@@ -1081,6 +1138,19 @@ None: the engine read every clip as its expected romaji.
 | [ ] | `wk-jimu` | ジム | jimu | (override) | [audio/overrides/wk-jimu.mp3](../public/audio/overrides/wk-jimu.mp3) |
 | [ ] | `wk-pengin` | ペンギン | pengin | (override) | [audio/overrides/wk-pengin.mp3](../public/audio/overrides/wk-pengin.mp3) |
 | [ ] | `wk-goorudenwiiku` | ゴールデンウィーク | goorudenwiiku | (override) | [audio/overrides/wk-goorudenwiiku.mp3](../public/audio/overrides/wk-goorudenwiiku.mp3) |
+| [ ] | `wk-enjinia` | エンジニア | enjinia | (override) | [audio/overrides/wk-enjinia.mp3](../public/audio/overrides/wk-enjinia.mp3) |
+| [ ] | `wk-porutogaru` | ポルトガル | porutogaru | (override) | [audio/overrides/wk-porutogaru.mp3](../public/audio/overrides/wk-porutogaru.mp3) |
+| [ ] | `wk-oosutoria` | オーストリア | oosutoria | (override) | [audio/overrides/wk-oosutoria.mp3](../public/audio/overrides/wk-oosutoria.mp3) |
+| [ ] | `wk-poorando` | ポーランド | poorando | (override) | [audio/overrides/wk-poorando.mp3](../public/audio/overrides/wk-poorando.mp3) |
+| [ ] | `wk-chiizubaagaa` | チーズバーガー | chiizubaagaa | (override) | [audio/overrides/wk-chiizubaagaa.mp3](../public/audio/overrides/wk-chiizubaagaa.mp3) |
+| [ ] | `wk-esupuresso` | エスプレッソ | esupuresso | (override) | [audio/overrides/wk-esupuresso.mp3](../public/audio/overrides/wk-esupuresso.mp3) |
+| [ ] | `wk-kaferate` | カフェラテ | kaferate | (override) | [audio/overrides/wk-kaferate.mp3](../public/audio/overrides/wk-kaferate.mp3) |
+| [ ] | `wk-sunooboodo` | スノーボード | sunooboodo | (override) | [audio/overrides/wk-sunooboodo.mp3](../public/audio/overrides/wk-sunooboodo.mp3) |
+| [ ] | `wk-saafin` | サーフィン | saafin | (override) | [audio/overrides/wk-saafin.mp3](../public/audio/overrides/wk-saafin.mp3) |
+| [ ] | `wk-borudaringu` | ボルダリング | borudaringu | (override) | [audio/overrides/wk-borudaringu.mp3](../public/audio/overrides/wk-borudaringu.mp3) |
+| [ ] | `wk-furan` | フラン | furan | (override) | [audio/overrides/wk-furan.mp3](../public/audio/overrides/wk-furan.mp3) |
+| [ ] | `wk-yuuro` | ユーロ | yuuro | (override) | [audio/overrides/wk-yuuro.mp3](../public/audio/overrides/wk-yuuro.mp3) |
+| [ ] | `wk-deeto` | デート | deeto | (override) | [audio/overrides/wk-deeto.mp3](../public/audio/overrides/wk-deeto.mp3) |
 
 ## Hiragana sentences
 

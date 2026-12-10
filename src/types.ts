@@ -26,7 +26,7 @@ export interface KanaSet {
 export interface Word {
   id: string;
   kana: string; // as it would be typed in kana
-  romaji: string; // MUST equal toRomaji(kana)
+  romaji: string; // MUST equal wordRomaji(kana): toRomaji(kana), apart from こんにちは and こんばんは
   meaning: string; // short English gloss
   kanji?: string; // shown after answering, if the word is usually written in kanji
   script: Script;
