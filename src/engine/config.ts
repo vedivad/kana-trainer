@@ -336,8 +336,14 @@ export const VOCAB = {
   maxComebacks: 2,
   /** Share of "what does it mean" questions that are only heard, when the word has a clip and the voice is on. */
   heardShare: 0.5,
-  /** "Which word is it" is typed, not picked, once its card is in review with this many days of stability. */
+  /**
+   * "Which word is it" gets harder as its card gets stronger: picked among four
+   * while the card is new, built from kana tiles once it is in review, and typed
+   * once it has this many days of stability.
+   */
   typeFromDays: 3,
+  /** A word built right but slower than this is rated Hard: a base, plus so much for each of its tiles. */
+  buildSlowMs: { base: 4000, perTile: 1500 },
   /** A word is solid once both its cards are in review with this much stability (as a kana card is learned). */
   solidDays: 3,
 } as const;

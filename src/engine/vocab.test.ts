@@ -15,8 +15,11 @@ import {
   changedCards,
   gradeTypedWord,
   isTyped,
+  rateBuild,
+  testForm,
   learnedWords,
   missedLast,
+  missedWords,
   searchWords,
   vocabStateFrom,
   wordDue,
@@ -232,14 +235,48 @@ describe('typing the word', () => {
     let state = learnWord(EMPTY_VOCAB, id, NOW);
     expect(isTyped(state.cards[cardId(id, 'produce')])).toBe(false);
     let now = NOW;
+    const forms: string[] = [];
     for (let i = 0; i < 6; i++) {
+      forms.push(testForm(state.cards[cardId(id, 'produce')]));
       state = reviewVocab(state, id, 'produce', RATING.Good, now);
       now = new Date(state.cards[cardId(id, 'produce')]!.fsrs.due);
     }
+    // Harder as the card gets stronger: picked while it is new, built once it is in review, then typed.
+    expect(forms.slice(0, 2)).toEqual(['pick', 'pick']);
+    expect(forms).toContain('build');
+    expect(forms.at(-1)).toBe('type');
+    expect(forms.join()).toMatch(/^(pick,)+(build,)+(type,?)+$/);
     expect(state.cards[cardId(id, 'produce')]!.fsrs.stability).toBeGreaterThanOrEqual(VOCAB.typeFromDays);
     expect(isTyped(state.cards[cardId(id, 'produce')])).toBe(true);
     // Meanings are always picked.
     expect(isTyped({ ...state.cards[cardId(id, 'produce')]!, side: 'understand' })).toBe(false);
+    expect(testForm({ ...state.cards[cardId(id, 'produce')]!, side: 'understand' })).toBe('pick');
+    expect(testForm(undefined)).toBe('pick');
+  });
+
+  it('builds a word missed in review again, and picks it while it is relearned', () => {
+    const id = WORDS[0]!.id;
+    let state = learnWord(EMPTY_VOCAB, id, NOW);
+    let now = NOW;
+    for (let i = 0; i < 6; i++) {
+      state = reviewVocab(state, id, 'produce', RATING.Good, now);
+      now = new Date(state.cards[cardId(id, 'produce')]!.fsrs.due);
+    }
+    state = reviewVocab(state, id, 'produce', RATING.Again, now);
+    expect(state.cards[cardId(id, 'produce')]!.fsrs.state).toBe('Relearning');
+    expect(testForm(state.cards[cardId(id, 'produce')])).toBe('pick');
+  });
+
+  it('rates a built word by its length', () => {
+    const short = { kana: 'ねこ' };
+    const long = { kana: 'としょかん' };
+    expect(rateBuild(short, false, 500)).toBe(RATING.Again);
+    const limit = (units: number) => VOCAB.buildSlowMs.base + VOCAB.buildSlowMs.perTile * units;
+    expect(rateBuild(short, true, limit(2))).toBe(RATING.Good);
+    expect(rateBuild(short, true, limit(2) + 1)).toBe(RATING.Hard);
+    // としょかん is four tiles (しょ is one): the same time is fine for it.
+    expect(rateBuild(long, true, limit(2) + 1)).toBe(RATING.Good);
+    expect(rateBuild(long, true, limit(4) + 1)).toBe(RATING.Hard);
   });
 
   it('grades like typed words, and accepts another word with the same meaning', () => {
@@ -275,11 +312,29 @@ describe('typed questions in a test', () => {
       now = new Date(state.cards[cardId(a, 'produce')]!.fsrs.due);
     }
     const steps = testSteps(buildVocabTest(state, daysFrom(now, 60)));
-    const typed = steps.filter((s) => s.kind === 'question' && s.typed);
-    expect(typed).toEqual([{ kind: 'question', wordId: a, side: 'produce', graded: true, comebacks: 0, typed: true }]);
+    const typed = steps.filter((s) => s.kind === 'question' && s.form === 'type');
+    expect(typed).toEqual([{ kind: 'question', wordId: a, side: 'produce', graded: true, comebacks: 0, form: 'type' }]);
     // A typed question that is missed comes back typed.
     const at = steps.indexOf(typed[0]!);
-    expect(withComeback(steps, at).filter((s) => s.kind === 'question' && s.typed)).toHaveLength(2);
+    expect(withComeback(steps, at).filter((s) => s.kind === 'question' && s.form === 'type')).toHaveLength(2);
+  });
+
+  it('marks the cards that are built: in review, not yet typed', () => {
+    const [a, b] = [WORDS[0]!.id, WORDS[1]!.id];
+    let state = learnWord(learnWord(EMPTY_VOCAB, a, NOW), b, NOW);
+    // a: through its learning steps and due for the first time in review. b: still new.
+    let now = NOW;
+    while (state.cards[cardId(a, 'produce')]!.fsrs.state !== 'Review') {
+      state = reviewVocab(reviewVocab(state, a, 'produce', RATING.Good, now), a, 'understand', RATING.Good, now);
+      now = new Date(state.cards[cardId(a, 'produce')]!.fsrs.due);
+    }
+    expect(state.cards[cardId(a, 'produce')]!.fsrs.stability).toBeLessThan(VOCAB.typeFromDays);
+    const steps = testSteps(buildVocabTest(state, now));
+    const forms = Object.fromEntries(steps.map((s) => [`${s.wordId}:${s.kind === 'question' ? s.side : ''}`, s.kind === 'question' ? (s.form ?? 'pick') : '']));
+    expect(forms).toEqual({ [`${a}:produce`]: 'build', [`${a}:understand`]: 'pick', [`${b}:produce`]: 'pick', [`${b}:understand`]: 'pick' });
+    // A built question that is missed comes back built, ungraded.
+    const at = steps.findIndex((s) => s.kind === 'question' && s.form === 'build');
+    expect(withComeback(steps, at).filter((s) => s.kind === 'question' && s.form === 'build')).toMatchObject([{ graded: true }, { graded: false }]);
   });
 });
 
@@ -321,6 +376,15 @@ describe('the word list', () => {
     expect([...missed]).toEqual([b.id]);
     expect(learnedWords(WORDS, state, missed).map((w) => w.id)).toEqual([b.id, c.id, a.id]);
     expect(learnedWords(WORDS, state, new Set()).map((w) => w.id)).toEqual([c.id, b.id, a.id]);
+
+    // Practice: a miss marks the word until a test answers it right; a later miss marks it again.
+    const reviews = [review(a, 'produce', true, 2), review(c, 'understand', true, 1)];
+    const miss = (word: VocabWord, day: number) => ({ wordId: word.id, at: daysFrom(NOW, day).toISOString() });
+    expect([...missedWords(reviews, [miss(a, 1)])]).toEqual([]);
+    expect([...missedWords(reviews, [miss(a, 3), miss(c, 3), miss(c, 4)])].sort()).toEqual([a.id, c.id].sort());
+    expect([...missedWords([], [miss(b, 0)])]).toEqual([b.id]);
+    // Together with the words missed in the last test.
+    expect([...missedWords([review(b, 'produce', false, 2)], [miss(a, 1)])].sort()).toEqual([a.id, b.id].sort());
   });
 
   it('finds words by meaning, romaji, kana or written form, best matches first', () => {

@@ -14,7 +14,10 @@ import {
   addVerbAttempt,
   addAdjectiveAttempt,
   addParticleAttempt,
+  addVocabMiss,
   addVocabReview,
+  clearVocabMisses,
+  getVocabMisses,
   saveVocabCards,
   addWordAttempt,
   countReviewsToday,
@@ -81,6 +84,7 @@ async function populate() {
   await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, at(4));
   await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(at(4)), createdAt: at(4).toISOString() }], at(4));
   await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, at(4));
+  await addVocabMiss(db, { wordId: 'wh-neko', form: 'build', answer: 'ぬこ' }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -172,6 +176,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('particleAttempts')).toEqual([at(4).toISOString()]);
     expect(byTable('vocabCards')).toEqual([at(4).toISOString()]);
     expect(byTable('vocabReviews')).toEqual([at(4).toISOString()]);
+    expect(byTable('vocabMisses')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -270,8 +275,25 @@ describe('resetProgress', () => {
     await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, NOW);
     await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(NOW), createdAt: NOW.toISOString() }], NOW);
     await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, NOW);
+    await addVocabMiss(db, { wordId: 'wh-neko', form: 'pairs', answer: 'dog' }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });
+  });
+});
+
+describe('words missed in vocabulary practice', () => {
+  it('are kept until the word is answered right again, then soft-deleted', async () => {
+    await addVocabMiss(db, { wordId: 'wh-neko', form: 'meaning', answer: 'dog' }, at(0));
+    await addVocabMiss(db, { wordId: 'wh-neko', form: 'build', answer: 'ぬこ' }, at(1));
+    await addVocabMiss(db, { wordId: 'wh-inu', form: 'type', answer: '' }, at(1));
+    expect((await getVocabMisses(db)).map((m) => m.wordId).sort()).toEqual(['wh-inu', 'wh-neko', 'wh-neko']);
+
+    await clearVocabMisses(db, 'wh-neko', at(2));
+    expect(await getVocabMisses(db)).toMatchObject([{ wordId: 'wh-inu', form: 'type', answer: '', at: at(1).toISOString() }]);
+    // Soft-deleted, so the deletion can sync later.
+    const gone = (await db.vocabMisses.toArray()).filter((m) => m.wordId === 'wh-neko');
+    expect(gone).toHaveLength(2);
+    for (const m of gone) expect(m).toMatchObject({ deletedAt: at(2).toISOString(), updatedAt: at(2).toISOString() });
   });
 });

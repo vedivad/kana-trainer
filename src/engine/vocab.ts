@@ -1,8 +1,9 @@
 import type { VerbGroup } from './verbGroups.ts';
-import type { Rating, SerializedFsrsCard, VocabCardRecord, VocabReviewRecord, VocabSide } from '../types.ts';
+import type { Rating, SerializedFsrsCard, VocabCardRecord, VocabMissRecord, VocabReviewRecord, VocabSide } from '../types.ts';
 import { VOCAB } from './config.ts';
 import { normalizeTypedAnswer, rateTyped } from './rating.ts';
 import { type Rng, shuffle } from './rng.ts';
+import { splitKana } from './romaji.ts';
 import { RATING, isDue, newFsrsCard, retrievability, reviewFsrsCard } from './scheduler.ts';
 import { startOfLocalDay } from './time.ts';
 import { requiredKanaIds } from './words.ts';
@@ -189,11 +190,32 @@ export function changedCards(before: VocabState, after: VocabState): Omit<VocabC
     .map(([id, card]) => ({ id, wordId: card.wordId, side: card.side, fsrs: card.fsrs, createdAt: after.learned[card.wordId]! }));
 }
 
-// ---- Typing the word ----
+// ---- Building and typing the word ----
+
+/** How a card is asked in the test. `pick`: among four. `build`: put together from kana tiles. `type`: typed in romaji. */
+export type TestForm = 'pick' | 'build' | 'type';
+
+/**
+ * "Which word is it" gets harder as its card gets stronger: picked while the
+ * card is new or being (re)learned, built from kana tiles once it is in
+ * review, typed once it has `typeFromDays` of stability. A meaning is always
+ * picked.
+ */
+export function testForm(card: VocabCard | undefined): TestForm {
+  if (card?.side !== 'produce' || card.fsrs.state !== 'Review') return 'pick';
+  return card.fsrs.stability >= VOCAB.typeFromDays ? 'type' : 'build';
+}
 
 /** "Which word is it" is typed once the card is in review with `typeFromDays` of stability. */
 export function isTyped(card: VocabCard | undefined): boolean {
-  return card?.side === 'produce' && card.fsrs.state === 'Review' && card.fsrs.stability >= VOCAB.typeFromDays;
+  return testForm(card) === 'type';
+}
+
+/** A built word: wrong is Again, right is Good, or Hard when slow for a word of its length. */
+export function rateBuild(word: Pick<VocabWord, 'kana'>, correct: boolean, responseMs: number): Rating {
+  if (!correct) return RATING.Again;
+  const limit = VOCAB.buildSlowMs.base + VOCAB.buildSlowMs.perTile * splitKana(word.kana).length;
+  return responseMs <= limit ? RATING.Good : RATING.Hard;
 }
 
 export interface TypedWordResult {
@@ -266,6 +288,22 @@ export function missedLast(reviews: readonly Pick<VocabReviewRecord, 'cardId' | 
     if (!seen || r.reviewedAt >= seen.reviewedAt) latest.set(r.cardId, r);
   }
   return new Set([...latest.values()].filter((r) => !r.correct).map((r) => r.wordId));
+}
+
+/**
+ * The words to mark as missed: those whose latest graded answer was wrong, and
+ * those missed in practice and not answered right in a test since. (A right
+ * answer in a later practice round removes the practice miss itself.)
+ */
+export function missedWords(
+  reviews: readonly Pick<VocabReviewRecord, 'cardId' | 'wordId' | 'correct' | 'reviewedAt'>[],
+  misses: readonly Pick<VocabMissRecord, 'wordId' | 'at'>[],
+): Set<string> {
+  const lastRight = new Map<string, string>();
+  for (const r of reviews) if (r.correct && r.reviewedAt > (lastRight.get(r.wordId) ?? '')) lastRight.set(r.wordId, r.reviewedAt);
+  const missed = missedLast(reviews);
+  for (const m of misses) if (m.at > (lastRight.get(m.wordId) ?? '')) missed.add(m.wordId);
+  return missed;
 }
 
 /** The learned words: those missed last time first, then the most recently learned. */

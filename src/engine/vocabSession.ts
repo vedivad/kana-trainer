@@ -1,6 +1,6 @@
 import { VOCAB } from './config.ts';
 import { type Rng, shuffle } from './rng.ts';
-import { type VocabCard, type VocabSide, type VocabWord, isTyped } from './vocab.ts';
+import { type VocabCard, type VocabSide, type VocabWord, testForm } from './vocab.ts';
 
 // The steps of the two vocabulary sessions. Learn: a quick
 // check of a few new words, then the ones that weren't known are shown and
@@ -10,8 +10,8 @@ export type VocabStep =
   /** Before teaching: is the word known already? No feedback. */
   | { kind: 'check'; wordId: string }
   | { kind: 'intro'; wordId: string }
-  /** `graded`: the answer updates the card (a card's first answer in a session). `typed`: the word is typed, not picked. */
-  | { kind: 'question'; wordId: string; side: VocabSide; graded: boolean; comebacks: number; typed?: boolean };
+  /** `graded`: the answer updates the card (a card's first answer in a session). `form`: how it is asked (picked among four unless said). */
+  | { kind: 'question'; wordId: string; side: VocabSide; graded: boolean; comebacks: number; form?: 'build' | 'type' };
 
 export function checkSteps(batch: readonly VocabWord[]): VocabStep[] {
   return batch.map((w) => ({ kind: 'check', wordId: w.id }));
@@ -55,8 +55,11 @@ export function teachSteps(batch: readonly VocabWord[], knownIds: ReadonlySet<st
 }
 
 export function testSteps(cards: readonly VocabCard[]): VocabStep[] {
-  // Whether a word is typed is settled here: grading changes the card.
-  return cards.map((c) => ({ kind: 'question', wordId: c.wordId, side: c.side, graded: true, comebacks: 0, ...(isTyped(c) ? { typed: true } : {}) }));
+  // Whether a word is picked, built or typed is settled here: grading changes the card.
+  return cards.map((c) => {
+    const form = testForm(c);
+    return { kind: 'question', wordId: c.wordId, side: c.side, graded: true, comebacks: 0, ...(form === 'pick' ? {} : { form }) };
+  });
 }
 
 /**

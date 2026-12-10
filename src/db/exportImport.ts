@@ -13,6 +13,7 @@ import type {
   AdjectiveAttemptRecord,
   ParticleAttemptRecord,
   VocabCardRecord,
+  VocabMissRecord,
   VocabReviewRecord,
   SetUnlockRecord,
   WordAttemptRecord,
@@ -40,6 +41,7 @@ export interface ExportTables {
   particleAttempts: ParticleAttemptRecord[];
   vocabCards: VocabCardRecord[];
   vocabReviews: VocabReviewRecord[];
+  vocabMisses: VocabMissRecord[];
   settings: SettingsRecord[];
 }
 
@@ -69,13 +71,14 @@ const PRIMARY_KEYS: Record<TableName, string> = {
   particleAttempts: 'id',
   vocabCards: 'id',
   vocabReviews: 'id',
+  vocabMisses: 'id',
   settings: 'id',
 };
 
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
 
 /** Tables added after the first export format: files made before them simply have none. */
-const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts', 'adjectiveAttempts', 'particleAttempts', 'vocabCards', 'vocabReviews']);
+const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts', 'adjectiveAttempts', 'particleAttempts', 'vocabCards', 'vocabReviews', 'vocabMisses']);
 
 export class ImportError extends Error {
   override name = 'ImportError';

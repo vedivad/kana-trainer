@@ -15,7 +15,7 @@ import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader } from '../components/Drill.tsx';
 import { Ja } from '../components/Peek.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
-import { Question, TypedQuestion, type VocabAnswer, type VocabPrefs } from '../components/VocabQuestions.tsx';
+import { BuildQuestion, Question, TypedQuestion, type VocabAnswer, type VocabPrefs } from '../components/VocabQuestions.tsx';
 import { PACING } from '../config.ts';
 import { PROMPT } from '../drill.ts';
 import { useStepKeys } from '../keys.ts';
@@ -96,7 +96,6 @@ function Session({ kind, prefs }: { kind: 'learn' | 'test'; prefs: VocabPrefs })
   if (!step) return <Summary kind={kind} batch={start.batch} results={results} effects={prefs.effects} onDone={exit} />;
   const word = BY_ID.get(step.wordId)!;
 
-
   /** The check is over: the batch is learned, and what follows depends on what was known. */
   const finishCheck = () => {
     const now = new Date();
@@ -133,8 +132,10 @@ function Session({ kind, prefs }: { kind: 'learn' | 'test'; prefs: VocabPrefs })
       <DrillHeader title={title} onExit={exit} progress={{ value: index, max: steps.length }} />
       {step.kind === 'intro' ? (
         <Intro key={index} word={word} prefs={prefs} onNext={next} />
-      ) : step.kind === 'question' && step.typed ? (
+      ) : step.kind === 'question' && step.form === 'type' ? (
         <TypedQuestion key={index} word={word} prefs={prefs} onAnswer={answered} onNext={next} />
+      ) : step.kind === 'question' && step.form === 'build' ? (
+        <BuildQuestion key={index} word={word} prefs={prefs} rng={rng} onAnswer={answered} onNext={next} />
       ) : (
         <Question key={index} word={word} side={step.kind === 'check' ? 'understand' : step.side} check={step.kind === 'check'} listening={kind === 'test'} state={vocab} batch={start.batch} prefs={prefs} rng={rng} onAnswer={answered} onNext={next} />
       )}

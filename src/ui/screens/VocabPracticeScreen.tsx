@@ -2,30 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import sentencesJson from '../../data/sentences.json';
 import { VOCABULARY as WORDS, VOCABULARY_BY_ID as BY_ID } from '../../data/vocabulary.ts';
 import { db } from '../../db/instance.ts';
-import { getVocabReviews } from '../../db/repo.ts';
+import { addVocabMiss, clearVocabMisses, getVocabMisses, getVocabReviews } from '../../db/repo.ts';
 import { VOCAB_PRACTICE } from '../../engine/config.ts';
 import { type Rng, rngFromTime } from '../../engine/rng.ts';
-import { type VocabOption, type VocabWord, missedLast } from '../../engine/vocab.ts';
-import {
-  type BuildGrade,
-  type PracticeStep,
-  buildGapOptions,
-  buildPracticeRound,
-  buildTiles,
-  gapParts,
-  gapSentences,
-  gradeBuild,
-  pairBoard,
-  practicePool,
-  withPracticeComeback,
-  wordUnits,
-} from '../../engine/vocabPractice.ts';
+import { type VocabOption, type VocabWord, missedWords } from '../../engine/vocab.ts';
+import { type PracticeForm, type PracticeStep, buildGapOptions, buildPracticeRound, gapParts, gapSentences, pairBoard, practicePool, withPracticeComeback } from '../../engine/vocabPractice.ts';
 import type { Sentence } from '../../types.ts';
 import { clipUrl, playClip, whenFinished } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader } from '../components/Drill.tsx';
 import { Ja } from '../components/Peek.tsx';
-import { Question, TypedQuestion, type VocabPrefs } from '../components/VocabQuestions.tsx';
+import { BuildQuestion, Question, TypedQuestion, type VocabPrefs } from '../components/VocabQuestions.tsx';
 import { PACING } from '../config.ts';
 import { OPTION, PROMPT } from '../drill.ts';
 import { useStepKeys } from '../keys.ts';
@@ -41,30 +28,40 @@ const SENTENCE_BY_ID = new Map(SENTENCES.map((s) => [s.id, s]));
 
 interface Loaded {
   prefs: VocabPrefs;
+  /** Words to practise more: missed in the last test, or in practice and not answered right since. */
   missed: ReadonlySet<string>;
+  /** Those of them with a miss from an earlier practice round, which a right answer now takes away. */
+  practiceMissed: ReadonlySet<string>;
 }
 
 /**
  * Vocabulary practice (a prototype): free rounds on the learned words. Nothing
- * is graded or stored, so the schedule stays as it is.
+ * is graded, so the schedule stays as it is; only a miss is kept, as kana
+ * practice keeps its confusions.
  */
 export function VocabPracticeScreen() {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [loaded, setLoaded] = useState<(Loaded & { run: number }) | null>(null);
   const [run, setRun] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadVocab(db, new Date()), getVocabReviews(db)]).then(([{ state, known, settings }, reviews]) => {
+    Promise.all([loadVocab(db, new Date()), getVocabReviews(db), getVocabMisses(db)]).then(([{ state, known, settings }, reviews, misses]) => {
       if (cancelled) return;
-      setLoaded({ prefs: { state, known, voice: settings.audioEnabled, autoplay: settings.autoplayAudio, effects: settings.soundEffects }, missed: missedLast(reviews) });
+      setLoaded({
+        run,
+        prefs: { state, known, voice: settings.audioEnabled, autoplay: settings.autoplayAudio, effects: settings.soundEffects },
+        missed: missedWords(reviews, misses),
+        practiceMissed: new Set(misses.map((m) => m.wordId)),
+      });
     }, console.error);
     return () => {
       cancelled = true;
     };
-  }, []);
+    // Loaded again for every round: the round before may have added misses.
+  }, [run]);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
-      {loaded ? <Round key={run} loaded={loaded} onAgain={() => setRun((r) => r + 1)} /> : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
+      {loaded?.run === run ? <Round key={run} loaded={loaded} onAgain={() => setRun((r) => r + 1)} /> : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
     </main>
   );
 }
@@ -74,7 +71,7 @@ interface Result {
   correct: boolean;
 }
 
-function Round({ loaded: { prefs, missed }, onAgain }: { loaded: Loaded; onAgain: () => void }) {
+function Round({ loaded: { prefs, missed, practiceMissed }, onAgain }: { loaded: Loaded; onAgain: () => void }) {
   const [rng] = useState<Rng>(() => rngFromTime(new Date()));
   const [start] = useState(() => {
     const options = loadPracticeOptions();
@@ -88,6 +85,8 @@ function Round({ loaded: { prefs, missed }, onAgain }: { loaded: Loaded; onAgain
   const [steps, setSteps] = useState<PracticeStep[]>(start);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Result[]>([]);
+  /** Words missed in this round: one record each, and a right answer afterwards (a comeback) clears nothing. */
+  const missedNow = useRef(new Set<string>());
   const exit = () => navigate(HOME);
   const next = useCallback(() => setIndex((i) => i + 1), []);
   const title = 'Practice';
@@ -108,11 +107,23 @@ function Round({ loaded: { prefs, missed }, onAgain }: { loaded: Loaded; onAgain
   const step = steps[index];
   if (!step) return <Summary results={results} effects={prefs.effects} onAgain={onAgain} onDone={exit} />;
 
+  /** The only thing practice keeps: a word missed, once a round. */
+  const keepMiss = (wordId: string, form: PracticeForm, answer: string) => {
+    if (missedNow.current.has(wordId)) return;
+    missedNow.current.add(wordId);
+    addVocabMiss(db, { wordId, form, answer }, new Date()).catch(console.error);
+  };
   /** A step's first answer counts for the summary; a miss brings the step back. */
-  const answered = (correct: boolean) => {
+  const answered = (correct: boolean, answer: string) => {
     if (step.kind === 'pairs') return;
     if (step.comebacks === 0) setResults((r) => [...r, { wordId: step.wordId, correct }]);
-    if (!correct) setSteps((s) => withPracticeComeback(s, index));
+    if (!correct) {
+      keepMiss(step.wordId, step.kind === 'question' ? step.form : step.kind, answer);
+      setSteps((s) => withPracticeComeback(s, index));
+    } else if (step.comebacks === 0 && practiceMissed.has(step.wordId) && !missedNow.current.has(step.wordId)) {
+      // Missed in an earlier round and right at first go now: the miss no longer counts.
+      clearVocabMisses(db, step.wordId, new Date()).catch(console.error);
+    }
   };
   const boardDone = (wrong: ReadonlySet<string>) => {
     if (step.kind !== 'pairs') return;
@@ -126,13 +137,13 @@ function Round({ loaded: { prefs, missed }, onAgain }: { loaded: Loaded; onAgain
     <>
       <DrillHeader title={title} onExit={exit} progress={{ value: index, max: steps.length }} levelName={step.kind === 'pairs' && boards > 1 ? `Board ${board} of ${boards}` : undefined} />
       {step.kind === 'pairs' ? (
-        <PairsStep key={index} wordIds={step.wordIds} prefs={prefs} rng={rng} onDone={boardDone} />
+        <PairsStep key={index} wordIds={step.wordIds} prefs={prefs} rng={rng} onMiss={(wordId, answer) => keepMiss(wordId, 'pairs', answer)} onDone={boardDone} />
       ) : step.kind === 'build' ? (
-        <BuildStep key={index} word={BY_ID.get(step.wordId)!} prefs={prefs} rng={rng} onAnswer={answered} onNext={next} />
+        <BuildQuestion key={index} word={BY_ID.get(step.wordId)!} prefs={prefs} rng={rng} onAnswer={(a) => answered(a.correct, a.answer)} onNext={next} />
       ) : step.kind === 'gap' ? (
         <GapStep key={index} word={BY_ID.get(step.wordId)!} sentence={SENTENCE_BY_ID.get(step.sentenceId)!} prefs={prefs} rng={rng} onAnswer={answered} onNext={next} />
       ) : step.form === 'type' ? (
-        <TypedQuestion key={index} word={BY_ID.get(step.wordId)!} prefs={prefs} onAnswer={(a) => answered(a.correct)} onNext={next} />
+        <TypedQuestion key={index} word={BY_ID.get(step.wordId)!} prefs={prefs} onAnswer={(a) => answered(a.correct, a.answer)} onNext={next} />
       ) : (
         <Question
           key={index}
@@ -145,7 +156,7 @@ function Round({ loaded: { prefs, missed }, onAgain }: { loaded: Loaded; onAgain
           batch={[]}
           prefs={prefs}
           rng={rng}
-          onAnswer={(a) => answered(a.correct)}
+          onAnswer={(a) => answered(a.correct, a.answer)}
           onNext={next}
         />
       )}
@@ -163,7 +174,20 @@ type PairSide = 'word' | 'meaning';
  * A right pair stays, in green; a wrong one shakes and counts against both of
  * its words.
  */
-function PairsStep({ wordIds, prefs, rng, onDone }: { wordIds: readonly string[]; prefs: VocabPrefs; rng: Rng; onDone: (wrong: ReadonlySet<string>) => void }) {
+function PairsStep({
+  wordIds,
+  prefs,
+  rng,
+  onMiss,
+  onDone,
+}: {
+  wordIds: readonly string[];
+  prefs: VocabPrefs;
+  rng: Rng;
+  /** A word put with the wrong partner (`answer`: that partner). */
+  onMiss: (wordId: string, answer: string) => void;
+  onDone: (wrong: ReadonlySet<string>) => void;
+}) {
   const [board] = useState(() => pairBoard(wordIds, rng));
   const [picked, setPicked] = useState<{ side: PairSide; id: string } | null>(null);
   const [matched, setMatched] = useState<ReadonlySet<string>>(new Set());
@@ -200,6 +224,8 @@ function PairsStep({ wordIds, prefs, rng, onDone }: { wordIds: readonly string[]
     } else {
       wrong.current.add(word);
       wrong.current.add(meaning);
+      onMiss(word, BY_ID.get(meaning)!.meaning);
+      onMiss(meaning, BY_ID.get(word)!.kana);
       setMiss({ word, meaning });
       if (prefs.effects) sfx.play('wrong');
     }
@@ -276,153 +302,12 @@ function PairsStep({ wordIds, prefs, rng, onDone }: { wordIds: readonly string[]
   );
 }
 
-const TILE = 'flex h-14 min-w-14 items-center justify-center rounded-xl px-2 text-2xl ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600';
-
-/**
- * The meaning is shown and the word is put together from kana tiles, a few of
- * them wrong. The last tile checks the word.
- */
-function BuildStep({ word, prefs, rng, onAnswer, onNext }: { word: VocabWord; prefs: VocabPrefs; rng: Rng; onAnswer: (correct: boolean) => void; onNext: () => void }) {
-  const [tiles] = useState(() => buildTiles(word, rng, prefs.known));
-  const units = useMemo(() => wordUnits(word.kana), [word]);
-  /** Tile ids, in the order they were put down. */
-  const [placed, setPlaced] = useState<number[]>([]);
-  const [grade, setGrade] = useState<BuildGrade | null>(null);
-  const correct = grade?.correct ?? false;
-  const hasClip = prefs.voice && clipUrl(word.id) !== null;
-
-  const finish = (ids: readonly number[]) => {
-    const result = gradeBuild(word, ids.map((id) => tiles[id]!.text));
-    setGrade(result);
-    if (prefs.effects) sfx.play(result.correct ? 'right' : 'wrong');
-    if (hasClip && (!result.correct || prefs.autoplay)) playClip(word.id);
-    onAnswer(result.correct);
-  };
-  const place = (id: number) => {
-    if (grade || placed.includes(id) || placed.length >= units.length) return;
-    const now = [...placed, id];
-    setPlaced(now);
-    if (now.length === units.length) finish(now);
-  };
-  const takeBack = (slot: number) => {
-    if (!grade) setPlaced(placed.filter((_, i) => i !== slot));
-  };
-
-  // A right word moves on by itself, once its sound is over.
-  useEffect(() => {
-    if (!correct) return;
-    let cancelled = false;
-    const since = Date.now();
-    void whenFinished().then(() => {
-      const wait = Math.max(PACING.feedbackHoldMs - (Date.now() - since), PACING.afterClipMs);
-      setTimeout(() => !cancelled && onNext(), wait);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [correct, onNext]);
-
-  const keyOf = (i: number) => String((i + 1) % 10);
-  useStepKeys((key) => {
-    if (grade) {
-      if (key === 'Enter' && !correct) onNext();
-      else if (key === 'r' && hasClip) playClip(word.id);
-      return;
-    }
-    if (key === 'Backspace') takeBack(placed.length - 1);
-    const i = tiles.findIndex((_, at) => at < 10 && keyOf(at) === key);
-    if (i >= 0) place(tiles[i]!.id);
-  });
-
-  return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
-        <p className={PROMPT}>Build the word</p>
-        <p className="text-3xl font-semibold">{word.meaning}</p>
-        <div className={`flex flex-wrap justify-center gap-2 ${grade && !correct ? 'miss-shake' : ''}`} role="group" aria-label="Your word">
-          {units.map((_, slot) => {
-            const id = placed[slot];
-            const text = id === undefined ? null : tiles[id]!.text;
-            const tone = grade ? (grade.slots[slot] ? OPTION.correct : OPTION.wrong) : text ? 'bg-white ring-stone-300 hover:bg-stone-100 dark:bg-stone-800 dark:ring-stone-600 dark:hover:bg-stone-700' : '';
-            return text === null && !grade ? (
-              <span key={slot} className={`${TILE} border-2 border-dashed ring-0 ${slot === placed.length ? 'border-accent-500' : 'border-stone-300 dark:border-stone-600'}`} aria-label="Empty" />
-            ) : (
-              <button key={slot} type="button" disabled={grade !== null} onClick={() => takeBack(slot)} aria-label={text ? `Take ${text} back` : 'Empty'} className={`${TILE} font-kana ${tone}`} lang="ja">
-                {text}
-              </button>
-            );
-          })}
-        </div>
-        <div className="min-h-20" aria-live="polite">
-          {grade && (
-            <>
-              {!correct && (
-                <p className="text-3xl">
-                  <Ja>{word.kana}</Ja>
-                </p>
-              )}
-              <p className="text-stone-500 dark:text-stone-400">
-                {word.romaji}
-                {word.written && (
-                  <>
-                    {' · '}
-                    <span className="font-kana" lang="ja">
-                      {word.written}
-                    </span>
-                  </>
-                )}
-              </p>
-            </>
-          )}
-        </div>
-        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Kana to choose from">
-          {tiles.map((t, i) => {
-            const used = placed.includes(t.id);
-            return (
-              <button
-                key={t.id}
-                type="button"
-                disabled={used || grade !== null}
-                onClick={() => place(t.id)}
-                lang="ja"
-                className={`relative ${TILE} font-kana ${used ? 'bg-stone-100 text-transparent ring-stone-200 dark:bg-stone-800/40 dark:ring-stone-700' : grade ? OPTION.dim : OPTION.idle}`}
-              >
-                {i < 10 && !used && !grade && <span className="absolute top-0.5 left-1.5 hidden font-sans text-[0.65rem] text-stone-400 [@media(hover:hover)]:inline">{keyOf(i)}</span>}
-                {t.text}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex min-h-12 items-center justify-center">
-        {!grade && (
-          <div className="grid w-full grid-cols-2 gap-3">
-            <Button variant="ghost" onClick={() => takeBack(placed.length - 1)} disabled={placed.length === 0}>
-              Undo <KeyHint>⌫</KeyHint>
-            </Button>
-            <Button variant="ghost" onClick={() => finish(placed)}>
-              I don’t know
-            </Button>
-          </div>
-        )}
-        {grade && !correct && (
-          <Button onClick={onNext} className="w-full" autoFocus>
-            Continue <KeyHint>Enter</KeyHint>
-          </Button>
-        )}
-        {correct && <p className="font-medium text-emerald-700 dark:text-emerald-400">Correct</p>}
-      </div>
-    </div>
-  );
-}
-
 /**
  * A sentence with the word missing, and its English, which is what decides
  * the word: it is picked among four. Afterwards the whole sentence is shown
  * and spoken.
  */
-function GapStep({ word, sentence, prefs, rng, onAnswer, onNext }: { word: VocabWord; sentence: Sentence; prefs: VocabPrefs; rng: Rng; onAnswer: (correct: boolean) => void; onNext: () => void }) {
+function GapStep({ word, sentence, prefs, rng, onAnswer, onNext }: { word: VocabWord; sentence: Sentence; prefs: VocabPrefs; rng: Rng; onAnswer: (correct: boolean, answer: string) => void; onNext: () => void }) {
   const parts = useMemo(() => gapParts(sentence, word), [sentence, word]);
   // Wrong words only from those met so far, as for "which word is it".
   const [options] = useState(() => {
@@ -442,7 +327,7 @@ function GapStep({ word, sentence, prefs, rng, onAnswer, onNext }: { word: Vocab
     setPicked(option ?? { wordId: '', label: '', correct: false });
     if (prefs.effects) sfx.play(right ? 'right' : 'wrong');
     if (!right || prefs.autoplay) speak();
-    onAnswer(right);
+    onAnswer(right, option?.label ?? '');
   };
 
   // A right answer moves on by itself, once the sentence has been spoken.
@@ -564,7 +449,7 @@ function Summary({ results, effects, onAgain, onDone }: { results: readonly Resu
         ) : (
           <p className="text-sm text-stone-600 dark:text-stone-300">Nothing missed.</p>
         )}
-        <p className="text-sm text-stone-500 dark:text-stone-400">Practice doesn’t change when your words are tested.</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Practice doesn’t change when your words are tested{missed.length > 0 ? '; the words missed come up more often here until you get them right.' : '.'}</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" onClick={onAgain}>

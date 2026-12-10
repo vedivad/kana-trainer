@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VOCABULARY as WORDS } from '../../data/vocabulary.ts';
 import { VOCAB } from '../../engine/config.ts';
 import { normalizeTypedAnswer } from '../../engine/rating.ts';
 import type { Rng } from '../../engine/rng.ts';
-import { type TypedWordResult, type VocabOption, type VocabSide, type VocabState, type VocabWord, buildVocabOptions, gradeTypedWord, isReadable } from '../../engine/vocab.ts';
+import { type TypedWordResult, type VocabOption, type VocabSide, type VocabState, type VocabWord, buildVocabOptions, gradeTypedWord, isReadable, rateBuild } from '../../engine/vocab.ts';
+import { type BuildGrade, buildTiles, gradeBuild, wordUnits } from '../../engine/vocabPractice.ts';
 import type { Rating } from '../../types.ts';
 import { clipUrl, playClip, whenFinished } from '../audio.ts';
 import { PACING } from '../config.ts';
@@ -16,7 +17,7 @@ import { SpeakerButton } from './SpeakerButton.tsx';
 
 // The questions of the vocabulary sessions (Learn, the words test) and of
 // vocabulary practice: a word's meaning or the word picked among four, and
-// the word typed in romaji.
+// the word built from kana tiles, and the word typed in romaji.
 
 export interface VocabPrefs {
   state: VocabState;
@@ -31,7 +32,7 @@ export interface VocabAnswer {
   responseMs: number;
   /** What was picked or typed ('' for "I don't know"). */
   answer: string;
-  /** Set where the question rates itself (typing: a typo is Hard). */
+  /** Set where the question rates itself (typing: a typo is Hard; building: slow for the word's length is Hard). */
   rating?: Rating;
 }
 
@@ -312,6 +313,151 @@ export function TypedQuestion({ word, prefs, onAnswer, onNext }: { word: VocabWo
             Continue <KeyHint>Enter</KeyHint>
           </Button>
         )}
+      </div>
+    </div>
+  );
+}
+
+const TILE = 'flex h-14 min-w-14 items-center justify-center rounded-xl px-2 text-2xl ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600';
+
+/**
+ * "Which word is it", put together from kana tiles, a few of them wrong: for
+ * words whose card is in review but not yet typed, and in practice. The last
+ * tile checks the word.
+ */
+export function BuildQuestion({ word, prefs, rng, onAnswer, onNext }: { word: VocabWord; prefs: VocabPrefs; rng: Rng; onAnswer: (answer: VocabAnswer) => void; onNext: () => void }) {
+  const [tiles] = useState(() => buildTiles(word, rng, prefs.known));
+  const units = useMemo(() => wordUnits(word.kana), [word]);
+  /** Tile ids, in the order they were put down. */
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [shownAt] = useState(() => Date.now());
+  const [grade, setGrade] = useState<BuildGrade | null>(null);
+  const correct = grade?.correct ?? false;
+  const hasClip = prefs.voice && clipUrl(word.id) !== null;
+
+  const finish = (ids: readonly number[]) => {
+    const built = ids.map((id) => tiles[id]!.text);
+    const result = gradeBuild(word, built);
+    const responseMs = Date.now() - shownAt;
+    setGrade(result);
+    if (prefs.effects) sfx.play(result.correct ? 'right' : 'wrong');
+    if (hasClip && (!result.correct || prefs.autoplay)) playClip(word.id);
+    onAnswer({ correct: result.correct, responseMs, answer: built.join(''), rating: rateBuild(word, result.correct, responseMs) });
+  };
+  const place = (id: number) => {
+    if (grade || placed.includes(id) || placed.length >= units.length) return;
+    const now = [...placed, id];
+    setPlaced(now);
+    if (now.length === units.length) finish(now);
+  };
+  const takeBack = (slot: number) => {
+    if (!grade) setPlaced(placed.filter((_, i) => i !== slot));
+  };
+
+  // A right word moves on by itself, once its sound is over.
+  useEffect(() => {
+    if (!correct) return;
+    let cancelled = false;
+    const since = Date.now();
+    void whenFinished().then(() => {
+      const wait = Math.max(PACING.feedbackHoldMs - (Date.now() - since), PACING.afterClipMs);
+      setTimeout(() => !cancelled && onNext(), wait);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [correct, onNext]);
+
+  const keyOf = (i: number) => String((i + 1) % 10);
+  useStepKeys((key) => {
+    if (grade) {
+      if (key === 'Enter' && !correct) onNext();
+      else if (key === 'r' && hasClip) playClip(word.id);
+      return;
+    }
+    if (key === 'Backspace') takeBack(placed.length - 1);
+    const i = tiles.findIndex((_, at) => at < 10 && keyOf(at) === key);
+    if (i >= 0) place(tiles[i]!.id);
+  });
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
+        <p className={PROMPT}>Build the word</p>
+        <p className="text-3xl font-semibold">{word.meaning}</p>
+        <div className={`flex flex-wrap justify-center gap-2 ${grade && !correct ? 'miss-shake' : ''}`} role="group" aria-label="Your word">
+          {units.map((_, slot) => {
+            const id = placed[slot];
+            const text = id === undefined ? null : tiles[id]!.text;
+            const tone = grade ? (grade.slots[slot] ? OPTION.correct : OPTION.wrong) : text ? 'bg-white ring-stone-300 hover:bg-stone-100 dark:bg-stone-800 dark:ring-stone-600 dark:hover:bg-stone-700' : '';
+            return text === null && !grade ? (
+              <span key={slot} className={`${TILE} border-2 border-dashed ring-0 ${slot === placed.length ? 'border-accent-500' : 'border-stone-300 dark:border-stone-600'}`} aria-label="Empty" />
+            ) : (
+              <button key={slot} type="button" disabled={grade !== null} onClick={() => takeBack(slot)} aria-label={text ? `Take ${text} back` : 'Empty'} className={`${TILE} font-kana ${tone}`} lang="ja">
+                {text}
+              </button>
+            );
+          })}
+        </div>
+        <div className="min-h-20" aria-live="polite">
+          {grade && (
+            <>
+              {!correct && (
+                <p className="text-3xl">
+                  <Ja>{word.kana}</Ja>
+                </p>
+              )}
+              <p className="text-stone-500 dark:text-stone-400">
+                {word.romaji}
+                {word.written && (
+                  <>
+                    {' · '}
+                    <span className="font-kana" lang="ja">
+                      {word.written}
+                    </span>
+                  </>
+                )}
+              </p>
+            </>
+          )}
+        </div>
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Kana to choose from">
+          {tiles.map((t, i) => {
+            const used = placed.includes(t.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                disabled={used || grade !== null}
+                onClick={() => place(t.id)}
+                lang="ja"
+                className={`relative ${TILE} font-kana ${used ? 'bg-stone-100 text-transparent ring-stone-200 dark:bg-stone-800/40 dark:ring-stone-700' : grade ? OPTION.dim : OPTION.idle}`}
+              >
+                {i < 10 && !used && !grade && <span className="absolute top-0.5 left-1.5 hidden font-sans text-[0.65rem] text-stone-400 [@media(hover:hover)]:inline">{keyOf(i)}</span>}
+                {t.text}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex min-h-12 items-center justify-center">
+        {!grade && (
+          <div className="grid w-full grid-cols-2 gap-3">
+            <Button variant="ghost" onClick={() => takeBack(placed.length - 1)} disabled={placed.length === 0}>
+              Undo <KeyHint>⌫</KeyHint>
+            </Button>
+            <Button variant="ghost" onClick={() => finish(placed)}>
+              I don’t know
+            </Button>
+          </div>
+        )}
+        {grade && !correct && (
+          <Button onClick={onNext} className="w-full" autoFocus>
+            Continue <KeyHint>Enter</KeyHint>
+          </Button>
+        )}
+        {correct && <p className="font-medium text-emerald-700 dark:text-emerald-400">Correct</p>}
       </div>
     </div>
   );

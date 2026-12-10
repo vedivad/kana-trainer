@@ -3,7 +3,7 @@ import sentencesJson from '../../data/sentences.json';
 import { VOCABULARY as WORDS } from '../../data/vocabulary.ts';
 import { VOCAB_TOPICS, type VocabTopic } from '../../data/vocabularyLessons.ts';
 import { db } from '../../db/instance.ts';
-import { getVocabReviews } from '../../db/repo.ts';
+import { getVocabMisses, getVocabReviews } from '../../db/repo.ts';
 import { VOCAB, VOCAB_PRACTICE } from '../../engine/config.ts';
 import { GROUP_INFO } from '../../engine/verbGroups.ts';
 import {
@@ -13,7 +13,7 @@ import {
   isReadable,
   learnedToday,
   learnedWords,
-  missedLast,
+  missedWords,
   nextDue,
   nextWords,
   searchWords,
@@ -67,8 +67,9 @@ function Vocabulary() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadVocab(db, new Date()), getVocabReviews(db)]).then(([{ state, known, settings }, reviews]) => {
-      if (!cancelled) setLoaded({ state, known, missed: missedLast(reviews), voice: settings.audioEnabled, pace: settings.newWordsPerDay });
+    Promise.all([loadVocab(db, new Date()), getVocabReviews(db), getVocabMisses(db)]).then(([{ state, known, settings }, reviews, misses]) => {
+      // Missed in the last test, or in practice and not answered right since.
+      if (!cancelled) setLoaded({ state, known, missed: missedWords(reviews, misses), voice: settings.audioEnabled, pace: settings.newWordsPerDay });
     }, console.error);
     return () => {
       cancelled = true;

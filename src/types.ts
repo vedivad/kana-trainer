@@ -360,6 +360,25 @@ export interface VocabCardRecord {
   deletedAt?: string;
 }
 
+/** What a vocabulary practice round can ask. */
+export type VocabPracticeForm = 'meaning' | 'word' | 'listen' | 'type' | 'pairs' | 'build' | 'gap';
+
+/**
+ * A word missed in vocabulary practice. Practice grades nothing, but a miss
+ * is kept, as kana practice keeps its confusions: the word is marked and
+ * practised more until it is answered right again (then soft-deleted).
+ */
+export interface VocabMissRecord {
+  id: string;
+  wordId: string;
+  form: VocabPracticeForm;
+  /** What was picked, typed or built ('' for "I don't know"). */
+  answer: string;
+  at: string;
+  updatedAt: string;
+  deletedAt?: string;
+}
+
 /** A graded answer to a vocabulary card. */
 export interface VocabReviewRecord {
   id: string;

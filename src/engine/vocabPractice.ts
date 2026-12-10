@@ -6,11 +6,12 @@ import { type Rng, shuffle } from './rng.ts';
 import { splitKana } from './romaji.ts';
 import { retrievability } from './scheduler.ts';
 import { isSentenceEligible, sentenceWords } from './sentences.ts';
-import type { Sentence } from '../types.ts';
+import type { Sentence, VocabPracticeForm } from '../types.ts';
 import { type VocabOption, type VocabState, type VocabWord, VOCAB_SIDES, buildVocabOptions, cardId } from './vocab.ts';
 
 // Vocabulary practice (a prototype): free rounds on the words already
-// learned. Nothing here touches a card: practice never changes the schedule.
+// learned. Nothing here touches a card: practice never changes the schedule
+// (the screen keeps only the words missed).
 // A round is put together from the forms switched on: four kinds of single
 // question, boards of pairs, words to build from kana tiles, and sentences
 // with the word missing.
@@ -18,7 +19,7 @@ import { type VocabOption, type VocabState, type VocabWord, VOCAB_SIDES, buildVo
 /** The single questions: pick the meaning, pick the word, hear it and pick the meaning, type the word. */
 export type QuestionForm = 'meaning' | 'word' | 'listen' | 'type';
 /** Everything a round can hold. */
-export type PracticeForm = QuestionForm | 'pairs' | 'build' | 'gap';
+export type PracticeForm = VocabPracticeForm;
 export const PRACTICE_FORMS: readonly PracticeForm[] = ['meaning', 'word', 'listen', 'type', 'pairs', 'build', 'gap'];
 
 export type PracticeStep =

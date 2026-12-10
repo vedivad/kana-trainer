@@ -23,6 +23,7 @@ import {
   addVerbAttempt,
   addAdjectiveAttempt,
   addParticleAttempt,
+  addVocabMiss,
   addVocabReview,
   saveVocabCards,
   addWordAttempt,
@@ -68,6 +69,7 @@ async function populate(db: KanaDb) {
   await addParticleAttempt(db, { sentence: 'うちで すしを たべます', level: 'doing', correct: false, answer: 'に を', keys: ['de:place', 'o:object'], missed: ['de:place'] }, at(3));
   await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(at(3)), createdAt: at(3).toISOString() }], at(3));
   await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, at(3));
+  await addVocabMiss(db, { wordId: 'wh-neko', form: 'build', answer: 'ねこ' }, at(3));
   await saveSettings(db, { newSetsPerDay: 2, theme: 'dark' }, at(4));
   await softDelete(db, 'cards', 'h-a:listening', at(5));
 }
@@ -122,7 +124,7 @@ describe('parseExport validation', () => {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
     exportedAt: NOW.toISOString(),
-    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], timeAttempts: [], numberAttempts: [], dateAttempts: [], counterAttempts: [], verbAttempts: [], adjectiveAttempts: [], particleAttempts: [], vocabCards: [], vocabReviews: [], settings: [] },
+    tables: { cards: [], reviewLogs: [], confusions: [], introduced: [], setUnlocks: [], wordAttempts: [], sentenceAttempts: [], gameRuns: [], timeAttempts: [], numberAttempts: [], dateAttempts: [], counterAttempts: [], verbAttempts: [], adjectiveAttempts: [], particleAttempts: [], vocabCards: [], vocabReviews: [], vocabMisses: [], settings: [] },
   });
   const rejects = (data: unknown, message: RegExp) => {
     const json = typeof data === 'string' ? data : JSON.stringify(data);
@@ -135,7 +137,7 @@ describe('parseExport validation', () => {
   });
 
   it('accepts files from before sentence reading, the game and the time, number and date drills, without those tables', () => {
-    const { sentenceAttempts: _s, gameRuns: _g, timeAttempts: _t, numberAttempts: _n, dateAttempts: _d, counterAttempts: _c, verbAttempts: _v, adjectiveAttempts: _a, particleAttempts: _p, vocabCards: _vc, vocabReviews: _vr, ...older } = valid().tables;
+    const { sentenceAttempts: _s, gameRuns: _g, timeAttempts: _t, numberAttempts: _n, dateAttempts: _d, counterAttempts: _c, verbAttempts: _v, adjectiveAttempts: _a, particleAttempts: _p, vocabCards: _vc, vocabReviews: _vr, vocabMisses: _vm, ...older } = valid().tables;
     const parsed = parseExport(JSON.stringify({ ...valid(), tables: older }));
     expect(parsed.tables.sentenceAttempts).toEqual([]);
     expect(parsed.tables.gameRuns).toEqual([]);
@@ -148,6 +150,7 @@ describe('parseExport validation', () => {
     expect(parsed.tables.particleAttempts).toEqual([]);
     expect(parsed.tables.vocabCards).toEqual([]);
     expect(parsed.tables.vocabReviews).toEqual([]);
+    expect(parsed.tables.vocabMisses).toEqual([]);
   });
 
   it('rejects malformed files with readable messages', () => {

@@ -13,6 +13,7 @@ import type {
   AdjectiveAttemptRecord,
   ParticleAttemptRecord,
   VocabCardRecord,
+  VocabMissRecord,
   VocabReviewRecord,
   NumberAttemptRecord,
   DateAttemptRecord,
@@ -341,4 +342,24 @@ export async function addVocabReview(db: KanaDb, review: Omit<VocabReviewRecord,
 
 export async function getVocabReviews(db: KanaDb): Promise<VocabReviewRecord[]> {
   return live(await db.vocabReviews.toArray());
+}
+
+/** A word missed in practice: the only thing practice stores. */
+export async function addVocabMiss(db: KanaDb, miss: Pick<VocabMissRecord, 'wordId' | 'form' | 'answer'>, now: Date): Promise<VocabMissRecord> {
+  const record: VocabMissRecord = stamp({ id: crypto.randomUUID(), ...miss, at: iso(now) }, now);
+  await db.vocabMisses.add(record);
+  return record;
+}
+
+export async function getVocabMisses(db: KanaDb): Promise<VocabMissRecord[]> {
+  return live(await db.vocabMisses.toArray());
+}
+
+/** The word was answered right in a later practice round: its practice misses no longer count (soft-deleted). */
+export async function clearVocabMisses(db: KanaDb, wordId: string, now: Date): Promise<void> {
+  await db.vocabMisses
+    .where('wordId')
+    .equals(wordId)
+    .filter((m) => !m.deletedAt)
+    .modify({ deletedAt: iso(now), updatedAt: iso(now) });
 }
