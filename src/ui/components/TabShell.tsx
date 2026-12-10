@@ -15,7 +15,8 @@ export type Tab = 'study' | 'vocabulary' | 'language' | 'stats' | 'settings';
 const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   {
     tab: 'study',
-    label: 'Study',
+    // Called Study until the vocabulary and language tabs made that name too wide.
+    label: 'Kana',
     href: '#/',
     icon: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z" />,
   },

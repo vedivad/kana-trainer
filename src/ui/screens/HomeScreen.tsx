@@ -4,15 +4,16 @@ import { setsForScript } from '../../data/sets.ts';
 import { db } from '../../db/instance.ts';
 import { saveSettings } from '../../db/repo.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
-import type { KanaSet, Mode } from '../../types.ts';
+import type { KanaSet, Mode, Script } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
-import { PracticeOptions, QuestionTypes } from '../components/PracticeOptions.tsx';
+import { PracticeOptions, QuestionTypes, SetPicker } from '../components/PracticeOptions.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { SetList, SetStrip, StatusLegend } from '../components/SetStrip.tsx';
 import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
+import { loadPracticeSets, practiceSetsLabel, savePracticeSets } from '../practiceSets.ts';
 import { lastReadingHash } from '../reading.ts';
 import { navigate, sessionHash } from '../router.ts';
 import { type HomeState, loadHomeState } from '../state/appState.ts';
@@ -38,8 +39,10 @@ export function HomeScreen() {
 function Study() {
   const [home, setHome] = useState<HomeState | null>(null);
   const [version, setVersion] = useState(0);
-  /** Phones: question types and sets together; desktops: custom practice (sets) only. */
-  const [options, setOptions] = useState<'all' | 'custom' | null>(null);
+  /** Phones: question types and which kana together; desktops: which kana only (the types are on the card). */
+  const [options, setOptions] = useState<'all' | 'kana' | null>(null);
+  /** The sets Practice is kept to, per script; none means every learned kana. */
+  const [practiceSets, setPracticeSets] = useState<Record<Script, string[]>>(() => ({ hiragana: loadPracticeSets('hiragana'), katakana: loadPracticeSets('katakana') }));
 
   useEffect(() => {
     let cancelled = false;
@@ -65,7 +68,14 @@ function Study() {
   const testDue = home.dueCount > 0;
   const startTest = () => navigate(sessionHash('test'));
   const startLearn = () => navigate(sessionHash('learn'));
-  const startPractice = () => navigate(sessionHash('practice'));
+  const picked = practiceSets[script];
+  const startPractice = () => navigate(sessionHash('practice', picked));
+  // Chosen sets can be practised before anything is learned.
+  const canPractise = home.hasLearned || picked.length > 0;
+  const pickSets = (ids: string[]) => {
+    savePracticeSets(script, ids);
+    setPracticeSets({ ...practiceSets, [script]: ids });
+  };
   const today: 'test' | 'learn' | 'practice' = testDue ? 'test' : learnSet ? 'learn' : 'practice';
   // The daily cap is used up while cards are still due: they wait for tomorrow, not "now".
   const capReached = !testDue && home.heldBackCount > 0;
@@ -83,7 +93,7 @@ function Study() {
 
   return (
     <>
-      <EnterShortcut action={options !== null ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : home.hasLearned ? startPractice : null} />
+      <EnterShortcut action={options !== null ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : canPractise ? startPractice : null} />
 
       <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
         <div className="flex flex-col gap-3 sm:gap-4">
@@ -131,7 +141,7 @@ function Study() {
                     {capReached ? `${capNote} ` : nextTest ? `Next test ${nextTest}. ` : ''}A practice round keeps things fresh.
                   </p>
                 </div>
-                <Button onClick={startPractice} className="w-full" disabled={!home.hasLearned}>
+                <Button onClick={startPractice} className="w-full" disabled={!canPractise}>
                   Practice <KeyHint>Enter</KeyHint>
                 </Button>
               </>
@@ -162,14 +172,28 @@ function Study() {
             )}
             <Tile
               title="Practice"
-              detail={practiceDetail}
+              // Desktops show the question types as toggles and which kana in the corner; phones get one line.
+              detail=""
+              shortDetail={picked.length > 0 ? practiceSetsLabel(picked) : practiceDetail}
               description="Weakest first. Doesn’t change your schedule."
               extra={<QuestionTypes script={script} settings={home.settings} onChange={(m) => void savePracticeModes(m)} />}
               action="Start practice"
               onClick={startPractice}
-              disabled={!home.hasLearned}
+              disabled={!canPractise}
               onOptions={() => setOptions('all')}
-              secondary={{ label: 'Custom practice', onClick: () => setOptions('custom') }}
+              corner={
+                <Button
+                  variant="ghost"
+                  onClick={() => setOptions('kana')}
+                  aria-label={`Kana to practise: ${practiceSetsLabel(picked).toLowerCase()}. Change`}
+                  className="-my-2 -mr-3 ml-auto min-h-10! gap-1! px-3 text-sm whitespace-nowrap text-accent-700! dark:text-accent-400!"
+                >
+                  {practiceSetsLabel(picked)}
+                  <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </Button>
+              }
             />
             <Tile
               title="Reading"
@@ -223,14 +247,15 @@ function Study() {
       </div>
 
       {options && (
-        <Sheet title={options === 'all' ? 'Practice options' : 'Custom practice'} onClose={() => setOptions(null)}>
-          <PracticeOptions
-            script={script}
-            settings={home.settings}
-            onModesChange={(m) => void savePracticeModes(m)}
-            onStartSets={(sets) => navigate(sessionHash('practice', sets))}
-            showTypes={options === 'all'}
-          />
+        <Sheet title={options === 'all' ? 'Practice options' : 'Which kana'} onClose={() => setOptions(null)}>
+          {options === 'all' ? (
+            <PracticeOptions script={script} settings={home.settings} onModesChange={(m) => void savePracticeModes(m)} picked={picked} onSetsChange={pickSets} />
+          ) : (
+            <SetPicker script={script} picked={picked} onChange={pickSets} />
+          )}
+          <Button onClick={() => setOptions(null)} className="w-full">
+            Done
+          </Button>
         </Sheet>
       )}
     </>
@@ -246,7 +271,7 @@ interface TileAction {
 /**
  * A secondary activity. Phones: a compact tile (two or three across) that starts it
  * when tapped. Desktops: a card with a description and its own buttons.
- * Practice also has options (question types, chosen sets).
+ * Practice also has options (question types, which kana).
  */
 function Tile({
   title,
@@ -259,6 +284,7 @@ function Tile({
   onAction = onClick,
   disabled,
   onOptions,
+  corner,
   secondary,
 }: {
   title: string;
@@ -276,6 +302,8 @@ function Tile({
   disabled?: boolean;
   /** Phones: an options icon on the tile. */
   onOptions?: () => void;
+  /** Desktops: something in the card's top right corner (Practice: which kana). */
+  corner?: ReactNode;
   /** Desktops: further buttons next to the main one. */
   secondary?: TileAction | TileAction[];
 }) {
@@ -307,6 +335,7 @@ function Tile({
         <div className="flex items-baseline gap-3">
           <h3 className={`text-lg font-semibold ${disabled ? 'text-stone-400 dark:text-stone-500' : ''}`}>{title}</h3>
           <span className="font-kana text-sm text-stone-500 dark:text-stone-400">{detail}</span>
+          {corner}
         </div>
         <p className="text-sm text-stone-600 dark:text-stone-300">{description}</p>
         {extra}
