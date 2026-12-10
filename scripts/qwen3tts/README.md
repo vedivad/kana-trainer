@@ -1,8 +1,9 @@
 # Qwen3-TTS voices
 
 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) is an Apache-2.0 TTS model family from Alibaba. The app's
-kana, sentence and time clips are made with its Japanese preset voice `Ono_Anna` and stored as overrides
-(`public/audio/overrides/`); words stay VOICEVOX. It needs an NVIDIA GPU (a 1.7B model uses a few GB).
+kana and the pieces of times, numbers, dates and counts are made with its Japanese preset voice `Ono_Anna`;
+words and sentences are spoken by a voice designed with it and cloned from one clip (`cast/man30.wav`,
+`cast_clips.py`). All are stored as overrides (`public/audio/overrides/`) over the VOICEVOX clips. It needs an NVIDIA GPU (a 1.7B model uses a few GB).
 
 ```
 uv venv --python 3.12 .cache/qwen3tts/venv

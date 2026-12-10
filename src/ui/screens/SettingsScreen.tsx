@@ -295,7 +295,7 @@ function About() {
         (Apache 2.0).
       </p>
       <p>
-        <span className="font-medium">Voice, kana, numbers, times and dates:</span> the Ono_Anna voice of Qwen3-TTS.
+        <span className="font-medium">Voice, kana, numbers, times, dates and counts:</span> the Ono_Anna voice of Qwen3-TTS.
       </p>
       <p>
         <span className="font-medium">Clips kept underneath:</span> {VOICE_CREDIT}, generated with{' '}
