@@ -16,6 +16,7 @@ import { NUMBER_LEVEL_INFO, loadNumberLevel, saveNumberLevel } from '../numberLe
 import { navigate } from '../router.ts';
 import { type NumberFeedback, type NumberItem, type NumberView, NumberPracticeController, numberClipIds } from '../state/NumberPracticeController.ts';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<NumberView, { status: 'active' }>;
 
@@ -284,6 +285,7 @@ function Round({
   onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader

@@ -30,6 +30,7 @@ import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { type CounterFeedback, type CounterItem, type CounterView, CounterPracticeController } from '../state/CounterPracticeController.ts';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<CounterView, { status: 'active' }>;
 
@@ -279,6 +280,7 @@ function Round({
   onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader

@@ -9,6 +9,7 @@ import { SpeakerButton } from '../components/SpeakerButton.tsx';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { type SentenceItem, type SentenceView, SentencePracticeController } from '../state/SentencePracticeController.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<SentenceView, { status: 'active' }>;
 
@@ -42,6 +43,7 @@ export function SentencePracticeScreen() {
 
 function Round({ controller, onExit, onAgain }: { controller: SentencePracticeController; onExit: () => void; onAgain: () => void }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <ReadingHeader tab="sentences" onExit={onExit} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />

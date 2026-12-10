@@ -7,6 +7,7 @@ import { SpeakerButton } from '../components/SpeakerButton.tsx';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { type WordView, WordPracticeController } from '../state/WordPracticeController.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 export function WordPracticeScreen() {
   const [controller, setController] = useState<WordPracticeController | null>(null);
@@ -34,6 +35,7 @@ export function WordPracticeScreen() {
 
 function Round({ controller, onExit, onAgain }: { controller: WordPracticeController; onExit: () => void; onAgain: () => void }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <ReadingHeader tab="words" onExit={onExit} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />

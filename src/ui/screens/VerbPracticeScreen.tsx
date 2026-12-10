@@ -30,6 +30,7 @@ import { navigate } from '../router.ts';
 import { type VerbFeedback, type VerbItem, type VerbView, VerbPracticeController } from '../state/VerbPracticeController.ts';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
 import { VERB_LEVEL_INFO, loadVerbLevel, saveVerbLevel } from '../verbLevels.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<VerbView, { status: 'active' }>;
 
@@ -295,6 +296,7 @@ function Round({
   onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback?.grade ?? null : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader

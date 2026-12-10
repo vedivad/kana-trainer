@@ -32,6 +32,7 @@ import { navigate } from '../router.ts';
 import { type TimeFeedback, type TimeItem, type TimeView, TimePracticeController, timeClipIds } from '../state/TimePracticeController.ts';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
 import { LEVELS, loadTimeLevel, saveTimeLevel } from '../timeLevels.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<TimeView, { status: 'active' }>;
 
@@ -304,6 +305,7 @@ function Round({
   onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader title="Time" onExit={onExit} levelName={LEVELS[view.level].name} progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined} />

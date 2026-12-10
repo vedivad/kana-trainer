@@ -12,6 +12,7 @@ import {
 import { addParticleAttempt, getParticleAttempts } from '../../db/repo.ts';
 import type { KanaDb } from '../../db/schema.ts';
 import { type CoreOptions, Observable, SessionCore } from './sessionCore.ts';
+import type { AudioPrefs } from './sessionTypes.ts';
 
 export interface ParticleFeedback {
   /** One per gap, in order. */
@@ -37,8 +38,9 @@ export type ParticleView =
       /** Picked so far, one per gap from the left; the next gap is the open one. */
       picks: Particle[];
       feedback: ParticleFeedback | null;
+      audio: AudioPrefs;
     }
-  | { status: 'done'; level: ParticleLevel; results: ParticleResult[] };
+  | { status: 'done'; level: ParticleLevel; results: ParticleResult[]; audio: AudioPrefs };
 
 /**
  * A round of particle sentences at one level: every gap of a sentence is
@@ -125,7 +127,8 @@ export class ParticlePracticeController extends Observable<ParticleView> {
 
   private render(): void {
     const sentence = this.round[this.index];
-    if (!sentence) this.publish({ status: 'done', level: this.level, results: [...this.results] });
+    const { audio } = this.core;
+    if (!sentence) this.publish({ status: 'done', level: this.level, results: [...this.results], audio });
     else {
       this.publish({
         status: 'active',
@@ -136,6 +139,7 @@ export class ParticlePracticeController extends Observable<ParticleView> {
         options: levelParticles(this.level),
         picks: [...this.picks],
         feedback: this.feedback,
+        audio,
       });
     }
   }

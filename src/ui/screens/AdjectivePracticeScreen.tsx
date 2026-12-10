@@ -28,6 +28,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
 import { navigate } from '../router.ts';
 import { type AdjectiveFeedback, type AdjectiveItem, type AdjectiveView, AdjectivePracticeController } from '../state/AdjectivePracticeController.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<AdjectiveView, { status: 'active' }>;
 
@@ -321,6 +322,7 @@ function Round({
   onForms: () => void;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback?.grade ?? null : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader

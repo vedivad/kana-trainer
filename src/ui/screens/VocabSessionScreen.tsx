@@ -36,6 +36,7 @@ import { PROMPT } from '../drill.ts';
 import { isEditing } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { sfx } from '../sfx.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 import { loadVocab, persistVocab } from '../state/vocab.ts';
 
 const SENTENCES = sentencesJson as Sentence[];
@@ -125,7 +126,7 @@ function Session({ kind, prefs }: { kind: 'learn' | 'test'; prefs: Prefs }) {
   }
 
   const step = steps[index];
-  if (!step) return <Summary kind={kind} batch={start.batch} results={results} onDone={exit} />;
+  if (!step) return <Summary kind={kind} batch={start.batch} results={results} effects={prefs.effects} onDone={exit} />;
   const word = BY_ID.get(step.wordId)!;
 
 
@@ -518,8 +519,22 @@ function TypedQuestion({ word, prefs, onAnswer, onNext }: { word: VocabWord; pre
   );
 }
 
-function Summary({ kind, batch, results, onDone }: { kind: 'learn' | 'test'; batch: readonly VocabWord[]; results: readonly Result[]; onDone: () => void }) {
+function Summary({
+  kind,
+  batch,
+  results,
+  effects,
+  onDone,
+}: {
+  kind: 'learn' | 'test';
+  batch: readonly VocabWord[];
+  results: readonly Result[];
+  effects: boolean;
+  onDone: () => void;
+}) {
   useKeys((key) => key === 'Enter' && onDone());
+  // A chime when the session is done, as in the other sessions.
+  useRoundSounds(null, true, effects);
   const right = results.filter((r) => r.correct).length;
   const missed = [...new Set(results.filter((r) => !r.correct).map((r) => r.wordId))].map((id) => BY_ID.get(id)!);
   const listed = kind === 'learn' ? batch : missed;

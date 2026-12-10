@@ -11,6 +11,7 @@ import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
 import { PARTICLE_LEVEL_INFO, loadParticleLevel, saveParticleLevel } from '../particleLevels.ts';
 import { navigate } from '../router.ts';
 import { type ParticleFeedback, type ParticleView, ParticlePracticeController } from '../state/ParticlePracticeController.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 
 type Active = Extract<ParticleView, { status: 'active' }>;
 
@@ -316,6 +317,7 @@ function Round({
   paused: boolean;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
+  useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
   return (
     <>
       <DrillHeader
