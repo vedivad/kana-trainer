@@ -9,7 +9,6 @@ import { Button, KeyHint } from '../components/Button.tsx';
 import { PracticeOptions, QuestionTypes, SetPicker } from '../components/PracticeOptions.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { SetList, SetStrip, StatusLegend } from '../components/SetStrip.tsx';
-import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { QUESTION_TYPES, SCRIPT_NAMES } from '../labels.ts';
@@ -23,20 +22,12 @@ const REFRESH_MS = 60 * 60 * 1000;
 
 const setChars = (set: KanaSet) => set.kanaIds.map((id) => getKana(id).char).join(' ');
 
-export function HomeScreen() {
-  return (
-    <TabShell tab="study">
-      <Study />
-    </TabShell>
-  );
-}
-
 /**
  * Study (§7.1): one main action for today (the test when one is due, else the
  * next set to learn, else practice), the other activities as tiles, and the
  * course at a glance.
  */
-function Study() {
+export function HomeScreen() {
   const [home, setHome] = useState<HomeState | null>(null);
   const [version, setVersion] = useState(0);
   /** Phones: question types and which kana together; desktops: which kana only (the types are on the card). */

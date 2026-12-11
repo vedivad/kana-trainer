@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { db } from '../db/instance.ts';
 import { getSettings } from '../db/repo.ts';
-import { useRoute } from './router.ts';
+import { type Tab, TabShell } from './components/TabShell.tsx';
+import { type Route, useRoute } from './router.ts';
 import { AdjectivePracticeScreen } from './screens/AdjectivePracticeScreen.tsx';
 import { CharacterScreen } from './screens/CharacterScreen.tsx';
 import { CounterPracticeScreen } from './screens/CounterPracticeScreen.tsx';
@@ -24,6 +25,21 @@ import { TimePracticeScreen } from './screens/TimePracticeScreen.tsx';
 import { WordPracticeScreen } from './screens/WordPracticeScreen.tsx';
 import { applyScript, applyTheme } from './theme.ts';
 
+/** The routes that are tabs, shown inside the shared frame. */
+function tabOf(route: Route): Tab | null {
+  switch (route.name) {
+    case 'home':
+      return 'study';
+    case 'vocabulary':
+    case 'language':
+    case 'stats':
+    case 'settings':
+      return route.name;
+    default:
+      return null;
+  }
+}
+
 export function App() {
   const route = useRoute();
 
@@ -34,6 +50,14 @@ export function App() {
     }, console.error);
   }, []);
 
+  // One frame for all tabs: it stays in place while its content changes, so
+  // the header and the tab bar don't flicker or shift on a tab switch.
+  const tab = tabOf(route);
+  if (tab) return <TabShell tab={tab}>{screenOf(route)}</TabShell>;
+  return screenOf(route);
+}
+
+function screenOf(route: Route) {
   switch (route.name) {
     case 'session':
       return <SessionScreen key={`${route.kind}:${route.sets?.join(',') ?? ''}`} kind={route.kind} sets={route.sets} />;

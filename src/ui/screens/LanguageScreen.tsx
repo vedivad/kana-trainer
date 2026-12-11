@@ -11,7 +11,6 @@ import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { VERB_LEVELS } from '../../engine/verbs.ts';
 import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel } from '../adjectiveLevels.ts';
 import { Clock } from '../components/Clock.tsx';
-import { TabShell } from '../components/TabShell.tsx';
 import { ThingIcon } from '../components/Things.tsx';
 import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
 import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
@@ -22,21 +21,13 @@ import { navigate } from '../router.ts';
 import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
 import { VERB_LEVEL_INFO, loadVerbLevel } from '../verbLevels.ts';
 
+type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives' | 'particles';
+
 /**
  * The Language tab: the drills that aren't about kana, each with its own
  * levels and start page. They are the same whichever script is being studied.
  */
 export function LanguageScreen() {
-  return (
-    <TabShell tab="language">
-      <Drills />
-    </TabShell>
-  );
-}
-
-type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives' | 'particles';
-
-function Drills() {
   const [numberLevel] = useState(loadNumberLevel);
   const [timeLevel] = useState(loadTimeLevel);
   const [dateLevel] = useState(loadDateLevel);

@@ -49,6 +49,11 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
  * The frame of the main screens: the title and script toggle on top, and the
  * tabs (a bottom bar on phones, under the header on wider screens). Switching
  * script remounts the content so each screen loads the new course.
+ *
+ * App renders one frame for all tabs, so it stays mounted while the tab
+ * changes: only the content is replaced. Each tab had its own frame at first,
+ * and the header lost its toggle for a moment on every switch, which moved
+ * everything below it.
  */
 export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const [state, setState] = useState<ScriptState | null>(null);
@@ -57,6 +62,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   // Words due for their test: a dot on the Vocabulary tab, since that test is out of sight from the other tabs.
   const [wordsDue, setWordsDue] = useState(false);
 
+  // The active script: read when the frame appears, and again after it or the settings changed.
   useEffect(() => {
     let cancelled = false;
     loadScriptState(db, new Date(), ENABLED_MODES).then((s) => {
@@ -64,11 +70,19 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
       applyScript(s.script);
       setState(s);
     }, console.error);
-    getVocabCards(db).then((cards) => !cancelled && setWordsDue(dueCount(vocabStateFrom(cards), new Date()) > 0), console.error);
     return () => {
       cancelled = true;
     };
   }, [version, headerVersion]);
+
+  // The dot: also checked again on every tab switch, since words come due as time passes.
+  useEffect(() => {
+    let cancelled = false;
+    getVocabCards(db).then((cards) => !cancelled && setWordsDue(dueCount(vocabStateFrom(cards), new Date()) > 0), console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, [version, headerVersion, tab]);
 
   // Katakana is never locked; the Kana tab advises on its first set while the basic hiragana aren't solid.
   const switchTo = async (target: Script) => {
@@ -85,7 +99,8 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
       <aside className="lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-6 lg:self-start">
         <header className="flex items-center justify-between gap-3 lg:flex-col lg:items-start">
           <h1 className="text-xl font-semibold">Kana Trainer</h1>
-          {state && <ScriptToggle script={state.script} onSelect={(s) => void switchTo(s)} />}
+          {/* Holds its place before the first load (coming back from a session), so nothing moves when it arrives. */}
+          <ScriptToggle script={state?.script ?? null} onSelect={(s) => void switchTo(s)} />
         </header>
 
         <nav
@@ -135,9 +150,15 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   );
 }
 
-function ScriptToggle({ script, onSelect }: { script: Script; onSelect: (script: Script) => void }) {
+/** `script` is null while it isn't known yet: the toggle keeps its size but stays out of sight and out of reach. */
+function ScriptToggle({ script, onSelect }: { script: Script | null; onSelect: (script: Script) => void }) {
   return (
-    <div role="radiogroup" aria-label="Script" className="flex rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800">
+    <div
+      role="radiogroup"
+      aria-label="Script"
+      inert={script === null}
+      className={`flex rounded-xl bg-stone-200/70 p-1 dark:bg-stone-800 ${script === null ? 'invisible' : ''}`}
+    >
       {(['hiragana', 'katakana'] as const).map((s) => {
         const active = s === script;
         return (

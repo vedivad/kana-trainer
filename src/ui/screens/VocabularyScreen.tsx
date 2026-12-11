@@ -27,21 +27,11 @@ import { clipUrl, playClip } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { Ja } from '../components/Peek.tsx';
 import { Sheet } from '../components/Sheet.tsx';
-import { TabShell } from '../components/TabShell.tsx';
 import { VOCAB_LIST } from '../config.ts';
 import { formatNextTest } from '../format.ts';
 import { navigate } from '../router.ts';
 import { loadVocab } from '../state/vocab.ts';
 import { FORM_INFO, PRACTICE_HASH, type PracticeOptions, loadPracticeOptions, practiceTopicsLabel, savePracticeOptions, topicLessons, usableForms } from '../vocabPractice.ts';
-
-/** The Vocabulary tab: what the words mean, learned a few at a time and tested on a schedule. */
-export function VocabularyScreen() {
-  return (
-    <TabShell tab="vocabulary">
-      <Vocabulary />
-    </TabShell>
-  );
-}
 
 interface Loaded {
   state: VocabState;
@@ -60,7 +50,8 @@ for (const w of WORDS) WORDS_BY_LESSON.set(w.lesson, [...(WORDS_BY_LESSON.get(w.
 const topicWords = (topic: VocabTopic) => topic.lessons.flatMap((l) => WORDS_BY_LESSON.get(l.lesson) ?? []);
 const lessonName = (lesson: number) => VOCAB_TOPICS.flatMap((t) => t.lessons).find((l) => l.lesson === lesson)?.name;
 
-function Vocabulary() {
+/** The Vocabulary tab: what the words mean, learned a few at a time and tested on a schedule. */
+export function VocabularyScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [open, setOpen] = useState<VocabTopic | null>(null);
   const [now] = useState(() => new Date());

@@ -6,23 +6,14 @@ import { getVocabReviews } from '../../db/repo.ts';
 import type { ConfusionPair, DayTrend, ModeAccuracy, Progress } from '../../engine/stats.ts';
 import { type VocabStats, vocabStats } from '../../engine/vocab.ts';
 import { ScoreLegend } from '../components/ScoreLegend.tsx';
-import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES, STATS } from '../config.ts';
 import { QUESTION_TYPES } from '../labels.ts';
 import { scoreStyle, scoreTileClass } from '../scoreTint.ts';
 import { type StatsState, loadStatsState } from '../state/appState.ts';
 import { loadVocab } from '../state/vocab.ts';
 
-export function StatsScreen() {
-  return (
-    <TabShell tab="stats">
-      <Stats />
-    </TabShell>
-  );
-}
-
 /** Stats (§7.5), for the active script: progress, activity, question types, the heatmap and mix-ups. */
-function Stats() {
+export function StatsScreen() {
   const [state, setState] = useState<StatsState | null>(null);
 
   useEffect(() => {

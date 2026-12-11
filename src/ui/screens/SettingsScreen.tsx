@@ -7,7 +7,6 @@ import { VOICE_CREDIT } from '../audio.ts';
 import { Button } from '../components/Button.tsx';
 import { Segmented, Stepper, Switch } from '../components/Controls.tsx';
 import { Sheet } from '../components/Sheet.tsx';
-import { TabShell } from '../components/TabShell.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { promptInstall, useInstallState } from '../install.ts';
 import { navigate } from '../router.ts';
@@ -15,13 +14,6 @@ import { useShell } from '../shell.ts';
 import { type SettingsState, loadSettingsState } from '../state/appState.ts';
 import { applyTheme } from '../theme.ts';
 
-export function SettingsScreen() {
-  return (
-    <TabShell tab="settings">
-      <SettingsContent />
-    </TabShell>
-  );
-}
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -30,7 +22,7 @@ const THEMES: { value: Theme; label: string }[] = [
 ];
 
 /** Settings (§7.6): pace, practice, katakana, appearance, audio, your data, and About. */
-function SettingsContent() {
+export function SettingsScreen() {
   const shell = useShell();
   const [state, setState] = useState<SettingsState | null>(null);
   const [version, setVersion] = useState(0);
