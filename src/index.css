@@ -44,6 +44,8 @@
 
 @layer base {
   html {
+    /* Both themes exist; ui/theme.ts pins one on the element itself. */
+    color-scheme: light dark;
     @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-900 dark:text-stone-100;
   }
 }

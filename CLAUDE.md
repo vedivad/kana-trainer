@@ -51,7 +51,7 @@ public/       audio/, strokes/
 ## 2. UI
 
 - English UI, clean and minimal. Kana are displayed very large (they are the content).
-- Light and dark themes.
+- Light and dark themes. **Right from the first paint:** `index.html` declares both (`<meta name="color-scheme">`) and a small inline script in its head sets the `dark` class before anything is drawn. Before, the class came with the bundle, so a dark page started out light. The theme setting is in the database, which can't be read that early, so `ui/theme.ts` keeps a copy in `localStorage` (`THEME_STORAGE_KEY`, the key the inline script reads; a test holds the two together). The database stays the truth. The installed app's splash colour is one fixed value in the manifest (light).
 - **Script modes:** hiragana and katakana are separate courses, switched with a ひらがな | カタカナ toggle on Home. Each has its own accent colour, applied app-wide via `data-script` on `<html>`: warm rose for hiragana, cool indigo for katakana. Components use the `accent-*` colours, never a fixed hue.
 - Mobile-first layout; must be usable one-handed on a phone and comfortable on desktop.
 - Keyboard support on desktop: number keys 1–4 select multiple-choice options, Enter submits/continues.

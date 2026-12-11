@@ -20,6 +20,12 @@ export const PACING = {
   promptDelayMs: 500,
 } as const;
 
+/**
+ * Where the theme is kept for the page's first paint (see ui/theme.ts). The
+ * inline script in index.html reads the same key; a test holds them together.
+ */
+export const THEME_STORAGE_KEY = 'kana-trainer:theme';
+
 /** The Vocabulary tab's word list. */
 export const VOCAB_LIST = {
   /** Learned words shown before "Show all". */

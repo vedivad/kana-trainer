@@ -5,6 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Both themes exist: the browser paints its empty page dark for a dark system, before anything has loaded. -->
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // The theme, before the first paint, so a dark page never starts out light.
+      // The bundle arrives too late for that, and the setting itself is in the
+      // database, which can't be read at once: ui/theme.ts keeps a copy of it
+      // under this key and takes over from here (same rule as its render()).
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('kana-trainer:theme');
+        } catch (e) {
+          // No storage: follow the system.
+        }
+        var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
     <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
     <title>Kana Trainer</title>
