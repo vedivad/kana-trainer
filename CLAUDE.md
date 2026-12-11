@@ -55,6 +55,7 @@ public/       audio/, strokes/
 - **Script modes:** hiragana and katakana are separate courses, switched with a ひらがな | カタカナ toggle on Home. Each has its own accent colour, applied app-wide via `data-script` on `<html>`: warm rose for hiragana, cool indigo for katakana. Components use the `accent-*` colours, never a fixed hue.
 - Mobile-first layout; must be usable one-handed on a phone and comfortable on desktop.
 - Keyboard support on desktop: number keys 1–4 select multiple-choice options, Enter submits/continues.
+- **Motion** (added after the README): every animation is defined in `src/ui/motion/motion.css` (durations, easings, keyframes, and what is left under reduced motion); components only use its class names (`motion-fade`, `motion-slide-up`, `motion-rise`, `motion-shake`). Sheets slide up and away (`useExit` lets them finish before they are removed). **Questions and answers stay instant:** entrances, a swell for right, a shake for wrong and a press effect on buttons were tried in the kana sessions and taken out, because it felt slower. Motion belongs to moments that happen once, not to what is repeated all session.
 
 ---
 

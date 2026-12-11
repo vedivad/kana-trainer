@@ -264,7 +264,7 @@ function PairsStep({
 
   const tile = (side: PairSide, id: string, i: number) => {
     const word = BY_ID.get(id)!;
-    const tone = matched.has(id) ? MATCHED : miss?.[side] === id ? `${OPTION.wrong} miss-shake` : picked?.side === side && picked.id === id ? SELECTED : OPTION.idle;
+    const tone = matched.has(id) ? MATCHED : miss?.[side] === id ? `${OPTION.wrong} motion-shake` : picked?.side === side && picked.id === id ? SELECTED : OPTION.idle;
     return (
       <button
         key={id}

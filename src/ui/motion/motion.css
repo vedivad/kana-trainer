@@ -1,0 +1,181 @@
+/*
+ * Motion: every animation of the app is defined in this file.
+ *
+ * Components never write keyframes, durations or easings. They pick a named
+ * motion by its class (motion-fade, motion-slide-up, …) and this file decides
+ * how it moves, how long it takes and what is left of it for someone who
+ * asked the system for reduced motion.
+ *
+ * Where motion belongs: at moments that happen once (a sheet opening, a
+ * session ending), never in the loop of question and answer, which was tried
+ * and felt slower. An answer shows at once.
+ *
+ * Rules:
+ * - Only opacity and the transform properties (translate, scale) are animated.
+ * - Movement and scaling are switched on inside `prefers-reduced-motion:
+ *   no-preference`; without it an element simply shows its final state.
+ *   Fades and colour changes stay, since nothing moves.
+ * - One animation class per element at a time (they all set `animation`):
+ *   swap the class when the state changes, don't stack them.
+ * - Nothing here may delay input.
+ */
+
+:root {
+  /* A small fade. */
+  --motion-fast: 120ms;
+  /* Something entering or leaving. */
+  --motion-base: 220ms;
+  /* A large surface (a sheet). */
+  --motion-slow: 320ms;
+
+  /* Fast start, soft landing: for what enters or answers a tap. */
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Slow start: for what leaves. */
+  --motion-ease-in: cubic-bezier(0.55, 0, 0.8, 0.4);
+}
+
+/* ── Feedback ─────────────────────────────────────────────────────────── */
+
+/* Vocabulary practice: a wrong pair, or a wrongly built word, shakes once.
+   It was there before the question loop was tried with motion, and stayed. */
+@utility motion-shake {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-shake 350ms ease-in-out;
+  }
+}
+@keyframes motion-shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+
+/* ── Overlays ─────────────────────────────────────────────────────────────
+   These also leave: while an ancestor carries `data-closing` they play their
+   exit, and `useExit` removes them once it has finished. */
+
+/* A backdrop, or anything that only fades. Kept under reduced motion. */
+@utility motion-fade {
+  animation: motion-fade-in var(--motion-base) linear backwards;
+  [data-closing] & {
+    animation: motion-fade-out var(--motion-base) linear forwards;
+  }
+}
+
+/* A sheet attached to the bottom edge: slides up, and back down. */
+@utility motion-slide-up {
+  animation: motion-fade-in var(--motion-fast) linear backwards;
+  [data-closing] & {
+    animation: motion-fade-out var(--motion-fast) linear forwards;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-slide-up-in var(--motion-slow) var(--motion-ease-out) backwards;
+    [data-closing] & {
+      animation: motion-slide-up-out var(--motion-base) var(--motion-ease-in) forwards;
+    }
+  }
+}
+
+/* A panel in the middle of the screen: fades in while rising and growing a little. */
+@utility motion-rise {
+  animation: motion-fade-in var(--motion-fast) linear backwards;
+  [data-closing] & {
+    animation: motion-fade-out var(--motion-fast) linear forwards;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-rise-in var(--motion-base) var(--motion-ease-out) backwards;
+    [data-closing] & {
+      animation: motion-rise-out var(--motion-fast) var(--motion-ease-in) forwards;
+    }
+  }
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes motion-slide-up-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes motion-slide-up-out {
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes motion-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+    scale: 0.97;
+  }
+}
+@keyframes motion-rise-out {
+  to {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.98;
+  }
+}
+
+/* ── One-offs ─────────────────────────────────────────────────────────────
+   Animations whose timing is computed by their component, which names the
+   keyframes itself. */
+
+/* Stroke order (StrokeOrder, WritingPad): paths use pathLength="1", so 1 is
+   the whole stroke. A stroke draws in the accent colour, then settles to the
+   text colour. Each stroke's duration and delay follow from its length. */
+@keyframes stroke-draw {
+  /* Hidden until it starts: a zero-length dash would still show its round cap. */
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes stroke-settle {
+  to {
+    stroke: currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stroke-anim {
+    animation: none !important;
+    stroke: currentColor;
+  }
+}
+
+/* Falling-kana game (GameScreen): a cleared item pops, a landed one and a
+   dropped key's flash fade. */
+@keyframes game-pop {
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes game-fade {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

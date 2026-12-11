@@ -385,7 +385,7 @@ export function BuildQuestion({ word, prefs, rng, onAnswer, onNext }: { word: Vo
       <div className="flex flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
         <p className={PROMPT}>Build the word</p>
         <p className="text-3xl font-semibold">{word.meaning}</p>
-        <div className={`flex flex-wrap justify-center gap-2 ${grade && !correct ? 'miss-shake' : ''}`} role="group" aria-label="Your word">
+        <div className={`flex flex-wrap justify-center gap-2 ${grade && !correct ? 'motion-shake' : ''}`} role="group" aria-label="Your word">
           {units.map((_, slot) => {
             const id = placed[slot];
             const text = id === undefined ? null : tiles[id]!.text;
