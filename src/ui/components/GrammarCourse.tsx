@@ -37,7 +37,7 @@ export function GrammarCourse() {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">Grammar course</h2>
-      <p className="text-sm text-stone-600 dark:text-stone-300">One point at a time: read its lesson, try it, then practise. A prototype with one chapter. The drills below stay as they are.</p>
+      <p className="text-sm text-stone-600 dark:text-stone-300">One point at a time: read its lesson, try it, then practise. A prototype with two chapters. The drills below stay as they are.</p>
       {GRAMMAR_COURSE.map((chapter) => (
         <div key={chapter.id} className="rounded-2xl bg-white ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
           <h3 className="px-4 pt-3 font-semibold">{chapter.title}</h3>

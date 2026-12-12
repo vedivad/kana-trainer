@@ -45,10 +45,16 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   },
 ];
 
+/** The tabs whose content follows the script toggle; the others are the same in both scripts. */
+const SCRIPTED: readonly Tab[] = ['study', 'stats'];
+
 /**
- * The frame of the main screens: the title and script toggle on top, and the
- * tabs (a bottom bar on phones, under the header on wider screens). Switching
- * script remounts the content so each screen loads the new course.
+ * The frame of the main screens: the title on top, and the tabs (a bottom bar
+ * on phones, under the header on wider screens). The script toggle is shown
+ * only on the tabs it changes: in the header on phones and tablets, above the
+ * content on desktops. It sat in the header of every tab at first, where on
+ * Vocabulary, Language and Settings it seemed to do nothing. Switching script
+ * remounts the content so the tab loads the new course.
  *
  * App renders one frame for all tabs, so it stays mounted while the tab
  * changes: only the content is replaced. Each tab had its own frame at first,
@@ -61,6 +67,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const [headerVersion, setHeaderVersion] = useState(0);
   // Words due for their test: a dot on the Vocabulary tab, since that test is out of sight from the other tabs.
   const [wordsDue, setWordsDue] = useState(false);
+  const scripted = SCRIPTED.includes(tab);
 
   // The active script: read when the frame appears, and again after it or the settings changed.
   useEffect(() => {
@@ -93,14 +100,18 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   };
 
   // Phones: header on top, tabs as a bottom bar. Tablets: tabs under the header.
-  // Desktops (lg): a sidebar with the title, toggle and tabs, and wide content.
+  // Desktops (lg): a sidebar with the title and tabs, and wide content under the toggle.
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:max-w-2xl sm:pb-8 lg:grid lg:max-w-6xl lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
       <aside className="lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-6 lg:self-start">
-        <header className="flex items-center justify-between gap-3 lg:flex-col lg:items-start">
+        {/* As tall as the toggle on every tab, so the content doesn't move when the toggle comes and goes. */}
+        <header className="flex min-h-12 items-center justify-between gap-3 lg:min-h-0">
           <h1 className="text-xl font-semibold">Kana Trainer</h1>
-          {/* Holds its place before the first load (coming back from a session), so nothing moves when it arrives. */}
-          <ScriptToggle script={state?.script ?? null} onSelect={(s) => void switchTo(s)} />
+          {scripted && (
+            <div className="lg:hidden">
+              <ScriptToggle script={state?.script ?? null} onSelect={(s) => void switchTo(s)} />
+            </div>
+          )}
         </header>
 
         <nav
@@ -141,6 +152,11 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
 
       <div className="flex flex-1 flex-col">
         <main key={version} className="mt-3 flex flex-1 flex-col gap-3 sm:mt-4 sm:gap-4 lg:mt-0">
+          {scripted && (
+            <div className="hidden lg:flex">
+              <ScriptToggle script={state?.script ?? null} onSelect={(s) => void switchTo(s)} />
+            </div>
+          )}
           <ShellContext.Provider value={{ reload: () => setVersion((v) => v + 1), refreshHeader: () => setHeaderVersion((v) => v + 1) }}>
             {state ? children : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
           </ShellContext.Provider>
@@ -150,7 +166,11 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   );
 }
 
-/** `script` is null while it isn't known yet: the toggle keeps its size but stays out of sight and out of reach. */
+/**
+ * Which course the Kana and Stats tabs show. `script` is null while it isn't
+ * known yet (coming back from a session): the toggle keeps its size but stays
+ * out of sight and out of reach, so nothing moves when it arrives.
+ */
 function ScriptToggle({ script, onSelect }: { script: Script | null; onSelect: (script: Script) => void }) {
   return (
     <div
@@ -169,12 +189,14 @@ function ScriptToggle({ script, onSelect }: { script: Script | null; onSelect: (
             aria-checked={active}
             aria-label={SCRIPT_NAMES[s].english}
             onClick={() => onSelect(s)}
-            className={`min-h-10 rounded-lg px-3 font-kana text-sm transition-colors ${
+            className={`min-h-10 rounded-lg px-3 text-sm transition-colors ${
               active ? 'bg-accent-700 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'
             }`}
-            lang="ja"
           >
-            {SCRIPT_NAMES[s].native}
+            <span className="font-kana" lang="ja">
+              {SCRIPT_NAMES[s].native}
+            </span>{' '}
+            <span className={`hidden text-xs sm:inline ${active ? 'text-white/80' : 'text-stone-500 dark:text-stone-400'}`}>({SCRIPT_NAMES[s].english})</span>
           </button>
         );
       })}
