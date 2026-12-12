@@ -171,6 +171,23 @@ export const VERBS = {
   groupPickShare: 0.4,
 } as const;
 
+/** The て-form, a part of the Verbs drill (engine/verbTe.ts). */
+export const VERB_TE = {
+  roundSize: 10,
+  /** Each recent miss of a rule adds this much to its weight (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+  /** Levels 2 to 4: the share of a round on the level's own rule; the rest are verbs of the levels before, so the rule has to be chosen. */
+  ownShare: 0.7,
+  /** At the mixed level, how much more often a verb that looks like a る-verb is asked (かえる: かえって). */
+  trapWeight: 3,
+  /** ～する verbs all go like する, so each is asked this much less often than another verb. */
+  compoundWeight: 0.25,
+  /** At the mixed level, the share of a round's questions that only ask for the ending (picked), not the form (typed): 4 of 10. */
+  endingPickShare: 0.4,
+} as const;
+
 export const COUNTERS = {
   roundSize: 10,
   /** Share of a round's questions that are "pick the picture" instead of "say it". */

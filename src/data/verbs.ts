@@ -126,4 +126,16 @@ export const VERB_LIST: readonly ListedVerb[] = [
   verb('あびます', '浴びます', 'take a shower', 'took a shower', null, '', 'ru'),
   verb('できます', 'できます', 'can do', 'could do', 'にほんごが', 'Japanese', 'ru', { not: ['can’t do', 'couldn’t do'] }),
   verb('わかります', '分かります', 'understand', 'understood', 'にほんごが', 'Japanese'),
+  // Added with the て-form, whose rule follows from a verb's last kana: only a few verbs ended in ぶ, ぐ, す or つ, and none in ぬ.
+  verb('よびます', '呼びます', 'call', 'called', 'ともだちを', 'a friend'),
+  verb('えらびます', '選びます', 'choose', 'chose', 'ふくを', 'clothes'),
+  verb('とびます', '飛びます', 'fly', 'flew', 'そらを', 'through the sky'),
+  verb('たのみます', '頼みます', 'order', 'ordered', 'おちゃを', 'tea'),
+  // The only verb that ends in ぬ.
+  verb('しにます', '死にます', 'die', 'died', null, ''),
+  verb('いそぎます', '急ぎます', 'hurry', 'hurried', 'えきへ', 'to the station'),
+  verb('だします', '出します', 'take out', 'took out', 'ごみを', 'the rubbish'),
+  verb('けします', '消します', 'turn off', 'turned off', 'でんきを', 'the light'),
+  verb('かえします', '返します', 'give back', 'gave back', 'ほんを', 'a book'),
+  verb('もちます', '持ちます', 'carry', 'carried', 'かばんを', 'a bag'),
 ];

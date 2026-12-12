@@ -163,15 +163,16 @@ export interface NumberAttemptRecord {
 
 /** Verb forms: change a verb into the form asked for, or type the form a sentence needs. */
 /** 'group': the verb's group is picked, not a form typed. */
-export type VerbMode = 'change' | 'sentence' | 'group';
+/** 'ending': the て-form's ending picked for a verb (engine/verbTe.ts). */
+export type VerbMode = 'change' | 'sentence' | 'group' | 'ending';
 
 export interface VerbAttemptRecord {
   id: string;
   /** The verb's id (data/verbs.ts): the romaji of its ます form. */
   verb: string;
-  /** The form asked for (engine/verbs.ts `VerbForm`); 'group' where the group itself was asked. */
+  /** The form asked for (engine/verbs.ts `VerbForm`); 'group' where the group itself was asked; 'te' for the て-form. */
   form: string;
-  /** The level it was asked at (engine/verbs.ts `VerbLevel`). */
+  /** The level it was asked at (engine/verbs.ts `VerbLevel`, engine/verbTe.ts `TeLevel`). */
   level: string;
   mode: VerbMode;
   correct: boolean;

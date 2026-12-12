@@ -1,4 +1,5 @@
-// Verbs: the levels' names, and the level last chosen on this device.
+// Verbs: the parts of the drill and their levels' names, and what was last chosen on this device.
+import { type TeLevel, TE_LEVELS } from '../engine/verbTe.ts';
 import { type VerbLevel, VERB_LEVELS } from '../engine/verbs.ts';
 
 export const VERB_LEVEL_INFO: Record<VerbLevel, { name: string; example: string }> = {
@@ -10,22 +11,54 @@ export const VERB_LEVEL_INFO: Record<VerbLevel, { name: string; example: string 
   all: { name: 'All four', example: 'きのう … たべる → たべました' },
 };
 
-const KEY = 'kana-trainer:verb-level';
+export const TE_LEVEL_INFO: Record<TeLevel, { name: string; example: string }> = {
+  'te-ru': { name: 'る-verbs, する and くる', example: 'たべる → たべて' },
+  'te-tte': { name: 'う つ る become って', example: 'かう → かって' },
+  'te-nde': { name: 'む ぶ ぬ become んで', example: 'のむ → のんで' },
+  'te-ite': { name: 'く, ぐ and す', example: 'かく → かいて · およぐ → およいで' },
+  'te-all': { name: 'All verbs', example: 'かえる → かえって · かえす → かえして' },
+};
 
-/** The level last chosen; the first one for a new learner. Levels of the drill before it started from the dictionary form (now, past, all) are still levels. */
-export function loadVerbLevel(): VerbLevel {
+/** The drill's parts, each with levels and scores of its own. */
+export type VerbPart = 'polite' | 'te';
+export const VERB_PARTS: readonly { value: VerbPart; label: string }[] = [
+  { value: 'polite', label: 'Polite forms' },
+  { value: 'te', label: 'て-form' },
+];
+
+const KEY = 'kana-trainer:verb-level';
+const TE_KEY = 'kana-trainer:verb-te-level';
+const PART_KEY = 'kana-trainer:verb-part';
+
+function load<T extends string>(key: string, all: readonly T[], fallback: T): T {
   try {
-    const stored = localStorage.getItem(KEY);
-    return VERB_LEVELS.find((l) => l === stored) ?? 'ru';
+    const stored = localStorage.getItem(key);
+    return all.find((x) => x === stored) ?? fallback;
   } catch {
-    return 'ru';
+    return fallback;
   }
 }
 
-export function saveVerbLevel(level: VerbLevel): void {
+function save(key: string, value: string): void {
   try {
-    localStorage.setItem(KEY, level);
+    localStorage.setItem(key, value);
   } catch {
     // Storage can be unavailable (private mode); remembering is a convenience.
   }
 }
+
+/** The level last chosen; the first one for a new learner. Levels of the drill before it started from the dictionary form (now, past, all) are still levels. */
+export const loadVerbLevel = (): VerbLevel => load(KEY, VERB_LEVELS, 'ru');
+export const saveVerbLevel = (level: VerbLevel): void => save(KEY, level);
+
+export const loadTeLevel = (): TeLevel => load(TE_KEY, TE_LEVELS, 'te-ru');
+export const saveTeLevel = (level: TeLevel): void => save(TE_KEY, level);
+
+/** The part last open. */
+export const loadVerbPart = (): VerbPart =>
+  load(
+    PART_KEY,
+    VERB_PARTS.map((p) => p.value),
+    'polite',
+  );
+export const saveVerbPart = (part: VerbPart): void => save(PART_KEY, part);

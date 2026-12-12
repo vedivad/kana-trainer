@@ -21,6 +21,8 @@ export type Route =
   | { name: 'verbs' }
   | { name: 'adjectives' }
   | { name: 'particles' }
+  /** A point of the grammar course: its page, or a round of the drill that practises it. */
+  | { name: 'grammar'; pointId: string; practice: boolean }
   | { name: 'game' }
   /** "Kana I already know"; `from` is where closing it leads back to. */
   | { name: 'placement'; from: 'home' | 'settings' }
@@ -53,6 +55,8 @@ export function parseHash(hash: string): Route {
   if (path === 'verbs') return { name: 'verbs' };
   if (path === 'adjectives') return { name: 'adjectives' };
   if (path === 'particles') return { name: 'particles' };
+  const grammar = /^grammar\/([a-z-]+)(\/practice)?$/.exec(path);
+  if (grammar) return { name: 'grammar', pointId: grammar[1]!, practice: grammar[2] !== undefined };
   if (path === 'game') return { name: 'game' };
   if (path === 'placement') return { name: 'placement', from: new URLSearchParams(query).get('from') === 'settings' ? 'settings' : 'home' };
   // 'characters' was a tab of its own; Stats shows every character by set.

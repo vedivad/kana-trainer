@@ -3,13 +3,15 @@ import { db } from '../../db/instance.ts';
 import { getCounterAttempts, getDateAttempts, getNumberAttempts, getAdjectiveAttempts, getParticleAttempts, getTimeAttempts, getVerbAttempts } from '../../db/repo.ts';
 import { ADJECTIVE_LEVELS } from '../../engine/adjectives.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
-import { ADJECTIVES, COUNTERS, DATES, NUMBERS, PARTICLES, TIME, VERBS } from '../../engine/config.ts';
+import { ADJECTIVES, COUNTERS, DATES, NUMBERS, PARTICLES, TIME, VERBS, VERB_TE } from '../../engine/config.ts';
 import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
 import { PARTICLE_LEVELS } from '../../engine/particles.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
+import { TE_LEVELS } from '../../engine/verbTe.ts';
 import { VERB_LEVELS } from '../../engine/verbs.ts';
 import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel } from '../adjectiveLevels.ts';
+import { GrammarCourse } from '../components/GrammarCourse.tsx';
 import { Clock } from '../components/Clock.tsx';
 import { ThingIcon } from '../components/Things.tsx';
 import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
@@ -19,7 +21,7 @@ import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
 import { PARTICLE_LEVEL_INFO, loadParticleLevel } from '../particleLevels.ts';
 import { navigate } from '../router.ts';
 import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
-import { VERB_LEVEL_INFO, loadVerbLevel } from '../verbLevels.ts';
+import { TE_LEVEL_INFO, VERB_LEVEL_INFO, loadTeLevel, loadVerbLevel, loadVerbPart } from '../verbLevels.ts';
 
 type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives' | 'particles';
 
@@ -33,6 +35,9 @@ export function LanguageScreen() {
   const [dateLevel] = useState(loadDateLevel);
   const [counterLevel] = useState(loadCounterLevel);
   const [verbLevel] = useState(loadVerbLevel);
+  // Verbs has parts; the row shows the one last open.
+  const [verbPart] = useState(loadVerbPart);
+  const [teLevel] = useState(loadTeLevel);
   const [adjectiveLevel] = useState(loadAdjectiveLevel);
   const [particleLevel] = useState(loadParticleLevel);
   const [scores, setScores] = useState<Record<DrillId, LevelScore | null>>({ counting: null, time: null, dates: null, counters: null, verbs: null, adjectives: null, particles: null });
@@ -47,7 +52,7 @@ export function LanguageScreen() {
           time: recentScore(times, timeLevel, TIME),
           dates: recentScore(dates, dateLevel, DATES),
           counters: recentScore(counters, counterLevel, COUNTERS),
-          verbs: recentScore(verbs, verbLevel, VERBS),
+          verbs: verbPart === 'te' ? recentScore(verbs, teLevel, VERB_TE) : recentScore(verbs, verbLevel, VERBS),
           adjectives: recentScore(adjectives, adjectiveLevel, ADJECTIVES),
           particles: recentScore(particles, particleLevel, PARTICLES),
         });
@@ -57,13 +62,14 @@ export function LanguageScreen() {
     return () => {
       cancelled = true;
     };
-  }, [numberLevel, timeLevel, dateLevel, counterLevel, verbLevel, adjectiveLevel, particleLevel]);
+  }, [numberLevel, timeLevel, dateLevel, counterLevel, verbLevel, verbPart, teLevel, adjectiveLevel, particleLevel]);
 
   return (
     <div className="flex flex-col gap-5 lg:gap-8">
       <p className="text-sm text-stone-600 dark:text-stone-300">
         Can’t read a word yet? In every drill, hover over a Japanese word to see its romaji, or tap it on a phone (on a button: press and hold).
       </p>
+      <GrammarCourse />
       <Group title="Numbers">
         <Drill
           name="Counting"
@@ -123,9 +129,9 @@ export function LanguageScreen() {
         />
         <Drill
           name="Verbs"
-          description="From the dictionary form: the verb’s group and ます form, then now and past, yes and no."
-          level={VERB_LEVELS.indexOf(verbLevel) + 1}
-          levelName={VERB_LEVEL_INFO[verbLevel].name}
+          description="From the dictionary form: the verb’s group and ます form, now and past, yes and no, and the て-form."
+          level={verbPart === 'te' ? TE_LEVELS.indexOf(teLevel) + 1 : VERB_LEVELS.indexOf(verbLevel) + 1}
+          levelName={verbPart === 'te' ? `て-form: ${TE_LEVEL_INFO[teLevel].name}` : VERB_LEVEL_INFO[verbLevel].name}
           score={scores.verbs}
           hash="#/verbs"
           icon={

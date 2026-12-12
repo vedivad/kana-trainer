@@ -6,8 +6,9 @@ import { type Job, type Particle, type ParticleLevel, type Token, CONTRAST, JOB_
 import type { ParticleAttemptRecord } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader, Ja, LevelChips } from '../components/Drill.tsx';
+import { Example } from '../components/Lesson.tsx';
 import { Sheet } from '../components/Sheet.tsx';
-import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
+import { type FromPoint, CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
 import { PARTICLE_LEVEL_INFO, loadParticleLevel, saveParticleLevel } from '../particleLevels.ts';
 import { navigate } from '../router.ts';
 import { type ParticleFeedback, type ParticleView, ParticlePracticeController } from '../state/ParticlePracticeController.ts';
@@ -24,10 +25,11 @@ const shown = (p: Particle) => (p === '' ? NONE : p);
  * Particles: pick a level, then rounds of sentences whose particles are all
  * gaps, filled from the left out of every particle met so far.
  */
-export function ParticlePracticeScreen() {
-  const [level, setLevel] = useState<ParticleLevel>(loadParticleLevel);
-  /** Null on the start page; counts rounds, so each gets a fresh controller. */
-  const [round, setRound] = useState<number | null>(null);
+export function ParticlePracticeScreen({ point }: { point?: FromPoint<ParticleLevel> } = {}) {
+  const [level, setLevel] = useState<ParticleLevel>(() => point?.level ?? loadParticleLevel());
+  /** Null on the start page; counts rounds, so each gets a fresh controller. From a point of the course a round starts at once. */
+  const [round, setRound] = useState<number | null>(point ? 1 : null);
+  const home = point?.back ?? '#/language';
   const [controller, setController] = useState<ParticlePracticeController | null>(null);
   const [forms, setForms] = useState(false);
 
@@ -41,11 +43,15 @@ export function ParticlePracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
-  const choose = useCallback((next: ParticleLevel) => {
-    saveParticleLevel(next);
-    setLevel(next);
-  }, []);
+  const exit = () => void flush().then(() => navigate(home));
+  const choose = useCallback(
+    (next: ParticleLevel) => {
+      // The level remembered is the drill's own, not the one a point brought.
+      if (!point) saveParticleLevel(next);
+      setLevel(next);
+    },
+    [point],
+  );
   const start = useCallback(
     (next: ParticleLevel) => {
       choose(next);
@@ -56,6 +62,7 @@ export function ParticlePracticeScreen() {
   );
   const toLevels = () =>
     void flush().then(() => {
+      if (point) return navigate(home);
       setController(null);
       setRound(null);
     });
@@ -69,7 +76,7 @@ export function ParticlePracticeScreen() {
           <Start level={level} onLevel={choose} onStart={start} paused={forms} />
         </>
       ) : controller ? (
-        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} paused={forms} />
+        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} paused={forms} fromPoint={point !== undefined} />
       ) : (
         <>
           <DrillHeader title="Particles" onExit={exit} />
@@ -85,25 +92,6 @@ export function ParticlePracticeScreen() {
   );
 }
 
-/** A short example with its particles, written in `[ ]`, in the accent colour. */
-function Example({ text, className = '' }: { text: string; className?: string }) {
-  return (
-    <span className={`font-kana ${className}`} lang="ja">
-      {text.split(/\[(.*?)\]/).map((part, i) =>
-        i % 2 === 1 ? (
-          <Ja key={i} className={ACCENT}>
-            {part}
-          </Ja>
-        ) : (
-          <Ja key={i} wrap>
-            {part}
-          </Ja>
-        ),
-      )}
-    </span>
-  );
-}
-
 // ---- Start: the level, and its rule ----
 
 interface Rule {
@@ -113,27 +101,43 @@ interface Rule {
 }
 const rule = (example: string, meaning: string, job: string): Rule => ({ example, meaning, job });
 
+/**
+ * Three particles aren't read as their kana is: a peek shows "wa", "e" and
+ * "o", so the level that brings one in says so, and so does the reference.
+ */
+const READ_AS: Partial<Record<Particle, string>> = { は: 'wa', へ: 'e', を: 'o' };
+
 const RULES: Record<ParticleLevel, { heading: string; rules: readonly Rule[]; note: ReactNode }> = {
   desu: {
     heading: 'New at this level: three particles in です sentences',
     rules: [rule('わたし[は] がくせいです', 'I am a student', 'who it is about'), rule('わたし[の] ほん', 'my book', 'whose'), rule('わたし[も] がくせいです', 'I am a student too', 'also')],
-    note: 'A particle comes after its word and says what that word does in the sentence.',
+    note: (
+      <>
+        A particle comes after its word and says what that word does in the sentence. As a particle, <Ja>は</Ja> is read “{READ_AS.は}”, not “ha”.
+      </>
+    ),
   },
   doing: {
     heading: 'New at this level: what is done, and where',
     rules: [rule('すし[を] たべます', 'eat sushi', 'what it is done to'), rule('うち[で] たべます', 'eat at home', 'where it is done')],
-    note: 'Every particle in a sentence is a gap. Fill them from the left.',
+    note: (
+      <>
+        <Ja>を</Ja> is read “{READ_AS.を}”, and is only ever this particle. Every particle in a sentence is a gap: fill them from the left.
+      </>
+    ),
   },
   going: {
     heading: 'New at this level: where to, and when',
     rules: [
       rule('がっこう[に] いきます', 'go to school', 'where one goes'),
-      rule('しちじ[に] おきます', 'get up at seven', 'at what time'),
+      rule('がっこう[へ] いきます', 'go to school', 'the same: へ is right here too'),
+      rule('しちじ[に] おきます', 'get up at seven', 'at what time (never へ)'),
       rule('あした いきます', 'go tomorrow', 'no particle'),
     ],
     note: (
       <>
-        <Ja>へ</Ja> is right for going somewhere too. Times counted from today (<Ja>あした</Ja>, <Ja>きょう</Ja>, <Ja>まいにち</Ja>) take no particle: pick {NONE}.
+        As a particle, <Ja>へ</Ja> is read “{READ_AS.へ}”, not “he”. It marks a direction, so it can stand for <Ja>に</Ja> only where someone goes. Times counted from today (
+        <Ja>あした</Ja>, <Ja>きょう</Ja>, <Ja>まいにち</Ja>) take no particle: pick {NONE}.
       </>
     ),
   },
@@ -278,7 +282,8 @@ function AllParticles() {
           <h3 className="px-1 font-semibold">
             <Ja className={`text-xl ${ACCENT}`}>{shown(p)}</Ja>
             {p === '' && <span className="ml-2 text-sm font-normal text-stone-500 dark:text-stone-400">no particle</span>}
-            {p === 'へ' && <span className="ml-2 text-sm font-normal text-stone-500 dark:text-stone-400">a direction; as に for going somewhere</span>}
+            {READ_AS[p] && <span className="ml-2 text-sm font-normal text-stone-500 dark:text-stone-400">read “{READ_AS[p]}”</span>}
+            {p === 'へ' && <span className="text-sm font-normal text-stone-500 dark:text-stone-400"> · a direction; as に for going somewhere</span>}
           </h3>
           <ul className="mt-1 flex flex-col gap-1.5 px-1">
             {jobs
@@ -308,6 +313,7 @@ function Round({
   onStart,
   onForms,
   paused,
+  fromPoint,
 }: {
   controller: ParticlePracticeController;
   onExit: () => void;
@@ -315,6 +321,7 @@ function Round({
   onStart: (level: ParticleLevel) => void;
   onForms: () => void;
   paused: boolean;
+  fromPoint: boolean;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   useRoundSounds(view.status === 'active' ? view.feedback : null, view.status === 'done', view.audio.effects);
@@ -327,7 +334,7 @@ function Round({
         progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined}
       />
       {view.status === 'active' && <Step key={view.position} view={view} controller={controller} onForms={onForms} paused={paused} />}
-      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} />}
+      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} fromPoint={fromPoint} />}
     </>
   );
 }
@@ -498,10 +505,21 @@ function Answer({ view, feedback, onForms, onNext }: { view: Active; feedback: P
   );
 }
 
-function Summary({ view, onLevels, onStart }: { view: Extract<ParticleView, { status: 'done' }>; onLevels: () => void; onStart: (level: ParticleLevel) => void }) {
+function Summary({
+  view,
+  onLevels,
+  onStart,
+  fromPoint,
+}: {
+  view: Extract<ParticleView, { status: 'done' }>;
+  onLevels: () => void;
+  onStart: (level: ParticleLevel) => void;
+  /** Opened from a point of the course: no next level is offered, and leaving goes back to the point. */
+  fromPoint: boolean;
+}) {
   const correct = view.results.filter((r) => r.correct).length;
   const next = PARTICLE_LEVELS[PARTICLE_LEVELS.indexOf(view.level) + 1];
-  const levelUp = next !== undefined && correct >= PARTICLES.levelUpScore;
+  const levelUp = !fromPoint && next !== undefined && correct >= PARTICLES.levelUpScore;
   return (
     <div className="flex flex-1 flex-col gap-5 pt-6">
       <div className="text-center">
@@ -538,7 +556,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<ParticleView, { st
         )}
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onLevels}>
-            Levels
+            {fromPoint ? 'Done' : 'Levels'}
           </Button>
           <Button variant={levelUp ? 'secondary' : 'primary'} onClick={() => onStart(view.level)} autoFocus={!levelUp}>
             Another round

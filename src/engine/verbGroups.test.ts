@@ -79,6 +79,16 @@ const DICTIONARY: Record<string, [kana: string, written: string]> = {
   浴びます: ['あびる', '浴びる'],
   できます: ['できる', 'できる'],
   分かります: ['わかる', '分かる'],
+  呼びます: ['よぶ', '呼ぶ'],
+  選びます: ['えらぶ', '選ぶ'],
+  飛びます: ['とぶ', '飛ぶ'],
+  頼みます: ['たのむ', '頼む'],
+  死にます: ['しぬ', '死ぬ'],
+  急ぎます: ['いそぐ', '急ぐ'],
+  出します: ['だす', '出す'],
+  消します: ['けす', '消す'],
+  返します: ['かえす', '返す'],
+  持ちます: ['もつ', '持つ'],
 };
 
 const verb = (id: string) => verbById(id)!;
@@ -115,7 +125,7 @@ describe('dictionary forms', () => {
 describe('groups', () => {
   it('has verbs of every group', () => {
     const count = (group: VerbGroup) => VERBS_ALL.filter((v) => v.group === group).length;
-    expect([count('ru'), count('u'), count('irregular')]).toEqual([24, 36, 12]);
+    expect([count('ru'), count('u'), count('irregular')]).toEqual([24, 46, 12]);
   });
 
   it('finds the う-verbs that end like る-verbs', () => {

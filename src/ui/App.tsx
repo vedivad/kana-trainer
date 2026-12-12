@@ -8,6 +8,7 @@ import { CharacterScreen } from './screens/CharacterScreen.tsx';
 import { CounterPracticeScreen } from './screens/CounterPracticeScreen.tsx';
 import { DatePracticeScreen } from './screens/DatePracticeScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
+import { GrammarPointScreen, GrammarPracticeScreen } from './screens/GrammarPointScreen.tsx';
 import { LanguageScreen } from './screens/LanguageScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { NumberPracticeScreen } from './screens/NumberPracticeScreen.tsx';
@@ -87,6 +88,8 @@ function screenOf(route: Route) {
       return <AdjectivePracticeScreen />;
     case 'particles':
       return <ParticlePracticeScreen />;
+    case 'grammar':
+      return route.practice ? <GrammarPracticeScreen key={route.pointId} pointId={route.pointId} /> : <GrammarPointScreen key={route.pointId} pointId={route.pointId} />;
     case 'game':
       return <GameScreen />;
     case 'placement':

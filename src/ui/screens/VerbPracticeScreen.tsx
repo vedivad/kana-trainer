@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { db } from '../../db/instance.ts';
 import { getVerbAttempts } from '../../db/repo.ts';
 import { VERBS } from '../../engine/config.ts';
-import { type DictionaryPiece, type VerbGroup, GROUP_INFO, VERB_GROUPS, dictionaryPiece, isCompound, isTrap } from '../../engine/verbGroups.ts';
+import { type VerbGroup, GROUP_INFO, VERB_GROUPS, dictionaryPiece, isCompound, isTrap } from '../../engine/verbGroups.ts';
 import {
   type Cue,
   type Verb,
@@ -24,16 +24,18 @@ import {
 import type { VerbAttemptRecord } from '../../types.ts';
 import { hasClips, playClips } from '../audio.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
+import { Segmented } from '../components/Controls.tsx';
 import { DrillHeader, Ja, LevelChips } from '../components/Drill.tsx';
-import { Peek } from '../components/Peek.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { SpeakerButton } from '../components/SpeakerButton.tsx';
-import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
+import { DictionaryKana, MarkedKana, TypedForm } from '../components/VerbDrill.tsx';
+import { type FromPoint, ANSWER_BOX, CARD, NOTE, PROMPT, QUESTION_CARD, recentScore, useAnsweredKeys } from '../drill.ts';
 import { navigate } from '../router.ts';
 import { type VerbFeedback, type VerbItem, type VerbView, VerbPracticeController } from '../state/VerbPracticeController.ts';
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
-import { VERB_LEVEL_INFO, loadVerbLevel, saveVerbLevel } from '../verbLevels.ts';
+import { type VerbPart, VERB_LEVEL_INFO, VERB_PARTS, loadVerbLevel, loadVerbPart, saveVerbLevel, saveVerbPart } from '../verbLevels.ts';
 import { useRoundSounds } from '../useRoundSounds.ts';
+import { TeVerbs } from './VerbTePart.tsx';
 
 type Active = Extract<VerbView, { status: 'active' }>;
 
@@ -59,14 +61,38 @@ function stemRule(verb: Verb): string {
 }
 
 /**
- * Verbs, from the dictionary form: pick a level, then rounds. The first three
- * levels ask for the ます form (and the group), the last three for one of the
- * four polite forms, alone or as a sentence's cue words decide it.
+ * Verbs, from the dictionary form, in parts that each have levels and scores
+ * of their own: the polite forms and the て-form. The part is switched on a
+ * part's start page.
  */
-export function VerbPracticeScreen() {
-  const [level, setLevel] = useState<VerbLevel>(loadVerbLevel);
-  /** Null on the start page; counts rounds, so each gets a fresh controller. */
-  const [round, setRound] = useState<number | null>(null);
+export function VerbPracticeScreen({ point }: { point?: FromPoint<VerbLevel> } = {}) {
+  const [part, setPart] = useState<VerbPart>(loadVerbPart);
+  const parts = (
+    <Segmented
+      label="Part"
+      value={part}
+      options={VERB_PARTS}
+      onChange={(next) => {
+        saveVerbPart(next);
+        setPart(next);
+      }}
+    />
+  );
+  // The course's points are all in the polite part so far.
+  if (point) return <PoliteVerbs parts={null} point={point} />;
+  return part === 'te' ? <TeVerbs parts={parts} /> : <PoliteVerbs parts={parts} />;
+}
+
+/**
+ * The polite forms: pick a level, then rounds. The first three levels ask for
+ * the ます form (and the group), the last three for one of the four polite
+ * forms, alone or as a sentence's cue words decide it.
+ */
+function PoliteVerbs({ parts, point }: { parts: ReactNode; point?: FromPoint<VerbLevel> }) {
+  const [level, setLevel] = useState<VerbLevel>(() => point?.level ?? loadVerbLevel());
+  /** Null on the start page; counts rounds, so each gets a fresh controller. From a point of the course a round starts at once. */
+  const [round, setRound] = useState<number | null>(point ? 1 : null);
+  const home = point?.back ?? '#/language';
   const [controller, setController] = useState<VerbPracticeController | null>(null);
   const [forms, setForms] = useState(false);
   const audioEnabled = useAudioEnabled();
@@ -81,11 +107,15 @@ export function VerbPracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
-  const choose = useCallback((next: VerbLevel) => {
-    saveVerbLevel(next);
-    setLevel(next);
-  }, []);
+  const exit = () => void flush().then(() => navigate(home));
+  const choose = useCallback(
+    (next: VerbLevel) => {
+      // The level remembered is the drill's own, not the one a point brought.
+      if (!point) saveVerbLevel(next);
+      setLevel(next);
+    },
+    [point],
+  );
   const start = useCallback(
     (next: VerbLevel) => {
       choose(next);
@@ -96,6 +126,7 @@ export function VerbPracticeScreen() {
   );
   const toLevels = () =>
     void flush().then(() => {
+      if (point) return navigate(home);
       setController(null);
       setRound(null);
     });
@@ -106,10 +137,10 @@ export function VerbPracticeScreen() {
       {round === null ? (
         <>
           <DrillHeader title="Verbs" onExit={exit} onForms={showForms} />
-          <Start level={level} onLevel={choose} onStart={start} audioEnabled={audioEnabled} paused={forms} />
+          <Start parts={parts} level={level} onLevel={choose} onStart={start} audioEnabled={audioEnabled} paused={forms} />
         </>
       ) : controller ? (
-        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} />
+        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} fromPoint={point !== undefined} />
       ) : (
         <>
           <DrillHeader title="Verbs" onExit={exit} />
@@ -128,12 +159,15 @@ export function VerbPracticeScreen() {
 // ---- Start: the level, and its rule ----
 
 function Start({
+  parts,
   level,
   onLevel,
   onStart,
   audioEnabled,
   paused,
 }: {
+  /** The switch between the drill's parts. */
+  parts: ReactNode;
   level: VerbLevel;
   onLevel: (level: VerbLevel) => void;
   onStart: (level: VerbLevel) => void;
@@ -168,6 +202,7 @@ function Start({
   const score = recentScore(attempts, level, VERBS);
   return (
     <div className="flex flex-1 flex-col gap-4 pt-1">
+      {parts}
       <div className="text-center">
         <p className="text-2xl font-semibold">From the dictionary form</p>
         <p className="text-stone-500 dark:text-stone-400">
@@ -259,27 +294,7 @@ function FormTable({ shown, audioEnabled }: { shown: readonly VerbForm[]; audioE
  * forms), or everything the dictionary form didn't have (the group levels).
  */
 function FormKana({ piece, mark = 'ending', className = '' }: { piece: VerbPiece; mark?: 'ending' | 'change'; className?: string }) {
-  const plain = mark === 'ending' ? piece.stem : piece.head;
-  return (
-    <span className={`font-kana ${className}`} lang="ja">
-      <Peek romaji={piece.romaji}>
-        {plain}
-        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.kana.slice(plain.length)}</span>
-      </Peek>
-    </span>
-  );
-}
-
-/** A dictionary form with the part that changes in the accent colour. */
-function DictionaryKana({ piece, className = '' }: { piece: DictionaryPiece; className?: string }) {
-  return (
-    <span className={`font-kana ${className}`} lang="ja">
-      <Peek romaji={piece.romaji}>
-        {piece.head}
-        <span className="font-semibold text-accent-700 dark:text-accent-300">{piece.tail}</span>
-      </Peek>
-    </span>
-  );
+  return <MarkedKana kana={piece.kana} plain={mark === 'ending' ? piece.stem : piece.head} romaji={piece.romaji} className={className} />;
 }
 
 /** A verb's dictionary form and its ます form side by side, with its meaning. */
@@ -425,12 +440,15 @@ function Round({
   onLevels,
   onStart,
   onForms,
+  fromPoint,
 }: {
   controller: VerbPracticeController;
   onExit: () => void;
   onLevels: () => void;
   onStart: (level: VerbLevel) => void;
   onForms: () => void;
+  /** Opened from a point of the course: no next level is offered, and leaving goes back to the point. */
+  fromPoint: boolean;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   useRoundSounds(view.status === 'active' ? (view.feedback?.grade ?? null) : null, view.status === 'done', view.audio.effects);
@@ -448,18 +466,10 @@ function Round({
         ) : (
           <Step key={view.position} view={view} controller={controller} onForms={onForms} />
         ))}
-      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} />}
+      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} fromPoint={fromPoint} />}
     </>
   );
 }
-
-const ANSWER_BOX = {
-  idle: 'bg-white ring-1 ring-stone-300 dark:bg-stone-800 dark:ring-stone-600',
-  correct: 'bg-emerald-100 text-emerald-900 ring-2 ring-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-100',
-  wrong: 'bg-red-100 text-red-900 ring-2 ring-red-600 dark:bg-red-900/50 dark:text-red-100',
-} as const;
-
-const QUESTION_CARD = 'flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700';
 
 /** The words in front of the verb; `attached`: it ends in a particle (すしを), which a peek reads apart. */
 function sentenceWords(q: VerbQuestion): { kana: string; meaning: string; attached?: boolean }[] {
@@ -470,7 +480,6 @@ function sentenceWords(q: VerbQuestion): { kana: string; meaning: string; attach
 function Step({ view, controller, onForms }: { view: Active; controller: VerbPracticeController; onForms: () => void }) {
   const { item, feedback } = view;
   const { question, piece, dictionary } = item;
-  const [typed, setTyped] = useState('');
   const speak = useCallback(() => {
     if (view.spoken) playClips([piece.id]);
   }, [view.spoken, piece.id]);
@@ -484,70 +493,37 @@ function Step({ view, controller, onForms }: { view: Active; controller: VerbPra
 
   return (
     <div className="flex flex-1 flex-col">
-      <form
-        className="flex flex-col items-center gap-3 pt-4 text-center"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!feedback && typed.trim()) controller.submit(typed);
-        }}
+      <TypedForm
+        prompt={question.mode === 'change' ? 'Change it' : 'Finish the sentence'}
+        answered={feedback && { answer: feedback.answer, correct: feedback.grade.correct }}
+        onSubmit={(typed) => controller.submit(typed)}
+        onDontKnow={() => controller.dontKnow()}
       >
-        <p className={PROMPT}>{question.mode === 'change' ? 'Change it' : 'Finish the sentence'}</p>
-        <div className={QUESTION_CARD}>
-          {question.mode === 'change' ? (
-            <>
-              {/* Plain: marking what changes would give the group away. */}
-              <Ja className="text-3xl">{dictionary.kana}</Ja>
-              <p className="text-sm text-stone-500 dark:text-stone-400">{question.verb.meaning[0]} · dictionary form</p>
-              <p className="rounded-full bg-accent-100 px-3 py-1 text-sm text-accent-800 dark:bg-accent-900/40 dark:text-accent-100">
-                → {isGroupLevel(view.level) ? 'ます form' : `${piece.meaning} · ${FORM_INFO[question.target].label}`}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="flex flex-wrap items-baseline justify-center gap-x-[0.5em] gap-y-1 font-kana text-2xl" lang="ja">
-                {sentenceWords(question).map((w, i) => (
-                  <Ja key={i} attached={w.attached}>
-                    {w.kana}
-                  </Ja>
-                ))}
-                <span className="text-accent-700 dark:text-accent-300">＿＿＿</span>
-              </p>
-              <p className="text-sm text-stone-500 dark:text-stone-400">
-                <Ja>{dictionary.kana}</Ja> · {question.verb.meaning[0]}. Type the verb in the form the sentence needs.
-              </p>
-            </>
-          )}
-        </div>
-        <label className="w-full">
-          <span className="sr-only">The verb in romaji</span>
-          <input
-            value={feedback ? feedback.answer : typed}
-            onChange={(e) => setTyped(e.target.value)}
-            readOnly={feedback !== null}
-            autoFocus
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="done"
-            lang="en"
-            placeholder="romaji"
-            className={`min-h-14 w-full rounded-2xl px-4 text-center text-2xl placeholder:text-stone-300 focus:outline-none dark:placeholder:text-stone-600 ${
-              !feedback ? `${ANSWER_BOX.idle} focus:ring-2 focus:ring-accent-600` : feedback.grade.correct ? ANSWER_BOX.correct : ANSWER_BOX.wrong
-            }`}
-          />
-        </label>
-        {!feedback && (
-          <div className="grid w-full grid-cols-2 gap-3">
-            <Button type="button" variant="secondary" onClick={() => controller.dontKnow()}>
-              I don’t know
-            </Button>
-            <Button type="submit" disabled={!typed.trim()}>
-              Check <KeyHint>Enter</KeyHint>
-            </Button>
-          </div>
+        {question.mode === 'change' ? (
+          <>
+            {/* Plain: marking what changes would give the group away. */}
+            <Ja className="text-3xl">{dictionary.kana}</Ja>
+            <p className="text-sm text-stone-500 dark:text-stone-400">{question.verb.meaning[0]} · dictionary form</p>
+            <p className="rounded-full bg-accent-100 px-3 py-1 text-sm text-accent-800 dark:bg-accent-900/40 dark:text-accent-100">
+              → {isGroupLevel(view.level) ? 'ます form' : `${piece.meaning} · ${FORM_INFO[question.target].label}`}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="flex flex-wrap items-baseline justify-center gap-x-[0.5em] gap-y-1 font-kana text-2xl" lang="ja">
+              {sentenceWords(question).map((w, i) => (
+                <Ja key={i} attached={w.attached}>
+                  {w.kana}
+                </Ja>
+              ))}
+              <span className="text-accent-700 dark:text-accent-300">＿＿＿</span>
+            </p>
+            <p className="text-sm text-stone-500 dark:text-stone-400">
+              <Ja>{dictionary.kana}</Ja> · {question.verb.meaning[0]}. Type the verb in the form the sentence needs.
+            </p>
+          </>
         )}
-      </form>
+      </TypedForm>
       {feedback && <Answer item={item} feedback={feedback} level={view.level} speak={view.spoken ? speak : null} onForms={onForms} onNext={next} />}
     </div>
   );
@@ -726,10 +702,20 @@ function Answer({
   );
 }
 
-function Summary({ view, onLevels, onStart }: { view: Extract<VerbView, { status: 'done' }>; onLevels: () => void; onStart: (level: VerbLevel) => void }) {
+function Summary({
+  view,
+  onLevels,
+  onStart,
+  fromPoint,
+}: {
+  view: Extract<VerbView, { status: 'done' }>;
+  onLevels: () => void;
+  onStart: (level: VerbLevel) => void;
+  fromPoint: boolean;
+}) {
   const correct = view.results.filter((r) => r.correct).length;
   const next = VERB_LEVELS[VERB_LEVELS.indexOf(view.level) + 1];
-  const levelUp = next !== undefined && correct >= VERBS.levelUpScore;
+  const levelUp = !fromPoint && next !== undefined && correct >= VERBS.levelUpScore;
   const byGroup = isGroupLevel(view.level);
   const play = (piece: VerbPiece) => view.audio.enabled && hasClips([piece.id]) && playClips([piece.id]);
   return (
@@ -766,7 +752,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<VerbView, { status
         )}
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onLevels}>
-            Levels
+            {fromPoint ? 'Done' : 'Levels'}
           </Button>
           <Button variant={levelUp ? 'secondary' : 'primary'} onClick={() => onStart(view.level)} autoFocus={!levelUp}>
             Another round
