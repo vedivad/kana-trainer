@@ -11,7 +11,7 @@ import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader, Ja, LevelChips } from '../components/Drill.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { TypedForm } from '../components/VerbDrill.tsx';
-import { ANSWER_BOX, PROMPT, QUESTION_CARD, recentScore, useAnsweredKeys } from '../drill.ts';
+import { type FromPoint, ANSWER_BOX, PROMPT, QUESTION_CARD, recentScore, useAnsweredKeys } from '../drill.ts';
 import { navigate } from '../router.ts';
 import { type TeFeedback, type TeItem, type TeView, VerbTeController } from '../state/VerbTeController.ts';
 import { useRoundSounds } from '../useRoundSounds.ts';
@@ -39,10 +39,11 @@ function ruleOf(verb: Verb): string {
  * the ending. Explaining is the lessons' job (VerbTeLesson.tsx): this page
  * only leads to them, and a wrong answer to the lesson of the rule it missed.
  */
-export function TeVerbs({ parts }: { parts: ReactNode }) {
-  const [level, setLevel] = useState<TeLevel>(loadTeLevel);
-  /** Null on the start page; counts rounds, so each gets a fresh controller. */
-  const [round, setRound] = useState<number | null>(null);
+export function TeVerbs({ parts, point }: { parts: ReactNode; point?: FromPoint<TeLevel> }) {
+  const [level, setLevel] = useState<TeLevel>(() => point?.level ?? loadTeLevel());
+  /** Null on the start page; counts rounds, so each gets a fresh controller. From a point of the course a round starts at once. */
+  const [round, setRound] = useState<number | null>(point ? 1 : null);
+  const home = point?.back ?? '#/language';
   const [controller, setController] = useState<VerbTeController | null>(null);
   const [forms, setForms] = useState(false);
   /** The level's lesson is open in place of the start page. */
@@ -60,11 +61,15 @@ export function TeVerbs({ parts }: { parts: ReactNode }) {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
-  const choose = useCallback((next: TeLevel) => {
-    saveTeLevel(next);
-    setLevel(next);
-  }, []);
+  const exit = () => void flush().then(() => navigate(home));
+  const choose = useCallback(
+    (next: TeLevel) => {
+      // The level remembered is the drill's own, not the one a point brought.
+      if (!point) saveTeLevel(next);
+      setLevel(next);
+    },
+    [point],
+  );
   const start = useCallback(
     (next: TeLevel) => {
       choose(next);
@@ -76,6 +81,7 @@ export function TeVerbs({ parts }: { parts: ReactNode }) {
   );
   const toLevels = () =>
     void flush().then(() => {
+      if (point) return navigate(home);
       setController(null);
       setRound(null);
     });
@@ -94,7 +100,7 @@ export function TeVerbs({ parts }: { parts: ReactNode }) {
           <Start parts={parts} level={level} onLevel={choose} onStart={start} onLesson={openLesson} paused={forms} />
         </>
       ) : controller ? (
-        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} onLesson={setWhy} />
+        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} onLesson={setWhy} fromPoint={point !== undefined} />
       ) : (
         <>
           <DrillHeader title="Verbs" onExit={exit} />
@@ -234,6 +240,7 @@ function Round({
   onStart,
   onForms,
   onLesson,
+  fromPoint,
 }: {
   controller: VerbTeController;
   onExit: () => void;
@@ -242,6 +249,7 @@ function Round({
   onForms: () => void;
   /** Opens a level's lesson over the round. */
   onLesson: (level: TeLevel) => void;
+  fromPoint: boolean;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   useRoundSounds(view.status === 'active' ? (view.feedback?.grade ?? null) : null, view.status === 'done', view.audio.effects);
@@ -259,7 +267,7 @@ function Round({
         ) : (
           <Step key={view.position} view={view} controller={controller} onForms={onForms} onLesson={onLesson} />
         ))}
-      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} />}
+      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} fromPoint={fromPoint} />}
     </>
   );
 }
@@ -432,10 +440,21 @@ function Answer({ item, feedback, onForms, onLesson, onNext }: { item: TeItem; f
   );
 }
 
-function Summary({ view, onLevels, onStart }: { view: Extract<TeView, { status: 'done' }>; onLevels: () => void; onStart: (level: TeLevel) => void }) {
+/** `fromPoint`: opened from a point of the grammar course, so no next level, and "Done" leads back to the point. */
+function Summary({
+  view,
+  onLevels,
+  onStart,
+  fromPoint,
+}: {
+  view: Extract<TeView, { status: 'done' }>;
+  onLevels: () => void;
+  onStart: (level: TeLevel) => void;
+  fromPoint: boolean;
+}) {
   const correct = view.results.filter((r) => r.correct).length;
   const next = TE_LEVELS[TE_LEVELS.indexOf(view.level) + 1];
-  const levelUp = next !== undefined && correct >= VERB_TE.levelUpScore;
+  const levelUp = !fromPoint && next !== undefined && correct >= VERB_TE.levelUpScore;
   return (
     <div className="flex flex-1 flex-col gap-5 pt-6">
       <div className="text-center">
@@ -469,7 +488,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<TeView, { status: 
         )}
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onLevels}>
-            Levels
+            {fromPoint ? 'Done' : 'Levels'}
           </Button>
           <Button variant={levelUp ? 'secondary' : 'primary'} onClick={() => onStart(view.level)} autoFocus={!levelUp}>
             Another round

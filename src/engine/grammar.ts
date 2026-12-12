@@ -3,14 +3,16 @@
 // questions, then practise it in the drill that asks for it (a level of Verbs,
 // of Particles, …). This file is the course's shape and what follows from a
 // learner's progress; the points themselves are in data/grammarCourse.ts.
+import type { AdjectiveLevel } from './adjectives.ts';
 import type { ParticleLevel } from './particles.ts';
 import { normalizeRomajiAnswer, squash } from './pieces.ts';
 import { type Rng, shuffle } from './rng.ts';
 import { toRomaji } from './romaji.ts';
+import type { TeLevel } from './verbTe.ts';
 import type { VerbLevel } from './verbs.ts';
 
 /** The drill, and its level, that practises a point. */
-export type PointTarget = { drill: 'verbs'; level: VerbLevel } | { drill: 'particles'; level: ParticleLevel };
+export type PointTarget = { drill: 'verbs'; level: VerbLevel } | { drill: 'particles'; level: ParticleLevel } | { drill: 'adjectives'; level: AdjectiveLevel } | { drill: 'verbTe'; level: TeLevel };
 
 /**
  * A guided question, asked once right after the lesson. Low stakes: nothing

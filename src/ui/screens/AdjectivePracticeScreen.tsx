@@ -25,7 +25,7 @@ import { Button, KeyHint } from '../components/Button.tsx';
 import { DrillHeader, Ja, LevelChips } from '../components/Drill.tsx';
 import { Peek } from '../components/Peek.tsx';
 import { Sheet } from '../components/Sheet.tsx';
-import { CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
+import { type FromPoint, CARD, NOTE, PROMPT, recentScore, useAnsweredKeys } from '../drill.ts';
 import { navigate } from '../router.ts';
 import { type AdjectiveFeedback, type AdjectiveItem, type AdjectiveView, AdjectivePracticeController } from '../state/AdjectivePracticeController.ts';
 import { useRoundSounds } from '../useRoundSounds.ts';
@@ -39,10 +39,11 @@ const EXAMPLE = { i: adjectiveById('takai')!, na: adjectiveById('shizuka')!, yo:
  * Adjective forms: pick a level, then rounds of adjectives to change into the
  * form asked for and sentences whose cue words decide the form.
  */
-export function AdjectivePracticeScreen() {
-  const [level, setLevel] = useState<AdjectiveLevel>(loadAdjectiveLevel);
-  /** Null on the start page; counts rounds, so each gets a fresh controller. */
-  const [round, setRound] = useState<number | null>(null);
+export function AdjectivePracticeScreen({ point }: { point?: FromPoint<AdjectiveLevel> } = {}) {
+  const [level, setLevel] = useState<AdjectiveLevel>(() => point?.level ?? loadAdjectiveLevel());
+  /** Null on the start page; counts rounds, so each gets a fresh controller. From a point of the course a round starts at once. */
+  const [round, setRound] = useState<number | null>(point ? 1 : null);
+  const home = point?.back ?? '#/language';
   const [controller, setController] = useState<AdjectivePracticeController | null>(null);
   const [forms, setForms] = useState(false);
 
@@ -56,11 +57,15 @@ export function AdjectivePracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
-  const choose = useCallback((next: AdjectiveLevel) => {
-    saveAdjectiveLevel(next);
-    setLevel(next);
-  }, []);
+  const exit = () => void flush().then(() => navigate(home));
+  const choose = useCallback(
+    (next: AdjectiveLevel) => {
+      // The level remembered is the drill's own, not the one a point brought.
+      if (!point) saveAdjectiveLevel(next);
+      setLevel(next);
+    },
+    [point],
+  );
   const start = useCallback(
     (next: AdjectiveLevel) => {
       choose(next);
@@ -71,6 +76,7 @@ export function AdjectivePracticeScreen() {
   );
   const toLevels = () =>
     void flush().then(() => {
+      if (point) return navigate(home);
       setController(null);
       setRound(null);
     });
@@ -84,7 +90,7 @@ export function AdjectivePracticeScreen() {
           <Start level={level} onLevel={choose} onStart={start} paused={forms} />
         </>
       ) : controller ? (
-        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} />
+        <Round key={round} controller={controller} onExit={exit} onLevels={toLevels} onStart={start} onForms={showForms} fromPoint={point !== undefined} />
       ) : (
         <>
           <DrillHeader title="Adjectives" onExit={exit} />
@@ -314,12 +320,14 @@ function Round({
   onLevels,
   onStart,
   onForms,
+  fromPoint,
 }: {
   controller: AdjectivePracticeController;
   onExit: () => void;
   onLevels: () => void;
   onStart: (level: AdjectiveLevel) => void;
   onForms: () => void;
+  fromPoint: boolean;
 }) {
   const view = useSyncExternalStore(controller.subscribe, controller.getView);
   useRoundSounds(view.status === 'active' ? view.feedback?.grade ?? null : null, view.status === 'done', view.audio.effects);
@@ -332,7 +340,7 @@ function Round({
         progress={view.status === 'active' ? { value: view.position, max: view.total } : undefined}
       />
       {view.status === 'active' && <Step key={view.position} view={view} controller={controller} onForms={onForms} />}
-      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} />}
+      {view.status === 'done' && <Summary view={view} onLevels={onLevels} onStart={onStart} fromPoint={fromPoint} />}
     </>
   );
 }
@@ -497,10 +505,21 @@ function Answer({ item, feedback, onForms, onNext }: { item: AdjectiveItem; feed
   );
 }
 
-function Summary({ view, onLevels, onStart }: { view: Extract<AdjectiveView, { status: 'done' }>; onLevels: () => void; onStart: (level: AdjectiveLevel) => void }) {
+/** `fromPoint`: opened from a point of the grammar course, so no next level, and "Done" leads back to the point. */
+function Summary({
+  view,
+  onLevels,
+  onStart,
+  fromPoint,
+}: {
+  view: Extract<AdjectiveView, { status: 'done' }>;
+  onLevels: () => void;
+  onStart: (level: AdjectiveLevel) => void;
+  fromPoint: boolean;
+}) {
   const correct = view.results.filter((r) => r.correct).length;
   const next = ADJECTIVE_LEVELS[ADJECTIVE_LEVELS.indexOf(view.level) + 1];
-  const levelUp = next !== undefined && correct >= ADJECTIVES.levelUpScore;
+  const levelUp = !fromPoint && next !== undefined && correct >= ADJECTIVES.levelUpScore;
   return (
     <div className="flex flex-1 flex-col gap-5 pt-6">
       <div className="text-center">
@@ -531,7 +550,7 @@ function Summary({ view, onLevels, onStart }: { view: Extract<AdjectiveView, { s
         )}
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onLevels}>
-            Levels
+            {fromPoint ? 'Done' : 'Levels'}
           </Button>
           <Button variant={levelUp ? 'secondary' : 'primary'} onClick={() => onStart(view.level)} autoFocus={!levelUp}>
             Another round

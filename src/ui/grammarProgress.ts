@@ -2,9 +2,9 @@
 // lesson and going through its guided questions are remembered on this device
 // (a prototype: like the levels last chosen, not yet in the database); how
 // practice went is read from the drills' own logs.
-import { getParticleAttempts, getVerbAttempts } from '../db/repo.ts';
+import { getAdjectiveAttempts, getParticleAttempts, getVerbAttempts } from '../db/repo.ts';
 import type { KanaDb } from '../db/schema.ts';
-import { PARTICLES, VERBS } from '../engine/config.ts';
+import { ADJECTIVES, PARTICLES, VERBS, VERB_TE } from '../engine/config.ts';
 import { type GrammarChapter, type GrammarPoint, type PointProgress, allPoints } from '../engine/grammar.ts';
 import { recentScore } from './drill.ts';
 
@@ -33,9 +33,20 @@ export function markPoint(pointId: string, step: 'read' | 'tried'): void {
 
 /** Every point's progress, by its id. */
 export async function loadCourseProgress(db: KanaDb, course: readonly GrammarChapter[]): Promise<Map<string, PointProgress>> {
-  const [verbs, particles] = await Promise.all([getVerbAttempts(db), getParticleAttempts(db)]);
+  const [verbs, particles, adjectives] = await Promise.all([getVerbAttempts(db), getParticleAttempts(db), getAdjectiveAttempts(db)]);
   const steps = stored();
-  const scoreOf = ({ target }: GrammarPoint) =>
-    !target ? null : target.drill === 'verbs' ? recentScore(verbs, target.level, VERBS) : recentScore(particles, target.level, PARTICLES);
+  const scoreOf = ({ target }: GrammarPoint) => {
+    if (!target) return null;
+    switch (target.drill) {
+      case 'verbs':
+        return recentScore(verbs, target.level, VERBS);
+      case 'particles':
+        return recentScore(particles, target.level, PARTICLES);
+      case 'adjectives':
+        return recentScore(adjectives, target.level, ADJECTIVES);
+      case 'verbTe':
+        return recentScore(verbs, target.level, VERB_TE);
+    }
+  };
   return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, score: scoreOf(point) }]));
 }

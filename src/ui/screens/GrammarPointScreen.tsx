@@ -29,12 +29,14 @@ import {
 } from '../drill.ts';
 import { loadCourseProgress, markPoint } from '../grammarProgress.ts';
 import { navigate } from '../router.ts';
+import { AdjectivePracticeScreen } from './AdjectivePracticeScreen.tsx';
 import { GrammarLesson } from './GrammarLessons.tsx';
+import { TeVerbs } from './VerbTePart.tsx';
 import { ParticlePracticeScreen } from './ParticlePracticeScreen.tsx';
 import { VerbPracticeScreen } from './VerbPracticeScreen.tsx';
 
 const pointHash = (point: GrammarPoint) => `#/grammar/${point.id}`;
-const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles' } as const;
+const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adjectives', verbTe: 'Verbs · て-form' } as const;
 
 /**
  * A point of the grammar course: its three steps (read the lesson, try a few
@@ -122,11 +124,16 @@ export function GrammarPracticeScreen({ pointId }: { pointId: string }) {
   }, [point, target]);
   if (!point || !target) return null;
   const back = pointHash(point);
-  return target.drill === 'verbs' ? (
-    <VerbPracticeScreen point={{ level: target.level, back }} />
-  ) : (
-    <ParticlePracticeScreen point={{ level: target.level, back }} />
-  );
+  switch (target.drill) {
+    case 'verbs':
+      return <VerbPracticeScreen point={{ level: target.level, back }} />;
+    case 'particles':
+      return <ParticlePracticeScreen point={{ level: target.level, back }} />;
+    case 'adjectives':
+      return <AdjectivePracticeScreen point={{ level: target.level, back }} />;
+    case 'verbTe':
+      return <TeVerbs parts={null} point={{ level: target.level, back }} />;
+  }
 }
 
 // ---- The point's page ----

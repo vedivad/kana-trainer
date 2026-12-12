@@ -1,16 +1,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { getCounterAttempts, getDateAttempts, getNumberAttempts, getAdjectiveAttempts, getParticleAttempts, getTimeAttempts, getVerbAttempts } from '../../db/repo.ts';
-import { ADJECTIVE_LEVELS } from '../../engine/adjectives.ts';
+import { getCounterAttempts, getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
-import { ADJECTIVES, COUNTERS, DATES, NUMBERS, PARTICLES, TIME, VERBS, VERB_TE } from '../../engine/config.ts';
+import { COUNTERS, DATES, NUMBERS, TIME } from '../../engine/config.ts';
 import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
-import { PARTICLE_LEVELS } from '../../engine/particles.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
-import { TE_LEVELS } from '../../engine/verbTe.ts';
-import { VERB_LEVELS } from '../../engine/verbs.ts';
-import { ADJECTIVE_LEVEL_INFO, loadAdjectiveLevel } from '../adjectiveLevels.ts';
 import { GrammarCourse } from '../components/GrammarCourse.tsx';
 import { Clock } from '../components/Clock.tsx';
 import { ThingIcon } from '../components/Things.tsx';
@@ -18,51 +13,40 @@ import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
 import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
 import { type LevelScore, recentScore } from '../drill.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
-import { PARTICLE_LEVEL_INFO, loadParticleLevel } from '../particleLevels.ts';
 import { navigate } from '../router.ts';
 import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
-import { TE_LEVEL_INFO, VERB_LEVEL_INFO, loadTeLevel, loadVerbLevel, loadVerbPart } from '../verbLevels.ts';
 
-type DrillId = 'counting' | 'time' | 'dates' | 'counters' | 'verbs' | 'adjectives' | 'particles';
+type DrillId = 'counting' | 'time' | 'dates' | 'counters';
 
 /**
- * The Language tab: the drills that aren't about kana, each with its own
- * levels and start page. They are the same whichever script is being studied.
+ * The Language tab: the number drills, each with its own levels and start
+ * page, then the grammar course. The grammar drills (Particles, Verbs,
+ * Adjectives) had rows here until the course covered every level of them:
+ * they are practised from the course's points now. All of it is the same
+ * whichever script is being studied.
  */
 export function LanguageScreen() {
   const [numberLevel] = useState(loadNumberLevel);
   const [timeLevel] = useState(loadTimeLevel);
   const [dateLevel] = useState(loadDateLevel);
   const [counterLevel] = useState(loadCounterLevel);
-  const [verbLevel] = useState(loadVerbLevel);
-  // Verbs has parts; the row shows the one last open.
-  const [verbPart] = useState(loadVerbPart);
-  const [teLevel] = useState(loadTeLevel);
-  const [adjectiveLevel] = useState(loadAdjectiveLevel);
-  const [particleLevel] = useState(loadParticleLevel);
-  const [scores, setScores] = useState<Record<DrillId, LevelScore | null>>({ counting: null, time: null, dates: null, counters: null, verbs: null, adjectives: null, particles: null });
+  const [scores, setScores] = useState<Record<DrillId, LevelScore | null>>({ counting: null, time: null, dates: null, counters: null });
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db), getVerbAttempts(db), getAdjectiveAttempts(db), getParticleAttempts(db)]).then(
-      ([numbers, times, dates, counters, verbs, adjectives, particles]) => {
-        if (cancelled) return;
-        setScores({
-          counting: recentScore(numbers, numberLevel, NUMBERS),
-          time: recentScore(times, timeLevel, TIME),
-          dates: recentScore(dates, dateLevel, DATES),
-          counters: recentScore(counters, counterLevel, COUNTERS),
-          verbs: verbPart === 'te' ? recentScore(verbs, teLevel, VERB_TE) : recentScore(verbs, verbLevel, VERBS),
-          adjectives: recentScore(adjectives, adjectiveLevel, ADJECTIVES),
-          particles: recentScore(particles, particleLevel, PARTICLES),
-        });
-      },
-      console.error,
-    );
+    Promise.all([getNumberAttempts(db), getTimeAttempts(db), getDateAttempts(db), getCounterAttempts(db)]).then(([numbers, times, dates, counters]) => {
+      if (cancelled) return;
+      setScores({
+        counting: recentScore(numbers, numberLevel, NUMBERS),
+        time: recentScore(times, timeLevel, TIME),
+        dates: recentScore(dates, dateLevel, DATES),
+        counters: recentScore(counters, counterLevel, COUNTERS),
+      });
+    }, console.error);
     return () => {
       cancelled = true;
     };
-  }, [numberLevel, timeLevel, dateLevel, counterLevel, verbLevel, verbPart, teLevel, adjectiveLevel, particleLevel]);
+  }, [numberLevel, timeLevel, dateLevel, counterLevel]);
 
   return (
     <div className="flex flex-col gap-5 lg:gap-8">
@@ -110,47 +94,6 @@ export function LanguageScreen() {
         />
       </Group>
       <GrammarCourse />
-      <Group title="Grammar">
-        <Drill
-          name="Particles"
-          description="The small words after a noun: fill every gap in a sentence."
-          level={PARTICLE_LEVELS.indexOf(particleLevel) + 1}
-          levelName={PARTICLE_LEVEL_INFO[particleLevel].name}
-          score={scores.particles}
-          hash="#/particles"
-          icon={
-            <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
-              は·を
-            </span>
-          }
-        />
-        <Drill
-          name="Verbs"
-          description="From the dictionary form: the verb’s group and ます form, now and past, yes and no, and the て-form."
-          level={verbPart === 'te' ? TE_LEVELS.indexOf(teLevel) + 1 : VERB_LEVELS.indexOf(verbLevel) + 1}
-          levelName={verbPart === 'te' ? `て-form: ${TE_LEVEL_INFO[teLevel].name}` : VERB_LEVEL_INFO[verbLevel].name}
-          score={scores.verbs}
-          hash="#/verbs"
-          icon={
-            <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
-              ます
-            </span>
-          }
-        />
-        <Drill
-          name="Adjectives"
-          description="Is, isn’t, was and wasn’t, for both kinds of adjective."
-          level={ADJECTIVE_LEVELS.indexOf(adjectiveLevel) + 1}
-          levelName={ADJECTIVE_LEVEL_INFO[adjectiveLevel].name}
-          score={scores.adjectives}
-          hash="#/adjectives"
-          icon={
-            <span className="font-kana text-lg font-semibold text-accent-700 dark:text-accent-400" lang="ja">
-              い·な
-            </span>
-          }
-        />
-      </Group>
     </div>
   );
 }

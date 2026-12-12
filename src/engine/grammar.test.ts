@@ -15,8 +15,10 @@ import {
   pointSteps,
   stepDone,
 } from './grammar.ts';
+import { ADJECTIVE_LEVELS } from './adjectives.ts';
 import { PARTICLE_LEVELS } from './particles.ts';
 import { mulberry32 } from './rng.ts';
+import { TE_LEVELS } from './verbTe.ts';
 import { VERB_LEVELS } from './verbs.ts';
 
 const passed = { right: 9, total: 10, passed: true };
@@ -35,8 +37,7 @@ describe('the course', () => {
         continue;
       }
       expect(p.noRound, p.id).toBeUndefined();
-      const levels: readonly string[] =
-        p.target.drill === 'verbs' ? VERB_LEVELS : PARTICLE_LEVELS;
+      const levels: readonly string[] = { verbs: VERB_LEVELS, particles: PARTICLE_LEVELS, adjectives: ADJECTIVE_LEVELS, verbTe: TE_LEVELS }[p.target.drill];
       expect(levels, p.id).toContain(p.target.level);
     }
     expect(pointById(GRAMMAR_COURSE, 'nothing')).toBeUndefined();
@@ -64,6 +65,35 @@ describe('the course', () => {
       ['masen', 'now'],
       ['mashita', 'past'],
       ['time-words', 'all'],
+    ]);
+  });
+
+  it('goes on with going and when, then describing, practised by the Particles and Adjectives levels in order', () => {
+    const ids = (id: string) => GRAMMAR_COURSE.find((c) => c.id === id)!.points.map((p) => [p.id, p.target ? `${p.target.drill}:${p.target.level}` : null]);
+    expect(ids('going')).toEqual([
+      ['ni-he', null],
+      ['ni-time', 'particles:going'],
+      ['ni-or-de', 'particles:niDe'],
+    ]);
+    expect(ids('describing')).toEqual([
+      ['i-adj', 'adjectives:iNow'],
+      ['i-adj-past', 'adjectives:iPast'],
+      ['na-adj', 'adjectives:na'],
+      ['adj-kind', 'adjectives:mixed'],
+    ]);
+  });
+
+  it('ends with what there is and what is liked, then the て-form by its own levels and two uses without a round', () => {
+    const ids = (id: string) => GRAMMAR_COURSE.find((c) => c.id === id)!.points.map((p) => [p.id, p.target ? `${p.target.drill}:${p.target.level}` : null]);
+    expect(ids('there-and-like')).toEqual([
+      ['ga-aru', null],
+      ['ga-suki', 'particles:ga'],
+      ['to', 'particles:all'],
+    ]);
+    expect(ids('linking')).toEqual([
+      ...TE_LEVELS.map((level) => [level, `verbTe:${level}`]),
+      ['te-kudasai', null],
+      ['te-imasu', null],
     ]);
   });
 

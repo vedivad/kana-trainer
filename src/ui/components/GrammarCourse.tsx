@@ -22,8 +22,9 @@ function Dot({ status }: { status: PointStatus }) {
 /**
  * The grammar course on the Language tab: one card, its chapters as plain
  * headings with how many points are solid. The chapter being worked on is
- * unfolded, its points each with a dot and "next" on the one to go on with;
- * any other chapter unfolds when its heading is tapped. A point opens its
+ * unfolded, its points each with a dot and "next" on the one to go on with.
+ * One chapter is unfolded at a time: tapping another's heading unfolds it
+ * and folds the one that was open; tapping the open one folds it. A point opens its
  * page. Three layouts came before and were busier: every chapter open with
  * status words and a button, the open chapter over a row per chapter, and a
  * single card with only the next point.
@@ -31,8 +32,8 @@ function Dot({ status }: { status: PointStatus }) {
 export function GrammarCourse() {
   /** Null until read, so no status shows that isn't the learner's. */
   const [progress, setProgress] = useState<Map<string, PointProgress> | null>(null);
-  /** Chapters whose heading was tapped: they are shown the other way round from how they start. */
-  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  /** The chapter unfolded: undefined until a heading is tapped (then the current chapter), null when all are folded. */
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let cancelled = false;
     loadCourseProgress(db, GRAMMAR_COURSE).then((p) => !cancelled && setProgress(p), console.error);
@@ -43,7 +44,9 @@ export function GrammarCourse() {
 
   const statusOf = (point: GrammarPoint) => pointStatus(point, progress?.get(point.id) ?? NO_PROGRESS);
   const next = progress && nextPoint(GRAMMAR_COURSE, (p) => progress.get(p.id) ?? NO_PROGRESS);
-  const toggle = (id: string) => setToggled((t) => (t.has(id) ? new Set([...t].filter((x) => x !== id)) : new Set([...t, id])));
+  const currentId = next ? GRAMMAR_COURSE.find((c) => c.points.includes(next))?.id : undefined;
+  const shown = openId === undefined ? currentId : openId;
+  const toggle = (id: string) => setOpenId(shown === id ? null : id);
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">Grammar course</h2>
@@ -51,7 +54,7 @@ export function GrammarCourse() {
         <ol className="flex flex-col rounded-3xl bg-white p-2 ring-1 ring-stone-200 sm:p-3 dark:bg-stone-800/60 dark:ring-stone-700">
           {GRAMMAR_COURSE.map((chapter, i) => {
             const current = next !== null && chapter.points.includes(next);
-            const open = current !== toggled.has(chapter.id);
+            const open = chapter.id === shown;
             const solid = chapter.points.filter((p) => statusOf(p) === 'solid').length;
             return (
               <li key={chapter.id}>
