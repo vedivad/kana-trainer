@@ -26,7 +26,7 @@ export type Route =
   | { name: 'game' }
   /** "Kana I already know"; `from` is where closing it leads back to. */
   | { name: 'placement'; from: 'home' | 'settings' }
-  | { name: 'stats' }
+  | { name: 'chart' }
   | { name: 'settings' }
   | { name: 'character'; kanaId: string };
 
@@ -59,8 +59,8 @@ export function parseHash(hash: string): Route {
   if (grammar) return { name: 'grammar', pointId: grammar[1]!, practice: grammar[2] !== undefined };
   if (path === 'game') return { name: 'game' };
   if (path === 'placement') return { name: 'placement', from: new URLSearchParams(query).get('from') === 'settings' ? 'settings' : 'home' };
-  // 'characters' was a tab of its own; Stats shows every character by set.
-  if (path === 'stats' || path === 'characters') return { name: 'stats' };
+  // 'characters' was a tab of its own, then a card on a Stats tab; now a sheet over the Kana tab, opened from its progress.
+  if (path === 'characters') return { name: 'chart' };
   if (path === 'settings') return { name: 'settings' };
   const character = /^characters\/([a-z]+-[a-z']+)$/.exec(path);
   if (character) return { name: 'character', kanaId: character[1]! };

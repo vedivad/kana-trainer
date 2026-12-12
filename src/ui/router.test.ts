@@ -12,3 +12,14 @@ describe('routes of the grammar course', () => {
     expect(parseHash('#/grammar/o-de/else')).toEqual({ name: 'home' });
   });
 });
+
+describe('the chart', () => {
+  it('is at #/characters, with a page per character', () => {
+    expect(parseHash('#/characters')).toEqual({ name: 'chart' });
+    expect(parseHash('#/characters/h-ka')).toEqual({ name: 'character', kanaId: 'h-ka' });
+  });
+
+  it('took over from the Stats tab, whose old link leads Home', () => {
+    expect(parseHash('#/stats')).toEqual({ name: 'home' });
+  });
+});

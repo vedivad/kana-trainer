@@ -6,6 +6,7 @@ import { saveSettings } from '../../db/repo.ts';
 import type { LearnAdvice } from '../../engine/session.ts';
 import type { KanaSet, Mode, Script } from '../../types.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
+import { ChartSheet } from '../components/ChartSheet.tsx';
 import { PracticeOptions, QuestionTypes, SetPicker } from '../components/PracticeOptions.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { SetList, SetStrip, StatusLegend } from '../components/SetStrip.tsx';
@@ -27,7 +28,7 @@ const setChars = (set: KanaSet) => set.kanaIds.map((id) => getKana(id).char).joi
  * next set to learn, else practice), the other activities as tiles, and the
  * course at a glance.
  */
-export function HomeScreen() {
+export function HomeScreen({ chart = false }: { chart?: boolean } = {}) {
   const [home, setHome] = useState<HomeState | null>(null);
   const [version, setVersion] = useState(0);
   /** Phones: question types and which kana together; desktops: which kana only (the types are on the card). */
@@ -84,7 +85,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <EnterShortcut action={options !== null ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : canPractise ? startPractice : null} />
+      <EnterShortcut action={options !== null || chart ? null : today === 'test' ? startTest : today === 'learn' ? startLearn : canPractise ? startPractice : null} />
 
       <div className="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
         <div className="flex flex-col gap-3 sm:gap-4">
@@ -235,9 +236,24 @@ export function HomeScreen() {
         </div>
 
         <section className="flex flex-col gap-2.5 sm:mt-1 lg:mt-0 lg:rounded-3xl lg:bg-white lg:p-5 lg:ring-1 lg:ring-stone-200 lg:dark:bg-stone-800/60 lg:dark:ring-stone-700">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-            {SCRIPT_NAMES[script].english} progress
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold whitespace-nowrap uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              {SCRIPT_NAMES[script].english} progress
+            </h2>
+            {/* The whole chart in a sheet, each character opening its page; it was a card on a Stats tab. */}
+            <a
+              href="#/characters"
+              className="-my-2 -mr-2 flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-accent-700 hover:bg-accent-100/60 dark:text-accent-400 dark:hover:bg-accent-900/40"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="4" width="6" height="6" rx="1.5" />
+                <rect x="14" y="4" width="6" height="6" rx="1.5" />
+                <rect x="4" y="14" width="6" height="6" rx="1.5" />
+                <rect x="14" y="14" width="6" height="6" rx="1.5" />
+              </svg>
+              Chart
+            </a>
+          </div>
           <div className="lg:hidden">
             <SetStrip sets={setsForScript(script)} statuses={home.setStatuses} nextSetId={learnSet?.id} compact />
           </div>
@@ -250,6 +266,8 @@ export function HomeScreen() {
           </div>
         </section>
       </div>
+
+      {chart && <ChartSheet script={script} onClose={() => navigate('#/')} />}
 
       {options && (
         <Sheet title={options === 'all' ? 'Practice options' : 'Which kana'} onClose={() => setOptions(null)}>

@@ -66,10 +66,6 @@ export function LanguageScreen() {
 
   return (
     <div className="flex flex-col gap-5 lg:gap-8">
-      <p className="text-sm text-stone-600 dark:text-stone-300">
-        Can’t read a word yet? In every drill, hover over a Japanese word to see its romaji, or tap it on a phone (on a button: press and hold).
-      </p>
-      <GrammarCourse />
       <Group title="Numbers">
         <Drill
           name="Counting"
@@ -113,6 +109,7 @@ export function LanguageScreen() {
           icon={<ThingIcon counter="hon" className="size-9 text-accent-700 dark:text-accent-300" />}
         />
       </Group>
+      <GrammarCourse />
       <Group title="Grammar">
         <Drill
           name="Particles"

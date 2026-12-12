@@ -15,7 +15,6 @@ import { NumberPracticeScreen } from './screens/NumberPracticeScreen.tsx';
 import { ParticlePracticeScreen } from './screens/ParticlePracticeScreen.tsx';
 import { PlacementScreen } from './screens/PlacementScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
-import { StatsScreen } from './screens/StatsScreen.tsx';
 import { SessionScreen } from './screens/SessionScreen.tsx';
 import { SentencePracticeScreen } from './screens/SentencePracticeScreen.tsx';
 import { VocabPracticeScreen } from './screens/VocabPracticeScreen.tsx';
@@ -30,10 +29,10 @@ import { applyScript, applyTheme } from './theme.ts';
 function tabOf(route: Route): Tab | null {
   switch (route.name) {
     case 'home':
+    case 'chart':
       return 'study';
     case 'vocabulary':
     case 'language':
-    case 'stats':
     case 'settings':
       return route.name;
     default:
@@ -94,8 +93,9 @@ function screenOf(route: Route) {
       return <GameScreen />;
     case 'placement':
       return <PlacementScreen from={route.from} />;
-    case 'stats':
-      return <StatsScreen />;
+    case 'chart':
+      // The chart is a sheet over the Kana tab; the same element, so the tab stays as it is when it opens or closes.
+      return <HomeScreen chart />;
     case 'settings':
       return <SettingsScreen />;
     case 'character':

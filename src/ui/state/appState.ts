@@ -19,17 +19,7 @@ import {
   partlyIntroducedSets,
   setsStartedToday,
 } from '../../engine/session.ts';
-import {
-  type ConfusionPair,
-  type DayTrend,
-  type ModeAccuracy,
-  type Progress,
-  accuracyByMode,
-  activityTrend,
-  logsForScript,
-  progressOf,
-  topConfusionPairs,
-} from '../../engine/stats.ts';
+import { type ConfusionPair, topConfusionPairs } from '../../engine/confusions.ts';
 import {
   countReviewsToday,
   getCards,
@@ -37,7 +27,6 @@ import {
   getConfusionsSince,
   getGameRuns,
   getIntroduced,
-  getReviewLogs,
   getReviewLogsSince,
   getSetUnlocks,
   getSettings,
@@ -49,8 +38,7 @@ import sentencesJson from '../../data/sentences.json';
 import wordsJson from '../../data/words.json';
 import { eligibleSentences } from '../../engine/sentences.ts';
 import { eligibleWords } from '../../engine/words.ts';
-import { STATS } from '../config.ts';
-import { QUESTION_TYPES } from '../labels.ts';
+import { CHART } from '../config.ts';
 import type { CardRecord, IntroducedRecord, Kana, KanaSet, Mode, Script, Sentence, Settings, Word } from '../../types.ts';
 
 export interface SyncedState {
@@ -213,61 +201,23 @@ export interface CharacterEntry {
   score: number | null;
 }
 
-export interface CharactersState {
+export interface ChartState {
   script: Script;
-  audio: { enabled: boolean };
+  /** Every set of the active script, each character with its score. */
   sets: { set: KanaSet; entries: CharacterEntry[] }[];
-}
-
-/** The character browser (§7.4): every set of the active script, each character with its score. */
-export async function loadCharactersState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<CharactersState> {
-  const s = await syncDerivedState(db, now, enabledModes);
-  return { script: s.script, audio: { enabled: s.settings.audioEnabled }, sets: scoredSets(s, now) };
-}
-
-function scoredSets(s: SyncedState, now: Date): CharactersState['sets'] {
-  const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
-  return setsForScript(s.script).map((set) => ({
-    set,
-    entries: set.kanaIds.map((id) => ({ kana: getKana(id), score: charScore(introducedIds.has(id), s.cardsByKana.get(id), now) })),
-  }));
-}
-
-export interface StatsState {
-  script: Script;
-  /** Characters of the active script introduced, learned and mastered. */
-  progress: Progress;
-  /** The heatmap: every set of the active script, each character with its score. */
-  sets: CharactersState['sets'];
-  /** The last STATS.days days: reviews, correct answers and the rolling accuracy. */
-  days: DayTrend[];
-  /** All-time accuracy per question type, in the order of the Practice toggles. */
-  modes: ModeAccuracy[];
   /** The most frequent mix-ups (confusion records of tests, lessons and practice). */
   pairs: ConfusionPair[];
 }
 
-/** Stats (§7.5), all for the active script. */
-export async function loadStatsState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<StatsState> {
+/** The chart (§7.4): the active script's characters by set, and the pairs mixed up most. */
+export async function loadChartState(db: KanaDb, now: Date, enabledModes: ReadonlySet<Mode>): Promise<ChartState> {
   const s = await syncDerivedState(db, now, enabledModes);
-  const [allLogs, confusions] = await Promise.all([getReviewLogs(db), getConfusions(db)]);
-  const logs = logsForScript(allLogs, s.script);
   const introducedIds = new Set(s.introduced.map((r) => r.kanaId));
-  return {
-    script: s.script,
-    progress: progressOf(
-      kanaForScript(s.script).map((k) => k.id),
-      introducedIds,
-      s.cardsByKana,
-    ),
-    sets: scoredSets(s, now),
-    days: activityTrend(logs, now, STATS.days, STATS.accuracyWindowDays),
-    modes: accuracyByMode(
-      logs,
-      QUESTION_TYPES.map((t) => t.mode),
-    ),
-    pairs: topConfusionPairs(confusions, s.script, STATS.topPairs),
-  };
+  const sets = setsForScript(s.script).map((set) => ({
+    set,
+    entries: set.kanaIds.map((id) => ({ kana: getKana(id), score: charScore(introducedIds.has(id), s.cardsByKana.get(id), now) })),
+  }));
+  return { script: s.script, sets, pairs: topConfusionPairs(await getConfusions(db), s.script, CHART.topPairs) };
 }
 
 export interface ScriptState {

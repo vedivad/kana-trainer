@@ -9,7 +9,7 @@ import { ShellContext } from '../shell.ts';
 import { type ScriptState, loadScriptState } from '../state/appState.ts';
 import { applyScript } from '../theme.ts';
 
-export type Tab = 'study' | 'vocabulary' | 'language' | 'stats' | 'settings';
+export type Tab = 'study' | 'vocabulary' | 'language' | 'settings';
 
 const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   {
@@ -31,7 +31,6 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
     href: '#/language',
     icon: <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3.5 4.5h7m-7 3h4" />,
   },
-  { tab: 'stats', label: 'Stats', href: '#/stats', icon: <path d="M5 20V11m7 9V4m7 16v-6" /> },
   {
     tab: 'settings',
     label: 'Settings',
@@ -45,15 +44,13 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   },
 ];
 
-/** The tabs whose content follows the script toggle; the others are the same in both scripts. */
-const SCRIPTED: readonly Tab[] = ['study', 'stats'];
-
 /**
  * The frame of the main screens: the title on top, and the tabs (a bottom bar
  * on phones, under the header on wider screens). The script toggle is shown
- * only on the tabs it changes: in the header on phones and tablets, above the
- * content on desktops. It sat in the header of every tab at first, where on
- * Vocabulary, Language and Settings it seemed to do nothing. Switching script
+ * only on the Kana tab, the one it changes (the others are the same in both
+ * scripts): in the header on phones and tablets, above the content on
+ * desktops. It sat in the header of every tab at first, where on Vocabulary,
+ * Language and Settings it seemed to do nothing. Switching script
  * remounts the content so the tab loads the new course.
  *
  * App renders one frame for all tabs, so it stays mounted while the tab
@@ -67,7 +64,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   const [headerVersion, setHeaderVersion] = useState(0);
   // Words due for their test: a dot on the Vocabulary tab, since that test is out of sight from the other tabs.
   const [wordsDue, setWordsDue] = useState(false);
-  const scripted = SCRIPTED.includes(tab);
+  const scripted = tab === 'study';
 
   // The active script: read when the frame appears, and again after it or the settings changed.
   useEffect(() => {
@@ -167,7 +164,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
 }
 
 /**
- * Which course the Kana and Stats tabs show. `script` is null while it isn't
+ * Which course the Kana tab (and the chart opened from it) shows. `script` is null while it isn't
  * known yet (coming back from a session): the toggle keeps its size but stays
  * out of sight and out of reach, so nothing moves when it arrives.
  */

@@ -236,30 +236,6 @@ export function gradeTypedWord(word: VocabWord, answer: string, words: readonly 
   return other ? { rating: RATING.Good, correct: true, exact: true, other } : result;
 }
 
-// ---- Stats ----
-
-export interface VocabStats {
-  total: number;
-  learned: number;
-  solid: number;
-  /** Graded answers in the last `days` days, and the share that were right (null without any). */
-  reviews: number;
-  accuracy: number | null;
-}
-
-export function vocabStats(words: readonly VocabWord[], state: VocabState, reviews: readonly Pick<VocabReviewRecord, 'correct' | 'reviewedAt'>[], now: Date, days: number): VocabStats {
-  const since = startOfLocalDay(now).getTime() - (days - 1) * 24 * 60 * 60 * 1000;
-  const recent = reviews.filter((r) => new Date(r.reviewedAt).getTime() >= since);
-  const progress = vocabProgress(words, state);
-  return {
-    total: progress.total,
-    learned: progress.learned,
-    solid: progress.known,
-    reviews: recent.length,
-    accuracy: recent.length ? recent.filter((r) => r.correct).length / recent.length : null,
-  };
-}
-
 // ---- The word list on the Vocabulary tab ----
 
 /** solid / learning: learned. new: can be learned now. locked: some of its kana haven't been introduced. */

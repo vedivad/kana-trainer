@@ -23,7 +23,6 @@ import {
   vocabStateFrom,
   wordDue,
   wordStatus,
-  vocabStats,
   dueCount,
   isReadable,
   isWordKnown,
@@ -285,19 +284,6 @@ describe('typing the word', () => {
     expect(gradeTypedWord(kitchen, 'daidokoro', WORDS)).toMatchObject({ correct: true, rating: RATING.Good, other: { kana: 'だいどころ' } });
     expect(gradeTypedWord(kitchen, 'heya', WORDS)).toMatchObject({ correct: false, rating: RATING.Again });
     expect(gradeTypedWord(kitchen, '', WORDS).correct).toBe(false);
-  });
-});
-
-describe('stats', () => {
-  it('counts learned and solid words, and the recent answers', () => {
-    const state = learnWord(learnWord(EMPTY_VOCAB, WORDS[0]!.id, NOW), WORDS[1]!.id, NOW);
-    const reviews = [
-      { correct: true, reviewedAt: NOW.toISOString() },
-      { correct: false, reviewedAt: daysFrom(NOW, -2).toISOString() },
-      { correct: true, reviewedAt: daysFrom(NOW, -40).toISOString() },
-    ];
-    expect(vocabStats(WORDS, state, reviews, NOW, 30)).toEqual({ total: WORDS.length, learned: 2, solid: 0, reviews: 2, accuracy: 0.5 });
-    expect(vocabStats(WORDS, EMPTY_VOCAB, [], NOW, 30).accuracy).toBeNull();
   });
 });
 

@@ -34,12 +34,8 @@ export const VOCAB_LIST = {
   searchResults: 20,
 } as const;
 
-/** The Stats screen (§7.5). */
-export const STATS = {
-  /** Days shown in the activity charts. */
-  days: 30,
-  /** Accuracy over time is averaged over this many days, so a day with a few reviews doesn't swing it. */
-  accuracyWindowDays: 7,
-  /** Confusion pairs listed. */
+/** The chart of the characters (§7.4). */
+export const CHART = {
+  /** Confusion pairs listed under it. */
   topPairs: 10,
 } as const;
