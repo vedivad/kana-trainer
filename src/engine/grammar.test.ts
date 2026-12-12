@@ -58,6 +58,15 @@ describe('the course', () => {
     ).toEqual(['mo']);
   });
 
+  it('goes on with the negative and the past, practised by the Verbs levels in order', () => {
+    const chapter = GRAMMAR_COURSE.find((c) => c.id === 'no-and-past')!;
+    expect(chapter.points.map((p) => [p.id, p.target?.level])).toEqual([
+      ['masen', 'now'],
+      ['mashita', 'past'],
+      ['time-words', 'all'],
+    ]);
+  });
+
   it('has a few guided questions per point, each answerable', () => {
     for (const p of points) {
       expect(p.tries.length, p.id).toBeGreaterThanOrEqual(5);

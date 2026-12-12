@@ -10,6 +10,9 @@ import {
 } from '../../engine/verbGroups.ts';
 import {
   type Verb,
+  type VerbForm,
+  NEGATIVE_CUES,
+  TIME_CUES,
   VERBS_ALL,
   conjugate,
   verbById,
@@ -52,6 +55,97 @@ function MasuPair({ verb: v, note }: { verb: Verb; note?: string }) {
         {note ? `${v.meaning[0]} · ${note}` : v.meaning[0]}
       </span>
     </li>
+  );
+}
+
+/** Verbs in their dictionary form next to one form, its ending in the accent colour, with what that form means. */
+function FormPairs({ ids, form }: { ids: string[]; form: VerbForm }) {
+  return (
+    <ul className={CARD}>
+      {ids.map((id) => {
+        const v = verb(id);
+        const done = conjugate(v, form);
+        return (
+          <li key={id} className="flex flex-wrap items-baseline gap-x-2 px-1 py-1">
+            <span className="font-kana text-lg whitespace-nowrap" lang="ja">
+              <Ja>{dictionaryPiece(v).kana}</Ja>
+            </span>
+            <span className="text-stone-400" aria-label="becomes">
+              →
+            </span>
+            <MarkedKana
+              kana={done.kana}
+              plain={done.stem}
+              romaji={done.romaji}
+              className="text-lg whitespace-nowrap"
+            />
+            <span className={`ml-auto text-right ${SMALL}`}>{done.meaning}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A verb's four polite forms: now or past by yes or no, the endings in the accent colour. */
+function FormTable({ id, only }: { id: string; only?: readonly VerbForm[] }) {
+  const v = verb(id);
+  const cell = (form: VerbForm) => {
+    const done = conjugate(v, form);
+    const dim = only && !only.includes(form) ? 'opacity-40' : '';
+    return (
+      <td className={`px-2 py-2 ${dim}`}>
+        <MarkedKana
+          kana={done.kana}
+          plain={done.stem}
+          romaji={done.romaji}
+          className="text-lg whitespace-nowrap"
+        />
+        <span className={`block ${SMALL}`}>{done.meaning}</span>
+      </td>
+    );
+  };
+  const head = `px-2 pb-1 text-left text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400`;
+  return (
+    <div className={`${CARD} overflow-x-auto`}>
+      <table className="w-full">
+        <thead>
+          <tr>
+            <th className={head} />
+            <th className={head}>Yes</th>
+            <th className={head}>No</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th className={`${head} align-top pt-3`}>Now</th>
+            {cell('masu')}
+            {cell('masen')}
+          </tr>
+          <tr>
+            <th className={`${head} align-top pt-3`}>Past</th>
+            {cell('mashita')}
+            {cell('masendeshita')}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Cue words with their meaning, in a row of chips. */
+function Cues({ cues }: { cues: readonly { kana: string; meaning: string }[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {cues.map((c) => (
+        <li key={c.kana} className="rounded-lg bg-white px-2.5 py-1 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
+          <span className="font-kana" lang="ja">
+            <Ja>{c.kana}</Ja>
+          </span>{' '}
+          <span className={SMALL}>{c.meaning}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -507,6 +601,140 @@ function ODe() {
   );
 }
 
+// ---- Chapter 3: No, and the past ----
+
+function Masen() {
+  return (
+    <>
+      <Section title="Don’t, and won’t">
+        <P>
+          To say a verb doesn’t happen, put <Ja>ません</Ja> where <Ja>ます</Ja>{' '}
+          was. Whatever a verb puts in front of <Ja>ます</Ja>, it puts in front
+          of <Ja>ません</Ja>: what you learned about the groups carries over.
+        </P>
+        <FormPairs
+          ids={['tabemasu', 'nomimasu', 'kaerimasu', 'shimasu', 'kimasu']}
+          form="masen"
+        />
+        <P>
+          Like <Ja>ます</Ja>, it is now and the future at once:{' '}
+          <Ja>たべません</Ja> is “I don’t eat” and “I won’t eat”.
+        </P>
+      </Section>
+      <Section title="Saying no">
+        <P>
+          A question ends in <Ja>か</Ja> (chapter 1). To answer no, say{' '}
+          <Ja>いいえ</Ja> and the verb with <Ja>ません</Ja>.
+        </P>
+        <Lines
+          lines={[
+            ['おちゃを のみますか', 'do you drink tea?'],
+            ['いいえ、のみません', 'no, I don’t'],
+          ]}
+        />
+      </Section>
+      <Section title="The trap">
+        <P>
+          The group still decides what comes before the ending. <Ja>かえる</Ja>{' '}
+          is an う-verb, so it is <Ja>かえりません</Ja>, not{' '}
+          <Ja>かえません</Ja>.
+        </P>
+      </Section>
+      <PracticeRound>
+        a verb in its dictionary form and what to say in English (“don’t eat”
+        or “eat”), and you type it with <Ja>ます</Ja> or <Ja>ません</Ja>.
+      </PracticeRound>
+    </>
+  );
+}
+
+function Mashita() {
+  return (
+    <>
+      <Section title="The past">
+        <P>
+          <Ja>ます</Ja> becomes <Ja>ました</Ja>. For “didn’t”,{' '}
+          <Ja>ません</Ja> gets <Ja>でした</Ja>, “was”, after it:{' '}
+          <Ja>ませんでした</Ja>. That makes four forms, the same four endings
+          on every verb.
+        </P>
+        <FormTable id="tabemasu" />
+      </Section>
+      <Section title="On any verb">
+        <P>
+          The part in front of the ending never changes, so once you know a
+          verb’s <Ja>ます</Ja> form you know all four.
+        </P>
+        <FormPairs
+          ids={['nomimasu', 'kaerimasu', 'shimasu', 'kimasu']}
+          form="mashita"
+        />
+      </Section>
+      <Section title="No future of its own">
+        <P>
+          Japanese has a past and a non-past. What will happen takes the same
+          form as what happens as a habit: only the past needs an ending of its
+          own.
+        </P>
+      </Section>
+      <PracticeRound>
+        a verb in its dictionary form and a past in English (“ate” or “didn’t
+        eat”), and you type it with <Ja>ました</Ja> or <Ja>ませんでした</Ja>.
+      </PracticeRound>
+    </>
+  );
+}
+
+function TimeWords() {
+  return (
+    <>
+      <Section title="The time word says which">
+        <P>
+          A sentence usually says when: a time word near the start, then what,
+          then the verb at the end. The time word decides between now and past.
+        </P>
+        <Lines
+          lines={[
+            ['きのう すしを たべました', 'I ate sushi yesterday'],
+            ['あした すしを たべます', 'I’ll eat sushi tomorrow'],
+            ['まいにち すしを たべます', 'I eat sushi every day'],
+          ]}
+        />
+        <P>These need the past:</P>
+        <Cues cues={TIME_CUES.past} />
+        <P>These keep it now or future:</P>
+        <Cues cues={TIME_CUES.now} />
+      </Section>
+      <Section title="あまり and ぜんぜん">
+        <P>
+          Two words only go with a negative verb. The “not” is in the verb, the
+          word says how much.
+        </P>
+        <Cues cues={NEGATIVE_CUES} />
+        <Lines
+          lines={[
+            ['さかなは あまり たべません', 'I don’t eat fish much'],
+            ['きのう ぜんぜん ねませんでした', 'I didn’t sleep at all yesterday'],
+          ]}
+        />
+      </Section>
+      <Section title="The trap">
+        <P>
+          <Ja>あまり</Ja> sounds like “a little”, but{' '}
+          <Ja>あまり たべます</Ja> is wrong: it needs <Ja>たべません</Ja>. And
+          with <Ja>きのう</Ja> and a negative, both have to show:{' '}
+          <Ja>ませんでした</Ja>.
+        </P>
+      </Section>
+      <PracticeRound>
+        all four forms. Half the questions are sentences with the verb left
+        out: the time word and <Ja>あまり</Ja> or <Ja>ぜんぜん</Ja> decide the
+        form, and you type it whole.
+      </PracticeRound>
+    </>
+  );
+}
+
 /** One lesson per point: a point without one doesn't compile. */
 const LESSONS: Record<PointId, () => ReactNode> = {
   'wa-desu': WaDesu,
@@ -517,6 +745,9 @@ const LESSONS: Record<PointId, () => ReactNode> = {
   'masu-u': MasuU,
   'verb-group': VerbGroup,
   'o-de': ODe,
+  masen: Masen,
+  mashita: Mashita,
+  'time-words': TimeWords,
 };
 
 export function GrammarLesson({ pointId }: { pointId: string }) {

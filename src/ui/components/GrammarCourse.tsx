@@ -1,28 +1,38 @@
 import { useEffect, useState } from 'react';
 import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
 import { db } from '../../db/instance.ts';
-import { type PointProgress, NO_PROGRESS, nextPoint, nextStep, pointStatus } from '../../engine/grammar.ts';
+import { type GrammarPoint, type PointProgress, type PointStatus, NO_PROGRESS, nextPoint, pointStatus } from '../../engine/grammar.ts';
 import { loadCourseProgress } from '../grammarProgress.ts';
 import { navigate } from '../router.ts';
-import { Button } from './Button.tsx';
 import { Ja } from './Drill.tsx';
 
-const STATUS = {
-  new: { label: 'New', className: 'text-stone-500 dark:text-stone-400' },
-  learning: { label: 'Learning', className: 'text-amber-700 dark:text-amber-400' },
-  solid: { label: 'Solid', className: 'text-emerald-700 dark:text-emerald-400' },
-} as const;
+const STATUS_WORD: Record<PointStatus, string> = { new: 'new', learning: 'begun', solid: 'solid' };
 
-const GO = { read: 'Read', try: 'Try', practise: 'Practise' } as const;
+/** A point's status as a dot: green when solid, amber once begun, an empty ring while new. */
+function Dot({ status }: { status: PointStatus }) {
+  const look =
+    status === 'solid'
+      ? 'bg-emerald-500 ring-emerald-500'
+      : status === 'learning'
+        ? 'bg-amber-400 ring-amber-400 dark:bg-amber-500 dark:ring-amber-500'
+        : 'ring-stone-400 dark:ring-stone-500';
+  return <span className={`inline-block size-2.5 shrink-0 rounded-full ring-[1.5px] ring-inset ${look}`} aria-hidden />;
+}
 
 /**
- * The grammar course on the Language tab: its chapters with their points in
- * learning order, where each stands, and one button for the point to go on
- * with. Nothing is locked: any point opens.
+ * The grammar course on the Language tab: one card, its chapters as plain
+ * headings with how many points are solid. The chapter being worked on is
+ * unfolded, its points each with a dot and "next" on the one to go on with;
+ * any other chapter unfolds when its heading is tapped. A point opens its
+ * page. Three layouts came before and were busier: every chapter open with
+ * status words and a button, the open chapter over a row per chapter, and a
+ * single card with only the next point.
  */
 export function GrammarCourse() {
   /** Null until read, so no status shows that isn't the learner's. */
   const [progress, setProgress] = useState<Map<string, PointProgress> | null>(null);
+  /** Chapters whose heading was tapped: they are shown the other way round from how they start. */
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     let cancelled = false;
     loadCourseProgress(db, GRAMMAR_COURSE).then((p) => !cancelled && setProgress(p), console.error);
@@ -31,53 +41,66 @@ export function GrammarCourse() {
     };
   }, []);
 
-  const of = (id: string) => progress?.get(id) ?? NO_PROGRESS;
-  const next = progress && nextPoint(GRAMMAR_COURSE, (p) => of(p.id));
-  const step = next && nextStep(next, of(next.id));
+  const statusOf = (point: GrammarPoint) => pointStatus(point, progress?.get(point.id) ?? NO_PROGRESS);
+  const next = progress && nextPoint(GRAMMAR_COURSE, (p) => progress.get(p.id) ?? NO_PROGRESS);
+  const toggle = (id: string) => setToggled((t) => (t.has(id) ? new Set([...t].filter((x) => x !== id)) : new Set([...t, id])));
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">Grammar course</h2>
-      <p className="text-sm text-stone-600 dark:text-stone-300">One point at a time: read its lesson, try it, then practise. A prototype with two chapters. The drills below stay as they are.</p>
-      {GRAMMAR_COURSE.map((chapter) => (
-        <div key={chapter.id} className="rounded-2xl bg-white ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
-          <h3 className="px-4 pt-3 font-semibold">{chapter.title}</h3>
-          <ol className="mt-1 divide-y divide-stone-200 dark:divide-stone-700">
-            {chapter.points.map((point, i) => {
-              const status = STATUS[pointStatus(point, of(point.id))];
-              return (
-                <li key={point.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`#/grammar/${point.id}`)}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-600 dark:hover:bg-stone-700/40"
-                  >
-                    <span className="w-5 shrink-0 text-sm text-stone-400 tabular-nums">{i + 1}</span>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="font-medium">
-                        <Ja wrap>{point.title}</Ja>
-                      </span>
-                      <span className="text-sm text-stone-500 dark:text-stone-400">{point.summary}</span>
-                    </span>
-                    {progress && (
-                      <span className={`shrink-0 text-sm ${status.className}`}>
-                        {point === next ? <span className="mr-2 rounded-full bg-accent-100 px-2 py-0.5 text-accent-800 dark:bg-accent-900/40 dark:text-accent-100">Next</span> : status.label}
-                      </span>
-                    )}
-                    <span className="text-xl text-stone-400" aria-hidden>
-                      ›
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      ))}
-      {next && (
-        <Button onClick={() => navigate(`#/grammar/${next.id}`)}>
-          {step ? `${GO[step]}: ` : ''}
-          <Ja>{next.title}</Ja>
-        </Button>
+      {progress && (
+        <ol className="flex flex-col rounded-3xl bg-white p-2 ring-1 ring-stone-200 sm:p-3 dark:bg-stone-800/60 dark:ring-stone-700">
+          {GRAMMAR_COURSE.map((chapter, i) => {
+            const current = next !== null && chapter.points.includes(next);
+            const open = current !== toggled.has(chapter.id);
+            const solid = chapter.points.filter((p) => statusOf(p) === 'solid').length;
+            return (
+              <li key={chapter.id}>
+                <button
+                  type="button"
+                  onClick={() => toggle(chapter.id)}
+                  aria-expanded={open}
+                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-stone-100 dark:hover:bg-stone-700/40"
+                >
+                  <span className={`flex-1 ${current ? 'font-semibold' : 'font-medium'}`}>
+                    {i + 1} · {chapter.title}
+                  </span>
+                  <span className="text-sm text-stone-500 tabular-nums dark:text-stone-400">
+                    {solid}/{chapter.points.length}
+                  </span>
+                  <span className={`text-stone-400 ${open ? 'rotate-90' : ''}`} aria-hidden>
+                    ›
+                  </span>
+                </button>
+                {open && (
+                  <ol className="mb-2 ml-4 border-l-2 border-stone-200 pl-2 dark:border-stone-700">
+                    {chapter.points.map((point) => {
+                      const status = statusOf(point);
+                      return (
+                        <li key={point.id}>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`#/grammar/${point.id}`)}
+                            aria-label={`${point.title}, ${STATUS_WORD[status]}${point === next ? ', next' : ''}`}
+                            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-stone-100 dark:hover:bg-stone-700/40"
+                          >
+                            <Dot status={status} />
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className={point === next ? 'font-semibold' : ''}>
+                                <Ja wrap>{point.title}</Ja>
+                              </span>
+                              <span className="text-xs text-stone-500 dark:text-stone-400">{point.summary}</span>
+                            </span>
+                            {point === next && <span className="text-xs font-semibold text-accent-700 dark:text-accent-400">next</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </li>
+            );
+          })}
+        </ol>
       )}
     </section>
   );

@@ -396,12 +396,36 @@ function Try({
             onSubmit={answer}
             onDontKnow={() => answer('')}
           >
-            <Ja className="text-3xl">{question.shown}</Ja>
+            <Shown text={question.shown ?? ''} />
           </TypedForm>
         )}
         {tried && <Explained question={question} tried={tried} onNext={next} />}
       </div>
     </>
+  );
+}
+
+/**
+ * What a question shows, wrapping on narrow screens. A sentence with a gap
+ * names its verb after " · " (きのう すしを ＿＿＿ · たべる): the verb goes on
+ * a line of its own under it, as in the Verbs drill.
+ */
+function Shown({ text }: { text: string }) {
+  const [sentence, named] = text.split(' · ');
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <Ja className="text-3xl" wrap>
+        {sentence ?? ''}
+      </Ja>
+      {named && (
+        <span className="text-sm text-stone-500 dark:text-stone-400">
+          the verb:{' '}
+          <Ja className="text-lg text-stone-800 dark:text-stone-100">
+            {named}
+          </Ja>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -435,9 +459,7 @@ function Pick({
       <p className={PROMPT}>{question.ask}</p>
       {question.shown && (
         <div className={QUESTION_CARD}>
-          <Ja className="text-3xl" wrap>
-            {question.shown}
-          </Ja>
+          <Shown text={question.shown} />
         </div>
       )}
       <div
