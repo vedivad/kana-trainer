@@ -18,6 +18,7 @@ import {
 import { ADJECTIVE_LEVELS } from './adjectives.ts';
 import { PARTICLE_LEVELS } from './particles.ts';
 import { mulberry32 } from './rng.ts';
+import { PLAIN_LEVELS } from './verbPlain.ts';
 import { TE_LEVELS } from './verbTe.ts';
 import { VERB_LEVELS } from './verbs.ts';
 
@@ -37,7 +38,7 @@ describe('the course', () => {
         continue;
       }
       expect(p.noRound, p.id).toBeUndefined();
-      const levels: readonly string[] = { verbs: VERB_LEVELS, particles: PARTICLE_LEVELS, adjectives: ADJECTIVE_LEVELS, verbTe: TE_LEVELS }[p.target.drill];
+      const levels: readonly string[] = { verbs: VERB_LEVELS, particles: PARTICLE_LEVELS, adjectives: ADJECTIVE_LEVELS, verbTe: TE_LEVELS, verbPlain: PLAIN_LEVELS }[p.target.drill];
       expect(levels, p.id).toContain(p.target.level);
     }
     expect(pointById(GRAMMAR_COURSE, 'nothing')).toBeUndefined();
@@ -95,6 +96,12 @@ describe('the course', () => {
       ['te-kudasai', null],
       ['te-imasu', null],
     ]);
+  });
+
+  it('ends with the plain forms, one point per level of the Verbs drill’s plain part', () => {
+    const chapter = GRAMMAR_COURSE.find((c) => c.id === 'plain')!;
+    expect(chapter.points.map((p) => [p.id, p.target ? `${p.target.drill}:${p.target.level}` : null])).toEqual(PLAIN_LEVELS.map((level) => [level, `verbPlain:${level}`]));
+    expect(GRAMMAR_COURSE.at(-1)).toBe(chapter);
   });
 
   it('has a few guided questions per point, each answerable', () => {

@@ -26,6 +26,7 @@ import {
 } from '../../engine/verbs.ts';
 import { Ja } from '../components/Drill.tsx';
 import { Peek } from '../components/Peek.tsx';
+import { PlainLessonContent } from './VerbPlainLesson.tsx';
 import { TeLessonContent } from './VerbTeLesson.tsx';
 import { Example, PracticeRound, Section } from '../components/Lesson.tsx';
 import { DictionaryKana, MarkedKana } from '../components/VerbDrill.tsx';
@@ -1327,6 +1328,11 @@ const LESSONS: Record<PointId, () => ReactNode> = {
   'te-all': () => <TeLessonContent level="te-all" />,
   'te-kudasai': TeKudasai,
   'te-imasu': TeImasu,
+  'plain-ru': () => <PlainLessonContent level="plain-ru" />,
+  'plain-u': () => <PlainLessonContent level="plain-u" />,
+  'plain-ta': () => <PlainLessonContent level="plain-ta" />,
+  'plain-nakatta': () => <PlainLessonContent level="plain-nakatta" />,
+  'plain-all': () => <PlainLessonContent level="plain-all" />,
 };
 
 export function GrammarLesson({ pointId }: { pointId: string }) {

@@ -8,11 +8,12 @@ import type { ParticleLevel } from './particles.ts';
 import { normalizeRomajiAnswer, squash } from './pieces.ts';
 import { type Rng, shuffle } from './rng.ts';
 import { toRomaji } from './romaji.ts';
+import type { PlainLevel } from './verbPlain.ts';
 import type { TeLevel } from './verbTe.ts';
 import type { VerbLevel } from './verbs.ts';
 
 /** The drill, and its level, that practises a point. */
-export type PointTarget = { drill: 'verbs'; level: VerbLevel } | { drill: 'particles'; level: ParticleLevel } | { drill: 'adjectives'; level: AdjectiveLevel } | { drill: 'verbTe'; level: TeLevel };
+export type PointTarget = { drill: 'verbs'; level: VerbLevel } | { drill: 'particles'; level: ParticleLevel } | { drill: 'adjectives'; level: AdjectiveLevel } | { drill: 'verbTe'; level: TeLevel } | { drill: 'verbPlain'; level: PlainLevel };
 
 /**
  * A guided question, asked once right after the lesson. Low stakes: nothing

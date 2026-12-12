@@ -35,6 +35,7 @@ import { type VerbFeedback, type VerbItem, type VerbView, VerbPracticeController
 import { useAudioEnabled } from '../state/useAudioEnabled.ts';
 import { type VerbPart, VERB_LEVEL_INFO, VERB_PARTS, loadVerbLevel, loadVerbPart, saveVerbLevel, saveVerbPart } from '../verbLevels.ts';
 import { useRoundSounds } from '../useRoundSounds.ts';
+import { PlainVerbs } from './VerbPlainPart.tsx';
 import { TeVerbs } from './VerbTePart.tsx';
 
 type Active = Extract<VerbView, { status: 'active' }>;
@@ -62,7 +63,7 @@ function stemRule(verb: Verb): string {
 
 /**
  * Verbs, from the dictionary form, in parts that each have levels and scores
- * of their own: the polite forms and the て-form. The part is switched on a
+ * of their own: the polite forms, the て-form and the plain forms. The part is switched on a
  * part's start page.
  */
 export function VerbPracticeScreen({ point }: { point?: FromPoint<VerbLevel> } = {}) {
@@ -80,6 +81,7 @@ export function VerbPracticeScreen({ point }: { point?: FromPoint<VerbLevel> } =
   );
   // The course's points are all in the polite part so far.
   if (point) return <PoliteVerbs parts={null} point={point} />;
+  if (part === 'plain') return <PlainVerbs parts={parts} />;
   return part === 'te' ? <TeVerbs parts={parts} /> : <PoliteVerbs parts={parts} />;
 }
 

@@ -31,12 +31,13 @@ import { loadCourseProgress, markPoint } from '../grammarProgress.ts';
 import { navigate } from '../router.ts';
 import { AdjectivePracticeScreen } from './AdjectivePracticeScreen.tsx';
 import { GrammarLesson } from './GrammarLessons.tsx';
+import { PlainVerbs } from './VerbPlainPart.tsx';
 import { TeVerbs } from './VerbTePart.tsx';
 import { ParticlePracticeScreen } from './ParticlePracticeScreen.tsx';
 import { VerbPracticeScreen } from './VerbPracticeScreen.tsx';
 
 const pointHash = (point: GrammarPoint) => `#/grammar/${point.id}`;
-const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adjectives', verbTe: 'Verbs · て-form' } as const;
+const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adjectives', verbTe: 'Verbs · て-form', verbPlain: 'Verbs · plain forms' } as const;
 
 /**
  * A point of the grammar course: its three steps (read the lesson, try a few
@@ -133,6 +134,8 @@ export function GrammarPracticeScreen({ pointId }: { pointId: string }) {
       return <AdjectivePracticeScreen point={{ level: target.level, back }} />;
     case 'verbTe':
       return <TeVerbs parts={null} point={{ level: target.level, back }} />;
+    case 'verbPlain':
+      return <PlainVerbs parts={null} point={{ level: target.level, back }} />;
   }
 }
 

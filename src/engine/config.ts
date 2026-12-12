@@ -188,6 +188,24 @@ export const VERB_TE = {
   endingPickShare: 0.4,
 } as const;
 
+export const VERB_PLAIN = {
+  roundSize: 10,
+  /** Each recent miss of a form or rule adds this much to its weight (as TIME.missBonus). */
+  missBonus: 1.5,
+  /** Right answers in a round from which the next level is suggested. */
+  levelUpScore: 8,
+  /** The う-verb level: the share of a round on う-verbs; the rest are る-verbs, so the group has to be told. */
+  ownShare: 0.7,
+  /** From the う-verb level on, how much more often a tricky verb is asked: look-alikes of る-verbs (かえらない), verbs in う (かわない), ある (ない). */
+  trickyWeight: 2,
+  /** ～する verbs all go like する, so each is asked this much less often than another verb. */
+  compoundWeight: 0.25,
+  /** The share of a round asked from the polite twin (たべません → たべない) instead of the dictionary form: 3 of 10. */
+  casualShare: 0.3,
+  /** At the last level, the share only picked among three forms: 3 of 10. */
+  pickShare: 0.3,
+} as const;
+
 export const COUNTERS = {
   roundSize: 10,
   /** Share of a round's questions that are "pick the picture" instead of "say it". */

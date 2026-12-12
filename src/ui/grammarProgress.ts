@@ -4,7 +4,7 @@
 // practice went is read from the drills' own logs.
 import { getAdjectiveAttempts, getParticleAttempts, getVerbAttempts } from '../db/repo.ts';
 import type { KanaDb } from '../db/schema.ts';
-import { ADJECTIVES, PARTICLES, VERBS, VERB_TE } from '../engine/config.ts';
+import { ADJECTIVES, PARTICLES, VERBS, VERB_PLAIN, VERB_TE } from '../engine/config.ts';
 import { type GrammarChapter, type GrammarPoint, type PointProgress, allPoints } from '../engine/grammar.ts';
 import { recentScore } from './drill.ts';
 
@@ -46,6 +46,8 @@ export async function loadCourseProgress(db: KanaDb, course: readonly GrammarCha
         return recentScore(adjectives, target.level, ADJECTIVES);
       case 'verbTe':
         return recentScore(verbs, target.level, VERB_TE);
+      case 'verbPlain':
+        return recentScore(verbs, target.level, VERB_PLAIN);
     }
   };
   return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, score: scoreOf(point) }]));
