@@ -29,6 +29,13 @@ export const CROSS_SCRIPT = [
 ];
 
 /**
+ * Cross-script pairs that look the same, not just alike: never offered as
+ * each other's options, since the question couldn't be answered by looking.
+ * Voiced pairs (べ ベ, ぺ ペ) are derived from these.
+ */
+export const SAME_SHAPE = ['へ ヘ'];
+
+/**
  * Sound confusables, by romaji; they apply within each script. Every combo
  * is also paired with its plain counterpart (kya ka, shu su, ja za, …),
  * generated in engine/relations.ts.

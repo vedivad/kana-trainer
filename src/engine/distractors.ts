@@ -62,8 +62,9 @@ export function promptNamesScript(mode: McMode, ctx: DistractorContext): boolean
 /**
  * Candidates for distractors (§6.1): introduced kana of the target's script,
  * plus introduced cross-script look-alikes of the target in recall/listening
- * when both scripts are active. Excludes the target, its homophones (same
- * script, same romaji) and anything whose label repeats an earlier one.
+ * when both scripts are active, except those that look identical (へ ヘ).
+ * Excludes the target, its homophones (same script, same romaji) and
+ * anything whose label repeats an earlier one.
  */
 export function candidatePool(target: Kana, mode: McMode, ctx: DistractorContext): Kana[] {
   const allowCross = mode !== 'recognition' && bothScriptsActive(ctx);
@@ -73,7 +74,10 @@ export function candidatePool(target: Kana, mode: McMode, ctx: DistractorContext
     if (k.id === target.id || !ctx.introducedKanaIds.has(k.id)) continue;
     const sameScript = k.script === target.script;
     if (sameScript && k.romaji === target.romaji) continue;
-    if (!sameScript && !(allowCross && relationsBetween(target.id, k.id).has('cross'))) continue;
+    if (!sameScript) {
+      const rels = relationsBetween(target.id, k.id);
+      if (!allowCross || !rels.has('cross') || rels.has('same')) continue;
+    }
     const label = optionLabel(k, mode);
     if (labels.has(label)) continue;
     labels.add(label);

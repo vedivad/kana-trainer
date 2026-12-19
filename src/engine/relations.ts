@@ -1,6 +1,7 @@
 import {
   COMBO_PLAIN_ROWS,
   CROSS_SCRIPT,
+  SAME_SHAPE,
   SOUND,
   VISUAL_TIER1_HIRAGANA,
   VISUAL_TIER1_KATAKANA,
@@ -12,7 +13,8 @@ import type { Kana, Script } from '../types.ts';
 import { hiraganaToKatakana, katakanaToHiragana } from './script.ts';
 
 /** Static ways two kana can be confused (CLAUDE.md §6.3). */
-export type Relation = 'visual1' | 'visual2' | 'sound' | 'dakuten' | 'cross';
+/** `same`: a cross-script pair that looks identical (へ ヘ), also linked as `cross`. */
+export type Relation = 'visual1' | 'visual2' | 'sound' | 'dakuten' | 'cross' | 'same';
 
 const DAKUTEN = '\u3099';
 const HANDAKUTEN = '\u309a';
@@ -55,15 +57,19 @@ for (const [groups, relation] of [
 }
 
 // Cross-script look-alikes, extended to their voiced forms (へ ヘ → べ ベ, ぺ ペ).
-for (const pair of CROSS_SCRIPT) {
-  const [h, k] = words(pair) as [string, string];
-  link(kanaOf(h), kanaOf(k), 'cross');
-  for (const mark of [DAKUTEN, HANDAKUTEN]) {
-    const hv = KANA_BY_CHAR.get((h + mark).normalize('NFC'));
-    const kv = KANA_BY_CHAR.get((k + mark).normalize('NFC'));
-    if (hv && kv) link(hv, kv, 'cross');
+function linkVoiced(pairs: readonly string[], relation: Relation) {
+  for (const pair of pairs) {
+    const [h, k] = words(pair) as [string, string];
+    link(kanaOf(h), kanaOf(k), relation);
+    for (const mark of [DAKUTEN, HANDAKUTEN]) {
+      const hv = KANA_BY_CHAR.get((h + mark).normalize('NFC'));
+      const kv = KANA_BY_CHAR.get((k + mark).normalize('NFC'));
+      if (hv && kv) link(hv, kv, relation);
+    }
   }
 }
+linkVoiced(CROSS_SCRIPT, 'cross');
+linkVoiced(SAME_SHAPE, 'same');
 
 // Sound groups, by romaji, within each script.
 for (const g of SOUND) {

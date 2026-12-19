@@ -317,6 +317,7 @@ There are three kinds of session. Each produces an ordered queue.
 ### 6.1 Candidate pool
 - Only **introduced** characters (never something the learner hasn't seen).
 - Same script as the target, plus the other script for cross-script look-alikes when both scripts are active (recall and listening modes only).
+- **Except identical twins** (added after use): へ/ヘ, べ/ベ and ぺ/ペ look the same, so "hiragana for 'he'" with ヘ among the options can't be answered by looking. They are never each other's options (`SAME_SHAPE` in `data/confusables.ts`, relation `same`); they stay look-alikes on the intro screen. The other cross-script pairs differ enough to stay.
 - When both scripts are active, the prompt of recall and listening questions names the target script ("hiragana for 'he'").
 - Exclude the target itself.
 - **Homophone guard:** exclude any candidate whose answer string equals the target's answer string (covers じ/ぢ, ず/づ, お/を and kana→romaji duplicates). Option answer strings must be unique.

@@ -100,16 +100,27 @@ describe('candidate pool', () => {
   });
 
   it('adds cross-script look-alikes only in recall/listening with both scripts active', () => {
-    const introduced = [...kanaInSets('h-ha-row', 'k-ha-row'), 'h-a', 'h-i'];
+    const introduced = [...kanaInSets('h-ka-row', 'k-ka-row'), 'h-a', 'h-i'];
     const both = ctx(introduced, { scripts: ['hiragana', 'katakana'] });
-    const chars = (mode: McMode, c: DistractorContext) => candidatePool(k('へ'), mode, c).map((x) => x.char);
+    const chars = (mode: McMode, c: DistractorContext) => candidatePool(k('か'), mode, c).map((x) => x.char);
 
-    expect(chars('recognition', both)).not.toContain('ヘ');
-    expect(chars('recall', both)).toContain('ヘ');
-    expect(chars('listening', both)).toContain('ヘ');
-    expect(chars('recall', ctx(introduced))).not.toContain('ヘ');
+    expect(chars('recognition', both)).not.toContain('カ');
+    expect(chars('recall', both)).toContain('カ');
+    expect(chars('listening', both)).toContain('カ');
+    expect(chars('recall', ctx(introduced))).not.toContain('カ');
     // Only look-alikes cross over; other katakana never do.
-    for (const mode of MODES) expect(chars(mode, both)).not.toContain('ハ');
+    for (const mode of MODES) expect(chars(mode, both)).not.toContain('ク');
+  });
+
+  it('never offers the identical twin from the other script (へ ヘ, べ ベ, ぺ ペ)', () => {
+    const introduced = kanaInSets('h-ha-row', 'k-ha-row', 'h-ba-row', 'k-ba-row', 'h-pa-row', 'k-pa-row');
+    const both = ctx(introduced, { scripts: ['hiragana', 'katakana'] });
+    for (const [h, kk] of [['へ', 'ヘ'], ['べ', 'ベ'], ['ぺ', 'ペ']] as const) {
+      for (const mode of MODES) {
+        expect(candidatePool(k(h), mode, both).map((x) => x.char)).not.toContain(kk);
+        expect(candidatePool(k(kk), mode, both).map((x) => x.char)).not.toContain(h);
+      }
+    }
   });
 
   it('names the target script in recall/listening prompts only when both scripts are active', () => {
