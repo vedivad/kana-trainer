@@ -386,7 +386,8 @@ function GapStep({ word, sentence, prefs, rng, onAnswer, onNext }: { word: Vocab
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* One column, as for "which word is it": long words don't fit half the width. */}
+      <div className="grid grid-cols-1 gap-3">
         {options.map((option, i) => {
           const tone = !picked ? 'idle' : option.correct ? 'correct' : option === picked ? 'wrong' : 'dim';
           return (
@@ -395,7 +396,7 @@ function GapStep({ word, sentence, prefs, rng, onAnswer, onNext }: { word: Vocab
               type="button"
               disabled={picked !== null}
               onClick={() => answer(option)}
-              className={`relative flex min-h-20 items-center justify-center rounded-2xl px-4 text-2xl ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${OPTION[tone]}`}
+              className={`relative flex min-h-16 items-center justify-center rounded-2xl px-4 text-2xl ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${OPTION[tone]}`}
             >
               <span className="absolute top-1.5 left-3 hidden text-xs text-stone-400 [@media(hover:hover)]:inline">{i + 1}</span>
               <Ja>{option.label}</Ja>

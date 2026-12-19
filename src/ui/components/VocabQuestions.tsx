@@ -164,7 +164,8 @@ export function Question({
         </p>
       </div>
 
-      <div className={`grid gap-3 ${side === 'produce' ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
+      {/* Words in one column: a long one (トイレットペーパー) doesn't fit half the width. */}
+      <div className={`grid gap-3 ${side === 'produce' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
         {options.map((option, i) => {
           const tone = !picked ? 'idle' : option.correct ? 'correct' : option === picked ? 'wrong' : 'dim';
           return (
@@ -174,7 +175,7 @@ export function Question({
               disabled={picked !== null}
               onClick={() => answer(option)}
               className={`relative flex items-center justify-center rounded-2xl px-4 ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 ${
-                side === 'produce' ? 'min-h-20 text-2xl' : 'min-h-14 py-2 text-lg sm:min-h-20'
+                side === 'produce' ? 'min-h-16 text-2xl' : 'min-h-14 py-2 text-lg sm:min-h-20'
               } ${OPTION[tone]}`}
             >
               <span className="absolute top-1.5 left-3 hidden text-xs text-stone-400 [@media(hover:hover)]:inline">{i + 1}</span>
