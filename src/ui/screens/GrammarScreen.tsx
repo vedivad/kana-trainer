@@ -1,13 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { COURSE_LESSONS, NEW_COURSE, chapterLabel, chapterOf } from '../../data/newCourse.ts';
+import { NEW_COURSE, chapterLabel, chapterOf } from '../../data/newCourse.ts';
 import { db } from '../../db/instance.ts';
 import { getCounterAttempts, getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
 import { COUNTERS, DATES, NUMBERS, TIME } from '../../engine/config.ts';
 import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
-import { type GrammarChapter, type GrammarPoint, type GrammarToday, type PointProgress, NO_PROGRESS, grammarToday, lessonMinutes, pointStatus } from '../../engine/grammar.ts';
-import { lessonScreens } from '../../engine/lesson.ts';
+import { type GrammarChapter, type GrammarPoint, type GrammarToday, type PointProgress, NO_PROGRESS, grammarToday, pointStatus } from '../../engine/grammar.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { Clock } from '../components/Clock.tsx';
@@ -124,7 +123,8 @@ function Today({ today, main, resumes }: { today: GrammarToday; main: string | n
               <Ja wrap>{today.point.summary}</Ja>
             </h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              {chapterOf(today.point)!.title} · {today.kind === 'learn' ? `${lessonMinutes(lessonScreens(COURSE_LESSONS[today.point.id]!.beats).length)} min` : 'practice to go'}
+              {chapterOf(today.point)!.title}
+              {today.kind === 'practise' && ' · practice to go'}
             </p>
           </div>
           {today.point.sample && (

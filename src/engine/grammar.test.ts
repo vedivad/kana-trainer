@@ -11,7 +11,6 @@ import {
   allPoints,
   gradeTry,
   grammarToday,
-  lessonMinutes,
   matchTyped,
   nextPoint,
   nextStep,
@@ -296,11 +295,6 @@ describe('the Grammar tab', () => {
         expect(words.some((w) => w.answers?.[0]), point.id).toBe(true);
         expect(point.sample!.en, point.id).toMatch(/^[A-Z].*[.?]$/);
       }
-  });
-
-  it('says about how long a lesson takes', () => {
-    expect(lessonMinutes(12)).toBe(4);
-    expect(lessonMinutes(3)).toBe(2);
   });
 
   it('finds points by title, summary or chapter', () => {

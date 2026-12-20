@@ -165,8 +165,6 @@ export function grammarToday(course: readonly GrammarChapter[], progressOf: (poi
   return { kind: progressOf(point).read ? 'practise' : 'learn', point };
 }
 
-/** About how long a lesson takes: a minute for every three screens, two at least. */
-export const lessonMinutes = (screens: number): number => Math.max(2, Math.round(screens / 3));
 
 /**
  * A chapter's points that a search finds: those whose title or summary has
