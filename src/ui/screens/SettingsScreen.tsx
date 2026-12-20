@@ -7,10 +7,12 @@ import { VOICE_CREDIT } from '../audio.ts';
 import { Button } from '../components/Button.tsx';
 import { Segmented, Stepper, Switch } from '../components/Controls.tsx';
 import { Sheet } from '../components/Sheet.tsx';
+import { SyncCard } from '../components/SyncCard.tsx';
 import { ENABLED_MODES } from '../config.ts';
 import { promptInstall, useInstallState } from '../install.ts';
 import { navigate } from '../router.ts';
 import { useShell } from '../shell.ts';
+import { isSyncOn, syncNow, useSyncStatus } from '../sync.ts';
 import { type SettingsState, loadSettingsState } from '../state/appState.ts';
 import { applyTheme } from '../theme.ts';
 
@@ -22,7 +24,7 @@ const THEMES: { value: Theme; label: string }[] = [
 ];
 
 /** Settings (§7.6): pace, practice, katakana, appearance, audio, your data, and About. */
-export function SettingsScreen() {
+export function SettingsScreen({ join }: { join?: string }) {
   const shell = useShell();
   const [state, setState] = useState<SettingsState | null>(null);
   const [version, setVersion] = useState(0);
@@ -115,6 +117,7 @@ export function SettingsScreen() {
         />
       </Card>
 
+      <SyncCard key={join ?? ''} join={join} />
       <YourData
         onChanged={() => {
           // New data (import) or none (reset): re-read the settings and the header's script.
@@ -144,6 +147,7 @@ function YourData({ onChanged }: { onChanged: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const syncing = useSyncStatus().on;
 
   const exportFile = async () => {
     const now = new Date();
@@ -171,17 +175,20 @@ function YourData({ onChanged }: { onChanged: () => void }) {
 
   const confirmed = async () => {
     if (!confirm) return;
+    // With sync on, the other devices follow: the change leaves tombstones and goes up at once.
+    const syncAt = isSyncOn() ? new Date() : undefined;
     if (confirm.kind === 'import') {
-      await importAll(db, confirm.file);
+      await importAll(db, confirm.file, syncAt);
       const theme = confirm.file.tables.settings[0]?.theme;
       if (theme) applyTheme(theme);
       setMessage({ text: 'Imported. Your progress now comes from the file.' });
     } else {
-      await resetProgress(db);
+      await resetProgress(db, syncAt);
       setMessage({ text: 'Progress reset. Your settings were kept.' });
     }
     setConfirm(null);
     onChanged();
+    if (syncAt) void syncNow();
   };
 
   const counts = confirm?.kind === 'import' ? confirm.file.tables : null;
@@ -189,7 +196,9 @@ function YourData({ onChanged }: { onChanged: () => void }) {
     <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
       <h2 className="text-lg font-semibold">Your data</h2>
       <p className="text-sm text-stone-500 dark:text-stone-400">
-        Everything is stored on this device only. Export a file to keep a backup or move to another device.
+        {syncing
+          ? 'Your progress is on this device and, encrypted, on the sync server. Export a file to keep a backup of your own.'
+          : 'Everything is stored on this device only. Export a file to keep a backup or move to another device.'}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" onClick={() => void exportFile()}>
@@ -220,13 +229,13 @@ function YourData({ onChanged }: { onChanged: () => void }) {
           {confirm.kind === 'import' && counts ? (
             <p className="text-sm text-stone-600 dark:text-stone-300">
               Everything on this device is replaced with the file from {new Date(confirm.file.exportedAt).toLocaleDateString()}:{' '}
-              {counts.introduced.length} characters learned, {new Set(counts.vocabCards.map((c) => c.wordId)).size} words, {counts.reviewLogs.length} reviews and your settings. This can’t be
-              undone; export first if you want a backup.
+              {counts.introduced.length} characters learned, {new Set(counts.vocabCards.map((c) => c.wordId)).size} words, {counts.reviewLogs.length} reviews and your settings.
+              {syncing && ' Your other devices are replaced too.'} This can’t be undone; export first if you want a backup.
             </p>
           ) : (
             <p className="text-sm text-stone-600 dark:text-stone-300">
-              Every character, word, review and unlock is deleted and you start from the first set again. Your settings stay. This
-              can’t be undone; export first if you want a backup.
+              Every character, word, review and unlock is deleted and you start from the first set again. Your settings stay.
+              {syncing && ' Your other devices are reset too.'} This can’t be undone; export first if you want a backup.
             </p>
           )}
           <div className="grid grid-cols-2 gap-3">

@@ -1,13 +1,14 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { db } from '../../db/instance.ts';
-import { getVocabCards, saveSettings } from '../../db/repo.ts';
+import { getSettings, getVocabCards, saveSettings } from '../../db/repo.ts';
 import { dueCount, vocabStateFrom } from '../../engine/vocab.ts';
 import type { Script } from '../../types.ts';
 import { ENABLED_MODES } from '../config.ts';
 import { SCRIPT_NAMES } from '../labels.ts';
 import { ShellContext } from '../shell.ts';
 import { type ScriptState, loadScriptState } from '../state/appState.ts';
-import { applyScript } from '../theme.ts';
+import { SYNC_CHANGED_EVENT, SYNC_INTERVAL_MS, syncSoon } from '../sync.ts';
+import { applyScript, applyTheme } from '../theme.ts';
 
 export type Tab = 'study' | 'vocabulary' | 'language' | 'settings';
 
@@ -87,6 +88,26 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
       cancelled = true;
     };
   }, [version, headerVersion, tab]);
+
+  // Sync (when on): as a tab opens, when the app comes back into view, and
+  // every few minutes; never in a session, which is outside this frame. A
+  // run that brought changes reloads the tab, and the theme may have changed.
+  useEffect(() => syncSoon(), [tab]);
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && syncSoon();
+    const onChanged = () => {
+      setVersion((v) => v + 1);
+      getSettings(db).then((s) => applyTheme(s.theme), console.error);
+    };
+    const timer = window.setInterval(onVisible, SYNC_INTERVAL_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener(SYNC_CHANGED_EVENT, onChanged);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener(SYNC_CHANGED_EVENT, onChanged);
+    };
+  }, []);
 
   // Katakana is never locked; the Kana tab advises on its first set while the basic hiragana aren't solid.
   const switchTo = async (target: Script) => {

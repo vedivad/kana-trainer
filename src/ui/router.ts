@@ -27,7 +27,7 @@ export type Route =
   /** "Kana I already know"; `from` is where closing it leads back to. */
   | { name: 'placement'; from: 'home' | 'settings' }
   | { name: 'chart' }
-  | { name: 'settings' }
+  | { name: 'settings'; join?: string }
   | { name: 'character'; kanaId: string };
 
 const KINDS: readonly SessionKind[] = ['test', 'learn', 'practice'];
@@ -62,6 +62,9 @@ export function parseHash(hash: string): Route {
   // 'characters' was a tab of its own, then a card on a Stats tab; now a sheet over the Kana tab, opened from its progress.
   if (path === 'characters') return { name: 'chart' };
   if (path === 'settings') return { name: 'settings' };
+  // A link from another device's sync code: Settings, asking to join.
+  const sync = /^sync\/(.+)$/.exec(path);
+  if (sync) return { name: 'settings', join: decodeURIComponent(sync[1]!) };
   const character = /^characters\/([a-z]+-[a-z']+)$/.exec(path);
   if (character) return { name: 'character', kanaId: character[1]! };
   return { name: 'home' };

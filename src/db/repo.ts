@@ -24,6 +24,7 @@ import type {
   WordAttemptRecord,
 } from '../types.ts';
 import { type KanaDb, SETTINGS_ID, type SettingsRecord, type TableName, TABLE_NAMES } from './schema.ts';
+import { removeForSync } from './tombstones.ts';
 
 // The only module (with exportImport.ts) that touches IndexedDB. Every write
 // stamps updatedAt with the caller's `now`; reads skip soft-deleted records.
@@ -331,12 +332,16 @@ export async function softDelete(db: KanaDb, table: TableName, key: string, now:
 /**
  * Deletes all progress (cards, reviews, confusions, introductions, unlocks,
  * word, sentence, time, number, date, counter and verb attempts, games, vocabulary) and keeps the settings. A deliberate fresh start, so the
- * records are removed rather than soft-deleted.
+ * records are removed rather than soft-deleted. With sync on (`syncAt`)
+ * each leaves a tombstone, so the other devices remove it too.
  */
-export async function resetProgress(db: KanaDb): Promise<void> {
-  const tables = TABLE_NAMES.filter((t) => t !== 'settings').map((t) => db.table(t));
-  await db.transaction('rw', tables, async () => {
-    for (const table of tables) await table.clear();
+export async function resetProgress(db: KanaDb, syncAt?: Date): Promise<void> {
+  const names = TABLE_NAMES.filter((t) => t !== 'settings');
+  await db.transaction('rw', [...names.map((t) => db.table(t)), db.syncTombstones], async () => {
+    for (const name of names) {
+      if (syncAt) await removeForSync(db, name, syncAt);
+      await db.table(name).clear();
+    }
   });
 }
 

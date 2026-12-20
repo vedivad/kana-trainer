@@ -18,7 +18,8 @@ import type {
   SetUnlockRecord,
   WordAttemptRecord,
 } from '../types.ts';
-import { type KanaDb, type SettingsRecord, TABLE_NAMES, type TableName } from './schema.ts';
+import { type KanaDb, PRIMARY_KEYS, type SettingsRecord, TABLE_NAMES, type TableName } from './schema.ts';
+import { removeForSync } from './tombstones.ts';
 
 export const EXPORT_FORMAT = 'kana-trainer-export';
 export const EXPORT_VERSION = 1;
@@ -53,27 +54,6 @@ export interface ExportFile {
   tables: ExportTables;
 }
 
-const PRIMARY_KEYS: Record<TableName, string> = {
-  cards: 'id',
-  reviewLogs: 'id',
-  confusions: 'id',
-  introduced: 'kanaId',
-  setUnlocks: 'setId',
-  wordAttempts: 'id',
-  sentenceAttempts: 'id',
-  gameRuns: 'id',
-  timeAttempts: 'id',
-  numberAttempts: 'id',
-  dateAttempts: 'id',
-  counterAttempts: 'id',
-  verbAttempts: 'id',
-  adjectiveAttempts: 'id',
-  particleAttempts: 'id',
-  vocabCards: 'id',
-  vocabReviews: 'id',
-  vocabMisses: 'id',
-  settings: 'id',
-};
 
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
 
@@ -140,12 +120,22 @@ export function parseExport(json: string): ExportFile {
   return data as unknown as ExportFile;
 }
 
-/** Replaces every table with the export's contents, atomically. */
-export async function importAll(db: KanaDb, file: ExportFile): Promise<void> {
-  await db.transaction('rw', TABLE_NAMES.map((t) => db.table(t)), async () => {
+/**
+ * Replaces every table with the export's contents, atomically. With sync on
+ * (`syncAt`), the file has to win on the other devices too: the records it
+ * doesn't have leave tombstones, and its own are stamped as changed now, so
+ * they beat any copy elsewhere.
+ */
+export async function importAll(db: KanaDb, file: ExportFile, syncAt?: Date): Promise<void> {
+  await db.transaction('rw', [...TABLE_NAMES.map((t) => db.table(t)), db.syncTombstones], async () => {
     for (const table of TABLE_NAMES) {
+      const records = file.tables[table] as unknown as Record<string, unknown>[];
+      if (syncAt) {
+        const keep = new Set(records.map((r) => r[PRIMARY_KEYS[table]] as string));
+        await removeForSync(db, table, syncAt, keep);
+      }
       await db.table(table).clear();
-      await db.table(table).bulkPut(file.tables[table]);
+      await db.table(table).bulkPut(syncAt ? records.map((r) => ({ ...r, updatedAt: syncAt.toISOString() })) : records);
     }
   });
 }

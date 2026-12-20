@@ -97,7 +97,7 @@ function screenOf(route: Route) {
       // The chart is a sheet over the Kana tab; the same element, so the tab stays as it is when it opens or closes.
       return <HomeScreen chart />;
     case 'settings':
-      return <SettingsScreen />;
+      return <SettingsScreen join={route.join} />;
     case 'character':
       return <CharacterScreen key={route.kanaId} kanaId={route.kanaId} />;
     case 'home':

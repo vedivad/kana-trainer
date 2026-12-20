@@ -50,6 +50,7 @@ export type KanaDb = Dexie & {
   vocabReviews: EntityTable<VocabReviewRecord, 'id'>;
   vocabMisses: EntityTable<VocabMissRecord, 'id'>;
   settings: EntityTable<SettingsRecord, 'id'>;
+  syncTombstones: EntityTable<SyncTombstoneRecord, 'key'>;
 };
 
 export const TABLE_NAMES = [
@@ -75,6 +76,42 @@ export const TABLE_NAMES = [
 ] as const;
 
 export type TableName = (typeof TABLE_NAMES)[number];
+
+/** Each table's primary key: what identifies a record, in export files and in sync. */
+export const PRIMARY_KEYS: Record<TableName, string> = {
+  cards: 'id',
+  reviewLogs: 'id',
+  confusions: 'id',
+  introduced: 'kanaId',
+  setUnlocks: 'setId',
+  wordAttempts: 'id',
+  sentenceAttempts: 'id',
+  gameRuns: 'id',
+  timeAttempts: 'id',
+  numberAttempts: 'id',
+  dateAttempts: 'id',
+  counterAttempts: 'id',
+  verbAttempts: 'id',
+  adjectiveAttempts: 'id',
+  particleAttempts: 'id',
+  vocabCards: 'id',
+  vocabReviews: 'id',
+  vocabMisses: 'id',
+  settings: 'id',
+};
+
+/**
+ * A record removed for good (by Reset or Import) while sync is on, kept so
+ * the other devices remove it too. Not a table of progress: not exported,
+ * not reset, never synced as itself.
+ */
+export interface SyncTombstoneRecord {
+  /** `${table}/${id}` */
+  key: string;
+  table: TableName;
+  id: string;
+  updatedAt: string;
+}
 
 /** Opens (creating if needed) the app database. Tests pass a unique name per test. */
 export function openDb(name = 'kana-trainer'): KanaDb {
@@ -110,6 +147,8 @@ export function openDb(name = 'kana-trainer'): KanaDb {
   db.version(11).stores({ vocabCards: 'id, wordId, updatedAt', vocabReviews: 'id, reviewedAt, updatedAt' });
   // Words missed in vocabulary practice.
   db.version(12).stores({ vocabMisses: 'id, wordId, at, updatedAt' });
+  // Sync: records removed for good, for the other devices.
+  db.version(13).stores({ syncTombstones: 'key, updatedAt' });
 
   // Safety net for the "updatedAt on every write" rule: repo functions stamp
   // records with their `now`; any write that doesn't still gets a fresh one.
