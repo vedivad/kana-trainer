@@ -12,7 +12,10 @@
 
   /* The accent follows the active script: warm rose for hiragana, cool indigo
      for katakana (see the [data-script] overrides below). */
+  --color-accent-50: var(--color-rose-50);
   --color-accent-100: var(--color-rose-100);
+  --color-accent-200: var(--color-rose-200);
+  --color-accent-300: var(--color-rose-300);
   --color-accent-400: var(--color-rose-400);
   --color-accent-500: var(--color-rose-500);
   --color-accent-600: var(--color-rose-600);
@@ -23,7 +26,10 @@
 
 /* Katakana mode: an indigo accent, set by ui/theme.ts. */
 @theme static {
+  --color-indigo-50: oklch(96.2% 0.018 272.314);
   --color-indigo-100: oklch(93% 0.034 272.788);
+  --color-indigo-200: oklch(87% 0.065 274.039);
+  --color-indigo-300: oklch(78.5% 0.115 274.713);
   --color-indigo-400: oklch(67.3% 0.182 276.935);
   --color-indigo-500: oklch(58.5% 0.233 277.117);
   --color-indigo-600: oklch(51.1% 0.262 276.966);
@@ -33,7 +39,10 @@
 }
 
 [data-script='katakana'] {
+  --color-accent-50: var(--color-indigo-50);
   --color-accent-100: var(--color-indigo-100);
+  --color-accent-200: var(--color-indigo-200);
+  --color-accent-300: var(--color-indigo-300);
   --color-accent-400: var(--color-indigo-400);
   --color-accent-500: var(--color-indigo-500);
   --color-accent-600: var(--color-indigo-600);

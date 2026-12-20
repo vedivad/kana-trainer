@@ -356,6 +356,23 @@ export const ADJECTIVES = {
 } as const;
 
 /** Particles (engine/particles.ts). */
+/** The grammar course's generated practice (engine/coursePractice.ts; chapter 5 is its prototype). */
+export const COURSE_PRACTICE = {
+  roundSize: 10,
+  /** Share of a round from the point's own sentence patterns; the rest combines the grammar met before it. */
+  ownShare: 0.7,
+  /** How a round's questions are asked: fill the gaps, build the sentence from tiles, pick what it means. */
+  kinds: { fill: 4, build: 3, meaning: 3 },
+  /** How often a sentence to build has へ as its tile where に or へ goes. */
+  heTileChance: 0.35,
+  /** How often a sentence starts with a time (にちようびに, あした). */
+  timeChance: 0.35,
+  /** A word learned in Vocabulary is this many times as likely to be used. */
+  familiarWeight: 4,
+  /** Right answers in the latest round that make the point solid. */
+  levelUpScore: 8,
+} as const;
+
 export const PARTICLES = {
   roundSize: 10,
   /** Share of a round that comes from the level's own sentences; the rest reviews the levels before it. */

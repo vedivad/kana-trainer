@@ -10,9 +10,12 @@ export function DrillHeader({
   formsLabel = 'All forms',
   progress,
   levelName,
+  onBack,
 }: {
   title: string;
   onExit: () => void;
+  /** A step back (in a lesson, the screen before), shown next to Close. */
+  onBack?: () => void;
   onForms?: () => void;
   /** What the reference is called. */
   formsLabel?: string;
@@ -30,6 +33,16 @@ export function DrillHeader({
         >
           ×
         </button>
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back"
+            className="-ml-2 flex size-11 items-center justify-center rounded-full text-xl text-stone-500 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:bg-stone-800"
+          >
+            ←
+          </button>
+        )}
         <h1 className="flex-1 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">{title}</h1>
         {levelName && <span className="text-sm text-stone-500 dark:text-stone-400">{levelName}</span>}
         {onForms && (

@@ -147,3 +147,13 @@ export const PAIRS = [
   { first: 'ほん', second: 'てがみ', verb: 'よみます', meaning: 'read a book and a letter' },
   { first: 'いぬ', second: 'ねこ', verb: 'すきです', meaning: 'like dogs and cats' },
 ] as const;
+
+/** How one gets somewhere, for で as "by" (the grammar course's chapter 5); `on` is getting on it, with のります. */
+export const VEHICLES = [
+  { kana: 'でんしゃ', by: 'by train', on: 'get on the train' },
+  { kana: 'バス', by: 'by bus', on: 'get on the bus' },
+  { kana: 'くるま', by: 'by car', on: 'get in the car' },
+  { kana: 'じてんしゃ', by: 'by bike', on: 'get on the bike' },
+  { kana: 'ちかてつ', by: 'by subway', on: 'get on the subway' },
+  { kana: 'タクシー', by: 'by taxi', on: 'get in the taxi' },
+] as const;

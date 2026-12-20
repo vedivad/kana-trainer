@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CHAPTER_5 } from '../../data/chapter5.ts';
 import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
 import { db } from '../../db/instance.ts';
 import {
@@ -35,6 +36,8 @@ import { loadCourseProgress, markPoint } from '../grammarProgress.ts';
 import { navigate } from '../router.ts';
 import { useRoundSounds } from '../useRoundSounds.ts';
 import { AdjectivePracticeScreen } from './AdjectivePracticeScreen.tsx';
+import { InteractivePoint } from './CourseLesson.tsx';
+import { CoursePracticeScreen } from './CoursePracticeScreen.tsx';
 import { GrammarLesson } from './GrammarLessons.tsx';
 import { PlainVerbs } from './VerbPlainPart.tsx';
 import { TeVerbs } from './VerbTePart.tsx';
@@ -42,7 +45,7 @@ import { ParticlePracticeScreen } from './ParticlePracticeScreen.tsx';
 import { VerbPracticeScreen } from './VerbPracticeScreen.tsx';
 
 const pointHash = (point: GrammarPoint) => `#/grammar/${point.id}`;
-const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adjectives', verbTe: 'Verbs · て-form', verbPlain: 'Verbs · plain forms' } as const;
+const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adjectives', verbTe: 'Verbs · て-form', verbPlain: 'Verbs · plain forms', course: 'generated sentences' } as const;
 
 /**
  * A point of the grammar course: its three steps (read the lesson, try a few
@@ -51,6 +54,11 @@ const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adject
  * opened again from here.
  */
 export function GrammarPointScreen({ pointId }: { pointId: string }) {
+  const preview = pointById([CHAPTER_5], pointId);
+  return preview ? <InteractivePoint point={preview} /> : <ClassicPoint pointId={pointId} />;
+}
+
+function ClassicPoint({ pointId }: { pointId: string }) {
   const point = pointById(GRAMMAR_COURSE, pointId);
   const [view, setView] = useState<'steps' | PointStep>('steps');
   /** Null until read: which step comes next depends on it. */
@@ -122,7 +130,7 @@ export function GrammarPointScreen({ pointId }: { pointId: string }) {
 
 /** A round of the drill that practises a point, started at once; leaving it leads back to the point. */
 export function GrammarPracticeScreen({ pointId }: { pointId: string }) {
-  const point = pointById(GRAMMAR_COURSE, pointId);
+  const point = pointById([...GRAMMAR_COURSE, CHAPTER_5], pointId);
   const target = point?.target;
   useEffect(() => {
     // A point without a round leads back to its page.
@@ -141,6 +149,8 @@ export function GrammarPracticeScreen({ pointId }: { pointId: string }) {
       return <TeVerbs parts={null} point={{ level: target.level, back }} />;
     case 'verbPlain':
       return <PlainVerbs parts={null} point={{ level: target.level, back }} />;
+    case 'course':
+      return <CoursePracticeScreen pointId={point.id} />;
   }
 }
 

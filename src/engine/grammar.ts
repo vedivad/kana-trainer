@@ -14,7 +14,9 @@ import type { TeLevel } from './verbTe.ts';
 import type { VerbLevel } from './verbs.ts';
 
 /** The drill, and its level, that practises a point. */
-export type PointTarget = { drill: 'verbs'; level: VerbLevel } | { drill: 'particles'; level: ParticleLevel } | { drill: 'adjectives'; level: AdjectiveLevel } | { drill: 'verbTe'; level: TeLevel } | { drill: 'verbPlain'; level: PlainLevel };
+export type PointTarget = { drill: 'verbs'; level: VerbLevel } | { drill: 'particles'; level: ParticleLevel } | { drill: 'adjectives'; level: AdjectiveLevel } | { drill: 'verbTe'; level: TeLevel } | { drill: 'verbPlain'; level: PlainLevel }
+  /** The course's own generated round (engine/coursePractice.ts), logged under `course:<point id>`. */
+  | { drill: 'course'; level: string };
 
 /**
  * A guided question, asked once right after the lesson. Low stakes: nothing
@@ -39,6 +41,12 @@ export interface GrammarPoint {
   /** Where there is no round: why, and where the point is practised instead. Shown after Try. */
   noRound?: string;
   tries: readonly TryQuestion[];
+  /**
+   * Taught by an interactive lesson (engine/lesson.ts), which takes the place
+   * of Read and Try: explanations and questions in one go. A prototype, for
+   * chapter 5 (data/chapter5.ts).
+   */
+  interactive?: boolean;
 }
 
 export interface GrammarChapter {
@@ -122,7 +130,8 @@ export const NO_PROGRESS: PointProgress = { read: false, tried: false, triedWell
 export const triedWell = (right: number, total: number): boolean => total > 0 && right >= Math.ceil(total * GRAMMAR.tryPassShare - 1e-9);
 
 /** The steps a point has: practise only where a drill level practises it. */
-export const pointSteps = (point: GrammarPoint): readonly PointStep[] => (point.target ? POINT_STEPS : POINT_STEPS.filter((step) => step !== 'practise'));
+export const pointSteps = (point: GrammarPoint): readonly PointStep[] =>
+  point.interactive ? ['read', 'practise'] : point.target ? POINT_STEPS : POINT_STEPS.filter((step) => step !== 'practise');
 
 /**
  * A step is done once read, tried, or practised to a passed round. For a point

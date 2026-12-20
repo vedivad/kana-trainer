@@ -4,7 +4,7 @@
 // practice went is read from the drills' own logs.
 import { getAdjectiveAttempts, getParticleAttempts, getVerbAttempts } from '../db/repo.ts';
 import type { KanaDb } from '../db/schema.ts';
-import { ADJECTIVES, PARTICLES, VERBS, VERB_PLAIN, VERB_TE } from '../engine/config.ts';
+import { ADJECTIVES, COURSE_PRACTICE, PARTICLES, VERBS, VERB_PLAIN, VERB_TE } from '../engine/config.ts';
 import { type GrammarChapter, type GrammarPoint, type PointProgress, allPoints, triedWell } from '../engine/grammar.ts';
 import { recentScore } from './drill.ts';
 
@@ -37,6 +37,38 @@ export function markPoint(pointId: string, step: 'read' | { right: number; total
   }
 }
 
+const PLACE_KEY = 'kana-trainer:lesson-place';
+
+/** Where a lesson was left: the furthest screen reached, and how its questions went (by beat index). */
+export interface LessonPlace {
+  screen: number;
+  outcomes: Record<number, { correct: boolean; answer: string; missed: number[] }>;
+}
+
+function places(): Record<string, LessonPlace> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(PLACE_KEY) ?? '{}');
+    return value && typeof value === 'object' ? (value as Record<string, LessonPlace>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Where the point's lesson was left, if it was left part of the way through. */
+export const lessonPlace = (pointId: string): LessonPlace | null => places()[pointId] ?? null;
+
+/** Remembers where the point's lesson is (null: finished, or started over). */
+export function saveLessonPlace(pointId: string, place: LessonPlace | null): void {
+  try {
+    const all = places();
+    if (place) all[pointId] = place;
+    else delete all[pointId];
+    localStorage.setItem(PLACE_KEY, JSON.stringify(all));
+  } catch {
+    // Without storage, a lesson starts from the beginning again.
+  }
+}
+
 /** Every point's progress, by its id. */
 export async function loadCourseProgress(db: KanaDb, course: readonly GrammarChapter[]): Promise<Map<string, PointProgress>> {
   const [verbs, particles, adjectives] = await Promise.all([getVerbAttempts(db), getParticleAttempts(db), getAdjectiveAttempts(db)]);
@@ -54,6 +86,8 @@ export async function loadCourseProgress(db: KanaDb, course: readonly GrammarCha
         return recentScore(verbs, target.level, VERB_TE);
       case 'verbPlain':
         return recentScore(verbs, target.level, VERB_PLAIN);
+      case 'course':
+        return recentScore(particles, target.level, COURSE_PRACTICE);
     }
   };
   return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, triedWell: steps[point.id]?.triedWell ?? false, score: scoreOf(point) }]));

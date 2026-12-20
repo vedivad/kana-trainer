@@ -41,7 +41,7 @@ describe('the course', () => {
         continue;
       }
       expect(p.noRound, p.id).toBeUndefined();
-      const levels: readonly string[] = { verbs: VERB_LEVELS, particles: PARTICLE_LEVELS, adjectives: ADJECTIVE_LEVELS, verbTe: TE_LEVELS, verbPlain: PLAIN_LEVELS }[p.target.drill];
+      const levels: readonly string[] = { verbs: VERB_LEVELS, particles: PARTICLE_LEVELS, adjectives: ADJECTIVE_LEVELS, verbTe: TE_LEVELS, verbPlain: PLAIN_LEVELS, course: [] }[p.target.drill];
       expect(levels, p.id).toContain(p.target.level);
     }
     expect(pointById(GRAMMAR_COURSE, 'nothing')).toBeUndefined();
