@@ -49,7 +49,9 @@ export function PointRow({ point, status, next, hover }: { point: GrammarPoint; 
 
 /**
  * The first version of the grammar course, on the Grammar tab under the
- * chapter taught the new way: one card, its chapters as plain
+ * course as "More lessons", folded as a whole at first (an outside review:
+ * two courses with their own numbering side by side were the tab's most
+ * confusing part). Unfolded: one card, its chapters as plain
  * headings with how many points are solid, all folded at first (the
  * chapter being worked on in bold). A chapter unfolds to its points, each
  * with a dot and "next" on the one to go on with. One chapter is unfolded
@@ -64,6 +66,8 @@ export function GrammarCourse() {
   const [progress, setProgress] = useState<Map<string, PointProgress> | null>(null);
   /** The chapter unfolded; null when all are folded, as at first (chapter 5, above it, is where the course goes on). */
   const [openId, setOpenId] = useState<string | null>(null);
+  /** The whole section, folded at first: the course above is where to go on. */
+  const [shownAll, setShownAll] = useState(false);
   useEffect(() => {
     let cancelled = false;
     loadCourseProgress(db, GRAMMAR_COURSE).then((p) => !cancelled && setProgress(p), console.error);
@@ -78,13 +82,18 @@ export function GrammarCourse() {
   const toggle = (id: string) => setOpenId(shown === id ? null : id);
   return (
     <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">First course</h2>
-        <p className="text-sm text-stone-500 dark:text-stone-400">Its chapters are to be rebuilt the new way, as chapter 5 was.</p>
-      </div>
-      {progress && (
+      <button type="button" onClick={() => setShownAll(!shownAll)} aria-expanded={shownAll} className="flex flex-col gap-0.5 text-left">
+        <span className="flex items-center gap-2 text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">
+          More lessons
+          <span className={`text-base leading-none ${shownAll ? 'rotate-90' : ''}`} aria-hidden>
+            ›
+          </span>
+        </span>
+        <span className="text-sm text-stone-500 dark:text-stone-400">Verbs, adjectives and particles, until the course gets to them.</span>
+      </button>
+      {progress && shownAll && (
         <ol className="flex flex-col rounded-3xl bg-white p-2 ring-1 ring-stone-200 sm:p-3 dark:bg-stone-800/60 dark:ring-stone-700">
-          {GRAMMAR_COURSE.map((chapter, i) => {
+          {GRAMMAR_COURSE.map((chapter) => {
             const current = next !== null && chapter.points.includes(next);
             const open = chapter.id === shown;
             const solid = chapter.points.filter((p) => statusOf(p) === 'solid').length;
@@ -97,7 +106,7 @@ export function GrammarCourse() {
                   className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-stone-100 dark:hover:bg-stone-700/40"
                 >
                   <span className={`flex-1 ${current ? 'font-semibold' : 'font-medium'}`}>
-                    {i + 1} · {chapter.title}
+                    {chapter.title}
                   </span>
                   <span className="text-sm text-stone-500 tabular-nums dark:text-stone-400">
                     {solid}/{chapter.points.length}

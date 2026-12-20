@@ -1,7 +1,8 @@
+import { parseMarked } from './lesson.ts';
 import { describe, expect, it } from 'vitest';
 import { CHAPTER_5 } from '../data/chapter5.ts';
 import { GRAMMAR_COURSE } from '../data/grammarCourse.ts';
-import { NEW_COURSE } from '../data/newCourse.ts';
+import { COURSE_LESSONS, NEW_COURSE } from '../data/newCourse.ts';
 import {
   type GrammarPoint,
   type PointProgress,
@@ -18,7 +19,9 @@ import {
   pointById,
   pointStatus,
   pointSteps,
+  searchPointContents,
   searchPoints,
+  searchableText,
   stepDone,
   triedWell,
   typedAnswers,
@@ -260,6 +263,14 @@ describe('progress', () => {
   });
 });
 
+describe('a lesson left part of the way through', () => {
+  it('makes its point begun, not new', () => {
+    const point = CHAPTER_5.points[0]!;
+    expect(pointStatus(point, NO_PROGRESS)).toBe('new');
+    expect(pointStatus(point, { ...NO_PROGRESS, begun: true })).toBe('learning');
+  });
+});
+
 describe('the Grammar tab', () => {
   const [first, second] = CHAPTER_5.points;
   const solid: PointProgress = { ...NO_PROGRESS, read: true, score: { right: 9, total: 10, passed: true } };
@@ -277,8 +288,14 @@ describe('the Grammar tab', () => {
     expect(grammarToday(NEW_COURSE, (p) => (one!.points.includes(p) ? solid : NO_PROGRESS))).toEqual({ kind: 'learn', point: five!.points[0] });
   });
 
-  it('gives every point of the new course a hook for the Today card', () => {
-    for (const chapter of NEW_COURSE) for (const point of chapter.points) expect(point.hook, point.id).toBeTruthy();
+  it('gives every point of the new course a sentence for the Today card, with what it teaches marked', () => {
+    for (const chapter of NEW_COURSE)
+      for (const point of chapter.points) {
+        expect(point.sample, point.id).toBeDefined();
+        const words = parseMarked(point.sample!.ja);
+        expect(words.some((w) => w.answers?.[0]), point.id).toBe(true);
+        expect(point.sample!.en, point.id).toMatch(/^[A-Z].*[.?]$/);
+      }
   });
 
   it('says about how long a lesson takes', () => {
@@ -292,5 +309,19 @@ describe('the Grammar tab', () => {
     expect(searchPoints(CHAPTER_5, 'と').map((p) => p.id)).toEqual(['go-to-with']);
     expect(searchPoints(CHAPTER_5, '  WHO  you ').map((p) => p.id)).toEqual(['go-to-with']);
     expect(searchPoints(CHAPTER_5, 'nothing like this')).toEqual([]);
+  });
+
+  it('finds what no title says in the lessons: forms, words, examples', () => {
+    const textOf = (p: GrammarPoint) => searchableText(COURSE_LESSONS[p.id]);
+    const found = (query: string) => NEW_COURSE.flatMap((c) => searchPointContents(c, query, textOf)).map((p) => p.id);
+    expect(found('なんさい')).toContain('intro-numbers');
+    expect(found('はたち')).toEqual(['intro-numbers']);
+    expect(found('ですか')).toContain('intro-ka');
+    expect(found('かえります')).toContain('go-ni-he');
+    // Spacing is free, and marked text is searched as it reads.
+    expect(found('がっこうに いきます')).toEqual(found('がっこうにいきます'));
+    expect(found('がっこうにいきます').length).toBeGreaterThan(0);
+    expect(searchableText({ ja: 'あした[-] がっこう[に|へ] いきます' })).toBe('あした がっこうに いきます');
+    expect(found('')).toEqual([]);
   });
 });

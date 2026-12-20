@@ -363,6 +363,13 @@ describe('mixed rounds', () => {
     expect(mixWeights(['go-ni-he'], Array.from({ length: 9 }, () => attempt(['ni:destination']))).get('go-ni-he')).toBe(maxWeight);
   });
 
+  it('count slips with what chapters 2 to 4 teach for the points whose sentences ask it', () => {
+    const learned = ['intro-wa-desu', 'go-ni-he', 'go-ni-de'] as const;
+    const twice = (concept: string) => mixWeights(learned, [attempt([concept]), attempt([concept])]);
+    for (const concept of ['o:object', 'de:place']) expect(twice(concept)).toEqual(new Map([['intro-wa-desu', 1], ['go-ni-he', 1], ['go-ni-de', 3]]));
+    for (const concept of ['ni:time', 'none:time']) expect(twice(concept)).toEqual(new Map([['intro-wa-desu', 1], ['go-ni-he', 3], ['go-ni-de', 3]]));
+  });
+
   it('leave out points not learned, other drills’ attempts and old misses', () => {
     expect([...mixWeights(['go-de-means'], []).keys()]).toEqual(['go-de-means']);
     expect(mixWeights(['go-ni-he'], [attempt(['ni:destination'], undefined, 'going')]).get('go-ni-he')).toBe(1);

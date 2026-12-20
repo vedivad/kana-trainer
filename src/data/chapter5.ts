@@ -12,10 +12,10 @@ export const CHAPTER_5: GrammarChapter = {
   number: 5,
   title: 'Going places',
   points: [
-    { id: 'go-ni-he', title: 'に and へ: where you go', summary: 'Where you go', hook: 'がっこうに', interactive: true, target: { drill: 'course', level: 'course:go-ni-he' }, tries: [] },
-    { id: 'go-ni-de', title: 'に or で', summary: 'Going there, or doing something there', hook: 'に or で?', interactive: true, target: { drill: 'course', level: 'course:go-ni-de' }, tries: [] },
-    { id: 'go-de-means', title: 'で: by train, by bus', summary: 'How you get there', hook: 'で = by', interactive: true, target: { drill: 'course', level: 'course:go-de-means' }, tries: [] },
-    { id: 'go-to-with', title: 'と: together with', summary: 'Who you go with', hook: 'と = with', interactive: true, target: { drill: 'course', level: 'course:go-to-with' }, tries: [] },
+    { id: 'go-ni-he', title: 'に and へ: where you go', summary: 'Where you go', sample: { ja: 'あした[-] としょかん[に] いきます', en: 'Tomorrow I’m going to the library.' }, interactive: true, target: { drill: 'course', level: 'course:go-ni-he' }, tries: [] },
+    { id: 'go-ni-de', title: 'に or で', summary: 'Going there, or doing something there', sample: { ja: 'こうえん[で] ともだち[に] あいます', en: 'I meet a friend in the park.' }, interactive: true, target: { drill: 'course', level: 'course:go-ni-de' }, tries: [] },
+    { id: 'go-de-means', title: 'で: by train, by bus', summary: 'How you get there', sample: { ja: 'でんしゃ[で] がっこう[に] いきます', en: 'I go to school by train.' }, interactive: true, target: { drill: 'course', level: 'course:go-de-means' }, tries: [] },
+    { id: 'go-to-with', title: 'と: together with', summary: 'Who you go with', sample: { ja: 'ともだち[と] こうえん[に] いきます', en: 'I’m going to the park with a friend.' }, interactive: true, target: { drill: 'course', level: 'course:go-to-with' }, tries: [] },
   ],
 };
 
@@ -54,9 +54,9 @@ export const CHAPTER_5_LESSONS: Record<string, Lesson> = {
         hints: ['Two of them mean the same here.', 'Which one marks where something happens, rather than where you go?'],
         explain: 'で would be where something happens. かえります is going, so に or へ.',
       },
-      { kind: 'say', text: 'A time goes first. If you could circle it on a clock or a calendar (six o’clock, Sunday, July), it takes に, so one sentence can have two に with two jobs.' },
+      { kind: 'say', text: 'A time goes first. A fixed time, the same whenever you say it (six o’clock, Sunday, July), takes に, so one sentence can have two に with two jobs.' },
       { kind: 'example', ja: 'にちようび[に|-] こうえん[に] いきます', en: 'On Sunday I go to the park.', note: 'the first に: when · the second に: where to' },
-      { kind: 'say', text: 'A time you can’t circle takes no particle: words that depend on today, like あした (tomorrow) and きょう (today), and every-… words like まいにち (every day).' },
+      { kind: 'say', text: 'A time counted from today takes no particle: あした (tomorrow) and きょう (today) are a different day depending on when you say them. Every-… words like まいにち (every day) take none either.' },
       { kind: 'example', ja: 'あした えき[に] いきます', en: 'Tomorrow I go to the station.', note: 'After a day of the week, に is sometimes left out too. This course writes it.' },
       {
         kind: 'gaps',
@@ -91,7 +91,7 @@ export const CHAPTER_5_LESSONS: Record<string, Lesson> = {
         en: 'Today I go to the library.',
         choices: ['に', 'で', 'を', ''],
         hints: [],
-        why: [{ に: 'You can’t circle きょう on a calendar: it takes no particle.' }, { で: 'You end up at the library: に.' }],
+        why: [{ に: 'きょう is counted from today, not a fixed time: it takes no particle.' }, { で: 'You end up at the library: に.' }],
         explain: 'きょう takes no particle; としょかん is where you go: に.',
       },
       {
@@ -119,7 +119,7 @@ export const CHAPTER_5_LESSONS: Record<string, Lesson> = {
         explain: 'A day: に. Where it happens: で. What is done: を. The next lesson is about に and で side by side.',
       },
     ],
-    recap: ['に after a place: where you go, with いきます, きます, かえります.', 'へ means the same there; both are right.', 'A time you could circle on a clock or a calendar takes に; あした, きょう, まいにち take none.'],
+    recap: ['に after a place: where you go, with いきます, きます, かえります.', 'へ means the same there; both are right.', 'A fixed time (six o’clock, Sunday) takes に; a time counted from today (あした, きょう) and まいにち take none.'],
   },
 
   'go-ni-de': {

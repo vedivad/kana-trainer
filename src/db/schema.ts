@@ -17,6 +17,7 @@ import type {
   ParticleAttemptRecord,
   VocabCardRecord,
   VocabMissRecord,
+  GrammarProgressRecord,
   VocabReviewRecord,
   WordAttemptRecord,
 } from '../types.ts';
@@ -49,6 +50,7 @@ export type KanaDb = Dexie & {
   vocabCards: EntityTable<VocabCardRecord, 'id'>;
   vocabReviews: EntityTable<VocabReviewRecord, 'id'>;
   vocabMisses: EntityTable<VocabMissRecord, 'id'>;
+  grammarProgress: EntityTable<GrammarProgressRecord, 'pointId'>;
   settings: EntityTable<SettingsRecord, 'id'>;
   syncTombstones: EntityTable<SyncTombstoneRecord, 'key'>;
 };
@@ -72,6 +74,7 @@ export const TABLE_NAMES = [
   'vocabCards',
   'vocabReviews',
   'vocabMisses',
+  'grammarProgress',
   'settings',
 ] as const;
 
@@ -97,6 +100,7 @@ export const PRIMARY_KEYS: Record<TableName, string> = {
   vocabCards: 'id',
   vocabReviews: 'id',
   vocabMisses: 'id',
+  grammarProgress: 'pointId',
   settings: 'id',
 };
 
@@ -149,6 +153,8 @@ export function openDb(name = 'kana-trainer'): KanaDb {
   db.version(12).stores({ vocabMisses: 'id, wordId, at, updatedAt' });
   // Sync: records removed for good, for the other devices.
   db.version(13).stores({ syncTombstones: 'key, updatedAt' });
+  // The grammar course: lessons read and where they were left (in localStorage before).
+  db.version(14).stores({ grammarProgress: 'pointId, updatedAt' });
 
   // Safety net for the "updatedAt on every write" rule: repo functions stamp
   // records with their `now`; any write that doesn't still gets a fresh one.

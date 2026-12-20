@@ -46,8 +46,12 @@ export interface GrammarPoint {
    * data/chapter5.ts).
    */
   interactive?: boolean;
-  /** The lesson's question in a few large characters, for the Grammar tab's Today card ("に or で?"). */
-  hook?: string;
+  /**
+   * A sentence the learner can say once the lesson is done, for the Grammar
+   * tab's Today card: marked text (the point's particles and endings are shown
+   * in the accent colour) and its English.
+   */
+  sample?: { ja: string; en: string };
 }
 
 export interface GrammarChapter {
@@ -103,6 +107,8 @@ export interface PointProgress {
   triedWell: boolean;
   /** How the latest round of its level went; null before any. */
   score: { right: number; total: number; passed: boolean } | null;
+  /** Its lesson was started and left part of the way through. */
+  begun?: boolean;
 }
 
 export const NO_PROGRESS: PointProgress = { read: false, tried: false, triedWell: false, score: null };
@@ -139,7 +145,7 @@ export function nextStep(point: GrammarPoint, progress: PointProgress): PointSte
 export type PointStatus = 'new' | 'learning' | 'solid';
 export function pointStatus(point: GrammarPoint, progress: PointProgress): PointStatus {
   if (point.target ? progress.score?.passed : progress.triedWell) return 'solid';
-  return progress.read || progress.tried || progress.score ? 'learning' : 'new';
+  return progress.read || progress.tried || progress.begun || progress.score ? 'learning' : 'new';
 }
 
 /** The point to go on with: the first in course order that isn't solid; null when all are. */
@@ -167,6 +173,33 @@ export const lessonMinutes = (screens: number): number => Math.max(2, Math.round
  * the text in it (case and spacing aside), or all of them when the chapter's
  * title has it. An empty search finds every point.
  */
+/**
+ * Everything written in a lesson or its questions, as one lower-case text to
+ * search: every string in it, marked text solved (がっこう[に|へ] → がっこうに).
+ */
+export function searchableText(value: unknown): string {
+  const out: string[] = [];
+  const walk = (v: unknown) => {
+    if (typeof v === 'string') out.push(v.replace(/\[-[^\]]*\]/g, '').replace(/\[([^\]|]*)[^\]]*\]/g, '$1'));
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(value);
+  return out.join('\n').toLowerCase();
+}
+
+/**
+ * The points whose lesson has the query anywhere in it (a word, an example,
+ * a form: はたち, なんさい, かえります), for when no title or summary has it.
+ * Spacing is ignored, since kana are written with spaces between words.
+ */
+export function searchPointContents(chapter: GrammarChapter, query: string, textOf: (point: GrammarPoint) => string): readonly GrammarPoint[] {
+  const squash = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+  const q = squash(query);
+  if (q === '') return [];
+  return chapter.points.filter((p) => squash(textOf(p)).includes(q));
+}
+
 export function searchPoints(chapter: GrammarChapter, query: string): readonly GrammarPoint[] {
   const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
   if (q === '' || chapter.title.toLowerCase().includes(q)) return chapter.points;

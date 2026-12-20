@@ -139,7 +139,7 @@ const NOTES: Record<string, () => ReactNode> = {
         <Examples rows={[['がっこう[へ] いきます', 'I go to school.']]} />
       </Section>
       <Section title="With a time">
-        <P text="A time comes first. A time you could circle on a clock or a calendar (a clock time, a day, a date) takes に. One you can’t takes none: words that depend on today (あした, きょう) and every-… words (まいにち, まいあさ). After a day of the week, に is sometimes left out too." />
+        <P text="A time comes first. A fixed time, the same whenever you say it (a clock time, a day, a date), takes に. A time counted from today takes none (あした, きょう: a different day depending on when you say them), and neither do every-… words (まいにち, まいあさ). After a day of the week, に is sometimes left out too." />
         <Examples
           rows={[
             ['にちようび[に] こうえん[に] いきます', 'On Sunday I go to the park.', 'two に: when, and where to'],

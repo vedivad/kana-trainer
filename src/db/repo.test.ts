@@ -15,6 +15,8 @@ import {
   addAdjectiveAttempt,
   addParticleAttempt,
   addVocabMiss,
+  getGrammarProgress,
+  updateGrammarProgress,
   addVocabReview,
   clearVocabMisses,
   getVocabMisses,
@@ -86,6 +88,7 @@ async function populate() {
   await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(at(4)), createdAt: at(4).toISOString() }], at(4));
   await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, at(4));
   await addVocabMiss(db, { wordId: 'wh-neko', form: 'build', answer: 'ぬこ' }, at(4));
+  await updateGrammarProgress(db, 'intro-ka', { read: true }, at(4));
   await saveSettings(db, { newSetsPerDay: 2 }, at(5));
 }
 
@@ -199,6 +202,7 @@ describe('updatedAt on every write', () => {
     expect(byTable('vocabCards')).toEqual([at(4).toISOString()]);
     expect(byTable('vocabReviews')).toEqual([at(4).toISOString()]);
     expect(byTable('vocabMisses')).toEqual([at(4).toISOString()]);
+    expect(byTable('grammarProgress')).toEqual([at(4).toISOString()]);
     expect(byTable('settings')).toEqual([at(5).toISOString()]);
   });
 
@@ -298,9 +302,22 @@ describe('resetProgress', () => {
     await saveVocabCards(db, [{ id: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', fsrs: newFsrsCard(NOW), createdAt: NOW.toISOString() }], NOW);
     await addVocabReview(db, { cardId: 'wh-neko:understand', wordId: 'wh-neko', side: 'understand', rating: 3, correct: true, responseMs: 1200, answer: 'cat' }, NOW);
     await addVocabMiss(db, { wordId: 'wh-neko', form: 'pairs', answer: 'dog' }, NOW);
+    await updateGrammarProgress(db, 'intro-ka', { read: true }, NOW);
     await resetProgress(db);
     for (const table of TABLE_NAMES.filter((t) => t !== 'settings')) expect(await db.table(table).count(), table).toBe(0);
     expect(await getSettings(db)).toMatchObject({ newSetsPerDay: 3, activeScript: 'katakana' });
+  });
+});
+
+describe('grammar progress', () => {
+  it('keeps what a change leaves alone, and a good go at the guided questions', async () => {
+    const place = { screen: 4, outcomes: { 3: { correct: false, answer: 'で', missed: [0] } } };
+    await updateGrammarProgress(db, 'go-ni-he', { place }, at(0));
+    await updateGrammarProgress(db, 'go-ni-he', { tried: true, triedWell: true }, at(1));
+    await updateGrammarProgress(db, 'go-ni-he', { read: true, tried: true, triedWell: false }, at(2));
+    expect(await getGrammarProgress(db)).toEqual([{ pointId: 'go-ni-he', read: true, tried: true, triedWell: true, place, updatedAt: at(2).toISOString() }]);
+    await updateGrammarProgress(db, 'go-ni-he', { place: null }, at(3));
+    expect((await getGrammarProgress(db))[0]).toMatchObject({ read: true, place: null, updatedAt: at(3).toISOString() });
   });
 });
 

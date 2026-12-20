@@ -3,7 +3,7 @@
 // is explained and tried again (twice, then the answer is shown), with hints on
 // request; in practice, the first answer counts and is explained.
 import { Fragment, type ReactNode, useMemo, useRef, useState } from 'react';
-import { type BuildGrade, type ChoiceOption, type Marked, type Piece, type Support, alsoRight, buildReady, buildTiles, gapsOf, gradeBuild, gradeGaps, matchTypedForm, parseMarked, solvedText, typedForms } from '../../engine/lesson.ts';
+import { type BuildGrade, type ChoiceOption, type LessonQuestion, type Marked, type Piece, type Support, alsoRight, buildReady, buildTiles, gapsOf, gradeBuild, gradeGaps, matchTypedForm, parseMarked, solvedText, typedForms } from '../../engine/lesson.ts';
 import { rngFromTime, shuffle } from '../../engine/rng.ts';
 import { dropZone, useDrag } from '../drag.tsx';
 import { useStepKeys } from '../keys.ts';
@@ -924,6 +924,48 @@ function typedWhy(spec: TypeSpec, typed: string): string | null {
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 
 /**
+ * A typed question's sentence with its answer in place; null when there is no
+ * sentence (a number to say). A blank for a word (＿[です]: an age) takes the
+ * answer as the word; a blank after a word, as its ending.
+ */
+function solvedTyped(shown: Marked, answer: string): Marked | null {
+  if (!shown.includes('＿')) return null;
+  return shown.includes('＿[') ? shown.replace('＿', answer) : shown.replace(/(\S*)＿/, (_, word: string) => `${word}[${answer}]`);
+}
+
+/**
+ * A lesson question answered on an earlier visit, as it ended: its sentence
+ * solved, and whether it was right first time, with its answer and why. Its
+ * question isn't asked again, so going on (or back) finds it finished.
+ */
+export function AnsweredQuestion({ q, correct }: { q: LessonQuestion; correct: boolean }) {
+  const solved = q.kind === 'gaps' || q.kind === 'build' ? q.ja : q.kind === 'type' ? solvedTyped(q.shown, q.answer) : q.shown && hasKana(q.shown) ? q.shown : null;
+  const plain = q.kind === 'type' ? (solved ? null : q.shown) : q.kind === 'choose' && q.shown && !solved ? q.shown : null;
+  const answer = q.kind === 'choose' ? q.options[q.answer]!.text : q.kind === 'type' && !solved ? q.answer : null;
+  return (
+    <div className="flex w-full flex-col items-center gap-3 text-center">
+      {(solved || plain || q.en) && (
+        <div className="flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+          {solved && <MarkedText text={solved} className="text-2xl" />}
+          {plain && <p className="text-2xl font-semibold">{plain}</p>}
+          {q.en && <p className="text-sm text-stone-500 dark:text-stone-400">{q.en}</p>}
+        </div>
+      )}
+      <Verdict tone={correct ? 'right' : 'shown'} title={correct ? 'Right' : 'The answer'}>
+        {answer && (
+          <p className="mt-1">
+            {hasKana(answer) ? <Ja className="text-base">{answer}</Ja> : answer}
+          </p>
+        )}
+        <p className="mt-1">
+          <Rich text={q.explain} />
+        </p>
+      </Verdict>
+    </div>
+  );
+}
+
+/**
  * A form typed in romaji or kana (spacing and case free), with the forms that
  * mean the same taken too (じゃありません for じゃないです). In a lesson a
  * wrong answer can be typed again, twice; in practice the first one counts.
@@ -968,10 +1010,8 @@ export function TypeQuestion({ spec, mode, active, effects, onDone }: { spec: Ty
     setAsked(true);
     finish(first ?? { correct: false, answer: typed.trim() || '?', missed: [0] }, 'shown');
   };
-  const blank = spec.shown.includes('＿');
-  // A blank for a word (＿[です]: an age) takes the answer as the word; a blank after a word, as its ending.
   const wordBlank = spec.shown.includes('＿[');
-  const solved = !blank ? null : wordBlank ? spec.shown.replace('＿', spec.answer) : spec.shown.replace(/(\S*)＿/, (_, word: string) => `${word}[${spec.answer}]`);
+  const solved = solvedTyped(spec.shown, spec.answer);
   const other = matched !== null && matched !== spec.answer ? matched : null;
   const romaji = typedForms(spec.answer)[0]!.romaji;
   return (

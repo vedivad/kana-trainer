@@ -4,6 +4,7 @@ import { startOfLocalDay } from '../engine/time.ts';
 import type {
   CardRecord,
   ConfusionRecord,
+  GrammarProgressRecord,
   GameRunRecord,
   IntroducedRecord,
   Rating,
@@ -404,4 +405,26 @@ export async function clearVocabMisses(db: KanaDb, wordId: string, now: Date): P
     .equals(wordId)
     .filter((m) => !m.deletedAt)
     .modify({ deletedAt: iso(now), updatedAt: iso(now) });
+}
+
+/** Every grammar point's stored progress. */
+export async function getGrammarProgress(db: KanaDb): Promise<GrammarProgressRecord[]> {
+  return live(await db.grammarProgress.toArray());
+}
+
+/**
+ * Changes a grammar point's progress, keeping what isn't changed. `triedWell`
+ * is only ever added: a good go at the guided questions stays good.
+ */
+export async function updateGrammarProgress(
+  db: KanaDb,
+  pointId: string,
+  change: Partial<Pick<GrammarProgressRecord, 'read' | 'tried' | 'triedWell' | 'place'>>,
+  now: Date,
+): Promise<void> {
+  await db.transaction('rw', db.grammarProgress, async () => {
+    const was = await db.grammarProgress.get(pointId);
+    const base = was && !was.deletedAt ? { read: was.read, tried: was.tried, triedWell: was.triedWell, place: was.place } : { read: false, tried: false, triedWell: false, place: null };
+    await db.grammarProgress.put(stamp({ pointId, ...base, ...change, triedWell: base.triedWell || (change.triedWell ?? false) }, now));
+  });
 }

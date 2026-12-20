@@ -14,6 +14,7 @@ import type {
   ParticleAttemptRecord,
   VocabCardRecord,
   VocabMissRecord,
+  GrammarProgressRecord,
   VocabReviewRecord,
   SetUnlockRecord,
   WordAttemptRecord,
@@ -43,6 +44,7 @@ export interface ExportTables {
   vocabCards: VocabCardRecord[];
   vocabReviews: VocabReviewRecord[];
   vocabMisses: VocabMissRecord[];
+  grammarProgress: GrammarProgressRecord[];
   settings: SettingsRecord[];
 }
 
@@ -58,7 +60,7 @@ export interface ExportFile {
 const CARD_STATES = new Set(['New', 'Learning', 'Review', 'Relearning']);
 
 /** Tables added after the first export format: files made before them simply have none. */
-const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts', 'adjectiveAttempts', 'particleAttempts', 'vocabCards', 'vocabReviews', 'vocabMisses']);
+const ADDED_LATER: ReadonlySet<TableName> = new Set(['sentenceAttempts', 'gameRuns', 'timeAttempts', 'numberAttempts', 'dateAttempts', 'counterAttempts', 'verbAttempts', 'adjectiveAttempts', 'particleAttempts', 'vocabCards', 'vocabReviews', 'vocabMisses', 'grammarProgress']);
 
 export class ImportError extends Error {
   override name = 'ImportError';

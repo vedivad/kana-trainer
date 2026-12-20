@@ -12,11 +12,11 @@ export const CHAPTER_1: GrammarChapter = {
   number: 1,
   title: 'Introducing yourself',
   points: [
-    { id: 'intro-wa-desu', title: 'は and です: who you are', summary: 'Saying who you are', hook: 'は … です', interactive: true, target: { drill: 'course', level: 'course:intro-wa-desu' }, tries: [] },
-    { id: 'intro-ja-nai', title: 'じゃないです: who you aren’t', summary: 'Saying who you aren’t', hook: 'じゃないです', interactive: true, target: { drill: 'course', level: 'course:intro-ja-nai' }, tries: [] },
-    { id: 'intro-ka', title: 'か: asking, and はい or いいえ', summary: 'Asking, and answering yes or no', hook: '…ですか?', interactive: true, target: { drill: 'course', level: 'course:intro-ka' }, tries: [] },
-    { id: 'intro-mo', title: 'も: too', summary: 'Saying the same of someone else', hook: 'わたしも', interactive: true, target: { drill: 'course', level: 'course:intro-mo' }, tries: [] },
-    { id: 'intro-numbers', title: 'Numbers to 99, and your age', summary: 'Counting, and how old you are', hook: 'なんさいですか?', interactive: true, target: { drill: 'course', level: 'course:intro-numbers' }, tries: [] },
+    { id: 'intro-wa-desu', title: 'は and です: who you are', summary: 'Saying who you are', sample: { ja: 'わたし[は] がくせい[です]', en: 'I’m a student.' }, interactive: true, target: { drill: 'course', level: 'course:intro-wa-desu' }, tries: [] },
+    { id: 'intro-ja-nai', title: 'じゃないです: who you aren’t', summary: 'Saying who you aren’t', sample: { ja: 'わたし[は] いしゃ[じゃないです]', en: 'I’m not a doctor.' }, interactive: true, target: { drill: 'course', level: 'course:intro-ja-nai' }, tries: [] },
+    { id: 'intro-ka', title: 'か: asking, and はい or いいえ', summary: 'Asking, and answering yes or no', sample: { ja: 'たなかさん[は] がくせい[ですか]', en: 'Is Tanaka-san a student?' }, interactive: true, target: { drill: 'course', level: 'course:intro-ka' }, tries: [] },
+    { id: 'intro-mo', title: 'も: too', summary: 'Saying the same of someone else', sample: { ja: 'わたし[も] がくせい[です]', en: 'I’m a student too.' }, interactive: true, target: { drill: 'course', level: 'course:intro-mo' }, tries: [] },
+    { id: 'intro-numbers', title: 'Numbers to 99, and your age', summary: 'Counting, and how old you are', sample: { ja: 'わたし[は] じゅうはっさい[です]', en: 'I’m 18.' }, interactive: true, target: { drill: 'course', level: 'course:intro-numbers' }, tries: [] },
   ],
 };
 

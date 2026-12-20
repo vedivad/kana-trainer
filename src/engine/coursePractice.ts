@@ -52,6 +52,21 @@ type Kinds = Partial<Record<QuestionKind, number>>;
 /** What chapters 2 to 4 will teach, which chapter 5 builds on: を and で, and times (taught by the first course until they are rebuilt). */
 const CHAPTERS_2_TO_4 = { concepts: ['o:object', 'de:place', 'ni:time', 'none:time'] as Concept[], patterns: ['do', 'who'] as PatternId[] };
 
+/** Every pattern whose sentences may carry a time (any with a verb). */
+const VERB_PATTERNS: readonly PatternId[] = ['go', 'do', 'meet', 'by', 'withGo', 'withDo', 'who'];
+
+/**
+ * The patterns that ask what chapters 2 to 4 teach. No point of the course
+ * adds it yet, so a slip with it counts for the points whose sentences ask it
+ * (`mixWeights`); without this, a missed を or time raised nothing.
+ */
+const CARRIED_BY: Readonly<Record<string, readonly PatternId[]>> = {
+  'o:object': ['do', 'who'],
+  'de:place': ['do', 'who'],
+  'ni:time': VERB_PATTERNS,
+  'none:time': VERB_PATTERNS,
+};
+
 /**
  * The points practised by generated rounds, in course order, each with what
  * it adds, the patterns its round is mostly made of and how its questions are
@@ -621,8 +636,14 @@ export function mixWeights(learned: readonly CoursePointId[], attempts: readonly
   const missed = new Map<string, number>();
   for (const a of recent) for (const m of a.missed) missed.set(m, (missed.get(m) ?? 0) + 1);
   return new Map(
-    COURSE_STAGES.filter((s) => learned.includes(s.point)).map((s) => [s.point, Math.min(maxWeight, 1 + missWeight * s.adds.reduce((n, c) => n + (missed.get(c as Concept) ?? 0), 0))]),
+    COURSE_STAGES.filter((s) => learned.includes(s.point)).map((s) => [s.point, Math.min(maxWeight, 1 + missWeight * conceptsOf(s).reduce((n, c) => n + (missed.get(c) ?? 0), 0))]),
   );
+}
+
+/** What a point's sentences ask that counts towards its weight: what it adds, and what chapters 2 to 4 teach where its patterns ask it. */
+function conceptsOf(stage: Stage): readonly Concept[] {
+  const carried = Object.entries(CARRIED_BY).filter(([, patterns]) => stage.focus.some((p) => patterns.includes(p)));
+  return [...stage.adds, ...carried.map(([c]) => c as Concept)];
 }
 
 /** One of the keys, drawn by its weight. */
@@ -773,11 +794,11 @@ const WHY_NOT: Partial<Record<Concept, Partial<Record<Piece, string>>>> = {
     で: 'What the action is done to takes を.',
   },
   'ni:time': {
-    '': 'A time you could circle on a clock or a calendar takes に.',
+    '': 'A fixed time (a clock time, a day, a month) takes に.',
     で: 'A point in time takes に.',
   },
   'none:time': {
-    に: 'You can’t circle あした, きょう or まいにち on a calendar: they take no particle.',
+    に: 'A time counted from today (あした, きょう) or an every-… word (まいにち) takes no particle.',
   },
   'mo:also': { は: 'は just names who or what it is about. “Too” is も.' },
   'wa:topic': { も: 'も would mean “too”. Here it just names who it is about: は.' },

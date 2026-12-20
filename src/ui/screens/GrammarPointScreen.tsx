@@ -94,8 +94,7 @@ function ClassicPoint({ pointId }: { pointId: string }) {
   const done = useCallback(
     (step: 'read' | { right: number; total: number }) => {
       if (!point) return;
-      markPoint(point.id, step);
-      setVersion((v) => v + 1);
+      markPoint(db, point.id, step).then(() => setVersion((v) => v + 1), console.error);
     },
     [point],
   );

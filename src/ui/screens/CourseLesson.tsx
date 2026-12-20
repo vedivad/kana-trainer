@@ -8,13 +8,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { COURSE_LESSONS, NEW_COURSE, chapterLabel, chapterOf } from '../../data/newCourse.ts';
 import { db } from '../../db/instance.ts';
 import { getSettings } from '../../db/repo.ts';
-import { type GrammarPoint, type PointProgress, NO_PROGRESS, allPoints, nextStep, stepDone } from '../../engine/grammar.ts';
+import { type GrammarPoint, NO_PROGRESS, allPoints, nextStep, stepDone } from '../../engine/grammar.ts';
 import { type Lesson, type LessonBeat, type LessonQuestion, gapsOf, generalWhy, isQuestion, lessonScreens } from '../../engine/lesson.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
-import { BuildQuestion, ChooseQuestion, GapsQuestion, MarkedText, type Outcome, Rich, SupportChip, TypeQuestion } from '../components/CourseQuestions.tsx';
+import { AnsweredQuestion, BuildQuestion, ChooseQuestion, GapsQuestion, MarkedText, type Outcome, Rich, SupportChip, TypeQuestion } from '../components/CourseQuestions.tsx';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
 import { Sheet } from '../components/Sheet.tsx';
-import { lessonPlace, loadCourseProgress, markPoint, saveLessonPlace } from '../grammarProgress.ts';
+import { type CourseProgress, type LessonPlace, loadCourseProgress, markPoint, saveLessonPlace } from '../grammarProgress.ts';
 import { useStepKeys } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { sfx } from '../sfx.ts';
@@ -28,14 +28,16 @@ export function InteractivePoint({ point, learn = false }: { point: GrammarPoint
   const lesson = COURSE_LESSONS[point.id]!;
   const [view, setView] = useState<'steps' | 'learn'>(learn ? 'learn' : 'steps');
   const [notes, setNotes] = useState(false);
-  const [progress, setProgress] = useState<PointProgress | null>(null);
+  const [progress, setProgress] = useState<CourseProgress | null>(null);
+  /** The lesson opened from its start ("Start the lesson from the beginning"), not where it was left. */
+  const [fromStart, setFromStart] = useState(false);
   const [effects, setEffects] = useState(true);
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let cancelled = false;
     void Promise.all([loadCourseProgress(db, NEW_COURSE), getSettings(db)]).then(([all, settings]) => {
       if (cancelled) return;
-      setProgress(all.get(point.id) ?? NO_PROGRESS);
+      setProgress(all.get(point.id) ?? { ...NO_PROGRESS, place: null });
       setEffects(settings.soundEffects);
     }, console.error);
     return () => {
@@ -49,9 +51,11 @@ export function InteractivePoint({ point, learn = false }: { point: GrammarPoint
   const practise = useCallback(() => navigate(`${pointHash(point)}/practice`), [point]);
   const learned = useCallback(
     (right: number, total: number) => {
-      markPoint(point.id, 'read');
-      markPoint(point.id, { right, total });
-      setVersion((v) => v + 1);
+      void (async () => {
+        await markPoint(db, point.id, 'read');
+        await markPoint(db, point.id, { right, total });
+        setVersion((v) => v + 1);
+      })().catch(console.error);
     },
     [point],
   );
@@ -59,16 +63,35 @@ export function InteractivePoint({ point, learn = false }: { point: GrammarPoint
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {view === 'learn' ? (
-        // Opened straight from the tab, closing it goes back there.
-        <LessonPlayer point={point} lesson={lesson} effects={effects} paused={notes} onExit={() => (learn ? navigate(GRAMMAR_TAB) : setView('steps'))} onNotes={() => setNotes(true)} onLearned={learned} onPractise={practise} />
+        // Opened straight from the tab, closing it goes back there; to the point's page, that page reads where it was left again.
+        progress && (
+          <LessonPlayer
+            point={point}
+            lesson={lesson}
+            saved={fromStart ? null : progress.place}
+            effects={effects}
+            paused={notes}
+            onExit={() => {
+              if (learn) navigate(GRAMMAR_TAB);
+              else {
+                setView('steps');
+                setVersion((v) => v + 1);
+              }
+            }}
+            onNotes={() => setNotes(true)}
+            onLearned={learned}
+            onPractise={practise}
+          />
+        )
       ) : (
         <PointSteps
           point={point}
           lesson={lesson}
           progress={progress}
           paused={notes}
-          onLearn={(fromStart) => {
-            if (fromStart) saveLessonPlace(point.id, null);
+          onLearn={(again) => {
+            if (again) saveLessonPlace(db, point.id, null).catch(console.error);
+            setFromStart(again);
             setView('learn');
           }}
           onPractise={practise}
@@ -100,7 +123,7 @@ function PointSteps({
 }: {
   point: GrammarPoint;
   lesson: Lesson;
-  progress: PointProgress | null;
+  progress: CourseProgress | null;
   paused: boolean;
   onLearn: (fromStart: boolean) => void;
   onPractise: () => void;
@@ -108,7 +131,7 @@ function PointSteps({
 }) {
   const screens = lessonScreens(lesson.beats).length;
   const chapter = chapterOf(point);
-  const [place] = useState(() => lessonPlace(point.id));
+  const place = progress?.place ?? null;
   const points = allPoints(NEW_COURSE);
   const following = points[points.indexOf(point) + 1];
   const next = progress && nextStep(point, progress);
@@ -216,6 +239,7 @@ function lessonWhy(q: LessonQuestion) {
 function LessonPlayer({
   point,
   lesson,
+  saved,
   effects,
   paused,
   onExit,
@@ -225,6 +249,8 @@ function LessonPlayer({
 }: {
   point: GrammarPoint;
   lesson: Lesson;
+  /** Where the lesson was left, to go on from there. */
+  saved: LessonPlace | null;
   effects: boolean;
   paused: boolean;
   onExit: () => void;
@@ -234,18 +260,19 @@ function LessonPlayer({
 }) {
   const { beats } = lesson;
   const screens = useMemo(() => lessonScreens(beats), [beats]);
-  const [saved] = useState(() => lessonPlace(point.id));
   const resumeAt = saved && saved.screen < screens.length ? saved.screen : 0;
   /** The screen shown, and the furthest one reached (the screens up to it stay mounted, so going back finds them as they were). */
   const [at, setAt] = useState(resumeAt);
   const [reached, setReached] = useState(resumeAt);
   const [outcomes, setOutcomes] = useState<Record<number, Outcome>>(saved?.outcomes ?? {});
+  /** Questions answered on an earlier visit: shown as they ended, not asked again. */
+  const [restored] = useState(() => new Set(Object.keys(saved?.outcomes ?? {}).map(Number)));
   const [finished, setFinished] = useState(false);
   const question = screens[at]!.find((i) => isQuestion(beats[i]!));
   const waiting = question !== undefined && !outcomes[question];
 
   useEffect(() => {
-    if (!finished && (reached > 0 || Object.keys(outcomes).length > 0)) saveLessonPlace(point.id, { screen: reached, outcomes });
+    if (!finished && (reached > 0 || Object.keys(outcomes).length > 0)) saveLessonPlace(db, point.id, { screen: reached, outcomes }).catch(console.error);
   }, [point.id, reached, outcomes, finished]);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -259,7 +286,7 @@ function LessonPlayer({
       setReached(at + 1);
     } else {
       const asked = Object.values(outcomes);
-      saveLessonPlace(point.id, null);
+      saveLessonPlace(db, point.id, null).catch(console.error);
       onLearned(asked.filter((o) => o.correct).length, asked.length);
       if (effects) sfx.play('complete');
       setFinished(true);
@@ -295,7 +322,7 @@ function LessonPlayer({
               </h2>
             )}
             {indices.map((i) => (
-              <Beat key={i} beat={beats[i]!} active={s === at && !paused} effects={effects} onDone={(outcome) => setOutcomes((o) => (o[i] ? o : { ...o, [i]: outcome }))} />
+              <Beat key={i} beat={beats[i]!} restored={restored.has(i) ? outcomes[i] : undefined} active={s === at && !paused} effects={effects} onDone={(outcome) => setOutcomes((o) => (o[i] ? o : { ...o, [i]: outcome }))} />
             ))}
           </div>
         ))}
@@ -311,7 +338,7 @@ function LessonPlayer({
   );
 }
 
-function Beat({ beat, active, effects, onDone }: { beat: LessonBeat; active: boolean; effects: boolean; onDone: (outcome: Outcome) => void }) {
+function Beat({ beat, restored, active, effects, onDone }: { beat: LessonBeat; restored?: Outcome; active: boolean; effects: boolean; onDone: (outcome: Outcome) => void }) {
   switch (beat.kind) {
     case 'say':
       return (
@@ -372,11 +399,11 @@ function Beat({ beat, active, effects, onDone }: { beat: LessonBeat; active: boo
         </div>
       );
     default:
-      return <QuestionBeat q={beat} active={active} effects={effects} onDone={onDone} />;
+      return <QuestionBeat q={beat} restored={restored} active={active} effects={effects} onDone={onDone} />;
   }
 }
 
-function QuestionBeat({ q, active, effects, onDone }: { q: LessonQuestion; active: boolean; effects: boolean; onDone: (outcome: Outcome) => void }) {
+function QuestionBeat({ q, restored, active, effects, onDone }: { q: LessonQuestion; restored?: Outcome; active: boolean; effects: boolean; onDone: (outcome: Outcome) => void }) {
   const why = lessonWhy(q);
   return (
     <section className="flex flex-col gap-3 rounded-3xl bg-stone-100 p-3 sm:p-4 dark:bg-stone-900">
@@ -386,10 +413,11 @@ function QuestionBeat({ q, active, effects, onDone }: { q: LessonQuestion; activ
           <Rich text={q.ask} />
         </p>
       </div>
-      {q.kind === 'gaps' && <GapsQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.gap} onDone={onDone} />}
-      {q.kind === 'choose' && <ChooseQuestion spec={q} active={active} effects={effects} onDone={onDone} />}
-      {q.kind === 'build' && <BuildQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.word} onDone={onDone} />}
-      {q.kind === 'type' && <TypeQuestion spec={q} mode="learn" active={active} effects={effects} onDone={onDone} />}
+      {restored && <AnsweredQuestion q={q} correct={restored.correct} />}
+      {!restored && q.kind === 'gaps' && <GapsQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.gap} onDone={onDone} />}
+      {!restored && q.kind === 'choose' && <ChooseQuestion spec={q} active={active} effects={effects} onDone={onDone} />}
+      {!restored && q.kind === 'build' && <BuildQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.word} onDone={onDone} />}
+      {!restored && q.kind === 'type' && <TypeQuestion spec={q} mode="learn" active={active} effects={effects} onDone={onDone} />}
     </section>
   );
 }

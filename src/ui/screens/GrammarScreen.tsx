@@ -11,13 +11,14 @@ import { lessonScreens } from '../../engine/lesson.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { Clock } from '../components/Clock.tsx';
+import { MarkedText } from '../components/CourseQuestions.tsx';
 import { Ja } from '../components/Drill.tsx';
 import { GrammarCourse, PointRow } from '../components/GrammarCourse.tsx';
 import { ThingIcon } from '../components/Things.tsx';
 import { COUNTER_LEVEL_INFO, loadCounterLevel } from '../counterLevels.ts';
 import { DATE_LEVEL_INFO, loadDateLevel } from '../dateLevels.ts';
 import { type LevelScore, recentScore } from '../drill.ts';
-import { learnedPoints, lessonPlace, loadCourseProgress } from '../grammarProgress.ts';
+import { type CourseProgress, learnedPoints, loadCourseProgress } from '../grammarProgress.ts';
 import { NUMBER_LEVEL_INFO, loadNumberLevel } from '../numberLevels.ts';
 import { navigate } from '../router.ts';
 import { LEVELS, loadTimeLevel } from '../timeLevels.ts';
@@ -38,7 +39,7 @@ const LABEL = 'text-sm font-semibold uppercase tracking-wider text-stone-500 dar
  */
 export function GrammarScreen() {
   /** Null until read, so no status shows that isn't the learner's. */
-  const [progress, setProgress] = useState<Map<string, PointProgress> | null>(null);
+  const [progress, setProgress] = useState<Map<string, CourseProgress> | null>(null);
   useEffect(() => {
     let cancelled = false;
     loadCourseProgress(db, NEW_COURSE).then((p) => !cancelled && setProgress(p), console.error);
@@ -73,7 +74,7 @@ export function GrammarScreen() {
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-x-10 lg:gap-y-8">
       <div className="flex flex-col gap-3 sm:gap-4 lg:col-start-1 lg:row-start-1">
-        {today ? <Today today={today} main={main} /> : <div className={`h-56 ${CARD}`} aria-hidden />}
+        {today ? <Today today={today} main={main} resumes={today.kind === 'learn' && (progress?.get(today.point.id)?.place ?? null) !== null} /> : <div className={`h-56 ${CARD}`} aria-hidden />}
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <Tile
             name="Practice"
@@ -104,8 +105,8 @@ export function GrammarScreen() {
   );
 }
 
-function Today({ today, main }: { today: GrammarToday; main: string | null }) {
-  const [place] = useState(() => (today.kind === 'learn' ? lessonPlace(today.point.id) : null));
+/** `resumes`: today's lesson was left part of the way through. */
+function Today({ today, main, resumes }: { today: GrammarToday; main: string | null; resumes: boolean }) {
   return (
     <section className={`flex flex-col gap-3 p-4 sm:gap-4 sm:p-5 ${CARD}`}>
       <p className="text-xs font-semibold tracking-wider text-accent-700 uppercase dark:text-accent-400">Today</p>
@@ -113,7 +114,7 @@ function Today({ today, main }: { today: GrammarToday; main: string | null }) {
         <div>
           <h2 className="text-2xl font-semibold">All caught up</h2>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Every point of chapters 1 and 5 is solid. A mixed round keeps them that way; the other chapters are still to be built the new way.
+            Every point of the course is solid. A mixed round keeps them that way.
           </p>
         </div>
       ) : (
@@ -123,45 +124,23 @@ function Today({ today, main }: { today: GrammarToday; main: string | null }) {
               <Ja wrap>{today.point.summary}</Ja>
             </h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              {chapterLabel(chapterOf(today.point)!)} ·{' '}
-              {today.kind === 'learn' ? `${lessonMinutes(lessonScreens(COURSE_LESSONS[today.point.id]!.beats).length)} min` : 'practice to go'}
+              {chapterOf(today.point)!.title} · {today.kind === 'learn' ? `${lessonMinutes(lessonScreens(COURSE_LESSONS[today.point.id]!.beats).length)} min` : 'practice to go'}
             </p>
           </div>
-          {today.point.hook && (
-            <p className="font-kana text-4xl font-semibold whitespace-nowrap sm:text-5xl lg:text-4xl xl:text-5xl" lang="ja">
-              <Hook text={today.point.hook} />
-            </p>
+          {today.point.sample && (
+            <div>
+              <MarkedText text={today.point.sample.ja} className="text-3xl leading-snug font-semibold sm:text-4xl lg:text-2xl xl:text-3xl" />
+              <p className="mt-1 text-stone-600 dark:text-stone-300">{today.point.sample.en}</p>
+            </div>
           )}
-          <p className="text-sm text-stone-600 dark:text-stone-300">
-            <Ja wrap>{today.point.title}</Ja>
-          </p>
         </div>
       )}
       {main && (
         <Button onClick={() => navigate(main)} className="w-full">
-          {today.kind === 'learn' ? (place ? 'Continue the lesson' : 'Start the lesson') : 'Practise'} <KeyHint>Enter</KeyHint>
+          {today.kind === 'learn' ? (resumes ? 'Continue the lesson' : 'Start the lesson') : 'Practise'} <KeyHint>Enter</KeyHint>
         </Button>
       )}
     </section>
-  );
-}
-
-/** The hook with its particles in the accent colour: "に or で?", "で = by". A kana inside a word (がっこう) stays plain. */
-function Hook({ text }: { text: string }) {
-  const chars = [...text];
-  const particle = (i: number) => /[にでへとをはもが]/.test(chars[i]!) && !/[ぁ-ゖ]/.test(chars[i + 1] ?? '');
-  return (
-    <>
-      {chars.map((ch, i) =>
-        particle(i) ? (
-          <span key={i} className="text-accent-700 dark:text-accent-400">
-            {ch}
-          </span>
-        ) : (
-          <span key={i}>{ch}</span>
-        ),
-      )}
-    </>
   );
 }
 
@@ -252,7 +231,7 @@ function NumberDrills() {
   }, [numberLevel, timeLevel, dateLevel, counterLevel]);
 
   return (
-    <Group title="Numbers">
+    <Group title="Number practice">
       <Drill
         name="Counting"
         description="Say a number, or write down the one you hear."

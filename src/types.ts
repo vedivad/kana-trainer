@@ -397,3 +397,26 @@ export interface VocabReviewRecord {
   updatedAt: string;
   deletedAt?: string;
 }
+
+/** Where a grammar lesson was left: the furthest screen reached, and how its questions went (by beat index). */
+export interface LessonPlace {
+  screen: number;
+  outcomes: Record<number, { correct: boolean; answer: string; missed: number[] }>;
+}
+
+/**
+ * What a learner has done with a point of the grammar course: its lesson read
+ * (or, in the first course, Read and Try), its guided questions gone through
+ * and whether that went well (a good go is kept), and where its lesson was
+ * left. How practice went is read from the drills' logs. One per point.
+ */
+export interface GrammarProgressRecord {
+  pointId: string;
+  read: boolean;
+  tried: boolean;
+  triedWell: boolean;
+  /** Null when the lesson isn't part of the way through. */
+  place: LessonPlace | null;
+  updatedAt: string;
+  deletedAt?: string;
+}
