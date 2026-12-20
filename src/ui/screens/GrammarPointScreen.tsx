@@ -27,8 +27,10 @@ import {
   QUESTION_CARD,
   useAnsweredKeys,
 } from '../drill.ts';
+import { getSettings } from '../../db/repo.ts';
 import { loadCourseProgress, markPoint } from '../grammarProgress.ts';
 import { navigate } from '../router.ts';
+import { useRoundSounds } from '../useRoundSounds.ts';
 import { AdjectivePracticeScreen } from './AdjectivePracticeScreen.tsx';
 import { GrammarLesson } from './GrammarLessons.tsx';
 import { PlainVerbs } from './VerbPlainPart.tsx';
@@ -351,6 +353,17 @@ function Try({
   const [tried, setTried] = useState<Given | null>(null);
   const [right, setRight] = useState(0);
   const question = point.tries[index];
+
+  // Right and wrong as in the drills, and the chime when the last one is answered.
+  const [effects, setEffects] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    getSettings(db).then((s) => !cancelled && setEffects(s.soundEffects), console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  useRoundSounds(tried, !question, effects);
 
   const answer = useCallback(
     (given: number | string) => {
