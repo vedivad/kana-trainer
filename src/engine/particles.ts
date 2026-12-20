@@ -7,7 +7,7 @@
 import { type TimeAttemptLike, weakSpots } from './clock.ts';
 import { PARTICLES } from './config.ts';
 import { pickWeightedRound } from './pieces.ts';
-import type { Rng } from './rng.ts';
+import { type Rng, shuffle } from './rng.ts';
 import {
   ACTIONS,
   BELONGINGS,
@@ -242,10 +242,22 @@ export const slotsOf = (s: ParticleSentence): Slot[] => s.tokens.flatMap((t) => 
 /** The keys an attempt is counted by: the job of every gap. */
 export const sentenceKeys = (s: ParticleSentence): string[] => [...new Set(slotsOf(s).map((slot) => slot.job))];
 
+/** The jobs a level brings in: in its own sentences and in none of the levels before it. */
+export function newJobs(level: ParticleLevel): Job[] {
+  const before = new Set(
+    PARTICLE_LEVELS.slice(0, PARTICLE_LEVELS.indexOf(level))
+      .flatMap((l) => levelSentences(l))
+      .flatMap((s) => slotsOf(s).map((slot) => slot.job)),
+  );
+  return [...new Set(levelSentences(level).flatMap((s) => slotsOf(s).map((slot) => slot.job)))].filter((job) => !before.has(job));
+}
+
 /**
  * A round for a level without repeats: mostly its own sentences, the rest
  * from the levels before it, and everywhere more of those with a job missed
- * lately.
+ * lately. Every job the level brings in comes up at least
+ * `PARTICLES.minPerNewJob` times, so a round can't be passed without the new
+ * thing (も, と as "and", あいます with に) showing up.
  */
 export function pickParticleRound({ level, attempts, rng, size = PARTICLES.roundSize }: ParticleRoundInput): ParticleSentence[] {
   const weak = weakSpots(attempts);
@@ -257,7 +269,30 @@ export function pickParticleRound({ level, attempts, rng, size = PARTICLES.round
   const ownShare = earlier.length === 0 ? 1 : level === 'all' ? PARTICLES.ownShareAll : PARTICLES.ownShare;
   const weighted = (sentences: readonly ParticleSentence[], share: number) =>
     sentences.map((item) => ({ item, weight: (share / sentences.length) * (1 + PARTICLES.missBonus * sentenceKeys(item).reduce((sum, key) => sum + (weak.get(key) ?? 0), 0)) }));
-  return pickWeightedRound([...weighted(own, ownShare), ...weighted(earlier, 1 - ownShare)], size, rng, (s) => s.id);
+  const pool = [...weighted(own, ownShare), ...weighted(earlier, 1 - ownShare)];
+
+  // First the level's new jobs, each up to its minimum, from sentences that have it.
+  const chosen: ParticleSentence[] = [];
+  const has = (s: ParticleSentence, job: Job) => slotsOf(s).some((slot) => slot.job === job);
+  for (const job of shuffle(rng, newJobs(level))) {
+    while (chosen.length < size && chosen.filter((s) => has(s, job)).length < PARTICLES.minPerNewJob) {
+      const options = pool.filter((x) => has(x.item, job) && !chosen.includes(x.item));
+      const [next] = pickWeightedRound(options, 1, rng, (s) => s.id);
+      if (!next) break;
+      chosen.push(next);
+    }
+  }
+  // Then the rest, with the level's own sentences topped up only to their share
+  // (the ones chosen above count towards it), and everything in a fresh order.
+  const left = size - chosen.length;
+  const restOwnShare = earlier.length === 0 || left === 0 ? 1 : Math.min(1, Math.max(0, size * ownShare - chosen.length) / left);
+  const rest = pickWeightedRound(
+    [...weighted(own, restOwnShare), ...weighted(earlier, 1 - restOwnShare)].filter((x) => x.weight > 0 && !chosen.includes(x.item)),
+    left,
+    rng,
+    (s) => s.id,
+  );
+  return shuffle(rng, [...chosen, ...rest]);
 }
 
 // ---- Answers ----

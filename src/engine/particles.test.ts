@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARTICLES } from './config.ts';
-import { CONTRAST, JOB_INFO, type Job, PARTICLE_LEVELS, type Particle, gradePick, levelParticles, levelSentences, pickParticleRound, sentenceKeys, slotsOf, solved } from './particles.ts';
+import { CONTRAST, JOB_INFO, type Job, PARTICLE_LEVELS, type Particle, gradePick, levelParticles, levelSentences, newJobs, pickParticleRound, sentenceKeys, slotsOf, solved } from './particles.ts';
 import { mulberry32 } from './rng.ts';
 
 const all = PARTICLE_LEVELS.flatMap((l) => levelSentences(l));
@@ -86,13 +86,33 @@ describe('rounds', () => {
     }
   });
 
+  it('ask every job a level brings in a few times, in every round', () => {
+    expect(PARTICLE_LEVELS.map((level) => newJobs(level).sort())).toEqual([
+      ['mo:also', 'no:of', 'wa:topic'],
+      ['de:place', 'o:object'],
+      ['ni:destination', 'ni:time', 'none:time'],
+      ['ni:verb'],
+      ['ga:exists', 'ga:liked', 'ni:exists'],
+      ['to:and', 'to:with'],
+    ]);
+    for (const level of PARTICLE_LEVELS) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const round = pickParticleRound({ level, attempts: [], rng: mulberry32(seed) });
+        for (const job of newJobs(level)) {
+          expect(round.filter((s) => sentenceKeys(s).includes(job)).length, `${level} ${job}`).toBeGreaterThanOrEqual(PARTICLES.minPerNewJob);
+        }
+      }
+    }
+  });
+
   it('ask a job missed lately more often', () => {
     const count = (attempts: { keys: string[]; missed: string[]; at: string }[]) => {
       let n = 0;
-      for (let seed = 1; seed <= 80; seed++) n += pickParticleRound({ level: 'niDe', attempts, rng: mulberry32(seed) }).filter((s) => sentenceKeys(s).includes('ni:verb')).length;
+      for (let seed = 1; seed <= 80; seed++) n += pickParticleRound({ level: 'niDe', attempts, rng: mulberry32(seed) }).filter((s) => sentenceKeys(s).includes('mo:also')).length;
       return n;
     };
-    const missed = [{ keys: ['ni:verb'], missed: ['ni:verb'], at: '2026-01-01T00:00:00.000Z' }];
+    // A job the level doesn't bring in (those are asked a few times anyway).
+    const missed = [{ keys: ['mo:also'], missed: ['mo:also'], at: '2026-01-01T00:00:00.000Z' }];
     expect(count(missed)).toBeGreaterThan(count([]) * 1.5);
   });
 });

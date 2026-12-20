@@ -364,6 +364,8 @@ export const PARTICLES = {
   ownShareAll: 0.5,
   /** Each recent miss of a particle's job adds this much to the weight of sentences with it (as TIME.missBonus). */
   missBonus: 1.5,
+  /** A round asks every job its level brings in (も, と as "and", あいます with に) at least this many times. */
+  minPerNewJob: 3,
   /** Right answers in a round from which the next level is suggested. */
   levelUpScore: 8,
 } as const;
@@ -408,4 +410,10 @@ export const VOCAB_PRACTICE = {
   /** A word's weight is 1, plus this much for a card that is all but forgotten, plus `missedBonus` if it was missed last time. */
   weakBonus: 3,
   missedBonus: 2,
+} as const;
+
+/** The grammar course (engine/grammar.ts). */
+export const GRAMMAR = {
+  /** A point without a practice round is solid once at least this share of its guided questions was answered right in one go. */
+  tryPassShare: 2 / 3,
 } as const;

@@ -679,9 +679,14 @@ function ODe() {
       </Section>
       <Section title="The trap">
         <P>
-          <Ja>で</Ja> is only for where something is done. Where someone goes,
-          and where something is, take another particle. That is a later
+          Here, <Ja>で</Ja> is for where something is done. Where someone
+          goes, and where something is, take another particle. That is a later
           chapter.
+        </P>
+        <P>
+          <Ja>で</Ja> has other jobs too, such as how you get somewhere:{' '}
+          <Ja>でんしゃで いきます</Ja>, “I go by train”. This course doesn’t
+          practise those yet.
         </P>
       </Section>
       <PracticeRound>

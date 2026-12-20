@@ -5,12 +5,12 @@
 import { getAdjectiveAttempts, getParticleAttempts, getVerbAttempts } from '../db/repo.ts';
 import type { KanaDb } from '../db/schema.ts';
 import { ADJECTIVES, PARTICLES, VERBS, VERB_PLAIN, VERB_TE } from '../engine/config.ts';
-import { type GrammarChapter, type GrammarPoint, type PointProgress, allPoints } from '../engine/grammar.ts';
+import { type GrammarChapter, type GrammarPoint, type PointProgress, allPoints, triedWell } from '../engine/grammar.ts';
 import { recentScore } from './drill.ts';
 
 const KEY = 'kana-trainer:grammar-progress';
 
-type Stored = Record<string, { read?: boolean; tried?: boolean }>;
+type Stored = Record<string, { read?: boolean; tried?: boolean; triedWell?: boolean }>;
 
 function stored(): Stored {
   try {
@@ -21,11 +21,17 @@ function stored(): Stored {
   }
 }
 
-/** Remembers that a point's lesson was read, or its guided questions gone through. */
-export function markPoint(pointId: string, step: 'read' | 'tried'): void {
+/**
+ * Remembers that a point's lesson was read, or its guided questions gone
+ * through (with how many were right: a good go is kept, a later poor one
+ * doesn't undo it).
+ */
+export function markPoint(pointId: string, step: 'read' | { right: number; total: number }): void {
   try {
     const all = stored();
-    localStorage.setItem(KEY, JSON.stringify({ ...all, [pointId]: { ...all[pointId], [step]: true } }));
+    const was = all[pointId] ?? {};
+    const now = step === 'read' ? { read: true } : { tried: true, triedWell: (was.triedWell ?? false) || triedWell(step.right, step.total) };
+    localStorage.setItem(KEY, JSON.stringify({ ...all, [pointId]: { ...was, ...now } }));
   } catch {
     // Storage can be unavailable (private mode); the steps then stay open.
   }
@@ -50,5 +56,5 @@ export async function loadCourseProgress(db: KanaDb, course: readonly GrammarCha
         return recentScore(verbs, target.level, VERB_PLAIN);
     }
   };
-  return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, score: scoreOf(point) }]));
+  return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, triedWell: steps[point.id]?.triedWell ?? false, score: scoreOf(point) }]));
 }

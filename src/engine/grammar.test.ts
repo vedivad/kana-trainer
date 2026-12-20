@@ -7,6 +7,7 @@ import {
   NO_PROGRESS,
   allPoints,
   gradeTry,
+  matchTyped,
   nextPoint,
   nextStep,
   optionOrder,
@@ -14,6 +15,8 @@ import {
   pointStatus,
   pointSteps,
   stepDone,
+  triedWell,
+  typedAnswers,
 } from './grammar.ts';
 import { ADJECTIVE_LEVELS } from './adjectives.ts';
 import { PARTICLE_LEVELS } from './particles.ts';
@@ -141,7 +144,22 @@ describe('guided questions', () => {
     expect(gradeTry(type!, 0)).toBe(false);
     // Spacing is free inside a longer answer too.
     expect(gradeTry(isnt!, 'sensei ja nai desu')).toBe(true);
-    expect(gradeTry(isnt!, 'sensei dewa nai desu')).toBe(false);
+  });
+
+  it('take the other polite negatives the lessons teach, and kana', () => {
+    for (const typed of ['sensei ja arimasen', 'sensei dewa nai desu', 'sensei dewa arimasen', 'せんせいじゃないです', 'せんせい じゃ ありません']) {
+      expect(gradeTry(isnt!, typed), typed).toBe(true);
+    }
+    expect(gradeTry(isnt!, 'sensei desu')).toBe(false);
+    expect(typedAnswers({ kind: 'type', ask: '', shown: '', why: '', answer: 'たかくなかったです' })).toEqual([
+      { kana: 'たかくなかったです', romaji: 'takakunakattadesu' },
+      { kana: 'たかくありませんでした', romaji: 'takaku arimasen deshita' },
+    ]);
+    expect(typedAnswers({ kind: 'type', ask: '', shown: '', why: '', answer: 'ひまじゃなかったです' }).map((a) => a.romaji)).toContain('himadewa arimasen deshita');
+    if (type?.kind !== 'type' || isnt?.kind !== 'type') throw new Error('typed questions expected');
+    // Other answers take only themselves.
+    expect(typedAnswers(type).map((a) => a.kana)).toEqual([type.answer]);
+    expect(matchTyped(isnt, 'sensei ja arimasen')).toBe('せんせいじゃありません');
   });
 });
 
@@ -189,8 +207,10 @@ describe('progress', () => {
     expect(
       nextStep(point, at({ read: true, tried: true, score: passed })),
     ).toBeNull();
-    expect(stepDone('practise', at({ score: failed }))).toBe(false);
-    expect(stepDone('practise', at({ score: passed }))).toBe(true);
+    expect(stepDone(point, 'practise', at({ score: failed }))).toBe(false);
+    expect(stepDone(point, 'practise', at({ score: passed }))).toBe(true);
+    // Try is done once gone through, however it went: practice is the check.
+    expect(stepDone(point, 'try', at({ tried: true }))).toBe(true);
   });
 
   it('tells new from begun from solid', () => {
@@ -202,18 +222,29 @@ describe('progress', () => {
     expect(nextStep(point, at({ score: passed }))).toBe('read');
   });
 
-  it('ends a point without a round once it is tried', () => {
+  it('ends a point without a round once most of its questions were right', () => {
     expect(pointSteps(unpractised)).toEqual(['read', 'try']);
     expect(nextStep(unpractised, at({ read: true }))).toBe('try');
-    expect(nextStep(unpractised, at({ read: true, tried: true }))).toBeNull();
+    // Gone through, but mostly wrong: Try is still the next step, and it isn't solid.
+    expect(nextStep(unpractised, at({ read: true, tried: true }))).toBe('try');
+    expect(pointStatus(unpractised, at({ tried: true }))).toBe('learning');
+    expect(nextStep(unpractised, at({ read: true, tried: true, triedWell: true }))).toBeNull();
     expect(pointStatus(unpractised, at({ read: true }))).toBe('learning');
-    expect(pointStatus(unpractised, at({ tried: true }))).toBe('solid');
+    expect(pointStatus(unpractised, at({ tried: true, triedWell: true }))).toBe('solid');
+  });
+
+  it('counts a go through the questions from two thirds right', () => {
+    expect(triedWell(4, 6)).toBe(true);
+    expect(triedWell(3, 6)).toBe(false);
+    expect(triedWell(4, 5)).toBe(true);
+    expect(triedWell(3, 5)).toBe(false);
+    expect(triedWell(0, 0)).toBe(false);
   });
 
   it('goes on with the first point that isn’t solid', () => {
     const points = allPoints(GRAMMAR_COURSE);
     const done = (p: GrammarPoint) =>
-      p.target ? at({ score: passed }) : at({ tried: true });
+      p.target ? at({ score: passed }) : at({ tried: true, triedWell: true });
     expect(nextPoint(GRAMMAR_COURSE, () => NO_PROGRESS)).toBe(points[0]);
     expect(
       nextPoint(GRAMMAR_COURSE, (p) =>

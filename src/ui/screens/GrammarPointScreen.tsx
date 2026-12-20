@@ -9,6 +9,8 @@ import {
   NO_PROGRESS,
   allPoints,
   gradeTry,
+  matchTyped,
+  triedWell,
   nextStep,
   optionOrder,
   pointById,
@@ -28,6 +30,7 @@ import {
   useAnsweredKeys,
 } from '../drill.ts';
 import { getSettings } from '../../db/repo.ts';
+import { GRAMMAR } from '../../engine/config.ts';
 import { loadCourseProgress, markPoint } from '../grammarProgress.ts';
 import { navigate } from '../router.ts';
 import { useRoundSounds } from '../useRoundSounds.ts';
@@ -80,7 +83,7 @@ export function GrammarPointScreen({ pointId }: { pointId: string }) {
   );
   /** A step was finished: remember it and go on. */
   const done = useCallback(
-    (step: 'read' | 'tried') => {
+    (step: 'read' | { right: number; total: number }) => {
       if (!point) return;
       markPoint(point.id, step);
       setVersion((v) => v + 1);
@@ -91,7 +94,7 @@ export function GrammarPointScreen({ pointId }: { pointId: string }) {
     done('read');
     setView('try');
   }, [done]);
-  const triedDone = useCallback(() => done('tried'), [done]);
+  const triedDone = useCallback((right: number, total: number) => done({ right, total }), [done]);
 
   // A step starts at the top of its page.
   useEffect(() => {
@@ -213,7 +216,7 @@ function Steps({
         </div>
         <ol className="flex flex-col gap-3">
           {pointSteps(point).map((step, i) => {
-            const isDone = progress !== null && stepDone(step, progress);
+            const isDone = progress !== null && stepDone(point, step, progress);
             const isNext = step === next;
             return (
               <li key={step}>
@@ -346,7 +349,7 @@ function Try({
 }: {
   point: GrammarPoint;
   onBack: () => void;
-  onDone: () => void;
+  onDone: (right: number, total: number) => void;
   onPractise: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -380,10 +383,14 @@ function Try({
   );
   const next = useCallback(() => {
     if (!tried) return;
-    if (index + 1 === point.tries.length) onDone();
+    if (index + 1 === point.tries.length) onDone(right, point.tries.length);
     setTried(null);
     setIndex((i) => i + 1);
-  }, [tried, index, point.tries.length, onDone]);
+  }, [tried, index, right, point.tries.length, onDone]);
+  const again = useCallback(() => {
+    setIndex(0);
+    setRight(0);
+  }, []);
 
   if (!question)
     return (
@@ -392,6 +399,7 @@ function Try({
         right={right}
         onBack={onBack}
         onPractise={onPractise}
+        onAgain={again}
       />
     );
   return (
@@ -544,6 +552,8 @@ function Explained({
 }) {
   useAnsweredKeys(true, noSound, onNext);
   const given = tried.answer !== '' && tried.answer !== -1;
+  // Right with another form that means the same (じゃありません for じゃないです).
+  const other = question.kind === 'type' && tried.correct && matchTyped(question, String(tried.answer)) !== question.answer;
   return (
     <div
       className="mt-4 flex flex-col items-center gap-2.5 text-center"
@@ -552,8 +562,9 @@ function Explained({
       <p
         className={`font-medium ${tried.correct ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}
       >
-        {tried.correct ? 'Correct' : given ? 'Not quite' : 'Here is how'}
+        {other ? 'Also right' : tried.correct ? 'Correct' : given ? 'Not quite' : 'Here is how'}
       </p>
+      {other && <p className="text-sm text-stone-500 dark:text-stone-400">It means the same. The form this lesson uses:</p>}
       {question.kind === 'type' && (
         <div>
           <Ja className="text-3xl">{question.answer}</Ja>
@@ -578,19 +589,26 @@ function TriedAll({
   right,
   onBack,
   onPractise,
+  onAgain,
 }: {
   point: GrammarPoint;
   right: number;
   onBack: () => void;
   onPractise: () => void;
+  onAgain: () => void;
 }) {
   const points = allPoints(GRAMMAR_COURSE);
   const following = points[points.indexOf(point) + 1];
+  const total = point.tries.length;
+  // A point without a round has Try as its check: below the bar, another go comes first (nothing is locked).
+  const retry = !point.target && !triedWell(right, total);
+  const needed = Math.ceil(total * GRAMMAR.tryPassShare - 1e-9);
   const onward = useCallback(() => {
     if (point.target) onPractise();
     else if (following) navigate(pointHash(following));
     else onBack();
   }, [point.target, following, onPractise, onBack]);
+  const primary = retry ? onAgain : onward;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -599,18 +617,27 @@ function TriedAll({
         e.key === 'Enter' &&
         !(e.target as HTMLElement | null)?.closest('button, a')
       )
-        onward();
+        primary();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onBack, onward]);
+  }, [onBack, primary]);
+  const onwardLabel = point.target ? (
+    'Practise'
+  ) : following ? (
+    <>
+      Next point: <Ja>{following.title}</Ja>
+    </>
+  ) : (
+    'Back to the point'
+  );
   return (
     <>
       <DrillHeader title="Try it" onExit={onBack} />
       <div className="flex flex-1 flex-col gap-5 pt-6">
         <div className="text-center">
           <p className="text-3xl font-semibold">
-            {right} of {point.tries.length} right
+            {right} of {total} right
           </p>
           <p className="mt-2 text-stone-600 dark:text-stone-300">
             {point.target ? (
@@ -619,24 +646,26 @@ function TriedAll({
                 {point.target.drill === 'verbs' ? 'verbs' : 'sentences'}, keeps
                 score, and brings back what you miss.
               </>
+            ) : retry ? (
+              <>
+                This point has no practice round yet, so these questions are its
+                check: it counts as solid from {needed} of {total} right. The
+                lesson can help before another go.
+              </>
             ) : (
               <Ja wrap>{point.noRound ?? ''}</Ja>
             )}
           </p>
         </div>
         <div className="mt-auto flex flex-col gap-3">
-          <Button onClick={onward} autoFocus>
-            {point.target ? (
-              'Practise'
-            ) : following ? (
-              <>
-                Next point: <Ja>{following.title}</Ja>
-              </>
-            ) : (
-              'Back to the point'
-            )}{' '}
-            <KeyHint>Enter</KeyHint>
+          <Button onClick={primary} autoFocus>
+            {retry ? 'Try again' : onwardLabel} <KeyHint>Enter</KeyHint>
           </Button>
+          {retry && following && (
+            <Button variant="secondary" onClick={onward}>
+              {onwardLabel}
+            </Button>
+          )}
           {(point.target || following) && (
             <Button variant="secondary" onClick={onBack}>
               Back to the point

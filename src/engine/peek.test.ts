@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ADJECTIVE_LIST } from '../data/adjectives.ts';
 import { VERB_LIST } from '../data/verbs.ts';
-import { peekRomaji } from './peek.ts';
+import wordsJson from '../data/words.json';
+import type { Word } from '../types.ts';
+import { WHOLE_WORDS, peekRomaji } from './peek.ts';
 
 describe('peekRomaji', () => {
   it('reads a word in strict Hepburn', () => {
@@ -38,6 +40,23 @@ describe('peekRomaji', () => {
     // No particle to set apart, and a particle alone stays itself.
     expect(peekRomaji('はやく', true)).toBe('hayaku');
     expect(peekRomaji('は', true)).toBe('wa');
+  });
+
+  it('reads は, へ and を at the end of a word as particles, told or not', () => {
+    expect(peekRomaji('わたしは')).toBe('watashi wa');
+    expect(peekRomaji('すしを')).toBe('sushi o');
+    expect(peekRomaji('えきへ')).toBe('eki e');
+    // Only the reading matters here: で can't be told from the end of a word (うで, arm).
+    expect(peekRomaji('がくせいでは')).toBe('gakuseide wa');
+  });
+
+  it('reads words of the list that end in は, へ or を as words', () => {
+    expect(peekRomaji('はは')).toBe('haha');
+    expect(peekRomaji('こんにちは')).toBe('konnichiwa');
+    expect(peekRomaji('こんばんは')).toBe('konbanwa');
+    for (const w of wordsJson as Word[]) {
+      if (/[はへを]$/.test(w.kana)) expect(WHOLE_WORDS.has(w.kana), w.kana).toBe(true);
+    }
   });
 
   it('leaves a word whole unless told it carries a particle', () => {
