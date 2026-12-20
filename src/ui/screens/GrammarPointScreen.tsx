@@ -53,9 +53,10 @@ const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adject
  * button. A new point runs through them in a row; afterwards each can be
  * opened again from here.
  */
-export function GrammarPointScreen({ pointId }: { pointId: string }) {
+/** `learn`: open a lesson taught the new way straight into the lesson (from the Grammar tab's Today card). */
+export function GrammarPointScreen({ pointId, learn = false }: { pointId: string; learn?: boolean }) {
   const preview = pointById([CHAPTER_5], pointId);
-  return preview ? <InteractivePoint point={preview} /> : <ClassicPoint pointId={pointId} />;
+  return preview ? <InteractivePoint point={preview} learn={learn} /> : <ClassicPoint pointId={pointId} />;
 }
 
 function ClassicPoint({ pointId }: { pointId: string }) {
@@ -66,7 +67,7 @@ function ClassicPoint({ pointId }: { pointId: string }) {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (!point) return navigate('#/language');
+    if (!point) return navigate('#/grammar');
     let cancelled = false;
     loadCourseProgress(db, GRAMMAR_COURSE).then(
       (all) => !cancelled && setProgress(all.get(point.id) ?? NO_PROGRESS),
@@ -134,7 +135,7 @@ export function GrammarPracticeScreen({ pointId }: { pointId: string }) {
   const target = point?.target;
   useEffect(() => {
     // A point without a round leads back to its page.
-    if (!target) navigate(point ? pointHash(point) : '#/language');
+    if (!target) navigate(point ? pointHash(point) : '#/grammar');
   }, [point, target]);
   if (!point || !target) return null;
   const back = pointHash(point);
@@ -199,7 +200,7 @@ function Steps({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Escape') navigate('#/language');
+      if (e.key === 'Escape') navigate('#/grammar');
       else if (
         e.key === 'Enter' &&
         !(e.target as HTMLElement | null)?.closest('button, a')
@@ -214,7 +215,7 @@ function Steps({
     <>
       <DrillHeader
         title="Grammar"
-        onExit={() => navigate('#/language')}
+        onExit={() => navigate('#/grammar')}
         levelName={chapter?.title}
       />
       <div className="flex flex-1 flex-col gap-5 pt-2">

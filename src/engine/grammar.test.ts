@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHAPTER_5 } from '../data/chapter5.ts';
 import { GRAMMAR_COURSE } from '../data/grammarCourse.ts';
 import {
   type GrammarPoint,
@@ -7,6 +8,8 @@ import {
   NO_PROGRESS,
   allPoints,
   gradeTry,
+  grammarToday,
+  lessonMinutes,
   matchTyped,
   nextPoint,
   nextStep,
@@ -14,6 +17,7 @@ import {
   pointById,
   pointStatus,
   pointSteps,
+  searchPoints,
   stepDone,
   triedWell,
   typedAnswers,
@@ -252,5 +256,34 @@ describe('progress', () => {
       ),
     ).toBe(points[1]);
     expect(nextPoint(GRAMMAR_COURSE, done)).toBeNull();
+  });
+});
+
+describe('the Grammar tab', () => {
+  const [first, second] = CHAPTER_5.points;
+  const solid: PointProgress = { ...NO_PROGRESS, read: true, score: { right: 9, total: 10, passed: true } };
+
+  it('offers the first lesson, then practice once it is read, then the next lesson once that is solid', () => {
+    expect(grammarToday(CHAPTER_5, () => NO_PROGRESS)).toEqual({ kind: 'learn', point: first });
+    expect(grammarToday(CHAPTER_5, (p) => (p === first ? { ...NO_PROGRESS, read: true } : NO_PROGRESS))).toEqual({ kind: 'practise', point: first });
+    expect(grammarToday(CHAPTER_5, (p) => (p === first ? solid : NO_PROGRESS))).toEqual({ kind: 'learn', point: second });
+    expect(grammarToday(CHAPTER_5, () => solid)).toEqual({ kind: 'caughtUp' });
+  });
+
+  it('gives every point of the chapter a hook for the Today card', () => {
+    for (const point of CHAPTER_5.points) expect(point.hook, point.id).toBeTruthy();
+  });
+
+  it('says about how long a lesson takes', () => {
+    expect(lessonMinutes(12)).toBe(4);
+    expect(lessonMinutes(3)).toBe(2);
+  });
+
+  it('finds points by title, summary or chapter', () => {
+    expect(searchPoints(CHAPTER_5, '')).toEqual(CHAPTER_5.points);
+    expect(searchPoints(CHAPTER_5, 'going places')).toEqual(CHAPTER_5.points);
+    expect(searchPoints(CHAPTER_5, 'と').map((p) => p.id)).toEqual(['go-to-with']);
+    expect(searchPoints(CHAPTER_5, '  WHO  you ').map((p) => p.id)).toEqual(['go-to-with']);
+    expect(searchPoints(CHAPTER_5, 'nothing like this')).toEqual([]);
   });
 });

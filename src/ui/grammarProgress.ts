@@ -5,7 +5,8 @@
 import { getAdjectiveAttempts, getParticleAttempts, getVerbAttempts } from '../db/repo.ts';
 import type { KanaDb } from '../db/schema.ts';
 import { ADJECTIVES, COURSE_PRACTICE, PARTICLES, VERBS, VERB_PLAIN, VERB_TE } from '../engine/config.ts';
-import { type GrammarChapter, type GrammarPoint, type PointProgress, allPoints, triedWell } from '../engine/grammar.ts';
+import { COURSE_STAGES, type CoursePointId } from '../engine/coursePractice.ts';
+import { type GrammarChapter, type GrammarPoint, type PointProgress, NO_PROGRESS, allPoints, triedWell } from '../engine/grammar.ts';
 import { recentScore } from './drill.ts';
 
 const KEY = 'kana-trainer:grammar-progress';
@@ -92,3 +93,10 @@ export async function loadCourseProgress(db: KanaDb, course: readonly GrammarCha
   };
   return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, triedWell: steps[point.id]?.triedWell ?? false, score: scoreOf(point) }]));
 }
+
+/** Chapter 5's points learned so far (their lesson done, or practised), in course order: what a mixed round mixes. */
+export const learnedPoints = (progress: ReadonlyMap<string, PointProgress>): CoursePointId[] =>
+  COURSE_STAGES.map((s) => s.point).filter((id) => {
+    const p = progress.get(id) ?? NO_PROGRESS;
+    return p.read || p.score !== null;
+  });

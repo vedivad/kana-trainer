@@ -7,8 +7,10 @@ export type Route =
   | { name: 'session'; kind: SessionKind; sets?: string[] }
   | { name: 'words' }
   | { name: 'sentences' }
-  /** The Language tab: the drills that aren't about kana (numbers, grammar). */
-  | { name: 'language' }
+  /** The Grammar tab (the Language tab until the grammar course became its main part), its mixed practice and its reference. */
+  | { name: 'grammarTab' }
+  | { name: 'grammarPractice' }
+  | { name: 'grammarReference' }
   /** The Vocabulary tab, and its two sessions. */
   | { name: 'vocabulary' }
   | { name: 'vocabSession'; kind: 'learn' | 'test' }
@@ -21,8 +23,8 @@ export type Route =
   | { name: 'verbs' }
   | { name: 'adjectives' }
   | { name: 'particles' }
-  /** A point of the grammar course: its page, or a round of the drill that practises it. */
-  | { name: 'grammar'; pointId: string; practice: boolean }
+  /** A point of the grammar course: its page, its lesson (`learn`: opened straight from the tab), or a round of the drill that practises it. */
+  | { name: 'grammar'; pointId: string; practice: boolean; learn?: boolean }
   | { name: 'game' }
   /** "Kana I already know"; `from` is where closing it leads back to. */
   | { name: 'placement'; from: 'home' | 'settings' }
@@ -42,8 +44,10 @@ export function parseHash(hash: string): Route {
   }
   if (path === 'words') return { name: 'words' };
   if (path === 'sentences') return { name: 'sentences' };
-  // 'numbers' was the drills' page before the Language tab.
-  if (path === 'language' || path === 'numbers') return { name: 'language' };
+  // 'numbers' was the drills' page before the Language tab, 'language' the tab before it was Grammar.
+  if (path === 'grammar' || path === 'language' || path === 'numbers') return { name: 'grammarTab' };
+  if (path === 'grammar/practice') return { name: 'grammarPractice' };
+  if (path === 'grammar/reference') return { name: 'grammarReference' };
   if (path === 'vocabulary') return { name: 'vocabulary' };
   if (path === 'vocabulary/learn') return { name: 'vocabSession', kind: 'learn' };
   if (path === 'vocabulary/test') return { name: 'vocabSession', kind: 'test' };
@@ -55,8 +59,8 @@ export function parseHash(hash: string): Route {
   if (path === 'verbs') return { name: 'verbs' };
   if (path === 'adjectives') return { name: 'adjectives' };
   if (path === 'particles') return { name: 'particles' };
-  const grammar = /^grammar\/([a-z-]+)(\/practice)?$/.exec(path);
-  if (grammar) return { name: 'grammar', pointId: grammar[1]!, practice: grammar[2] !== undefined };
+  const grammar = /^grammar\/([a-z-]+)(\/practice|\/learn)?$/.exec(path);
+  if (grammar) return grammar[2] === '/learn' ? { name: 'grammar', pointId: grammar[1]!, practice: false, learn: true } : { name: 'grammar', pointId: grammar[1]!, practice: grammar[2] !== undefined };
   if (path === 'game') return { name: 'game' };
   if (path === 'placement') return { name: 'placement', from: new URLSearchParams(query).get('from') === 'settings' ? 'settings' : 'home' };
   // 'characters' was a tab of its own, then a card on a Stats tab; now a sheet over the Kana tab, opened from its progress.

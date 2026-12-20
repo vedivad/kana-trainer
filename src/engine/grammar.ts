@@ -47,6 +47,8 @@ export interface GrammarPoint {
    * chapter 5 (data/chapter5.ts).
    */
   interactive?: boolean;
+  /** The lesson's question in a few large characters, for the Grammar tab's Today card ("に or で?"). */
+  hook?: string;
 }
 
 export interface GrammarChapter {
@@ -164,4 +166,30 @@ export function pointStatus(point: GrammarPoint, progress: PointProgress): Point
 /** The point to go on with: the first in course order that isn't solid; null when all are. */
 export function nextPoint(course: readonly GrammarChapter[], progressOf: (point: GrammarPoint) => PointProgress): GrammarPoint | null {
   return allPoints(course).find((point) => pointStatus(point, progressOf(point)) !== 'solid') ?? null;
+}
+
+/**
+ * What the Grammar tab's Today card offers, for a chapter taught the new way:
+ * the next point that isn't solid, to learn (its lesson not done yet) or to
+ * practise; once every point is solid, nothing new (a mixed round, if any).
+ */
+export type GrammarToday = { kind: 'learn' | 'practise'; point: GrammarPoint } | { kind: 'caughtUp' };
+export function grammarToday(chapter: GrammarChapter, progressOf: (point: GrammarPoint) => PointProgress): GrammarToday {
+  const point = nextPoint([chapter], progressOf);
+  if (!point) return { kind: 'caughtUp' };
+  return { kind: progressOf(point).read ? 'practise' : 'learn', point };
+}
+
+/** About how long a lesson takes: a minute for every three screens, two at least. */
+export const lessonMinutes = (screens: number): number => Math.max(2, Math.round(screens / 3));
+
+/**
+ * A chapter's points that a search finds: those whose title or summary has
+ * the text in it (case and spacing aside), or all of them when the chapter's
+ * title has it. An empty search finds every point.
+ */
+export function searchPoints(chapter: GrammarChapter, query: string): readonly GrammarPoint[] {
+  const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (q === '' || chapter.title.toLowerCase().includes(q)) return chapter.points;
+  return chapter.points.filter((p) => `${p.title} ${p.summary}`.toLowerCase().replace(/\s+/g, ' ').includes(q));
 }

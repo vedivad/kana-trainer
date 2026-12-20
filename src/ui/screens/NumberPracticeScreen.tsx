@@ -45,7 +45,7 @@ export function NumberPracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
+  const exit = () => void flush().then(() => navigate('#/grammar'));
   const choose = useCallback((next: NumberLevel) => {
     saveNumberLevel(next);
     setLevel(next);

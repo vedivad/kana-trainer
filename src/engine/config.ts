@@ -371,6 +371,12 @@ export const COURSE_PRACTICE = {
   familiarWeight: 4,
   /** Right answers in the latest round that make the point solid. */
   levelUpScore: 8,
+  /**
+   * The Grammar tab's mixed round, over every point learned: a point's share
+   * grows by `missWeight` for each of its concepts missed in the latest
+   * `recentAttempts` attempts of the course, up to `maxWeight` (1 when none).
+   */
+  mixed: { recentAttempts: 30, missWeight: 1, maxWeight: 4 },
 } as const;
 
 export const PARTICLES = {

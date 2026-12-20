@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { CHAPTER_5 } from '../../data/chapter5.ts';
 import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
 import { db } from '../../db/instance.ts';
 import { type GrammarPoint, type PointProgress, type PointStatus, NO_PROGRESS, nextPoint, pointStatus } from '../../engine/grammar.ts';
@@ -10,7 +9,7 @@ import { Ja } from './Drill.tsx';
 const STATUS_WORD: Record<PointStatus, string> = { new: 'new', learning: 'begun', solid: 'solid' };
 
 /** A point's status as a dot: green when solid, amber once begun, an empty ring while new. */
-function Dot({ status }: { status: PointStatus }) {
+export function Dot({ status }: { status: PointStatus }) {
   const look =
     status === 'solid'
       ? 'bg-emerald-500 ring-emerald-500'
@@ -21,10 +20,40 @@ function Dot({ status }: { status: PointStatus }) {
 }
 
 /**
- * The grammar course on the Language tab: one card, its chapters as plain
- * headings with how many points are solid. The chapter being worked on is
- * unfolded, its points each with a dot and "next" on the one to go on with.
- * One chapter is unfolded at a time: tapping another's heading unfolds it
+ * A point of a chapter as a row: its dot, title and summary, and "next" on
+ * the one to go on with. Opens the point's page.
+ */
+export function PointRow({ point, status, next, hover }: { point: GrammarPoint; status: PointStatus; next: boolean; hover: string }) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => navigate(`#/grammar/${point.id}`)}
+        aria-label={`${point.title}, ${STATUS_WORD[status]}${next ? ', next' : ''}`}
+        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left ${hover}`}
+      >
+        <Dot status={status} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={next ? 'font-semibold' : ''}>
+            <Ja wrap>{point.title}</Ja>
+          </span>
+          <span className="text-xs text-stone-500 dark:text-stone-400">
+            <Ja wrap>{point.summary}</Ja>
+          </span>
+        </span>
+        {next && <span className="text-xs font-semibold text-accent-700 dark:text-accent-400">next</span>}
+      </button>
+    </li>
+  );
+}
+
+/**
+ * The first version of the grammar course, on the Grammar tab under the
+ * chapter taught the new way: one card, its chapters as plain
+ * headings with how many points are solid, all folded at first (the
+ * chapter being worked on in bold). A chapter unfolds to its points, each
+ * with a dot and "next" on the one to go on with. One chapter is unfolded
+ * at a time: tapping another's heading unfolds it
  * and folds the one that was open; tapping the open one folds it. A point opens its
  * page. Three layouts came before and were busier: every chapter open with
  * status words and a button, the open chapter over a row per chapter, and a
@@ -33,11 +62,11 @@ function Dot({ status }: { status: PointStatus }) {
 export function GrammarCourse() {
   /** Null until read, so no status shows that isn't the learner's. */
   const [progress, setProgress] = useState<Map<string, PointProgress> | null>(null);
-  /** The chapter unfolded: undefined until a heading is tapped (then the current chapter), null when all are folded. */
-  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
+  /** The chapter unfolded; null when all are folded, as at first (chapter 5, above it, is where the course goes on). */
+  const [openId, setOpenId] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
-    loadCourseProgress(db, [...GRAMMAR_COURSE, CHAPTER_5]).then((p) => !cancelled && setProgress(p), console.error);
+    loadCourseProgress(db, GRAMMAR_COURSE).then((p) => !cancelled && setProgress(p), console.error);
     return () => {
       cancelled = true;
     };
@@ -45,43 +74,14 @@ export function GrammarCourse() {
 
   const statusOf = (point: GrammarPoint) => pointStatus(point, progress?.get(point.id) ?? NO_PROGRESS);
   const next = progress && nextPoint(GRAMMAR_COURSE, (p) => progress.get(p.id) ?? NO_PROGRESS);
-  const currentId = next ? GRAMMAR_COURSE.find((c) => c.points.includes(next))?.id : undefined;
-  const shown = openId === undefined ? currentId : openId;
+  const shown = openId;
   const toggle = (id: string) => setOpenId(shown === id ? null : id);
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">Grammar course</h2>
-      {progress && (
-        <div className="rounded-3xl bg-accent-50 p-2 ring-1 ring-accent-200 sm:p-3 dark:bg-accent-900/20 dark:ring-accent-800/60">
-          <p className="px-2 pt-1 font-semibold">New lessons: 5 · {CHAPTER_5.title}</p>
-          <p className="px-2 pb-1 text-sm text-stone-600 dark:text-stone-300">A prototype of the planned course: lessons with questions as you go, then practice with new sentences every round.</p>
-          <ol>
-            {CHAPTER_5.points.map((point) => {
-              const status = statusOf(point);
-              return (
-                <li key={point.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`#/grammar/${point.id}`)}
-                    aria-label={`${point.title}, ${STATUS_WORD[status]}`}
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-accent-100/60 dark:hover:bg-accent-900/30"
-                  >
-                    <Dot status={status} />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span>
-                        <Ja wrap>{point.title}</Ja>
-                      </span>
-                      <span className="text-xs text-stone-500 dark:text-stone-400">
-                        <Ja wrap>{point.summary}</Ja>
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
+      <div>
+        <h2 className="text-sm font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">First course</h2>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Its chapters are to be rebuilt the new way, as chapter 5 was.</p>
+      </div>
       {progress && (
         <ol className="flex flex-col rounded-3xl bg-white p-2 ring-1 ring-stone-200 sm:p-3 dark:bg-stone-800/60 dark:ring-stone-700">
           {GRAMMAR_COURSE.map((chapter, i) => {
@@ -108,28 +108,9 @@ export function GrammarCourse() {
                 </button>
                 {open && (
                   <ol className="mb-2 ml-4 border-l-2 border-stone-200 pl-2 dark:border-stone-700">
-                    {chapter.points.map((point) => {
-                      const status = statusOf(point);
-                      return (
-                        <li key={point.id}>
-                          <button
-                            type="button"
-                            onClick={() => navigate(`#/grammar/${point.id}`)}
-                            aria-label={`${point.title}, ${STATUS_WORD[status]}${point === next ? ', next' : ''}`}
-                            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-stone-100 dark:hover:bg-stone-700/40"
-                          >
-                            <Dot status={status} />
-                            <span className="flex min-w-0 flex-1 flex-col">
-                              <span className={point === next ? 'font-semibold' : ''}>
-                                <Ja wrap>{point.title}</Ja>
-                              </span>
-                              <span className="text-xs text-stone-500 dark:text-stone-400">{point.summary}</span>
-                            </span>
-                            {point === next && <span className="text-xs font-semibold text-accent-700 dark:text-accent-400">next</span>}
-                          </button>
-                        </li>
-                      );
-                    })}
+                    {chapter.points.map((point) => (
+                      <PointRow key={point.id} point={point} status={statusOf(point)} next={point === next} hover="hover:bg-stone-100 dark:hover:bg-stone-700/40" />
+                    ))}
                   </ol>
                 )}
               </li>

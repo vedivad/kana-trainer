@@ -347,11 +347,61 @@ export function extraParticles(frame: Frame, scope: Scope, rng: Rng): Particle[]
 }
 
 export interface CourseRoundInput {
+  /** The point the round is for; in a mixed round, the last point learned, which sets the grammar in scope. */
   point: CoursePointId;
   rng: Rng;
   /** Kana of words learned in Vocabulary, preferred in sentences. */
   familiar?: ReadonlySet<string>;
   size?: number;
+  /**
+   * A mixed round: the sentence patterns of every point up to `point`, each
+   * point drawn by its weight (`mixWeights`), instead of mostly the point's own.
+   */
+  weights?: ReadonlyMap<CoursePointId, number>;
+}
+
+/** The level a mixed round's attempts are logged under; it is no point's, so it changes no point's score. */
+export const MIXED_LEVEL = 'course:mixed';
+
+/**
+ * How much of a mixed round each learned point gets: 1, plus a share for
+ * every one of its concepts missed lately (in the latest attempts of the
+ * course's rounds, mixed or not), up to `COURSE_PRACTICE.mixed.maxWeight`.
+ * So what slipped lately comes up more often.
+ */
+export function mixWeights(learned: readonly CoursePointId[], attempts: readonly { level: string; at: string; missed: readonly string[] }[]): Map<CoursePointId, number> {
+  const { recentAttempts, missWeight, maxWeight } = COURSE_PRACTICE.mixed;
+  const recent = attempts
+    .filter((a) => a.level.startsWith('course:'))
+    .toSorted((a, b) => b.at.localeCompare(a.at))
+    .slice(0, recentAttempts);
+  const missed = new Map<string, number>();
+  for (const a of recent) for (const m of a.missed) missed.set(m, (missed.get(m) ?? 0) + 1);
+  return new Map(
+    COURSE_STAGES.filter((s) => learned.includes(s.point)).map((s) => [s.point, Math.min(maxWeight, 1 + missWeight * s.adds.reduce((n, c) => n + (missed.get(c) ?? 0), 0))]),
+  );
+}
+
+/** One of the keys, drawn by its weight. */
+function drawWeighted<T>(rng: Rng, weights: ReadonlyMap<T, number>): T {
+  const entries = [...weights];
+  let left = rng() * entries.reduce((sum, [, w]) => sum + w, 0);
+  for (const [key, w] of entries) if ((left -= w) < 0) return key;
+  return entries.at(-1)![0];
+}
+
+/** The patterns a round is made of: mostly the point's own, or in a mixed round by the learned points' weights. */
+function roundPatterns(scope: Scope, rng: Rng, size: number, weights?: ReadonlyMap<CoursePointId, number>): PatternId[] {
+  if (weights && weights.size > 0) {
+    return Array.from({ length: size }, () => {
+      const drawn = drawWeighted(rng, weights);
+      const focus = COURSE_STAGES.find((s) => s.point === drawn)!.focus;
+      return focus[Math.floor(rng() * focus.length)]!;
+    });
+  }
+  const others = scope.patterns.filter((p) => !scope.focus.includes(p));
+  const own = others.length === 0 ? size : Math.ceil(size * COURSE_PRACTICE.ownShare);
+  return shuffle(rng, Array.from({ length: size }, (_, i) => (i < own ? scope.focus[i % scope.focus.length]! : others[i % others.length]!)));
 }
 
 /**
@@ -359,11 +409,9 @@ export interface CourseRoundInput {
  * `COURSE_PRACTICE.ownShare`), the rest combining grammar met before; asked
  * as fill, build and meaning in a shuffled order, no sentence twice.
  */
-export function buildCourseRound({ point, rng, familiar = new Set(), size = COURSE_PRACTICE.roundSize }: CourseRoundInput): CourseQuestion[] {
+export function buildCourseRound({ point, rng, familiar = new Set(), size = COURSE_PRACTICE.roundSize, weights }: CourseRoundInput): CourseQuestion[] {
   const scope = scopeOf(point);
-  const others = scope.patterns.filter((p) => !scope.focus.includes(p));
-  const own = others.length === 0 ? size : Math.ceil(size * COURSE_PRACTICE.ownShare);
-  const patterns = shuffle(rng, Array.from({ length: size }, (_, i) => (i < own ? scope.focus[i % scope.focus.length]! : others[i % others.length]!)));
+  const patterns = roundPatterns(scope, rng, size, weights);
   const { fill, build } = COURSE_PRACTICE.kinds;
   const kinds = shuffle(rng, Array.from({ length: size }, (_, i): CourseQuestion['kind'] => (i < fill ? 'fill' : i < fill + build ? 'build' : 'meaning')));
   const seen = new Set<string>();

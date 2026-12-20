@@ -10,7 +10,7 @@ import { type ScriptState, loadScriptState } from '../state/appState.ts';
 import { SYNC_CHANGED_EVENT, SYNC_INTERVAL_MS, syncSoon } from '../sync.ts';
 import { applyScript, applyTheme } from '../theme.ts';
 
-export type Tab = 'study' | 'vocabulary' | 'language' | 'settings';
+export type Tab = 'study' | 'vocabulary' | 'grammar' | 'settings';
 
 const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
   {
@@ -27,9 +27,10 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
     icon: <path d="M6 4h9a3 3 0 0 1 3 3v13H9a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h9M10 8h4" />,
   },
   {
-    tab: 'language',
-    label: 'Language',
-    href: '#/language',
+    // Language until the grammar course became the main part of it (the number drills are there too).
+    tab: 'grammar',
+    label: 'Grammar',
+    href: '#/grammar',
     icon: <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3.5 4.5h7m-7 3h4" />,
   },
   {
@@ -51,7 +52,7 @@ const TABS: { tab: Tab; label: string; href: string; icon: ReactNode }[] = [
  * only on the Kana tab, the one it changes (the others are the same in both
  * scripts): in the header on phones and tablets, above the content on
  * desktops. It sat in the header of every tab at first, where on Vocabulary,
- * Language and Settings it seemed to do nothing. Switching script
+ * Grammar and Settings it seemed to do nothing. Switching script
  * remounts the content so the tab loads the new course.
  *
  * App renders one frame for all tabs, so it stays mounted while the tab

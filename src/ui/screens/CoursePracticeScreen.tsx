@@ -3,12 +3,14 @@
 // means), only with grammar met so far and preferring words learned in
 // Vocabulary. The first answer counts and is explained. Attempts go to the
 // particle log under the level `course:<point id>`, which makes the point's score.
+// The Grammar tab's Practice is a mixed round over every point learned, more
+// of what slipped lately; it is logged as `course:mixed` and changes no point's score.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VOCABULARY_BY_ID } from '../../data/vocabulary.ts';
 import { db } from '../../db/instance.ts';
-import { addParticleAttempt, getSettings, getVocabCards } from '../../db/repo.ts';
+import { addParticleAttempt, getParticleAttempts, getSettings, getVocabCards } from '../../db/repo.ts';
 import { COURSE_PRACTICE } from '../../engine/config.ts';
-import { type CoursePointId, type CourseQuestion, buildCourseRound, frameConcepts, frameText, gapConcepts, whyNot } from '../../engine/coursePractice.ts';
+import { type CoursePointId, type CourseQuestion, MIXED_LEVEL, buildCourseRound, frameConcepts, frameText, gapConcepts, mixWeights, whyNot } from '../../engine/coursePractice.ts';
 import { pointById } from '../../engine/grammar.ts';
 import type { Particle } from '../../engine/particles.ts';
 import { rngFromTime } from '../../engine/rng.ts';
@@ -17,6 +19,7 @@ import { Button, KeyHint } from '../components/Button.tsx';
 import { BuildQuestion, GapsQuestion, MarkedText, MeaningQuestion, type Outcome } from '../components/CourseQuestions.tsx';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
 import { PROMPT } from '../drill.ts';
+import { learnedPoints, loadCourseProgress } from '../grammarProgress.ts';
 import { useStepKeys } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { sfx } from '../sfx.ts';
@@ -24,31 +27,43 @@ import { sfx } from '../sfx.ts';
 interface Loaded {
   effects: boolean;
   familiar: ReadonlySet<string>;
+  /** A mixed round's points and their weights; undefined for a point's own round. */
+  weights?: ReadonlyMap<CoursePointId, number>;
 }
 
-export function CoursePracticeScreen({ pointId }: { pointId: string }) {
-  const point = pointById([CHAPTER_5], pointId);
-  const back = `#/grammar/${pointId}`;
+export function CoursePracticeScreen(props: { pointId: string } | { mixed: true }) {
+  const pointId = 'pointId' in props ? props.pointId : null;
+  const point = pointId === null ? null : pointById([CHAPTER_5], pointId);
+  const back = pointId === null ? '#/grammar' : `#/grammar/${pointId}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [round, setRound] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([getSettings(db), getVocabCards(db)]).then(([settings, cards]) => {
+    void Promise.all([getSettings(db), getVocabCards(db), pointId === null ? Promise.all([loadCourseProgress(db, [CHAPTER_5]), getParticleAttempts(db)]) : null]).then(([settings, cards, mixed]) => {
       if (cancelled) return;
       const familiar = new Set(cards.flatMap((c) => VOCABULARY_BY_ID.get(c.wordId)?.kana ?? []));
-      setLoaded({ effects: settings.soundEffects, familiar });
+      setLoaded({ effects: settings.soundEffects, familiar, weights: mixed ? mixWeights(learnedPoints(mixed[0]), mixed[1]) : undefined });
     }, console.error);
     return () => {
       cancelled = true;
     };
-  }, []);
-  if (!point) {
-    navigate('#/language');
-    return null;
-  }
+    // Read once: reading again for "Another round" would change the weights, and so the questions, of a round already shown.
+  }, [pointId]);
+  const learned = loaded?.weights ? [...loaded.weights.keys()] : [];
+  // Nothing learned yet: a mixed round has nothing to mix.
+  const nothing = pointId === null && loaded !== null && learned.length === 0;
+  useEffect(() => {
+    if ((pointId !== null && !point) || nothing) navigate('#/grammar');
+  }, [pointId, point, nothing]);
+  if ((pointId !== null && !point) || nothing) return null;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
-      {loaded && <Round key={round} point={pointId as CoursePointId} title={point.title} loaded={loaded} onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />}
+      {loaded &&
+        (point ? (
+          <Round key={round} point={point.id as CoursePointId} title={point.title} loaded={loaded} onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />
+        ) : (
+          <Round key={round} point={learned.at(-1)!} title={`${CHAPTER_5.title}: everything so far`} loaded={loaded} mixed onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />
+        ))}
     </main>
   );
 }
@@ -60,8 +75,8 @@ interface Result {
 
 const ASK: Record<CourseQuestion['kind'], string> = { fill: 'Fill the gaps', build: 'Build the sentence', meaning: 'What does it mean?' };
 
-function Round({ point, title, loaded, onExit, onAgain }: { point: CoursePointId; title: string; loaded: Loaded; onExit: () => void; onAgain: () => void }) {
-  const questions = useMemo(() => buildCourseRound({ point, rng: rngFromTime(new Date()), familiar: loaded.familiar }), [point, loaded.familiar]);
+function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point: CoursePointId; title: string; loaded: Loaded; mixed?: boolean; onExit: () => void; onAgain: () => void }) {
+  const questions = useMemo(() => buildCourseRound({ point, rng: rngFromTime(new Date()), familiar: loaded.familiar, weights: loaded.weights }), [point, loaded.familiar, loaded.weights]);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Result[]>([]);
   const question = questions[index];
@@ -76,11 +91,11 @@ function Round({ point, title, loaded, onExit, onAgain }: { point: CoursePointId
       const missed = q.kind === 'meaning' ? (variant?.concept ? [variant.concept] : []) : [...new Set(outcome.missed.map((i) => concepts[i]!))];
       void addParticleAttempt(
         db,
-        { sentence: frameText(q.frame), level: `course:${point}`, correct: outcome.correct, answer: outcome.answer, keys: [...new Set(frameConcepts(q.frame))], missed },
+        { sentence: frameText(q.frame), level: mixed ? MIXED_LEVEL : `course:${point}`, correct: outcome.correct, answer: outcome.answer, keys: [...new Set(frameConcepts(q.frame))], missed },
         new Date(),
       ).catch(console.error);
     },
-    [questions, index, point],
+    [questions, index, point, mixed],
   );
   const next = useCallback(() => {
     if (index + 1 === questions.length && loaded.effects) sfx.play('complete');
@@ -94,7 +109,7 @@ function Round({ point, title, loaded, onExit, onAgain }: { point: CoursePointId
     }
   });
 
-  if (!question) return <Summary title={title} results={results} onAgain={onAgain} onDone={onExit} />;
+  if (!question) return <Summary title={title} results={results} mixed={mixed} onAgain={onAgain} onDone={onExit} />;
   return (
     <>
       <DrillHeader title="Practice" onExit={onExit} levelName={title} progress={{ value: index, max: questions.length }} />
@@ -136,7 +151,7 @@ function Question({ question: q, effects, onDone }: { question: CourseQuestion; 
   );
 }
 
-function Summary({ title, results, onAgain, onDone }: { title: string; results: readonly Result[]; onAgain: () => void; onDone: () => void }) {
+function Summary({ title, results, mixed, onAgain, onDone }: { title: string; results: readonly Result[]; mixed: boolean; onAgain: () => void; onDone: () => void }) {
   const right = results.filter((r) => r.outcome.correct).length;
   const passed = right >= COURSE_PRACTICE.levelUpScore;
   const missed = results.filter((r) => !r.outcome.correct);
@@ -153,7 +168,11 @@ function Summary({ title, results, onAgain, onDone }: { title: string; results: 
         {right} <span className="text-xl font-normal text-stone-500 dark:text-stone-400">of {results.length}</span>
       </p>
       <p className="text-stone-600 dark:text-stone-300">
-        {passed ? 'That makes this point solid. More rounds still help.' : `${COURSE_PRACTICE.levelUpScore} of ${results.length} in a round makes the point solid.`}
+        {mixed
+          ? 'A mixed round keeps what you learned fresh. What you missed comes up more often next time.'
+          : passed
+            ? 'That makes this point solid. More rounds still help.'
+            : `${COURSE_PRACTICE.levelUpScore} of ${results.length} in a round makes the point solid.`}
       </p>
       {missed.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -173,7 +192,7 @@ function Summary({ title, results, onAgain, onDone }: { title: string; results: 
           Another round <KeyHint>Enter</KeyHint>
         </Button>
         <Button variant="secondary" onClick={onDone}>
-          Back to the point
+          {mixed ? 'Done' : 'Back to the point'}
         </Button>
       </div>
     </div>

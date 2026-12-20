@@ -21,12 +21,12 @@ import { sfx } from '../sfx.ts';
 import { Chapter5Notes } from './Chapter5Notes.tsx';
 
 const pointHash = (point: GrammarPoint) => `#/grammar/${point.id}`;
-const LANGUAGE = '#/language';
+const GRAMMAR_TAB = '#/grammar';
 
 /** A point taught by an interactive lesson: its page, the lesson, and its notes in a sheet over either. */
-export function InteractivePoint({ point }: { point: GrammarPoint }) {
+export function InteractivePoint({ point, learn = false }: { point: GrammarPoint; learn?: boolean }) {
   const lesson = CHAPTER_5_LESSONS[point.id]!;
-  const [view, setView] = useState<'steps' | 'learn'>('steps');
+  const [view, setView] = useState<'steps' | 'learn'>(learn ? 'learn' : 'steps');
   const [notes, setNotes] = useState(false);
   const [progress, setProgress] = useState<PointProgress | null>(null);
   const [effects, setEffects] = useState(true);
@@ -59,7 +59,8 @@ export function InteractivePoint({ point }: { point: GrammarPoint }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {view === 'learn' ? (
-        <LessonPlayer point={point} lesson={lesson} effects={effects} paused={notes} onExit={() => setView('steps')} onNotes={() => setNotes(true)} onLearned={learned} onPractise={practise} />
+        // Opened straight from the tab, closing it goes back there.
+        <LessonPlayer point={point} lesson={lesson} effects={effects} paused={notes} onExit={() => (learn ? navigate(GRAMMAR_TAB) : setView('steps'))} onNotes={() => setNotes(true)} onLearned={learned} onPractise={practise} />
       ) : (
         <PointSteps
           point={point}
@@ -119,7 +120,7 @@ function PointSteps({
   }, [progress, onward, following, next, onLearn, onPractise]);
   useStepKeys((key, e) => {
     if (paused) return;
-    if (key === 'Escape') navigate(LANGUAGE);
+    if (key === 'Escape') navigate(GRAMMAR_TAB);
     else if (key === 'Enter') {
       e.preventDefault();
       main();
@@ -133,7 +134,7 @@ function PointSteps({
   ];
   return (
     <>
-      <DrillHeader title="Grammar" onExit={() => navigate(LANGUAGE)} levelName={`5 · ${CHAPTER_5.title}`} onForms={onNotes} formsLabel="Notes" />
+      <DrillHeader title="Grammar" onExit={() => navigate(GRAMMAR_TAB)} levelName={`5 · ${CHAPTER_5.title}`} onForms={onNotes} formsLabel="Notes" />
       <div className="flex flex-1 flex-col gap-5 pt-2">
         <div>
           <h2 className="text-2xl font-semibold">

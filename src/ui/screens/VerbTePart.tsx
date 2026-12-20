@@ -43,7 +43,7 @@ export function TeVerbs({ parts, point }: { parts: ReactNode; point?: FromPoint<
   const [level, setLevel] = useState<TeLevel>(() => point?.level ?? loadTeLevel());
   /** Null on the start page; counts rounds, so each gets a fresh controller. From a point of the course a round starts at once. */
   const [round, setRound] = useState<number | null>(point ? 1 : null);
-  const home = point?.back ?? '#/language';
+  const home = point?.back ?? '#/grammar';
   const [controller, setController] = useState<VerbTeController | null>(null);
   const [forms, setForms] = useState(false);
   /** The level's lesson is open in place of the start page. */

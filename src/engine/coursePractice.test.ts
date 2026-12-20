@@ -12,7 +12,9 @@ import {
   frameText,
   gapsLineUp,
   heFirst,
+  MIXED_LEVEL,
   makeFrame,
+  mixWeights,
   scopeOf,
   scopeParticles,
   thirdPerson,
@@ -159,5 +161,35 @@ describe('meanings and mistakes', () => {
     expect(whyNot('de:means', 'に')).toContain('のります');
     expect(whyNot('to:with', 'は')).toContain('With');
     expect(whyNot('o:object', 'と')).toContain('を');
+  });
+});
+
+describe('mixed rounds', () => {
+  const attempt = (missed: string[], at = '2026-12-01T10:00:00Z', level = 'course:go-ni-he') => ({ level, at, missed });
+
+  it('weigh every learned point 1, and more for its concepts missed lately, up to the cap', () => {
+    const { maxWeight } = COURSE_PRACTICE.mixed;
+    expect(mixWeights(['go-ni-he', 'go-ni-de'], [])).toEqual(new Map([['go-ni-he', 1], ['go-ni-de', 1]]));
+    expect(mixWeights(['go-ni-he', 'go-ni-de'], [attempt(['ni:verb']), attempt(['ni:verb'])]).get('go-ni-de')).toBe(3);
+    expect(mixWeights(['go-ni-he'], Array.from({ length: 9 }, () => attempt(['ni:destination']))).get('go-ni-he')).toBe(maxWeight);
+  });
+
+  it('leave out points not learned, other drills’ attempts and old misses', () => {
+    expect([...mixWeights(['go-de-means'], []).keys()]).toEqual(['go-de-means']);
+    expect(mixWeights(['go-ni-he'], [attempt(['ni:destination'], undefined, 'going')]).get('go-ni-he')).toBe(1);
+    const old = attempt(['ni:destination'], '2026-01-01T00:00:00Z');
+    const recent = Array.from({ length: COURSE_PRACTICE.mixed.recentAttempts }, () => attempt([], '2026-12-01T00:00:00Z', MIXED_LEVEL));
+    expect(mixWeights(['go-ni-he'], [old, ...recent]).get('go-ni-he')).toBe(1);
+  });
+
+  it('are made only of the learned points’ sentence patterns, more of the weighted one', () => {
+    const own = (point: CoursePointId) => buildCourseRound({ point: 'go-de-means', rng: mulberry32(1), weights: new Map([[point, 1]]), size: 40 });
+    for (const q of own('go-de-means')) expect(q.frame.by, frameText(q.frame)).toBeDefined();
+    let byCount = 0;
+    for (let seed = 0; seed < 20; seed++) {
+      const round = buildCourseRound({ point: 'go-de-means', rng: mulberry32(seed), weights: new Map<CoursePointId, number>([['go-ni-he', 1], ['go-de-means', 4]]) });
+      byCount += round.filter((q) => q.frame.by).length;
+    }
+    expect(byCount / 200).toBeGreaterThan(0.65);
   });
 });

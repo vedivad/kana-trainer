@@ -56,7 +56,7 @@ export function DatePracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
+  const exit = () => void flush().then(() => navigate('#/grammar'));
   const choose = useCallback((next: DateLevel) => {
     saveDateLevel(next);
     setLevel(next);

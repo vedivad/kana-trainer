@@ -9,7 +9,9 @@ import { CounterPracticeScreen } from './screens/CounterPracticeScreen.tsx';
 import { DatePracticeScreen } from './screens/DatePracticeScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
 import { GrammarPointScreen, GrammarPracticeScreen } from './screens/GrammarPointScreen.tsx';
-import { LanguageScreen } from './screens/LanguageScreen.tsx';
+import { GrammarScreen } from './screens/GrammarScreen.tsx';
+import { GrammarReferenceScreen } from './screens/GrammarReferenceScreen.tsx';
+import { CoursePracticeScreen } from './screens/CoursePracticeScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { NumberPracticeScreen } from './screens/NumberPracticeScreen.tsx';
 import { ParticlePracticeScreen } from './screens/ParticlePracticeScreen.tsx';
@@ -31,8 +33,9 @@ function tabOf(route: Route): Tab | null {
     case 'home':
     case 'chart':
       return 'study';
+    case 'grammarTab':
+      return 'grammar';
     case 'vocabulary':
-    case 'language':
     case 'settings':
       return route.name;
     default:
@@ -65,8 +68,12 @@ function screenOf(route: Route) {
       return <WordPracticeScreen />;
     case 'sentences':
       return <SentencePracticeScreen />;
-    case 'language':
-      return <LanguageScreen />;
+    case 'grammarTab':
+      return <GrammarScreen />;
+    case 'grammarPractice':
+      return <CoursePracticeScreen mixed />;
+    case 'grammarReference':
+      return <GrammarReferenceScreen />;
     case 'vocabulary':
       return <VocabularyScreen />;
     case 'vocabSession':
@@ -88,7 +95,7 @@ function screenOf(route: Route) {
     case 'particles':
       return <ParticlePracticeScreen />;
     case 'grammar':
-      return route.practice ? <GrammarPracticeScreen key={route.pointId} pointId={route.pointId} /> : <GrammarPointScreen key={route.pointId} pointId={route.pointId} />;
+      return route.practice ? <GrammarPracticeScreen key={route.pointId} pointId={route.pointId} /> : <GrammarPointScreen key={`${route.pointId}:${route.learn ? 'learn' : ''}`} pointId={route.pointId} learn={route.learn} />;
     case 'game':
       return <GameScreen />;
     case 'placement':

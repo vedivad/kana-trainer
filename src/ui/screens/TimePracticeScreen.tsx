@@ -58,7 +58,7 @@ export function TimePracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
+  const exit = () => void flush().then(() => navigate('#/grammar'));
   const choose = useCallback((next: TimeLevel) => {
     saveTimeLevel(next);
     setLevel(next);

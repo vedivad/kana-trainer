@@ -56,7 +56,7 @@ export function CounterPracticeScreen() {
   }, [round, level]);
 
   const flush = () => controller?.flush() ?? Promise.resolve();
-  const exit = () => void flush().then(() => navigate('#/language'));
+  const exit = () => void flush().then(() => navigate('#/grammar'));
   const choose = useCallback((next: CounterLevel) => {
     saveCounterLevel(next);
     setLevel(next);

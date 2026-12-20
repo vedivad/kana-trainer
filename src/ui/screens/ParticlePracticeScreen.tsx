@@ -29,7 +29,7 @@ export function ParticlePracticeScreen({ point }: { point?: FromPoint<ParticleLe
   const [level, setLevel] = useState<ParticleLevel>(() => point?.level ?? loadParticleLevel());
   /** Null on the start page; counts rounds, so each gets a fresh controller. From a point of the course a round starts at once. */
   const [round, setRound] = useState<number | null>(point ? 1 : null);
-  const home = point?.back ?? '#/language';
+  const home = point?.back ?? '#/grammar';
   const [controller, setController] = useState<ParticlePracticeController | null>(null);
   const [forms, setForms] = useState(false);
 

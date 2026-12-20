@@ -11,10 +11,10 @@ export const CHAPTER_5: GrammarChapter = {
   id: 'going-places',
   title: 'Going places',
   points: [
-    { id: 'go-ni-he', title: 'に and へ: where you go', summary: 'がっこうに いきます', interactive: true, target: { drill: 'course', level: 'course:go-ni-he' }, tries: [] },
-    { id: 'go-ni-de', title: 'に or で', summary: 'Going there, or doing something there', interactive: true, target: { drill: 'course', level: 'course:go-ni-de' }, tries: [] },
-    { id: 'go-de-means', title: 'で: by train, by bus', summary: 'How you get there', interactive: true, target: { drill: 'course', level: 'course:go-de-means' }, tries: [] },
-    { id: 'go-to-with', title: 'と: together with', summary: 'Who you go with', interactive: true, target: { drill: 'course', level: 'course:go-to-with' }, tries: [] },
+    { id: 'go-ni-he', title: 'に and へ: where you go', summary: 'Where you go', hook: 'がっこうに', interactive: true, target: { drill: 'course', level: 'course:go-ni-he' }, tries: [] },
+    { id: 'go-ni-de', title: 'に or で', summary: 'Going there, or doing something there', hook: 'に or で?', interactive: true, target: { drill: 'course', level: 'course:go-ni-de' }, tries: [] },
+    { id: 'go-de-means', title: 'で: by train, by bus', summary: 'How you get there', hook: 'で = by', interactive: true, target: { drill: 'course', level: 'course:go-de-means' }, tries: [] },
+    { id: 'go-to-with', title: 'と: together with', summary: 'Who you go with', hook: 'と = with', interactive: true, target: { drill: 'course', level: 'course:go-to-with' }, tries: [] },
   ],
 };
 
