@@ -1,5 +1,5 @@
-// Chapter 5's notes: each point's lesson as one page to look things up in
-// later, apart from the interactive lesson that teaches it.
+// The new course's notes (chapters 1 and 5): each point's lesson as one page
+// to look things up in later, apart from the interactive lesson that teaches it.
 import type { ReactNode } from 'react';
 import { MarkedText, Rich } from '../components/CourseQuestions.tsx';
 import { LESSON_TEXT } from '../drill.ts';
@@ -46,6 +46,88 @@ function Examples({ rows }: { rows: readonly [string, string, string?][] }) {
 }
 
 const NOTES: Record<string, () => ReactNode> = {
+  'intro-wa-desu': () => (
+    <>
+      <Section title="A は B です: A is B">
+        <P text="は (read “wa” as a particle) names who or what the sentence is about; です ends it, for “am”, “is” and “are”. What someone is comes before です, at the end." />
+        <Examples rows={[['わたし[は] がくせい[です]', 'I am a student.'], ['たなかさん[は] いしゃ[です]', 'Tanaka-san is a doctor.'], ['ともだち[は] にほんじん[です]', 'My friend is Japanese.']]} />
+      </Section>
+      <Section title="No “a” or “the”">
+        <P text="がくせい is “student”, “a student” and “the student” alike." />
+      </Section>
+      <Section title="さん">
+        <P text="After someone else’s name (Mr, Ms), never after your own: たなかさん, but わたしは たなかです." />
+      </Section>
+      <Section title="Meeting someone">
+        <Examples rows={[['はじめまして。 たなか[です]。 よろしく おねがいします。', 'Nice to meet you. I’m Tanaka. Glad to know you.', 'わたしは left out: it is clear who']]} />
+      </Section>
+      <Section title="Words">
+        <P text="がくせい student · せんせい teacher · いしゃ doctor · かいしゃいん office worker · にほんじん Japanese · アメリカじん American · ちゅうごくじん Chinese · イギリスじん British · ともだち friend" />
+      </Section>
+    </>
+  ),
+  'intro-ja-nai': () => (
+    <>
+      <Section title="じゃないです: is not">
+        <P text="Only the end changes: です becomes じゃないです." />
+        <Examples rows={[['わたし[は] がくせい[です]', 'I am a student.'], ['わたし[は] がくせい[じゃないです]', 'I’m not a student.']]} />
+      </Section>
+      <Section title="The same, more formally">
+        <Examples rows={[['がくせい[じゃありません]', 'not a student', 'a little more formal'], ['がくせい[ではありません]', 'not a student', 'formal, mostly written; では is read “dewa”']]} />
+      </Section>
+      <Section title="Isn’t, then is">
+        <Examples rows={[['わたし[は] がくせい[じゃないです]。 かいしゃいん[です]。', 'I’m not a student. I’m an office worker.']]} />
+      </Section>
+    </>
+  ),
+  'intro-ka': () => (
+    <>
+      <Section title="か: a question">
+        <P text="か at the end makes a question. Nothing else changes, not even the order." />
+        <Examples rows={[['たなかさん[は] せんせい[です]', 'Tanaka-san is a teacher.'], ['たなかさん[は] せんせい[ですか]', 'Is Tanaka-san a teacher?']]} />
+      </Section>
+      <Section title="はい and いいえ">
+        <P text="はい (yes) goes with です, いいえ (no) with じゃないです; who it is about is usually left out. いいえ with what someone is instead is right too." />
+        <Examples rows={[['はい、 せんせい[です]', 'Yes, (Tanaka-san) is a teacher.'], ['いいえ、 せんせい[じゃないです]', 'No, (Tanaka-san) isn’t a teacher.'], ['いいえ、 いしゃ[です]', 'No, (Tanaka-san) is a doctor.']]} />
+      </Section>
+      <Section title="“You”">
+        <P text="Japanese usually says the person’s name with さん where English says “you”. あなた exists, but can sound distant." />
+        <Examples rows={[['たなかさん[は] がくせい[ですか]', 'Are you a student, Tanaka-san?']]} />
+      </Section>
+    </>
+  ),
+  'intro-mo': () => (
+    <>
+      <Section title="も: too">
+        <P text="も takes the place of は (never after it: はも is wrong)." />
+        <Examples rows={[['たなかさん[は] がくせい[です]', 'Tanaka-san is a student.'], ['わたし[も] がくせい[です]', 'I am a student too.']]} />
+      </Section>
+      <Section title="Not … either">
+        <Examples rows={[['わたし[も] にほんじん[じゃないです]', 'I’m not Japanese either.']]} />
+      </Section>
+      <Section title="Asking and answering">
+        <Examples rows={[['たなかさん[も] がくせい[ですか]', 'Are you a student too, Tanaka-san?'], ['はい、 わたし[も] がくせい[です]', 'Yes, I am a student too.']]} />
+      </Section>
+    </>
+  ),
+  'intro-numbers': () => (
+    <>
+      <Section title="1 to 10">
+        <P text="いち 1 · に 2 · さん 3 · よん 4 · ご 5 · ろく 6 · なな 7 · はち 8 · きゅう 9 · じゅう 10" />
+        <P text="4, 7 and 9 also have the readings し, しち and く, heard in some words; count with よん, なな and きゅう." />
+      </Section>
+      <Section title="To 99">
+        <P text="Tens in front, then the ones: じゅういち 11 · にじゅう 20 · にじゅうさん 23 · よんじゅうなな 47 · きゅうじゅうきゅう 99." />
+      </Section>
+      <Section title="Age">
+        <P text="The number and さい. 1 いっさい, 8 はっさい, 10 じゅっさい (and so 21 にじゅういっさい, 30 さんじゅっさい); 20 is はたち. Asking: なんさいですか, or politely おいくつですか." />
+        <Examples rows={[['わたし[は] にじゅうごさい[です]', 'I am 25.']]} />
+      </Section>
+      <Section title="Phone numbers">
+        <P text="One digit at a time, の for a dash, ゼロ or れい for 0: ゼロ きゅう ゼロ の いち に さん よん …" />
+      </Section>
+    </>
+  ),
   'go-ni-he': () => (
     <>
       <Section title="に: where you go">
@@ -134,7 +216,7 @@ const NOTES: Record<string, () => ReactNode> = {
   ),
 };
 
-export function Chapter5Notes({ pointId }: { pointId: string }) {
+export function CourseNotes({ pointId }: { pointId: string }) {
   const Notes = NOTES[pointId];
   return <div className="flex flex-col gap-5">{Notes ? <Notes /> : null}</div>;
 }

@@ -94,7 +94,7 @@ export async function loadCourseProgress(db: KanaDb, course: readonly GrammarCha
   return new Map(allPoints(course).map((point) => [point.id, { read: steps[point.id]?.read ?? false, tried: steps[point.id]?.tried ?? false, triedWell: steps[point.id]?.triedWell ?? false, score: scoreOf(point) }]));
 }
 
-/** Chapter 5's points learned so far (their lesson done, or practised), in course order: what a mixed round mixes. */
+/** The points of the new course practised by generated rounds that are learned so far (their lesson done, or practised), in course order: what a mixed round mixes. */
 export const learnedPoints = (progress: ReadonlyMap<string, PointProgress>): CoursePointId[] =>
   COURSE_STAGES.map((s) => s.point).filter((id) => {
     const p = progress.get(id) ?? NO_PROGRESS;

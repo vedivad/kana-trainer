@@ -1,12 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { CHAPTER_5, CHAPTER_5_LESSONS } from '../../data/chapter5.ts';
+import { COURSE_LESSONS, NEW_COURSE, chapterLabel, chapterOf } from '../../data/newCourse.ts';
 import { db } from '../../db/instance.ts';
 import { getCounterAttempts, getDateAttempts, getNumberAttempts, getTimeAttempts } from '../../db/repo.ts';
 import { TIME_LEVELS } from '../../engine/clock.ts';
 import { COUNTERS, DATES, NUMBERS, TIME } from '../../engine/config.ts';
 import { COUNTER_LEVELS } from '../../engine/counters.ts';
 import { DATE_LEVELS } from '../../engine/dates.ts';
-import { type GrammarPoint, type GrammarToday, type PointProgress, NO_PROGRESS, grammarToday, lessonMinutes, pointStatus } from '../../engine/grammar.ts';
+import { type GrammarChapter, type GrammarPoint, type GrammarToday, type PointProgress, NO_PROGRESS, grammarToday, lessonMinutes, pointStatus } from '../../engine/grammar.ts';
 import { lessonScreens } from '../../engine/lesson.ts';
 import { NUMBER_LEVELS } from '../../engine/numbers.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
@@ -30,8 +30,8 @@ const LABEL = 'text-sm font-semibold uppercase tracking-wider text-stone-500 dar
  * part of it), laid out like the Kana and Vocabulary tabs: a Today card with
  * one main action (Enter starts it), Practice (a mixed round over every point
  * learned) and Reference (every point's notes, searchable), then the course:
- * chapter 5, the one taught the new way, and the first course's eight
- * chapters below it. The number drills follow: they are practised again and
+ * the chapters taught the new way (1 and 5 so far), and the first course's
+ * eight chapters below them. The number drills follow: they are practised again and
  * again, not finished like a chapter, so they are a group of their own.
  * Desktops put the course in a column to the right. All of it is the same
  * whichever script is being studied.
@@ -41,13 +41,13 @@ export function GrammarScreen() {
   const [progress, setProgress] = useState<Map<string, PointProgress> | null>(null);
   useEffect(() => {
     let cancelled = false;
-    loadCourseProgress(db, [CHAPTER_5]).then((p) => !cancelled && setProgress(p), console.error);
+    loadCourseProgress(db, NEW_COURSE).then((p) => !cancelled && setProgress(p), console.error);
     return () => {
       cancelled = true;
     };
   }, []);
   const progressOf = (point: GrammarPoint) => progress?.get(point.id) ?? NO_PROGRESS;
-  const today = progress && grammarToday(CHAPTER_5, progressOf);
+  const today = progress && grammarToday(NEW_COURSE, progressOf);
   const learned = progress ? learnedPoints(progress).length : 0;
   const main = !today
     ? null
@@ -93,7 +93,7 @@ export function GrammarScreen() {
       <div className="flex flex-col gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <section className="flex flex-col gap-3">
           <h2 className={LABEL}>Course</h2>
-          {progress && <NewChapter progressOf={progressOf} next={today && today.kind !== 'caughtUp' ? today.point : null} />}
+          {progress && <NewChapters progressOf={progressOf} next={today && today.kind !== 'caughtUp' ? today.point : null} />}
         </section>
         <GrammarCourse />
       </div>
@@ -113,7 +113,7 @@ function Today({ today, main }: { today: GrammarToday; main: string | null }) {
         <div>
           <h2 className="text-2xl font-semibold">All caught up</h2>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Every point of chapter 5 is solid. A mixed round keeps them that way; the next chapters are still to be built the new way.
+            Every point of chapters 1 and 5 is solid. A mixed round keeps them that way; the other chapters are still to be built the new way.
           </p>
         </div>
       ) : (
@@ -123,8 +123,8 @@ function Today({ today, main }: { today: GrammarToday; main: string | null }) {
               <Ja wrap>{today.point.summary}</Ja>
             </h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              5 · {CHAPTER_5.title} ·{' '}
-              {today.kind === 'learn' ? `${lessonMinutes(lessonScreens(CHAPTER_5_LESSONS[today.point.id]!.beats).length)} min` : 'practice to go'}
+              {chapterLabel(chapterOf(today.point)!)} ·{' '}
+              {today.kind === 'learn' ? `${lessonMinutes(lessonScreens(COURSE_LESSONS[today.point.id]!.beats).length)} min` : 'practice to go'}
             </p>
           </div>
           {today.point.hook && (
@@ -184,23 +184,43 @@ function Tile({ name, note, icon, disabled = false, onClick }: { name: string; n
   );
 }
 
-/** Chapter 5, taught the new way: its points, and how many are solid. */
-function NewChapter({ progressOf, next }: { progressOf: (point: GrammarPoint) => PointProgress; next: GrammarPoint | null }) {
+/**
+ * The chapters taught the new way, in one card: each a heading with how many
+ * of its points are solid; the chapter being worked on is unfolded, with its
+ * points. One chapter is unfolded at a time.
+ */
+function NewChapters({ progressOf, next }: { progressOf: (point: GrammarPoint) => PointProgress; next: GrammarPoint | null }) {
   const statusOf = (point: GrammarPoint) => pointStatus(point, progressOf(point));
-  const solid = CHAPTER_5.points.filter((p) => statusOf(p) === 'solid').length;
+  const current = (next && chapterOf(next)) ?? NEW_COURSE[0]!;
+  const [open, setOpen] = useState<GrammarChapter | null>(current);
   return (
     <div className={`p-2 sm:p-3 ${CARD}`}>
-      <p className="flex items-baseline gap-3 px-2 pt-1.5 pb-1">
-        <span className="flex-1 font-semibold">5 · {CHAPTER_5.title}</span>
-        <span className="text-sm text-stone-500 tabular-nums dark:text-stone-400">
-          {solid}/{CHAPTER_5.points.length}
-        </span>
-      </p>
-      <ol>
-        {CHAPTER_5.points.map((point) => (
-          <PointRow key={point.id} point={point} status={statusOf(point)} next={point === next} hover="hover:bg-stone-100 dark:hover:bg-stone-700/40" />
-        ))}
-      </ol>
+      {NEW_COURSE.map((chapter) => {
+        const solid = chapter.points.filter((p) => statusOf(p) === 'solid').length;
+        const unfolded = open === chapter;
+        return (
+          <div key={chapter.id}>
+            <button
+              type="button"
+              onClick={() => setOpen(unfolded ? null : chapter)}
+              aria-expanded={unfolded}
+              className="flex w-full items-baseline gap-3 rounded-xl px-2 pt-1.5 pb-1 text-left hover:bg-stone-100 dark:hover:bg-stone-700/40"
+            >
+              <span className={`flex-1 ${chapter === current ? 'font-semibold' : ''}`}>{chapterLabel(chapter)}</span>
+              <span className="text-sm text-stone-500 tabular-nums dark:text-stone-400">
+                {solid}/{chapter.points.length}
+              </span>
+            </button>
+            {unfolded && (
+              <ol>
+                {chapter.points.map((point) => (
+                  <PointRow key={point.id} point={point} status={statusOf(point)} next={point === next} hover="hover:bg-stone-100 dark:hover:bg-stone-700/40" />
+                ))}
+              </ol>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

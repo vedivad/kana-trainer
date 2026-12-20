@@ -1,6 +1,7 @@
-// A practice round of a point taught the new way (a prototype on chapter 5):
-// ten generated questions (fill the gaps, build the sentence, pick what it
-// means), only with grammar met so far and preferring words learned in
+// A practice round of a point taught the new way (a prototype on chapters 1
+// and 5): ten generated questions (fill the gaps, build the sentence, pick
+// what it means; for です sentences also type the ending and answer a
+// question), only with grammar met so far and preferring words learned in
 // Vocabulary. The first answer counts and is explained. Attempts go to the
 // particle log under the level `course:<point id>`, which makes the point's score.
 // The Grammar tab's Practice is a mixed round over every point learned, more
@@ -10,19 +11,21 @@ import { VOCABULARY_BY_ID } from '../../data/vocabulary.ts';
 import { db } from '../../db/instance.ts';
 import { addParticleAttempt, getParticleAttempts, getSettings, getVocabCards } from '../../db/repo.ts';
 import { COURSE_PRACTICE } from '../../engine/config.ts';
-import { type CoursePointId, type CourseQuestion, MIXED_LEVEL, buildCourseRound, frameConcepts, frameText, gapConcepts, mixWeights, whyNot } from '../../engine/coursePractice.ts';
+import { type CoursePointId, type CourseQuestion, MIXED_LEVEL, buildCourseRound, frameConcepts, frameEnglish, frameMarked, frameText, gapConcepts, mixWeights, whyNot } from '../../engine/coursePractice.ts';
 import { pointById } from '../../engine/grammar.ts';
-import type { Particle } from '../../engine/particles.ts';
 import { rngFromTime } from '../../engine/rng.ts';
-import { CHAPTER_5 } from '../../data/chapter5.ts';
+import { NEW_COURSE } from '../../data/newCourse.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
-import { BuildQuestion, GapsQuestion, MarkedText, MeaningQuestion, type Outcome } from '../components/CourseQuestions.tsx';
+import { BuildQuestion, GapsQuestion, MarkedText, MeaningQuestion, type Outcome, PickQuestion, TypeQuestion } from '../components/CourseQuestions.tsx';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
 import { PROMPT } from '../drill.ts';
 import { learnedPoints, loadCourseProgress } from '../grammarProgress.ts';
 import { useStepKeys } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { sfx } from '../sfx.ts';
+
+/** Endings, which are longer than a particle but still one tile. */
+const ENDING_PIECES: ReadonlySet<string> = new Set(['です', 'じゃないです', 'ですか']);
 
 interface Loaded {
   effects: boolean;
@@ -33,13 +36,13 @@ interface Loaded {
 
 export function CoursePracticeScreen(props: { pointId: string } | { mixed: true }) {
   const pointId = 'pointId' in props ? props.pointId : null;
-  const point = pointId === null ? null : pointById([CHAPTER_5], pointId);
+  const point = pointId === null ? null : pointById(NEW_COURSE, pointId);
   const back = pointId === null ? '#/grammar' : `#/grammar/${pointId}`;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [round, setRound] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([getSettings(db), getVocabCards(db), pointId === null ? Promise.all([loadCourseProgress(db, [CHAPTER_5]), getParticleAttempts(db)]) : null]).then(([settings, cards, mixed]) => {
+    void Promise.all([getSettings(db), getVocabCards(db), pointId === null ? Promise.all([loadCourseProgress(db, NEW_COURSE), getParticleAttempts(db)]) : null]).then(([settings, cards, mixed]) => {
       if (cancelled) return;
       const familiar = new Set(cards.flatMap((c) => VOCABULARY_BY_ID.get(c.wordId)?.kana ?? []));
       setLoaded({ effects: settings.soundEffects, familiar, weights: mixed ? mixWeights(learnedPoints(mixed[0]), mixed[1]) : undefined });
@@ -62,7 +65,7 @@ export function CoursePracticeScreen(props: { pointId: string } | { mixed: true 
         (point ? (
           <Round key={round} point={point.id as CoursePointId} title={point.title} loaded={loaded} onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />
         ) : (
-          <Round key={round} point={learned.at(-1)!} title={`${CHAPTER_5.title}: everything so far`} loaded={loaded} mixed onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />
+          <Round key={round} point={learned.at(-1)!} title="Everything so far" loaded={loaded} mixed onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />
         ))}
     </main>
   );
@@ -73,7 +76,7 @@ interface Result {
   outcome: Outcome;
 }
 
-const ASK: Record<CourseQuestion['kind'], string> = { fill: 'Fill the gaps', build: 'Build the sentence', meaning: 'What does it mean?' };
+const ASK: Record<CourseQuestion['kind'], string> = { fill: 'Fill the gaps', build: 'Build the sentence', meaning: 'What does it mean?', type: 'Type the end of the sentence', answer: 'Answer the question' };
 
 function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point: CoursePointId; title: string; loaded: Loaded; mixed?: boolean; onExit: () => void; onAgain: () => void }) {
   const questions = useMemo(() => buildCourseRound({ point, rng: rngFromTime(new Date()), familiar: loaded.familiar, weights: loaded.weights }), [point, loaded.familiar, loaded.weights]);
@@ -88,7 +91,9 @@ function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point
       setResults((r) => [...r, { question: q, outcome }]);
       const concepts = gapConcepts(q.frame);
       const variant = q.kind === 'meaning' ? q.options.find((o) => o.en === outcome.answer)?.variant : undefined;
-      const missed = q.kind === 'meaning' ? (variant?.concept ? [variant.concept] : []) : [...new Set(outcome.missed.map((i) => concepts[i]!))];
+      // A typed ending or an answer is about the sentence's ending, or its age (the last concept).
+      const missed =
+        q.kind === 'meaning' ? (variant?.concept ? [variant.concept] : []) : q.kind === 'type' || q.kind === 'answer' ? (outcome.correct ? [] : [frameConcepts(q.frame).at(-1)!]) : [...new Set(outcome.missed.map((i) => concepts[i]!))];
       void addParticleAttempt(
         db,
         { sentence: frameText(q.frame), level: mixed ? MIXED_LEVEL : `course:${point}`, correct: outcome.correct, answer: outcome.answer, keys: [...new Set(frameConcepts(q.frame))], missed },
@@ -114,7 +119,7 @@ function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point
     <>
       <DrillHeader title="Practice" onExit={onExit} levelName={title} progress={{ value: index, max: questions.length }} />
       <div className="flex flex-1 flex-col items-center gap-3 pt-4">
-        <p className={PROMPT}>{ASK[question.kind]}</p>
+        <p className={PROMPT}>{question.kind === 'type' && question.frame.be?.noun.age !== undefined ? 'Say the age' : ASK[question.kind]}</p>
         <Question key={index} question={question} effects={loaded.effects} onDone={done} />
         {answered && (
           <Button onClick={next} className="mt-2 w-full" autoFocus>
@@ -136,10 +141,12 @@ function Question({ question: q, effects, onDone }: { question: CourseQuestion; 
         mode="practice"
         active
         effects={effects}
-        whyNot={(word, gap, got) => (gap < 0 ? `${word} takes no particle.` : got.length > 1 ? `One particle after ${word}.` : whyNot(concepts[gap]!, got as Particle))}
+        whyNot={(word, gap, got) => (gap < 0 ? `${word} takes no particle.` : got.length > 1 && !ENDING_PIECES.has(got) ? `One particle after ${word}.` : whyNot(concepts[gap]!, got))}
         onDone={onDone}
       />
     );
+  if (q.kind === 'type') return <TypeQuestion spec={{ shown: q.shown, en: q.en, answer: q.answer, why: q.why }} mode="practice" active effects={effects} onDone={onDone} />;
+  if (q.kind === 'answer') return <PickQuestion context={q.context} ja={q.ja} options={q.options} active effects={effects} onDone={onDone} />;
   return (
     <MeaningQuestion
       text={q.text}
@@ -180,8 +187,12 @@ function Summary({ title, results, mixed, onAgain, onDone }: { title: string; re
           <ul className="divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200 dark:divide-stone-700 dark:bg-stone-800/60 dark:ring-stone-700">
             {missed.map(({ question }, i) => (
               <li key={i} className="px-3 py-2">
-                {question.kind === 'meaning' ? <Ja wrap className="text-lg">{question.text}</Ja> : <MarkedText text={question.ja} className="text-lg" />}
-                <p className="text-sm text-stone-500 dark:text-stone-400">{question.kind === 'meaning' ? question.options.find((o) => !o.variant)?.en : question.en}</p>
+                {question.kind === 'meaning' ? <Ja wrap className="text-lg">{question.text}</Ja> : <MarkedText text={frameMarked(question.frame)} className="text-lg" />}
+                <p className="text-sm text-stone-500 dark:text-stone-400">{frameEnglish(question.frame)}</p>
+                {/* A question answered: its right answer too. */}
+                {question.kind === 'answer' && (
+                  <MarkedText text={question.options.find((o) => o.right)!.text} className="mt-1 text-base" />
+                )}
               </li>
             ))}
           </ul>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTER_5 } from '../data/chapter5.ts';
 import { GRAMMAR_COURSE } from '../data/grammarCourse.ts';
+import { NEW_COURSE } from '../data/newCourse.ts';
 import {
   type GrammarPoint,
   type PointProgress,
@@ -264,14 +265,20 @@ describe('the Grammar tab', () => {
   const solid: PointProgress = { ...NO_PROGRESS, read: true, score: { right: 9, total: 10, passed: true } };
 
   it('offers the first lesson, then practice once it is read, then the next lesson once that is solid', () => {
-    expect(grammarToday(CHAPTER_5, () => NO_PROGRESS)).toEqual({ kind: 'learn', point: first });
-    expect(grammarToday(CHAPTER_5, (p) => (p === first ? { ...NO_PROGRESS, read: true } : NO_PROGRESS))).toEqual({ kind: 'practise', point: first });
-    expect(grammarToday(CHAPTER_5, (p) => (p === first ? solid : NO_PROGRESS))).toEqual({ kind: 'learn', point: second });
-    expect(grammarToday(CHAPTER_5, () => solid)).toEqual({ kind: 'caughtUp' });
+    expect(grammarToday([CHAPTER_5], () => NO_PROGRESS)).toEqual({ kind: 'learn', point: first });
+    expect(grammarToday([CHAPTER_5], (p) => (p === first ? { ...NO_PROGRESS, read: true } : NO_PROGRESS))).toEqual({ kind: 'practise', point: first });
+    expect(grammarToday([CHAPTER_5], (p) => (p === first ? solid : NO_PROGRESS))).toEqual({ kind: 'learn', point: second });
+    expect(grammarToday([CHAPTER_5], () => solid)).toEqual({ kind: 'caughtUp' });
   });
 
-  it('gives every point of the chapter a hook for the Today card', () => {
-    for (const point of CHAPTER_5.points) expect(point.hook, point.id).toBeTruthy();
+  it('starts the new course at chapter 1, and goes on to chapter 5 once chapter 1 is solid', () => {
+    const [one, five] = NEW_COURSE;
+    expect(grammarToday(NEW_COURSE, () => NO_PROGRESS)).toEqual({ kind: 'learn', point: one!.points[0] });
+    expect(grammarToday(NEW_COURSE, (p) => (one!.points.includes(p) ? solid : NO_PROGRESS))).toEqual({ kind: 'learn', point: five!.points[0] });
+  });
+
+  it('gives every point of the new course a hook for the Today card', () => {
+    for (const chapter of NEW_COURSE) for (const point of chapter.points) expect(point.hook, point.id).toBeTruthy();
   });
 
   it('says about how long a lesson takes', () => {

@@ -3,8 +3,7 @@
 // is explained and tried again (twice, then the answer is shown), with hints on
 // request; in practice, the first answer counts and is explained.
 import { Fragment, type ReactNode, useMemo, useRef, useState } from 'react';
-import { type BuildGrade, type ChoiceOption, type Marked, type Support, alsoRight, buildTiles, gapsOf, gradeBuild, gradeGaps, parseMarked, solvedText } from '../../engine/lesson.ts';
-import type { Particle } from '../../engine/particles.ts';
+import { type BuildGrade, type ChoiceOption, type Marked, type Piece, type Support, alsoRight, buildReady, buildTiles, gapsOf, gradeBuild, gradeGaps, matchTypedForm, parseMarked, solvedText, typedForms } from '../../engine/lesson.ts';
 import { rngFromTime, shuffle } from '../../engine/rng.ts';
 import { dropZone, useDrag } from '../drag.tsx';
 import { useStepKeys } from '../keys.ts';
@@ -40,6 +39,7 @@ export function MarkedText({ text, className = '' }: { text: Marked; className?:
           <span className="whitespace-nowrap">
             <Ja>{w.kana}</Ja>
             {w.answers?.[0] ? <Ja className={ACCENT}>{w.answers[0]}</Ja> : null}
+            {w.tail}
           </span>
         </Fragment>
       ))}
@@ -117,7 +117,7 @@ function Verdict({ tone, title, children }: { tone: 'right' | 'wrong' | 'shown';
 }
 
 const PARTICLE_BUTTON =
-  'relative flex min-h-12 items-center justify-center rounded-xl bg-white px-1 font-kana text-2xl ring-1 ring-stone-300 transition-colors hover:ring-accent-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 disabled:opacity-40 dark:bg-stone-800 dark:ring-stone-600';
+  'relative flex min-h-12 items-center justify-center rounded-xl bg-white px-1 font-kana ring-1 ring-stone-300 transition-colors hover:ring-accent-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600 disabled:opacity-40 dark:bg-stone-800 dark:ring-stone-600';
 
 type GapTone = 'open' | 'filled' | 'right' | 'wrong' | 'solved';
 const GAP: Record<GapTone, string> = {
@@ -193,10 +193,19 @@ const COLUMNS: Record<number, string> = {
   8: 'grid-cols-4 sm:grid-cols-8',
 };
 
+/** With long pieces (じゃないです) among them: at most three a row on phones. */
+const LONG_COLUMNS: Record<number, string> = {
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-2 sm:grid-cols-4',
+  5: 'grid-cols-3 sm:grid-cols-5',
+  6: 'grid-cols-3',
+};
+
 export interface GapsSpec {
   ja: Marked;
   en: string;
-  choices: readonly Particle[];
+  choices: readonly Piece[];
   support?: Support;
   ask?: string;
   hints?: readonly string[];
@@ -223,12 +232,12 @@ export function GapsQuestion({
   mode: QuestionMode;
   active: boolean;
   effects: boolean;
-  whyNot: (gap: number, picked: Particle) => string;
+  whyNot: (gap: number, picked: Piece) => string;
   onDone: (outcome: Outcome) => void;
 }) {
   const gaps = useMemo(() => gapsOf(spec.ja), [spec.ja]);
   const hints = spec.hints ?? [];
-  const [picks, setPicks] = useState<(Particle | undefined)[]>(() => gaps.map(() => undefined));
+  const [picks, setPicks] = useState<(Piece | undefined)[]>(() => gaps.map(() => undefined));
   const [locked, setLocked] = useState<boolean[]>(() => gaps.map(() => false));
   const [selected, setSelected] = useState(0);
   const [missing, setMissing] = useState(false);
@@ -248,14 +257,14 @@ export function GapsQuestion({
   };
 
   /** The next gap after `from` that is still empty (round to the start), else `from`. */
-  const nextEmpty = (now: readonly (Particle | undefined)[], from: number) => {
+  const nextEmpty = (now: readonly (Piece | undefined)[], from: number) => {
     for (let k = 1; k <= now.length; k++) {
       const j = (from + k) % now.length;
       if (now[j] === undefined && !locked[j]) return j;
     }
     return from;
   };
-  const put = (at: number, p: Particle) => {
+  const put = (at: number, p: Piece) => {
     if (!open || locked[at]) return;
     const now = picks.map((x, i) => (i === at ? p : x));
     setPicks(now);
@@ -282,7 +291,7 @@ export function GapsQuestion({
   const check = () => {
     if (!open) return;
     if (picks.some((x) => x === undefined)) return setMissing(true);
-    const result = gradeGaps(spec.ja, picks as Particle[]);
+    const result = gradeGaps(spec.ja, picks as Piece[]);
     const right = result.every(Boolean);
     const outcome = first ?? { correct: right && !asked, answer: picks.map((p) => shown(p ?? '?')).join(' '), missed: result.flatMap((ok, i) => (ok ? [] : [i])) };
     if (!first) setFirst(outcome);
@@ -306,7 +315,7 @@ export function GapsQuestion({
   };
 
   const gapOf = (zone: string | null) => (zone?.startsWith('gap-') ? Number(zone.slice(4)) : -1);
-  const { drag, source, ghost } = useDrag<Particle>((p, over) => {
+  const { drag, source, ghost } = useDrag<Piece>((p, over) => {
     const at = gapOf(dropZone(over));
     if (at >= 0) put(at, p);
   });
@@ -333,6 +342,8 @@ export function GapsQuestion({
     const tone: GapTone = checked ? (checked[i] ? 'right' : 'wrong') : locked[i] ? 'right' : 'filled';
     return { text: p, tone, none: p === '' };
   });
+  /** Endings such as じゃないです among the choices: fewer to a row. */
+  const long = spec.choices.some((p) => p.length > 2);
   const wrongs = checked ? gaps.flatMap((_, i) => (!checked[i] && picks[i] !== undefined ? [{ gap: i, picked: picks[i]! }] : [])) : [];
   const notes = state === 'right' ? gaps.flatMap((gap, i) => alsoRight(gap.kana, picks[i]!, gap.answers!) ?? []) : [];
 
@@ -344,9 +355,9 @@ export function GapsQuestion({
       </div>
       {open && (
         <>
-          <div className={`grid w-full gap-2 ${COLUMNS[spec.choices.length] ?? 'grid-cols-4'}`} role="group" aria-label="Particles">
+          <div className={`grid w-full gap-2 ${long ? (LONG_COLUMNS[spec.choices.length] ?? 'grid-cols-3') : (COLUMNS[spec.choices.length] ?? 'grid-cols-4')}`} role="group" aria-label="Particles">
             {spec.choices.map((p, i) => (
-              <button key={p} type="button" onClick={() => put(selected, p)} aria-label={p === '' ? 'No particle' : p} className={PARTICLE_BUTTON} lang="ja" {...source(p, p === '' ? 'No particle' : p)}>
+              <button key={p} type="button" onClick={() => put(selected, p)} aria-label={p === '' ? 'No particle' : p} className={`${PARTICLE_BUTTON} ${p.length > 2 ? 'text-lg' : 'text-2xl'}`} lang="ja" {...source(p, p === '' ? 'No particle' : p)}>
                 {p === '' ? <span className="font-sans text-sm leading-tight">No particle</span> : <Ja>{p}</Ja>}
                 <span className="absolute top-1 right-1.5 hidden font-sans text-[0.65rem] text-stone-400 lg:block">{i + 1}</span>
               </button>
@@ -511,7 +522,8 @@ export function ChooseQuestion({ spec, active, effects, onDone }: { spec: Choose
 export interface BuildSpec {
   ja: Marked;
   en: string;
-  extras: readonly Particle[];
+  extras: readonly Piece[];
+  extraWords?: readonly string[];
   support?: Support;
   hints?: readonly string[];
   explain?: string;
@@ -568,7 +580,7 @@ export function BuildQuestion({
   whyNot: (word: string, gap: number, got: string) => string;
   onDone: (outcome: Outcome) => void;
 }) {
-  const [tiles] = useState(() => shuffle(rngFromTime(new Date()), buildTiles(spec.ja, spec.extras)));
+  const [tiles] = useState(() => shuffle(rngFromTime(new Date()), buildTiles(spec.ja, spec.extras, spec.extraWords)));
   const hints = spec.hints ?? [];
   const gaps = useMemo(() => gapsOf(spec.ja), [spec.ja]);
   const [placed, setPlaced] = useState<number[]>([]);
@@ -586,8 +598,8 @@ export function BuildQuestion({
   const [marker, setMarker] = useState<{ left: number; top: number; height: number } | null>(null);
   const open = state === 'open';
   const tileOf = (id: number) => tiles.find((t) => t.id === id)!;
-  const wordsDown = tiles.filter((t) => t.kind === 'word').every((t) => placed.includes(t.id));
   const built = placed.map(tileOf);
+  const wordsDown = buildReady(spec.ja, built);
 
   const finish = (outcome: Outcome, end: 'right' | 'shown') => {
     setState(end);
@@ -671,11 +683,13 @@ export function BuildQuestion({
     }
   });
 
+  const words = parseMarked(spec.ja);
+  const ending = words.at(-1)!.answers?.[0];
   const problems = grade
     ? [
-        ...grade.phrases.filter((p) => !p.correct).map((p) => whyNot(p.word, gaps.findIndex((w) => w.kana === p.word), p.got)),
+        ...grade.phrases.filter((p) => !p.correct).map((p) => (p.extra ? `${p.word} isn’t in this sentence.` : whyNot(p.word, gaps.findIndex((w) => w.kana === p.word), p.got))),
         ...(grade.leadingParticle ? ['A particle comes after its word, never first.'] : []),
-        ...(grade.verbNotLast ? ['The verb comes last, with nothing after it.'] : []),
+        ...(grade.verbNotLast ? [ending ? `The sentence ends in ${words.at(-1)!.kana}${ending}.` : 'The verb comes last, with nothing after it.'] : []),
       ]
     : [];
   const wrongWords = new Set(grade?.phrases.filter((p) => !p.correct).map((p) => p.word));
@@ -873,6 +887,240 @@ export function MeaningQuestion({ text, options, active, effects, onDone }: { te
                 <Rich text={chosen.wrong.reason} />
               </p>
             </>
+          )}
+        </Verdict>
+      )}
+    </div>
+  );
+}
+
+// ---- Type it ----
+
+export interface TypeSpec {
+  /** Japanese (marked) with ＿ where the typed part goes, or a number or English to say. */
+  shown: Marked;
+  en?: string;
+  /** In kana; romaji and the forms that mean the same are taken too. */
+  answer: string;
+  support?: Support;
+  hints?: readonly string[];
+  explain?: string;
+  /** Why a typed answer is wrong, by its kana. */
+  why?: Readonly<Record<string, string>>;
+}
+
+/** Endings a typed answer is often mistaken for, so a wrong one can be named. */
+const TYPED_PIECES = ['です', 'じゃないです', 'ですか'];
+
+/** The line for a wrong typed answer: the one written for it, else what the ending typed says; null when nothing fits. */
+function typedWhy(spec: TypeSpec, typed: string): string | null {
+  const written = Object.entries(spec.why ?? {}).find(([kana]) => matchTypedForm(kana, typed) !== null);
+  if (written) return written[1];
+  const piece = TYPED_PIECES.find((p) => p !== spec.answer && matchTypedForm(p, typed) !== null);
+  if (piece && TYPED_PIECES.includes(spec.answer)) return `${piece} isn’t it: the English says something else.`;
+  return null;
+}
+
+const hasKana = (s: string) => /[぀-ヿ]/.test(s);
+
+/**
+ * A form typed in romaji or kana (spacing and case free), with the forms that
+ * mean the same taken too (じゃありません for じゃないです). In a lesson a
+ * wrong answer can be typed again, twice; in practice the first one counts.
+ */
+export function TypeQuestion({ spec, mode, active, effects, onDone }: { spec: TypeSpec; mode: QuestionMode; active: boolean; effects: boolean; onDone: (outcome: Outcome) => void }) {
+  const hints = spec.hints ?? [];
+  const [typed, setTyped] = useState('');
+  const [tries, setTries] = useState(0);
+  const [hintsShown, setHintsShown] = useState(spec.support === 'guided' && hints.length > 0 ? 1 : 0);
+  const [asked, setAsked] = useState(false);
+  const [state, setState] = useState<'open' | 'wrong' | 'right' | 'shown'>('open');
+  const [first, setFirst] = useState<Outcome | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const [matched, setMatched] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const editable = state === 'open' || state === 'wrong';
+  const finished = state === 'right' || state === 'shown';
+
+  const finish = (outcome: Outcome, end: 'right' | 'shown') => {
+    setState(end);
+    onDone(outcome);
+  };
+  const check = () => {
+    if (!editable || !typed.trim()) return;
+    const form = matchTypedForm(spec.answer, typed);
+    const right = form !== null;
+    const outcome = first ?? { correct: right && !asked, answer: typed.trim(), missed: right ? [] : [0] };
+    if (!first) setFirst(outcome);
+    setTries((t) => t + 1);
+    if (effects) sfx.play(right ? 'right' : 'wrong');
+    setWhy(right ? null : typedWhy(spec, typed));
+    if (right) {
+      setMatched(form);
+      finish(outcome, 'right');
+    } else if (mode === 'practice' || tries + 1 >= TRIES) finish(outcome, 'shown');
+    else {
+      setState('wrong');
+      input.current?.select();
+    }
+  };
+  const show = () => {
+    setAsked(true);
+    finish(first ?? { correct: false, answer: typed.trim() || '?', missed: [0] }, 'shown');
+  };
+  const blank = spec.shown.includes('＿');
+  // A blank for a word (＿[です]: an age) takes the answer as the word; a blank after a word, as its ending.
+  const wordBlank = spec.shown.includes('＿[');
+  const solved = !blank ? null : wordBlank ? spec.shown.replace('＿', spec.answer) : spec.shown.replace(/(\S*)＿/, (_, word: string) => `${word}[${spec.answer}]`);
+  const other = matched !== null && matched !== spec.answer ? matched : null;
+  const romaji = typedForms(spec.answer)[0]!.romaji;
+  return (
+    <div className="flex w-full flex-col items-center gap-3 text-center">
+      <div className="flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+        {finished && solved ? (
+          <MarkedText text={solved} className="text-2xl" />
+        ) : hasKana(spec.shown) ? (
+          <MarkedText text={spec.shown.replace('＿', '＿＿＿')} className="text-2xl" />
+        ) : (
+          <p className="text-3xl font-semibold tabular-nums">{spec.shown}</p>
+        )}
+        {spec.en && <p className="text-sm text-stone-500 dark:text-stone-400">{spec.en}</p>}
+      </div>
+      <form
+        className="flex w-full flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          check();
+        }}
+      >
+        <label className="w-full">
+          <span className="sr-only">Your answer, in romaji or kana</span>
+          <input
+            ref={input}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            readOnly={!editable || !active}
+            autoFocus={active}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="done"
+            lang="en"
+            placeholder="romaji or kana"
+            className={`min-h-14 w-full rounded-2xl px-4 text-center text-2xl placeholder:text-stone-300 focus:outline-none dark:placeholder:text-stone-600 ${
+              state === 'right'
+                ? 'bg-emerald-50 ring-2 ring-emerald-500 dark:bg-emerald-900/30'
+                : state === 'shown' || state === 'wrong'
+                  ? 'bg-red-50 ring-2 ring-red-400 dark:bg-red-900/30'
+                  : 'bg-white ring-1 ring-stone-300 focus:ring-2 focus:ring-accent-600 dark:bg-stone-800 dark:ring-stone-600'
+            }`}
+          />
+        </label>
+        {editable && (
+          <Button type="submit" disabled={!typed.trim()} className="w-full">
+            Check <KeyHint>Enter</KeyHint>
+          </Button>
+        )}
+      </form>
+      {state === 'wrong' && (
+        <Verdict tone="wrong" title="Not quite">
+          <p className="mt-1">{why ? <Rich text={why} /> : 'Change it and check again, or take a hint.'}</p>
+        </Verdict>
+      )}
+      {editable && mode === 'learn' && <HintBar hints={hints} shownCount={hintsShown} onHint={() => (setHintsShown((n) => n + 1), setAsked(true))} onShow={show} />}
+      {editable && mode === 'practice' && (
+        <button type="button" onClick={show} className="text-sm text-stone-500 underline-offset-4 hover:underline dark:text-stone-400">
+          I don’t know
+        </button>
+      )}
+      {finished && (
+        <Verdict tone={state === 'right' ? 'right' : mode === 'practice' ? 'wrong' : 'shown'} title={state === 'right' ? (tries === 1 && !asked ? 'Right' : 'Right this time') : mode === 'practice' ? 'Not quite' : 'The answer'}>
+          {state === 'shown' && why && (
+            <p className="mt-1">
+              <Rich text={why} />
+            </p>
+          )}
+          {/* A sentence shows its ending filled in; a number or a word to say gets it here, with its romaji. */}
+          {(!solved || wordBlank) && (
+            <p className="mt-1">
+              <Ja className="text-base">{spec.answer}</Ja> <span className="text-stone-500 dark:text-stone-400">({romaji})</span>
+            </p>
+          )}
+          {other && (
+            <p className="mt-1">
+              <Ja>{other}</Ja> is right too: it means the same, a little more formally.
+            </p>
+          )}
+          {spec.explain && (
+            <p className="mt-1">
+              <Rich text={spec.explain} />
+            </p>
+          )}
+        </Verdict>
+      )}
+    </div>
+  );
+}
+
+// ---- Pick the answer ----
+
+export interface PickOption {
+  /** Japanese (marked) or English. */
+  text: string;
+  right: boolean;
+  /** For a wrong one: why it isn't that. */
+  why?: string;
+}
+
+/**
+ * A prompt (a situation in English, a sentence in Japanese) and a few
+ * options, of which the first pick counts; a wrong one is explained.
+ */
+export function PickQuestion({ context, ja, options, active, effects, onDone }: { context?: string; ja?: Marked; options: readonly PickOption[]; active: boolean; effects: boolean; onDone: (outcome: Outcome) => void }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const pick = (i: number) => {
+    if (picked !== null) return;
+    setPicked(i);
+    const right = options[i]!.right;
+    if (effects) sfx.play(right ? 'right' : 'wrong');
+    onDone({ correct: right, answer: options[i]!.text, missed: right ? [] : [0] });
+  };
+  useStepKeys((key) => {
+    if (!active || picked !== null || !/^[1-9]$/.test(key)) return;
+    if (options[Number(key) - 1]) pick(Number(key) - 1);
+  });
+  const chosen = picked === null ? null : options[picked]!;
+  return (
+    <div className="flex w-full flex-col items-center gap-3 text-center">
+      <div className="flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-2xl bg-white p-4 ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
+        {context && <p className="text-stone-600 dark:text-stone-300">{context}</p>}
+        {ja && <MarkedText text={ja} className="text-2xl" />}
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        {options.map((o, i) => {
+          const look =
+            picked === null
+              ? 'bg-white ring-1 ring-stone-300 hover:bg-stone-100 dark:bg-stone-800 dark:ring-stone-600 dark:hover:bg-stone-700'
+              : o.right
+                ? 'bg-emerald-100 ring-2 ring-emerald-600 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100'
+                : i === picked
+                  ? 'bg-red-100 ring-2 ring-red-600 text-red-900 dark:bg-red-900/50 dark:text-red-100'
+                  : 'bg-white ring-1 ring-stone-200 opacity-60 dark:bg-stone-800 dark:ring-stone-700';
+          return (
+            <button key={i} type="button" disabled={picked !== null} onClick={() => pick(i)} className={`relative flex min-h-12 items-center justify-center rounded-xl px-4 py-2 transition-colors ${look}`}>
+              {isJapanese(o.text) ? <MarkedText text={o.text} className="text-xl" /> : <span>{o.text}</span>}
+              <span className="absolute top-1 right-2 hidden text-[0.65rem] text-stone-400 lg:block">{i + 1}</span>
+            </button>
+          );
+        })}
+      </div>
+      {chosen && (
+        <Verdict tone={chosen.right ? 'right' : 'wrong'} title={chosen.right ? 'Right' : 'Not quite'}>
+          {chosen.why && (
+            <p className="mt-1">
+              <Rich text={chosen.why} />
+            </p>
           )}
         </Verdict>
       )}

@@ -3,7 +3,7 @@
 // written notes of a point taught the new way, the lesson of one from the
 // first course. Nothing is logged; reading here marks no lesson as read.
 import { useMemo, useState } from 'react';
-import { CHAPTER_5 } from '../../data/chapter5.ts';
+import { NEW_COURSE } from '../../data/newCourse.ts';
 import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
 import type { GrammarChapter, GrammarPoint } from '../../engine/grammar.ts';
 import { searchPoints } from '../../engine/grammar.ts';
@@ -11,7 +11,7 @@ import { DrillHeader, Ja } from '../components/Drill.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { useStepKeys } from '../keys.ts';
 import { navigate } from '../router.ts';
-import { Chapter5Notes } from './Chapter5Notes.tsx';
+import { CourseNotes } from './CourseNotes.tsx';
 import { GrammarLesson } from './GrammarLessons.tsx';
 
 const BACK = '#/grammar';
@@ -19,7 +19,7 @@ const LABEL = 'text-sm font-semibold uppercase tracking-wider text-stone-500 dar
 
 /** The chapters as the reference shows them: the one taught the new way first, then the first course's, each with its number. */
 const PARTS: readonly { name: string; chapters: readonly { number: number; chapter: GrammarChapter }[] }[] = [
-  { name: 'New lessons', chapters: [{ number: 5, chapter: CHAPTER_5 }] },
+  { name: 'New lessons', chapters: NEW_COURSE.map((chapter) => ({ number: chapter.number!, chapter })) },
   { name: 'First course', chapters: GRAMMAR_COURSE.map((chapter, i) => ({ number: i + 1, chapter })) },
 ];
 
@@ -82,7 +82,7 @@ export function GrammarReferenceScreen() {
           <h3 className="text-xl font-semibold">
             <Ja wrap>{open.title}</Ja>
           </h3>
-          {open.interactive ? <Chapter5Notes pointId={open.id} /> : <GrammarLesson pointId={open.id} />}
+          {open.interactive ? <CourseNotes pointId={open.id} /> : <GrammarLesson pointId={open.id} />}
         </Sheet>
       )}
     </main>

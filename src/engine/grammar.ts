@@ -6,9 +6,8 @@
 import type { AdjectiveLevel } from './adjectives.ts';
 import { GRAMMAR } from './config.ts';
 import type { ParticleLevel } from './particles.ts';
-import { normalizeRomajiAnswer, squash } from './pieces.ts';
+import { matchTypedForm, typedForms } from './lesson.ts';
 import { type Rng, shuffle } from './rng.ts';
-import { toRomaji } from './romaji.ts';
 import type { PlainLevel } from './verbPlain.ts';
 import type { TeLevel } from './verbTe.ts';
 import type { VerbLevel } from './verbs.ts';
@@ -43,8 +42,8 @@ export interface GrammarPoint {
   tries: readonly TryQuestion[];
   /**
    * Taught by an interactive lesson (engine/lesson.ts), which takes the place
-   * of Read and Try: explanations and questions in one go. A prototype, for
-   * chapter 5 (data/chapter5.ts).
+   * of Read and Try: explanations and questions in one go (data/chapter1.ts,
+   * data/chapter5.ts).
    */
   interactive?: boolean;
   /** The lesson's question in a few large characters, for the Grammar tab's Today card ("に or で?"). */
@@ -53,6 +52,8 @@ export interface GrammarPoint {
 
 export interface GrammarChapter {
   id: string;
+  /** Its number in the planned 15-chapter course, for a chapter taught the new way (the first course numbers its chapters by their place). */
+  number?: number;
   title: string;
   points: readonly GrammarPoint[];
 }
@@ -75,33 +76,11 @@ export function optionOrder(question: Extract<TryQuestion, { kind: 'pick' }>, rn
   return [...shuffle(rng, indices.filter((i) => !last.includes(i))), ...last];
 }
 
-/**
- * The other polite negatives, which mean the same as the forms the lessons
- * teach (as the Adjectives drill accepts them): じゃありません for じゃないです,
- * では for じゃ, くありません for くないです, and their pasts. Each with its
- * romaji, since the は of では is the particle (dewa).
- */
-const ALSO_RIGHT: readonly [string, readonly (readonly [string, string])[]][] = [
-  ['じゃなかったです', [['じゃありませんでした', 'ja arimasen deshita'], ['ではなかったです', 'dewa nakatta desu'], ['ではありませんでした', 'dewa arimasen deshita']]],
-  ['じゃないです', [['じゃありません', 'ja arimasen'], ['ではないです', 'dewa nai desu'], ['ではありません', 'dewa arimasen']]],
-  ['くなかったです', [['くありませんでした', 'ku arimasen deshita']]],
-  ['くないです', [['くありません', 'ku arimasen']]],
-];
-
-/** Every answer a typed question takes, in kana and romaji: its own first, then the forms that mean the same. */
-export function typedAnswers(question: Extract<TryQuestion, { kind: 'type' }>): { kana: string; romaji: string }[] {
-  const own = { kana: question.answer, romaji: toRomaji(question.answer) };
-  const rule = ALSO_RIGHT.find(([ending]) => question.answer.endsWith(ending));
-  if (!rule) return [own];
-  const stem = question.answer.slice(0, -rule[0].length);
-  return [own, ...rule[1].map(([kana, romaji]) => ({ kana: stem + kana, romaji: toRomaji(stem) + romaji }))];
-}
+/** Every answer a typed question takes, in kana and romaji: its own first, then the forms that mean the same (じゃありません for じゃないです, …). */
+export const typedAnswers = (question: Extract<TryQuestion, { kind: 'type' }>): { kana: string; romaji: string }[] => typedForms(question.answer);
 
 /** Which of a typed question's answers was typed (in romaji, or in kana), or null. */
-export function matchTyped(question: Extract<TryQuestion, { kind: 'type' }>, typed: string): string | null {
-  const given = squash(normalizeRomajiAnswer(typed));
-  return typedAnswers(question).find((a) => given === squash(a.romaji) || given === squash(a.kana))?.kana ?? null;
-}
+export const matchTyped = (question: Extract<TryQuestion, { kind: 'type' }>, typed: string): string | null => matchTypedForm(question.answer, typed);
 
 /** A pick is right by its index; typed romaji (or kana) only as an exact match of an answer it takes (spacing and case are free). */
 export function gradeTry(question: TryQuestion, answer: number | string): boolean {
@@ -169,13 +148,13 @@ export function nextPoint(course: readonly GrammarChapter[], progressOf: (point:
 }
 
 /**
- * What the Grammar tab's Today card offers, for a chapter taught the new way:
- * the next point that isn't solid, to learn (its lesson not done yet) or to
- * practise; once every point is solid, nothing new (a mixed round, if any).
+ * What the Grammar tab's Today card offers, for the chapters taught the new
+ * way: the next point that isn't solid, to learn (its lesson not done yet) or
+ * to practise; once every point is solid, nothing new (a mixed round, if any).
  */
 export type GrammarToday = { kind: 'learn' | 'practise'; point: GrammarPoint } | { kind: 'caughtUp' };
-export function grammarToday(chapter: GrammarChapter, progressOf: (point: GrammarPoint) => PointProgress): GrammarToday {
-  const point = nextPoint([chapter], progressOf);
+export function grammarToday(course: readonly GrammarChapter[], progressOf: (point: GrammarPoint) => PointProgress): GrammarToday {
+  const point = nextPoint(course, progressOf);
   if (!point) return { kind: 'caughtUp' };
   return { kind: progressOf(point).read ? 'practise' : 'learn', point };
 }

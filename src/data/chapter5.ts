@@ -3,12 +3,13 @@
 // examples and questions that ask more of the learner as it goes), then
 // practised by generated rounds (engine/coursePractice.ts, level
 // `course:<id>`). Notes to look things up later are in
-// ui/screens/Chapter5Notes.tsx.
+// ui/screens/CourseNotes.tsx.
 import type { GrammarChapter } from '../engine/grammar.ts';
 import type { Lesson } from '../engine/lesson.ts';
 
 export const CHAPTER_5: GrammarChapter = {
   id: 'going-places',
+  number: 5,
   title: 'Going places',
   points: [
     { id: 'go-ni-he', title: 'に and へ: where you go', summary: 'Where you go', hook: 'がっこうに', interactive: true, target: { drill: 'course', level: 'course:go-ni-he' }, tries: [] },

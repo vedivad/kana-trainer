@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { CHAPTER_1, CHAPTER_1_LESSONS } from '../data/chapter1.ts';
 import { CHAPTER_5, CHAPTER_5_LESSONS } from '../data/chapter5.ts';
-import { type LessonBeat, alsoRight, buildTiles, gapsOf, generalWhy, gradeBuild, gradeGaps, isQuestion, lessonScreens, parseMarked, solvedText } from './lesson.ts';
-import { pointSteps } from './grammar.ts';
+import { COURSE_LESSONS, NEW_COURSE } from '../data/newCourse.ts';
+import { type LessonBeat, alsoRight, buildReady, buildTiles, gapsOf, generalWhy, gradeBuild, gradeGaps, isQuestion, lessonScreens, matchTypedForm, parseMarked, solvedText, typedForms } from './lesson.ts';
+import { allPoints, pointSteps } from './grammar.ts';
 
 describe('marked text', () => {
   it('reads words, particles, alternatives and no particle', () => {
@@ -12,6 +14,25 @@ describe('marked text', () => {
     ]);
     expect(solvedText('あした[-] がっこう[に|へ] いきます')).toBe('あした がっこうに いきます');
     expect(gapsOf('えき[で] でんしゃ[に] のります').map((g) => g.kana)).toEqual(['えき', 'でんしゃ']);
+  });
+
+  it('marks a です sentence’s ending like a particle, with punctuation after it', () => {
+    expect(parseMarked('たなか[です]。 よろしく')).toEqual([{ kana: 'たなか', answers: ['です'], tail: '。' }, { kana: 'よろしく' }]);
+    expect(solvedText('わたし[は] がくせい[じゃないです]。 かいしゃいん[です]。')).toBe('わたしは がくせいじゃないです。 かいしゃいんです。');
+  });
+});
+
+describe('typed answers', () => {
+  it('take romaji or kana, spacing and case free, and the forms that mean the same', () => {
+    expect(matchTypedForm('じゃないです', 'ja nai desu')).toBe('じゃないです');
+    expect(matchTypedForm('じゃないです', 'Janai Desu')).toBe('じゃないです');
+    expect(matchTypedForm('じゃないです', 'じゃないです')).toBe('じゃないです');
+    expect(matchTypedForm('じゃないです', 'ja arimasen')).toBe('じゃありません');
+    expect(matchTypedForm('じゃないです', 'dewa arimasen')).toBe('ではありません');
+    expect(matchTypedForm('じゃないです', 'desu')).toBeNull();
+    expect(matchTypedForm('さんじゅうろく', 'san juu roku')).toBe('さんじゅうろく');
+    expect(matchTypedForm('ですか', 'desu')).toBeNull();
+    expect(typedForms('ですか')).toEqual([{ kana: 'ですか', romaji: 'desuka' }]);
   });
 });
 
@@ -36,6 +57,36 @@ describe('answers', () => {
     expect(gradeBuild(ja, [w('こうえん'), p('へ'), w('ともだち'), p('と'), w('いきます')]).correct).toBe(true);
   });
 
+  it('builds a です sentence with its ending last, and names a word that isn’t in it', () => {
+    const ja = 'たなかさん[は] せんせい[じゃないです]';
+    expect(gradeBuild(ja, [w('たなかさん'), p('は'), w('せんせい'), p('じゃないです')]).correct).toBe(true);
+    const backwards = gradeBuild(ja, [w('せんせい'), p('じゃないです'), w('たなかさん'), p('は')]);
+    expect(backwards.correct).toBe(false);
+    expect(backwards.verbNotLast).toBe(true);
+    expect(gradeBuild(ja, [w('たなかさん'), p('は'), w('せんせい'), p('です')]).phrases[1]!.correct).toBe(false);
+    const extra = gradeBuild(ja, [w('たなかさん'), p('は'), w('いしゃ'), w('せんせい'), p('じゃないです')]);
+    expect(extra.correct).toBe(false);
+    expect(extra.phrases.find((x) => x.word === 'いしゃ')?.extra).toBe(true);
+    expect(buildTiles(ja, ['です'], ['いしゃ']).map((t) => [t.text, t.kind])).toEqual([
+      ['たなかさん', 'word'],
+      ['は', 'particle'],
+      ['せんせい', 'word'],
+      ['じゃないです', 'particle'],
+      ['です', 'particle'],
+      ['いしゃ', 'word'],
+    ]);
+  });
+
+  it('can be checked once the sentence’s words are down, without the extra word tiles', () => {
+    const ja = 'わたし[は] にほんじん[です]';
+    const right = [w('わたし'), p('は'), w('にほんじん'), p('です')];
+    expect(buildReady(ja, right)).toBe(true);
+    expect(gradeBuild(ja, right).correct).toBe(true);
+    // The extra word in place of a real one can be checked, and is wrong.
+    expect(buildReady(ja, [w('わたし'), p('は'), w('アメリカじん'), p('です')])).toBe(true);
+    expect(buildReady(ja, [w('わたし'), p('は'), p('です')])).toBe(false);
+  });
+
   it('names a wrong particle, a missing one, the verb not last and a particle first', () => {
     const ja = 'あした えき[で] でんしゃ[に] のります';
     const g = gradeBuild(ja, [w('あした'), w('えき'), p('に'), w('でんしゃ'), w('のります')]);
@@ -53,6 +104,7 @@ describe('answers', () => {
     expect(generalWhy('で', ['に', 'へ'])).toContain('Here it is に');
     expect(generalWhy('', ['に'])).toContain('needs a particle');
     expect(generalWhy('に', [''])).toContain('no particle');
+    expect(generalWhy('です', ['じゃないです'])).toBe('です says what someone is. じゃないです says what someone isn’t.');
   });
 });
 
@@ -66,8 +118,8 @@ describe('screens', () => {
     expect(lessonScreens([say, example, words, example, question, say, example, example, question, example])).toEqual([[0, 1], [2, 3], [4], [5, 6, 7], [8], [9]]);
   });
 
-  it('give chapter 5 a few reading screens between its questions', () => {
-    for (const [id, lesson] of Object.entries(CHAPTER_5_LESSONS)) {
+  it('give the new lessons a few reading screens between their questions', () => {
+    for (const [id, lesson] of Object.entries(COURSE_LESSONS)) {
       const screens = lessonScreens(lesson.beats);
       expect(screens.flat(), id).toEqual(lesson.beats.map((_, i) => i));
       const firstQuestion = screens.findIndex((s) => isQuestion(lesson.beats[s[0]!]!));
@@ -86,13 +138,32 @@ describe('also right', () => {
   });
 });
 
-describe('chapter 5', () => {
+describe('the new course', () => {
   it('has a lesson for every point, and its points are learned then practised', () => {
-    for (const point of CHAPTER_5.points) {
-      expect(CHAPTER_5_LESSONS[point.id], point.id).toBeDefined();
+    for (const point of allPoints(NEW_COURSE)) {
+      expect(COURSE_LESSONS[point.id], point.id).toBeDefined();
       expect(point.interactive).toBe(true);
-      expect(point.target).toEqual({ drill: 'course', level: `course:${point.id}` });
       expect(pointSteps(point)).toEqual(['read', 'practise']);
+    }
+    for (const point of CHAPTER_5.points) expect(point.target).toEqual({ drill: 'course', level: `course:${point.id}` });
+    expect(CHAPTER_1.points.map((p) => p.target)).toEqual([
+      { drill: 'course', level: 'course:intro-wa-desu' },
+      { drill: 'course', level: 'course:intro-ja-nai' },
+      { drill: 'course', level: 'course:intro-ka' },
+      { drill: 'course', level: 'course:intro-mo' },
+      { drill: 'course', level: 'course:intro-numbers' },
+    ]);
+    expect(NEW_COURSE.map((c) => c.number)).toEqual([1, 5]);
+    expect(Object.keys(COURSE_LESSONS)).toHaveLength(Object.keys(CHAPTER_1_LESSONS).length + Object.keys(CHAPTER_5_LESSONS).length);
+  });
+
+  it('asks chapter 1’s typed endings in a sentence with a blank, answered by the ending', () => {
+    const typed = Object.values(CHAPTER_1_LESSONS).flatMap((l) => l.beats.flatMap((b) => (b.kind === 'type' ? [b] : [])));
+    expect(typed.length).toBeGreaterThanOrEqual(5);
+    for (const q of typed) {
+      expect(matchTypedForm(q.answer, q.answer), q.shown).toBe(q.answer);
+      for (const wrong of Object.keys(q.why ?? {})) expect(matchTypedForm(q.answer, wrong), wrong).toBeNull();
+      if (/[ぁ-ゖ]/.test(q.shown)) expect(q.shown, q.ask).toContain('＿');
     }
   });
 
@@ -106,7 +177,7 @@ describe('chapter 5', () => {
   });
 
   it('asks questions that can be answered, with more help early on than late', () => {
-    for (const [id, lesson] of Object.entries(CHAPTER_5_LESSONS)) {
+    for (const [id, lesson] of Object.entries(COURSE_LESSONS)) {
       const questions = lesson.beats.filter(isQuestion);
       expect(questions.length, id).toBeGreaterThanOrEqual(6);
       expect(questions[0]!.support, id).toBe('guided');
@@ -135,10 +206,13 @@ describe('chapter 5', () => {
         }
         if (q.kind === 'build') {
           const words = parseMarked(q.ja);
-          expect(words.at(-1)!.answers, where).toBeUndefined();
+          // The last word is the verb, or what someone is with its ending.
+          for (const a of words.at(-1)!.answers ?? []) expect(['です', 'じゃないです', 'ですか'], where).toContain(a);
           for (const word of Object.keys(q.why ?? {})) expect(words.some((x) => x.kana === word), `${where}: ${word}`).toBe(true);
           // The model answer, built in its own order, is right.
           const tiles = buildTiles(q.ja, []);
+          for (const extra of q.extraWords ?? []) expect(words.some((x) => x.kana === extra), `${where}: ${extra}`).toBe(false);
+          expect(buildReady(q.ja, tiles), where).toBe(true);
           expect(gradeBuild(q.ja, tiles).correct, where).toBe(true);
         }
       }

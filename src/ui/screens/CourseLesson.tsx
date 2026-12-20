@@ -1,31 +1,31 @@
-// A point of the grammar course taught the new way (a prototype on chapter 5):
+// A point of the grammar course taught the new way (chapters 1 and 5):
 // its page (Learn, then Practise, with Notes to look things up), and the
 // lesson itself, one teaching moment a screen like a tutor at a textbook: an
 // explanation with its example, a question, the next explanation. Each screen
 // replaces the one before; ← goes back, and a lesson left part of the way
 // through goes on where it was left.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CHAPTER_5, CHAPTER_5_LESSONS } from '../../data/chapter5.ts';
+import { COURSE_LESSONS, NEW_COURSE, chapterLabel, chapterOf } from '../../data/newCourse.ts';
 import { db } from '../../db/instance.ts';
 import { getSettings } from '../../db/repo.ts';
-import { type GrammarPoint, type PointProgress, NO_PROGRESS, nextStep, stepDone } from '../../engine/grammar.ts';
+import { type GrammarPoint, type PointProgress, NO_PROGRESS, allPoints, nextStep, stepDone } from '../../engine/grammar.ts';
 import { type Lesson, type LessonBeat, type LessonQuestion, gapsOf, generalWhy, isQuestion, lessonScreens } from '../../engine/lesson.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
-import { BuildQuestion, ChooseQuestion, GapsQuestion, MarkedText, type Outcome, Rich, SupportChip } from '../components/CourseQuestions.tsx';
+import { BuildQuestion, ChooseQuestion, GapsQuestion, MarkedText, type Outcome, Rich, SupportChip, TypeQuestion } from '../components/CourseQuestions.tsx';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { lessonPlace, loadCourseProgress, markPoint, saveLessonPlace } from '../grammarProgress.ts';
 import { useStepKeys } from '../keys.ts';
 import { navigate } from '../router.ts';
 import { sfx } from '../sfx.ts';
-import { Chapter5Notes } from './Chapter5Notes.tsx';
+import { CourseNotes } from './CourseNotes.tsx';
 
 const pointHash = (point: GrammarPoint) => `#/grammar/${point.id}`;
 const GRAMMAR_TAB = '#/grammar';
 
 /** A point taught by an interactive lesson: its page, the lesson, and its notes in a sheet over either. */
 export function InteractivePoint({ point, learn = false }: { point: GrammarPoint; learn?: boolean }) {
-  const lesson = CHAPTER_5_LESSONS[point.id]!;
+  const lesson = COURSE_LESSONS[point.id]!;
   const [view, setView] = useState<'steps' | 'learn'>(learn ? 'learn' : 'steps');
   const [notes, setNotes] = useState(false);
   const [progress, setProgress] = useState<PointProgress | null>(null);
@@ -33,7 +33,7 @@ export function InteractivePoint({ point, learn = false }: { point: GrammarPoint
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([loadCourseProgress(db, [CHAPTER_5]), getSettings(db)]).then(([all, settings]) => {
+    void Promise.all([loadCourseProgress(db, NEW_COURSE), getSettings(db)]).then(([all, settings]) => {
       if (cancelled) return;
       setProgress(all.get(point.id) ?? NO_PROGRESS);
       setEffects(settings.soundEffects);
@@ -80,7 +80,7 @@ export function InteractivePoint({ point, learn = false }: { point: GrammarPoint
           <h3 className="text-xl font-semibold">
             <Ja wrap>{point.title}</Ja>
           </h3>
-          <Chapter5Notes pointId={point.id} />
+          <CourseNotes pointId={point.id} />
         </Sheet>
       )}
     </main>
@@ -107,8 +107,10 @@ function PointSteps({
   onNotes: () => void;
 }) {
   const screens = lessonScreens(lesson.beats).length;
+  const chapter = chapterOf(point);
   const [place] = useState(() => lessonPlace(point.id));
-  const following = CHAPTER_5.points[CHAPTER_5.points.indexOf(point) + 1];
+  const points = allPoints(NEW_COURSE);
+  const following = points[points.indexOf(point) + 1];
   const next = progress && nextStep(point, progress);
   const onward = progress !== null && next === null && following !== undefined;
   const questions = lesson.beats.filter(isQuestion).length;
@@ -134,7 +136,7 @@ function PointSteps({
   ];
   return (
     <>
-      <DrillHeader title="Grammar" onExit={() => navigate(GRAMMAR_TAB)} levelName={`5 · ${CHAPTER_5.title}`} onForms={onNotes} formsLabel="Notes" />
+      <DrillHeader title="Grammar" onExit={() => navigate(GRAMMAR_TAB)} levelName={chapter ? chapterLabel(chapter) : undefined} onForms={onNotes} formsLabel="Notes" />
       <div className="flex flex-1 flex-col gap-5 pt-2">
         <div>
           <h2 className="text-2xl font-semibold">
@@ -179,7 +181,7 @@ function PointSteps({
           </button>
         )}
         <p className="px-1 text-sm text-stone-500 dark:text-stone-400">
-          A prototype of the new lessons. The notes (top right) have everything of the lesson in one page, to look up later.
+          The notes (top right) have everything of the lesson in one page, to look up later.
         </p>
         {progress && (
           <Button onClick={main} className="mt-auto">
@@ -204,7 +206,7 @@ function PointSteps({
 
 /** How a lesson question explains a wrong particle: the line written for it, else a general one. */
 function lessonWhy(q: LessonQuestion) {
-  const gaps = 'ja' in q ? gapsOf(q.ja) : [];
+  const gaps = q.kind === 'gaps' || q.kind === 'build' ? gapsOf(q.ja) : [];
   return {
     gap: (gap: number, picked: string) => (q.kind === 'gaps' ? q.why?.[gap]?.[picked as never] : undefined) ?? generalWhy(picked, gaps[gap]?.answers ?? ['']),
     word: (word: string, gap: number, got: string) => (q.kind === 'build' ? q.why?.[word]?.[got as never] : undefined) ?? (gap < 0 ? (got ? `${word} takes no particle.` : '') : generalWhy(got, gaps[gap]!.answers!)),
@@ -387,6 +389,7 @@ function QuestionBeat({ q, active, effects, onDone }: { q: LessonQuestion; activ
       {q.kind === 'gaps' && <GapsQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.gap} onDone={onDone} />}
       {q.kind === 'choose' && <ChooseQuestion spec={q} active={active} effects={effects} onDone={onDone} />}
       {q.kind === 'build' && <BuildQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.word} onDone={onDone} />}
+      {q.kind === 'type' && <TypeQuestion spec={q} mode="learn" active={active} effects={effects} onDone={onDone} />}
     </section>
   );
 }

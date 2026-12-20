@@ -2,18 +2,25 @@
 // page with a tutor beside it. Short explanations, examples and comparisons
 // alternate with questions that ask more of the learner as the lesson goes on
 // (guided, then with hints on request, then on their own). Lessons are written
-// by hand (data/chapter5.ts); this file is their shape and how answers are
-// judged. Nothing here is scheduled or logged: the practice round after the
+// by hand (data/chapter1.ts, data/chapter5.ts); this file is their shape and
+// how answers are judged. Nothing here is scheduled or logged: the practice round after the
 // lesson is (engine/coursePractice.ts).
+import { normalizeRomajiAnswer, squash } from './pieces.ts';
 import { CONTRAST, type Particle } from './particles.ts';
+import { toRomaji } from './romaji.ts';
 
 /**
  * Japanese text with its particles marked, as lessons write it: words apart
  * by spaces, a particle in `[ ]` after its word. In an example the brackets
  * only colour the particle; in a question they are gaps, with every particle
  * that is right (`[に|へ]`) and `[-]` for a word that takes none.
+ * A sentence's ending is marked the same way (`せんせい[じゃないです]`), so
+ * です, じゃないです and ですか are gaps and tiles like particles.
  */
 export type Marked = string;
+
+/** What goes in a gap or on a small tile: a particle ('' for none), or an ending such as です. */
+export type Piece = string;
 
 /** How much help a question gives: a hint shown from the start, hints on request, or none offered. */
 export type Support = 'guided' | 'hint' | 'own';
@@ -48,10 +55,10 @@ export type LessonQuestion =
       kind: 'gaps';
       ja: Marked;
       en: string;
-      /** The particles offered, in the order shown; '' is "no particle". */
-      choices: readonly Particle[];
+      /** The particles (and endings) offered, in the order shown; '' is "no particle". */
+      choices: readonly Piece[];
       /** Why a particle is wrong in a gap, by gap and particle; a general line is used where none is written. */
-      why?: readonly Partial<Record<Particle, string>>[];
+      why?: readonly Partial<Record<Piece, string>>[];
     })
   | (Asked & {
       kind: 'build';
@@ -59,9 +66,21 @@ export type LessonQuestion =
       /** The sentence to build: its words become tiles, and its particles. */
       ja: Marked;
       /** Particle tiles that don't belong. */
-      extras: readonly Particle[];
+      extras: readonly Piece[];
+      /** Word tiles that don't belong. */
+      extraWords?: readonly string[];
       /** Why a particle is wrong after a word, by word and particle. */
-      why?: Readonly<Record<string, Partial<Record<Particle, string>>>>;
+      why?: Readonly<Record<string, Partial<Record<Piece, string>>>>;
+    })
+  | (Asked & {
+      kind: 'type';
+      /** What is shown: Japanese (marked) with ＿ where the typed part goes, or a number or English to say. */
+      shown: Marked;
+      en?: string;
+      /** The answer in kana; romaji and the forms that mean the same are taken too (`typedForms`). */
+      answer: string;
+      /** Why a typed answer is wrong, by its kana. */
+      why?: Readonly<Record<string, string>>;
     });
 
 export type LessonBeat =
@@ -77,7 +96,7 @@ export interface Lesson {
   recap: readonly string[];
 }
 
-export const isQuestion = (beat: LessonBeat): beat is LessonQuestion => beat.kind === 'choose' || beat.kind === 'gaps' || beat.kind === 'build';
+export const isQuestion = (beat: LessonBeat): beat is LessonQuestion => beat.kind === 'choose' || beat.kind === 'gaps' || beat.kind === 'build' || beat.kind === 'type';
 
 /**
  * The lesson's screens, as the indices of their beats: one teaching moment a
@@ -102,7 +121,9 @@ export function lessonScreens(beats: readonly LessonBeat[]): number[][] {
 export interface MarkedWord {
   kana: string;
   /** The particles that are right after it; undefined where the text marks none. */
-  answers?: readonly Particle[];
+  answers?: readonly Piece[];
+  /** Punctuation after its particle (`たなか[です]。`). */
+  tail?: string;
 }
 
 /** A marked text as words, each with its particles. */
@@ -111,17 +132,17 @@ export function parseMarked(text: Marked): MarkedWord[] {
     .trim()
     .split(/\s+/)
     .map((part) => {
-      const m = /^(.*?)\[(.*)\]$/.exec(part);
+      const m = /^(.*?)\[(.*)\]([。、？！]*)$/.exec(part);
       if (!m) return { kana: part };
-      const answers = m[2]!.split('|').map((p) => (p === '-' ? '' : p)) as Particle[];
-      return { kana: m[1]!, answers };
+      const answers = m[2]!.split('|').map((p) => (p === '-' ? '' : p));
+      return m[3] ? { kana: m[1]!, answers, tail: m[3] } : { kana: m[1]!, answers };
     });
 }
 
 /** The text as it reads when solved: each word with its first particle. */
 export const solvedText = (text: Marked): string =>
   parseMarked(text)
-    .map((w) => w.kana + (w.answers?.[0] ?? ''))
+    .map((w) => w.kana + (w.answers?.[0] ?? '') + (w.tail ?? ''))
     .join(' ');
 
 /** The gaps of a marked text, in order. */
@@ -130,7 +151,7 @@ export const gapsOf = (text: Marked): MarkedWord[] => parseMarked(text).filter((
 // ---- Answers ----
 
 /** Which gaps are right. */
-export function gradeGaps(text: Marked, picks: readonly Particle[]): boolean[] {
+export function gradeGaps(text: Marked, picks: readonly Piece[]): boolean[] {
   return gapsOf(text).map((gap, i) => picks[i] !== undefined && gap.answers!.includes(picks[i]!));
 }
 
@@ -140,8 +161,8 @@ export interface BuildTile {
   kind: 'word' | 'particle';
 }
 
-/** The tiles of a sentence to build: its words and particles, and the extra particles, in the order given (the screen shuffles them). */
-export function buildTiles(text: Marked, extras: readonly Particle[]): BuildTile[] {
+/** The tiles of a sentence to build: its words and particles, and the extra particles and words, in the order given (the screen shuffles them). */
+export function buildTiles(text: Marked, extras: readonly Piece[], extraWords: readonly string[] = []): BuildTile[] {
   const tiles: Omit<BuildTile, 'id'>[] = [];
   for (const word of parseMarked(text)) {
     tiles.push({ text: word.kana, kind: 'word' });
@@ -149,22 +170,35 @@ export function buildTiles(text: Marked, extras: readonly Particle[]): BuildTile
     if (particle) tiles.push({ text: particle, kind: 'particle' });
   }
   for (const p of extras) tiles.push({ text: p, kind: 'particle' });
+  for (const w of extraWords) tiles.push({ text: w, kind: 'word' });
   return tiles.map((t, id) => ({ ...t, id }));
+}
+
+/**
+ * Whether a sentence put together from tiles can be checked: as many words
+ * placed as the sentence has. Extra word tiles stay out of a right answer, so
+ * they are never required; and counting, rather than naming the words
+ * missing, doesn't give away which tiles are the extras.
+ */
+export function buildReady(text: Marked, built: readonly Pick<BuildTile, 'kind'>[]): boolean {
+  return built.filter((t) => t.kind === 'word').length >= parseMarked(text).length;
 }
 
 export interface BuiltPhrase {
   word: string;
   /** The particle put after it ('' for none; more than one are joined). */
   got: string;
-  expected: readonly Particle[];
+  expected: readonly Piece[];
   correct: boolean;
+  /** A word that isn't in the sentence at all (an extra tile). */
+  extra?: boolean;
 }
 
 export interface BuildGrade {
   correct: boolean;
   /** Every word of the sentence, in the order built, with its particle. */
   phrases: BuiltPhrase[];
-  /** The last word isn't the verb (or a particle follows it). */
+  /** The last word isn't the verb (or a particle follows it); in a sentence that ends in です, what comes before it. */
   verbNotLast: boolean;
   /** A particle was put before any word. */
   leadingParticle: boolean;
@@ -173,7 +207,8 @@ export interface BuildGrade {
 /**
  * A built sentence, as the tiles' texts in order. Word order before the verb
  * is free in Japanese, so only this counts: each word has its particle, and
- * the verb (the text's last word) comes last.
+ * the verb (the text's last word) comes last. A sentence that ends in です
+ * (its last word marked with an ending) ends with that word and its ending.
  */
 export function gradeBuild(text: Marked, built: readonly { text: string; kind: 'word' | 'particle' }[]): BuildGrade {
   const words = parseMarked(text);
@@ -186,12 +221,14 @@ export function gradeBuild(text: Marked, built: readonly { text: string; kind: '
     else phrases.at(-1)!.particles.push(tile.text);
   }
   const graded = phrases.map(({ word, particles }): BuiltPhrase => {
-    const expected = words.find((w) => w.kana === word)?.answers ?? [''];
+    const own = words.find((w) => w.kana === word);
+    const expected = own?.answers ?? [''];
     const got = particles.join('');
-    return { word, got, expected, correct: (expected as readonly string[]).includes(got) };
+    if (!own) return { word, got, expected, correct: false, extra: true };
+    return { word, got, expected, correct: expected.includes(got) };
   });
   const last = phrases.at(-1);
-  const verbNotLast = !last || last.word !== verb || last.particles.length > 0;
+  const verbNotLast = !last || last.word !== verb || (words.at(-1)!.answers === undefined && last.particles.length > 0);
   const allWords = words.every((w) => phrases.some((p) => p.word === w.kana));
   return { correct: allWords && !leadingParticle && !verbNotLast && graded.every((p) => p.correct), phrases: graded, verbNotLast, leadingParticle };
 }
@@ -201,7 +238,7 @@ export function gradeBuild(text: Marked, built: readonly { text: string; kind: '
  * one may be left out (after a day of the week). へ for に needs none: the
  * lessons teach both.
  */
-export function alsoRight(word: string, picked: Particle, answers: readonly Particle[]): string | null {
+export function alsoRight(word: string, picked: Piece, answers: readonly Piece[]): string | null {
   if (picked !== '' || answers[0] === '' || !answers.includes('')) return null;
   return `${word} without ${answers[0]} is right too; with it is the usual way.`;
 }
@@ -209,11 +246,56 @@ export function alsoRight(word: string, picked: Particle, answers: readonly Part
 // ---- Why it is wrong, where a lesson doesn't say ----
 
 /** A line for a wrong particle in a gap whose right ones are `answers`: what the particle does, and what goes here. */
-export function generalWhy(picked: string, answers: readonly Particle[]): string {
+export function generalWhy(picked: string, answers: readonly Piece[]): string {
   const right = answers[0] === '' ? 'no particle' : answers[0]!;
+  const ending = ENDING_WHY[answers[0]!];
+  if (ending) return ENDING_WHY[picked] ? `${ENDING_WHY[picked]} ${ending}` : ending;
   if (picked === '') return `This word needs a particle here: ${right}.`;
+  if (ENDING_WHY[picked]) return `${ENDING_WHY[picked]} Here it is ${right}.`;
   if (picked.length > 1) return `One particle after a word, here ${right}.`;
   const job = CONTRAST[picked as Particle]?.job;
   if (answers[0] === '') return `This word takes no particle.`;
   return job ? `${picked} ${job}. Here it is ${right}.` : `Here it is ${right}.`;
 }
+
+/** What the endings say, for a wrong ending in a gap or after a word. */
+const ENDING_WHY: Readonly<Record<string, string>> = {
+  です: 'です says what someone is.',
+  じゃないです: 'じゃないです says what someone isn’t.',
+  ですか: 'ですか asks.',
+};
+
+// ---- Typed answers ----
+
+/**
+ * The other polite negatives, which mean the same as the forms the lessons
+ * teach: じゃありません for じゃないです, では for じゃ, くありません for
+ * くないです, and their pasts. Each with its romaji, since the は of では is
+ * the particle (dewa).
+ */
+const ALSO_RIGHT: readonly [string, readonly (readonly [string, string])[]][] = [
+  ['じゃなかったです', [['じゃありませんでした', 'ja arimasen deshita'], ['ではなかったです', 'dewa nakatta desu'], ['ではありませんでした', 'dewa arimasen deshita']]],
+  ['じゃないです', [['じゃありません', 'ja arimasen'], ['ではないです', 'dewa nai desu'], ['ではありません', 'dewa arimasen']]],
+  ['くなかったです', [['くありませんでした', 'ku arimasen deshita']]],
+  ['くないです', [['くありません', 'ku arimasen']]],
+  // Twenty years old: はたち, or more formally the number and さい.
+  ['はたち', [['にじゅっさい', 'nijussai']]],
+];
+
+/** Every form a typed answer takes, in kana and romaji: its own first, then the forms that mean the same. */
+export function typedForms(answer: string): { kana: string; romaji: string }[] {
+  const own = { kana: answer, romaji: toRomaji(answer) };
+  const rule = ALSO_RIGHT.find(([ending]) => answer.endsWith(ending));
+  if (!rule) return [own];
+  const stem = answer.slice(0, -rule[0].length);
+  return [own, ...rule[1].map(([kana, romaji]) => ({ kana: stem + kana, romaji: toRomaji(stem) + romaji }))];
+}
+
+/** Whether what was typed (romaji or kana; case, spacing and punctuation free) is `kana`. */
+export function typedIs(typed: string, kana: string, romaji = toRomaji(kana)): boolean {
+  const given = squash(normalizeRomajiAnswer(typed));
+  return given === squash(romaji) || given === squash(kana);
+}
+
+/** Which of an answer's forms was typed, or null. */
+export const matchTypedForm = (answer: string, typed: string): string | null => typedForms(answer).find((f) => typedIs(typed, f.kana, f.romaji))?.kana ?? null;

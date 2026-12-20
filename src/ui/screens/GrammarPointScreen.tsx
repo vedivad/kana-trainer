@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CHAPTER_5 } from '../../data/chapter5.ts';
 import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
+import { NEW_COURSE } from '../../data/newCourse.ts';
 import { db } from '../../db/instance.ts';
 import {
   type GrammarPoint,
@@ -55,7 +55,7 @@ const DRILL_NAME = { verbs: 'Verbs', particles: 'Particles', adjectives: 'Adject
  */
 /** `learn`: open a lesson taught the new way straight into the lesson (from the Grammar tab's Today card). */
 export function GrammarPointScreen({ pointId, learn = false }: { pointId: string; learn?: boolean }) {
-  const preview = pointById([CHAPTER_5], pointId);
+  const preview = pointById(NEW_COURSE, pointId);
   return preview ? <InteractivePoint point={preview} learn={learn} /> : <ClassicPoint pointId={pointId} />;
 }
 
@@ -131,7 +131,7 @@ function ClassicPoint({ pointId }: { pointId: string }) {
 
 /** A round of the drill that practises a point, started at once; leaving it leads back to the point. */
 export function GrammarPracticeScreen({ pointId }: { pointId: string }) {
-  const point = pointById([...GRAMMAR_COURSE, CHAPTER_5], pointId);
+  const point = pointById([...GRAMMAR_COURSE, ...NEW_COURSE], pointId);
   const target = point?.target;
   useEffect(() => {
     // A point without a round leads back to its page.

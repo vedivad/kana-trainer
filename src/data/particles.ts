@@ -69,6 +69,14 @@ export const ROLES = [
   { kana: 'かいしゃいん', meaning: 'an office worker' },
 ] as const;
 
+/** Where someone is from, for the grammar course's です sentences. */
+export const NATIONALITIES = [
+  { kana: 'にほんじん', meaning: 'Japanese' },
+  { kana: 'アメリカじん', meaning: 'American' },
+  { kana: 'ちゅうごくじん', meaning: 'Chinese' },
+  { kana: 'イギリスじん', meaning: 'British' },
+] as const;
+
 export const BELONGINGS = [
   { kana: 'ほん', meaning: 'book' },
   { kana: 'かばん', meaning: 'bag' },
