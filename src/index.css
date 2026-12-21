@@ -68,4 +68,25 @@
   #root {
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
+
+  /*
+   * The installed app has no address bar and no pull-to-refresh, so the page
+   * doesn't bounce or stretch at its ends: on phones the bottom bar moved
+   * with it. In a browser tab, pull-to-refresh stays.
+   */
+  @media (display-mode: standalone) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+}
+
+/*
+ * A screen as tall as the window, inside #root's safe-area padding. min-h-dvh
+ * made every screen the padding taller than the window, so even a short page
+ * scrolled (and bounced) on phones with a notch or a gesture bar.
+ */
+@utility min-h-safe {
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }

@@ -75,7 +75,7 @@ export function CoursePracticeScreen(props: { pointId: string } | { mixed: true 
   }, [pointId, point, nothing]);
   if ((pointId !== null && !point) || nothing) return null;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {loaded &&
         (point ? (
           <Round key={round} point={point.id as CoursePointId} title={point.title} loaded={loaded} onExit={() => navigate(back)} onAgain={() => setRound((r) => r + 1)} />

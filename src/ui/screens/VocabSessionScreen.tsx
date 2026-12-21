@@ -41,7 +41,7 @@ export function VocabSessionScreen({ kind }: { kind: 'learn' | 'test' }) {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {prefs ? <Session kind={kind} prefs={prefs} /> : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
     </main>
   );

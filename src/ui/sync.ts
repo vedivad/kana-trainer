@@ -7,16 +7,23 @@ import { decodeSyncCode, encodeSyncCode, normalizeSyncCode, syncCodeFrom } from 
 // localStorage, since they belong to the device and are never synced or
 // exported), when it runs, and the status the Settings card shows.
 //
-// It runs when a tab opens (never in a session, so cards don't change under
-// a test), when the app comes back into view, and every few minutes while a
-// tab is open. A run that pulled changes reloads the tab.
+// It runs as soon as the tabs show (at launch, and back from a session, so
+// what was just practised goes up), when the app comes into view or goes out
+// of it, when the connection comes back, and every few minutes while a tab is
+// open; never in a session, so cards don't change under a test. Switching
+// tabs and the timer run it at most once a minute. A run that failed is tried
+// again after 15 s, a minute, then five. A run that pulled changes reloads the tab.
 
 /** The sync Worker's address; sync is offered only when the build has one. */
 export const SYNC_URL: string | undefined = import.meta.env.VITE_SYNC_URL || undefined;
 
 const KEY = 'kana-trainer:sync';
-/** Runs started by a trigger (not by the user) are at least this far apart. */
+/** Runs started by switching tabs or by the timer are at least this far apart. */
 const MIN_GAP_MS = 60_000;
+/** Runs on a moment that matters (launch, coming into view, back online) are only kept from piling up. */
+const PROMPT_GAP_MS = 3_000;
+/** After a failed run, the next tries: then every five minutes, with the timer. */
+export const RETRY_MS = [15_000, 60_000, 5 * 60_000] as const;
 export const SYNC_INTERVAL_MS = 5 * 60_000;
 /** Dispatched on window after a run that changed this device's data. */
 export const SYNC_CHANGED_EVENT = 'kana-sync-changed';
@@ -91,6 +98,8 @@ export function isSyncOn(): boolean {
 
 let running: Promise<void> | null = null;
 let lastStart = 0;
+/** Failed runs in a row, for the retry delay. */
+let failures = 0;
 
 /** Runs a sync now (or joins the one under way). Errors end up in the status, not thrown. */
 export function syncNow(): Promise<void> {
@@ -105,9 +114,11 @@ export function syncNow(): Promise<void> {
       // Stopped or given a new code meanwhile: don't bring the old one back.
       if (load()?.code !== stored.code) return;
       store({ code: stored.code, cursor: result.cursor, pushedUntil: result.pushedUntil, lastSyncAt: new Date().toISOString() });
+      failures = 0;
       setStatus(false, null);
       if (result.changed) window.dispatchEvent(new Event(SYNC_CHANGED_EVENT));
     } catch (e) {
+      failures++;
       setStatus(false, e instanceof TypeError ? 'Couldn’t reach the sync server. It will try again later.' : e instanceof Error ? e.message : 'Sync failed.');
     } finally {
       running = null;
@@ -116,10 +127,19 @@ export function syncNow(): Promise<void> {
   return running;
 }
 
-/** A sync on a trigger (a tab opened, the app came back): skipped if one ran less than a minute ago. */
-export function syncSoon(): void {
-  if (!isSyncOn() || running || Date.now() - lastStart < MIN_GAP_MS) return;
+/**
+ * A sync on a trigger: `soon` (a tab switched to, the timer) is skipped if
+ * one ran less than a minute ago; `now` (the tabs appearing, the app coming
+ * into view or going out of it, back online) only if one started seconds ago.
+ */
+export function syncSoon(when: 'soon' | 'now' = 'soon'): void {
+  if (!isSyncOn() || running || Date.now() - lastStart < (when === 'now' ? PROMPT_GAP_MS : MIN_GAP_MS)) return;
   void syncNow();
+}
+
+/** How long to wait before trying a failed run again; null when the last run didn't fail. */
+export function retryDelay(): number | null {
+  return failures === 0 ? null : RETRY_MS[Math.min(failures, RETRY_MS.length) - 1]!;
 }
 
 // ---- Turning it on and off ----

@@ -89,7 +89,7 @@ function Placement({ controller, back }: { controller: PlacementController; back
 
 function Shell({ children, onExit, progress }: { children: ReactNode; onExit: () => void; progress?: { value: number; max: number } }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-6">
       <header className="mb-2 flex items-center gap-3">
         <button
           type="button"

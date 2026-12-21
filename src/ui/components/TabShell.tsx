@@ -4,10 +4,11 @@ import { getSettings, getVocabCards, saveSettings } from '../../db/repo.ts';
 import { dueCount, vocabStateFrom } from '../../engine/vocab.ts';
 import type { Script } from '../../types.ts';
 import { ENABLED_MODES } from '../config.ts';
+import { applyUpdate, useUpdateReady } from '../appUpdate.ts';
 import { SCRIPT_NAMES } from '../labels.ts';
 import { ShellContext } from '../shell.ts';
 import { type ScriptState, loadScriptState } from '../state/appState.ts';
-import { SYNC_CHANGED_EVENT, SYNC_INTERVAL_MS, syncSoon } from '../sync.ts';
+import { SYNC_CHANGED_EVENT, SYNC_INTERVAL_MS, retryDelay, syncSoon, useSyncStatus } from '../sync.ts';
 import { applyScript, applyTheme } from '../theme.ts';
 
 export type Tab = 'study' | 'vocabulary' | 'grammar' | 'settings';
@@ -90,25 +91,54 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
     };
   }, [version, headerVersion, tab]);
 
-  // Sync (when on): as a tab opens, when the app comes back into view, and
-  // every few minutes; never in a session, which is outside this frame. A
-  // run that brought changes reloads the tab, and the theme may have changed.
+  // Sync (when on): as soon as the frame appears (at launch, and back from a
+  // session, so what was practised goes up), when the app comes into view or
+  // goes out of it, when the connection comes back, on a tab switch and every
+  // few minutes; never in a session, which is outside this frame. A run that
+  // brought changes reloads the tab, and the theme may have changed.
+  useEffect(() => syncSoon('now'), []);
   useEffect(() => syncSoon(), [tab]);
   useEffect(() => {
-    const onVisible = () => document.visibilityState === 'visible' && syncSoon();
+    const onVisibility = () => syncSoon('now');
+    const onOnline = () => syncSoon('now');
+    const onTimer = () => document.visibilityState === 'visible' && syncSoon();
     const onChanged = () => {
       setVersion((v) => v + 1);
       getSettings(db).then((s) => applyTheme(s.theme), console.error);
     };
-    const timer = window.setInterval(onVisible, SYNC_INTERVAL_MS);
-    document.addEventListener('visibilitychange', onVisible);
+    const timer = window.setInterval(onTimer, SYNC_INTERVAL_MS);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', onOnline);
     window.addEventListener(SYNC_CHANGED_EVENT, onChanged);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', onOnline);
       window.removeEventListener(SYNC_CHANGED_EVENT, onChanged);
     };
   }, []);
+  // A new version of the app is applied here, where nothing is in progress; not while a text field has the focus.
+  const updateReady = useUpdateReady();
+  useEffect(() => {
+    if (!updateReady) return;
+    const typing = () => document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
+    const tryNow = () => !typing() && applyUpdate();
+    tryNow();
+    document.addEventListener('visibilitychange', tryNow);
+    document.addEventListener('focusout', tryNow);
+    return () => {
+      document.removeEventListener('visibilitychange', tryNow);
+      document.removeEventListener('focusout', tryNow);
+    };
+  }, [updateReady]);
+  // A run that failed (no connection at launch, say) is tried again shortly, not only by the timer.
+  const sync = useSyncStatus();
+  useEffect(() => {
+    const delay = sync.error && !sync.syncing ? retryDelay() : null;
+    if (delay === null) return;
+    const timer = window.setTimeout(() => syncSoon('now'), delay);
+    return () => window.clearTimeout(timer);
+  }, [sync.error, sync.syncing]);
 
   // Katakana is never locked; the Kana tab advises on its first set while the basic hiragana aren't solid.
   const switchTo = async (target: Script) => {
@@ -121,7 +151,7 @@ export function TabShell({ tab, children }: { tab: Tab; children: ReactNode }) {
   // Phones: header on top, tabs as a bottom bar. Tablets: tabs under the header.
   // Desktops (lg): a sidebar with the title and tabs, and wide content under the toggle.
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:max-w-2xl sm:pb-8 lg:grid lg:max-w-6xl lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
+    <div className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-15 sm:max-w-2xl sm:pb-8 lg:grid lg:max-w-6xl lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
       <aside className="lg:sticky lg:top-8 lg:flex lg:flex-col lg:gap-6 lg:self-start">
         {/* As tall as the toggle on every tab, so the content doesn't move when the toggle comes and goes. */}
         <header className="flex min-h-12 items-center justify-between gap-3 lg:min-h-0">

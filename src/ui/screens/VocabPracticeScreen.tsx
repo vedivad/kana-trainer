@@ -60,7 +60,7 @@ export function VocabPracticeScreen() {
   }, [run]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {loaded?.run === run ? <Round key={run} loaded={loaded} onAgain={() => setRun((r) => r + 1)} /> : <p className="m-auto text-stone-500 dark:text-stone-400">Loading…</p>}
     </main>
   );

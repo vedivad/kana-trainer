@@ -77,7 +77,7 @@ export function CounterPracticeScreen() {
   const showForms = useCallback(() => setForms(true), []);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {round === null ? (
         <>
           <DrillHeader title="Counters" onExit={exit} onForms={showForms} />

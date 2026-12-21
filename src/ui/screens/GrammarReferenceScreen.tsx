@@ -52,7 +52,7 @@ export function GrammarReferenceScreen() {
     return { parts: by((chapter) => searchPointContents(chapter, query, textOf)), inLessons: true };
   }, [query]);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col gap-4 px-4 pt-3 pb-6">
       <DrillHeader title="Reference" onExit={() => navigate(BACK)} />
       <input
         type="search"

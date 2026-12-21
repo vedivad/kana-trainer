@@ -62,7 +62,7 @@ export function InteractivePoint({ point, learn = false }: { point: GrammarPoint
   );
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3 pb-6">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3 pb-6">
       {view === 'learn' ? (
         // Opened straight from the tab, closing it goes back there; to the point's page, that page reads where it was left again.
         progress && (

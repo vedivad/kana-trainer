@@ -20,7 +20,7 @@ export function CharacterScreen({ kanaId }: { kanaId: string }) {
 
   if (!kana) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pt-3">
+      <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col px-4 pt-3">
         <BackHeader title="Chart" to="#/characters" />
         <p className="m-auto text-stone-500">Unknown character.</p>
       </main>
@@ -28,7 +28,7 @@ export function CharacterScreen({ kanaId }: { kanaId: string }) {
   }
   const single = [...kana.char].length === 1;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pt-3 pb-8">
+    <main className="mx-auto flex min-h-safe w-full max-w-lg flex-col gap-4 px-4 pt-3 pb-8">
       <BackHeader title={`${kana.script} · ${SETS_BY_ID.get(kana.setId)?.name ?? ''}`} to="#/characters" />
       {writing ? (
         <FreeWriting kanaId={kana.id} romaji={kana.romaji} onDone={() => setWriting(false)} />
