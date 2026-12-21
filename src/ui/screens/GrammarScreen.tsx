@@ -30,7 +30,7 @@ const LABEL = 'text-sm font-semibold uppercase tracking-wider text-stone-500 dar
  * part of it), laid out like the Kana and Vocabulary tabs: a Today card with
  * one main action (Enter starts it), Practice (a mixed round over every point
  * learned) and Reference (every point's notes, searchable), then the course:
- * the chapters taught the new way (1 and 5 so far), and the first course's
+ * the chapters taught the new way (1, 2 and 5 so far), and the first course's
  * eight chapters below them. The number drills follow: they are practised again and
  * again, not finished like a chapter, so they are a group of their own.
  * Desktops put the course in a column to the right. All of it is the same

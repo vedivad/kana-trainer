@@ -1875,3 +1875,11 @@ const COURSE = [
 export type PointId = (typeof COURSE)[number]['points'][number]['id'];
 
 export const GRAMMAR_COURSE: readonly GrammarChapter[] = COURSE;
+
+/**
+ * The first course's chapters still listed as More lessons: those the new
+ * course (data/newCourse.ts) doesn't cover yet. "Saying what something is" is
+ * covered by the new chapters 1 and 2; its point pages stay reachable by
+ * their address.
+ */
+export const MORE_LESSONS: readonly GrammarChapter[] = COURSE.filter((c) => c.id !== 'what-it-is');

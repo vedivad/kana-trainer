@@ -4,7 +4,7 @@
 // first course. Nothing is logged; reading here marks no lesson as read.
 import { useMemo, useState } from 'react';
 import { COURSE_LESSONS, NEW_COURSE } from '../../data/newCourse.ts';
-import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
+import { MORE_LESSONS } from '../../data/grammarCourse.ts';
 import type { GrammarChapter, GrammarPoint } from '../../engine/grammar.ts';
 import { searchPointContents, searchPoints, searchableText } from '../../engine/grammar.ts';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
@@ -20,7 +20,7 @@ const LABEL = 'text-sm font-semibold uppercase tracking-wider text-stone-500 dar
 /** The chapters as the reference shows them: the course's first, with their numbers, then the first course's as more lessons, without (their own numbers would clash with the course's). */
 const PARTS: readonly { name: string; chapters: readonly { number?: number; chapter: GrammarChapter }[] }[] = [
   { name: 'Course', chapters: NEW_COURSE.map((chapter) => ({ number: chapter.number!, chapter })) },
-  { name: 'More lessons', chapters: GRAMMAR_COURSE.map((chapter) => ({ chapter })) },
+  { name: 'More lessons', chapters: MORE_LESSONS.map((chapter) => ({ chapter })) },
 ];
 
 /** What a point's lesson says, to search: a lesson taught the new way, else the first course's guided questions (its lessons are pages, not data). */

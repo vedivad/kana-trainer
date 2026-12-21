@@ -3,7 +3,7 @@
 // is explained and tried again (twice, then the answer is shown), with hints on
 // request; in practice, the first answer counts and is explained.
 import { Fragment, type ReactNode, useMemo, useRef, useState } from 'react';
-import { type BuildGrade, type ChoiceOption, type LessonQuestion, type Marked, type Piece, type Support, alsoRight, buildReady, buildTiles, gapsOf, gradeBuild, gradeGaps, matchTypedForm, parseMarked, solvedText, typedForms } from '../../engine/lesson.ts';
+import { type BuildGrade, type ChoiceOption, extraWordWhy, type LessonQuestion, type Marked, type Piece, type Support, alsoRight, buildReady, buildTiles, gapsOf, gradeBuild, gradeGaps, matchTypedForm, parseMarked, solvedText, typedForms } from '../../engine/lesson.ts';
 import { rngFromTime, shuffle } from '../../engine/rng.ts';
 import { dropZone, useDrag } from '../drag.tsx';
 import { useStepKeys } from '../keys.ts';
@@ -173,6 +173,7 @@ function GapSentence({
               ) : (
                 <span className={look}>{content}</span>
               ))}
+            {word.tail && <Ja>{word.tail}</Ja>}
           </span>
         );
       })}
@@ -687,7 +688,8 @@ export function BuildQuestion({
   const ending = words.at(-1)!.answers?.[0];
   const problems = grade
     ? [
-        ...grade.phrases.filter((p) => !p.correct).map((p) => (p.extra ? `${p.word} isn’t in this sentence.` : whyNot(p.word, gaps.findIndex((w) => w.kana === p.word), p.got))),
+        ...grade.phrases.filter((p) => !p.correct).map((p) => (p.extra ? extraWordWhy(spec.ja, p.word) : whyNot(p.word, gaps.findIndex((w) => w.kana === p.word), p.got))),
+        ...grade.loose.map(({ word, next }) => `${word}${words.find((w) => w.kana === word)?.answers?.[0] ?? ''} goes right before ${next}.`),
         ...(grade.leadingParticle ? ['A particle comes after its word, never first.'] : []),
         ...(grade.verbNotLast ? [ending ? `The sentence ends in ${words.at(-1)!.kana}${ending}.` : 'The verb comes last, with nothing after it.'] : []),
       ]

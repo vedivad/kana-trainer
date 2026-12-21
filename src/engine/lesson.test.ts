@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTER_1, CHAPTER_1_LESSONS } from '../data/chapter1.ts';
+import { CHAPTER_2, CHAPTER_2_LESSONS } from '../data/chapter2.ts';
 import { CHAPTER_5, CHAPTER_5_LESSONS } from '../data/chapter5.ts';
 import { COURSE_LESSONS, NEW_COURSE } from '../data/newCourse.ts';
 import { type LessonBeat, alsoRight, buildReady, buildTiles, gapsOf, generalWhy, gradeBuild, gradeGaps, isQuestion, lessonScreens, matchTypedForm, parseMarked, solvedText, typedForms } from './lesson.ts';
@@ -153,8 +154,9 @@ describe('the new course', () => {
       { drill: 'course', level: 'course:intro-mo' },
       { drill: 'course', level: 'course:intro-numbers' },
     ]);
-    expect(NEW_COURSE.map((c) => c.number)).toEqual([1, 5]);
-    expect(Object.keys(COURSE_LESSONS)).toHaveLength(Object.keys(CHAPTER_1_LESSONS).length + Object.keys(CHAPTER_5_LESSONS).length);
+    for (const point of CHAPTER_2.points) expect(point.target).toEqual({ drill: 'course', level: `course:${point.id}` });
+    expect(NEW_COURSE.map((c) => c.number)).toEqual([1, 2, 5]);
+    expect(Object.keys(COURSE_LESSONS)).toHaveLength(Object.keys(CHAPTER_1_LESSONS).length + Object.keys(CHAPTER_2_LESSONS).length + Object.keys(CHAPTER_5_LESSONS).length);
   });
 
   it('asks chapter 1’s typed endings in a sentence with a blank, answered by the ending', () => {

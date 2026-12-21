@@ -1,4 +1,4 @@
-// A point of the grammar course taught the new way (chapters 1 and 5):
+// A point of the grammar course taught the new way (chapters 1, 2 and 5):
 // its page (Learn, then Practise, with Notes to look things up), and the
 // lesson itself, one teaching moment a screen like a tutor at a textbook: an
 // explanation with its example, a question, the next explanation. Each screen
@@ -11,6 +11,7 @@ import { getSettings } from '../../db/repo.ts';
 import { type GrammarPoint, NO_PROGRESS, allPoints, nextStep, stepDone } from '../../engine/grammar.ts';
 import { type Lesson, type LessonBeat, type LessonQuestion, gapsOf, generalWhy, isQuestion, lessonScreens } from '../../engine/lesson.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
+import { WhereStrip } from '../components/WhereStrip.tsx';
 import { AnsweredQuestion, BuildQuestion, ChooseQuestion, GapsQuestion, MarkedText, type Outcome, Rich, SupportChip, TypeQuestion } from '../components/CourseQuestions.tsx';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
 import { Sheet } from '../components/Sheet.tsx';
@@ -348,7 +349,8 @@ function Beat({ beat, restored, active, effects, onDone }: { beat: LessonBeat; r
       );
     case 'example':
       return (
-        <div className="rounded-2xl bg-white px-4 py-3 text-center ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
+        <div className="flex flex-col gap-2 rounded-2xl bg-white px-4 py-3 text-center ring-1 ring-stone-200 dark:bg-stone-800/60 dark:ring-stone-700">
+          {beat.where && <WhereStrip at={beat.where.at} person={beat.where.person} />}
           <MarkedText text={beat.ja} className="text-2xl" />
           <p className="mt-1 text-stone-600 dark:text-stone-300">{beat.en}</p>
           {beat.note && (
@@ -413,6 +415,7 @@ function QuestionBeat({ q, restored, active, effects, onDone }: { q: LessonQuest
           <Rich text={q.ask} />
         </p>
       </div>
+      {q.where && <WhereStrip at={q.where.at} person={q.where.person} />}
       {restored && <AnsweredQuestion q={q} correct={restored.correct} />}
       {!restored && q.kind === 'gaps' && <GapsQuestion spec={q} mode="learn" active={active} effects={effects} whyNot={why.gap} onDone={onDone} />}
       {!restored && q.kind === 'choose' && <ChooseQuestion spec={q} active={active} effects={effects} onDone={onDone} />}

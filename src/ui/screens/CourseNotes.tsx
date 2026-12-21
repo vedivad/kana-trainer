@@ -1,4 +1,4 @@
-// The new course's notes (chapters 1 and 5): each point's lesson as one page
+// The new course's notes (chapters 1, 2 and 5): each point's lesson as one page
 // to look things up in later, apart from the interactive lesson that teaches it.
 import type { ReactNode } from 'react';
 import { MarkedText, Rich } from '../components/CourseQuestions.tsx';
@@ -125,6 +125,67 @@ const NOTES: Record<string, () => ReactNode> = {
       </Section>
       <Section title="Phone numbers">
         <P text="One digit at a time, の for a dash, ゼロ or れい for 0: ゼロ きゅう ゼロ の いち に さん よん …" />
+      </Section>
+    </>
+  ),
+  'things-kore': () => (
+    <>
+      <Section title="これ, それ, あれ: by where it is">
+        <P text="これ for something near me, それ for something near you (the one I’m talking to), あれ for something over there, away from us both. どれ asks which one." />
+        <Examples rows={[['[これ]は ほんです', 'This is a book.'], ['[それ]は かさです', 'That is an umbrella.'], ['[あれ]は くるまです', 'That over there is a car.'], ['[どれ]ですか', 'Which one?']]} />
+        <P text="They stand on their own, with は after them, and take everything from chapter 1: これは ほんじゃないです, それは かさですか, あれも くるまです." />
+      </Section>
+      <Section title="Answering">
+        <P text="What is near the one asking is near them: asked about これ, answer with それ, and the other way round. あれ stays あれ." />
+        <Examples rows={[['[これ]は じしょですか', 'Is this a dictionary?', 'Tanaka-san asks, holding it'], ['はい、 [それ]は じしょです', 'Yes, that is a dictionary.', 'you answer']]} />
+      </Section>
+    </>
+  ),
+  'things-no': () => (
+    <>
+      <Section title="A の B">
+        <P text="の joins two nouns, the first saying whose the second is, or what kind." />
+        <Examples rows={[['わたし[の] ほん', 'my book'], ['たなかさん[の] かさ', 'Tanaka-san’s umbrella'], ['にほん[の] くるま', 'a Japanese car'], ['にほんご[の] じしょ', 'a Japanese dictionary']]} />
+      </Section>
+      <Section title="Mine">
+        <P text="Where it is clear what you mean, the thing is left out: わたしの, “mine”." />
+        <Examples rows={[['それは わたし[の]です', 'That is mine.'], ['あれは たなかさん[の]じゃないです', 'That over there isn’t Tanaka-san’s.']]} />
+      </Section>
+    </>
+  ),
+  'things-kono': () => (
+    <>
+      <Section title="この, その, あの: with a noun">
+        <P text="The same places as これ, それ, あれ, but always with the noun right after. どの asks which." />
+        <Examples rows={[['[この] かさは わたしのです', 'This umbrella is mine.'], ['[その] かばんは たなかさんのです', 'That bag is Tanaka-san’s.'], ['[あの] ひとは せんせいです', 'That person over there is a teacher.'], ['[どの] かさですか', 'Which umbrella?']]} />
+      </Section>
+      <Section title="The pair">
+        <P text="これ never takes a noun (これ かさ is wrong), この never stands alone (このは is wrong)." />
+      </Section>
+    </>
+  ),
+  'things-nan-dare': () => (
+    <>
+      <Section title="なん, だれ, だれの">
+        <P text="The question word goes where the answer would, and the sentence ends in ですか." />
+        <Examples rows={[['これは [なん]ですか', 'What is this?'], ['あの ひとは [だれ]ですか', 'Who is that person over there?'], ['それは [だれ]の かばんですか', 'Whose bag is that?'], ['これは [だれ]のですか', 'Whose is this?']]} />
+      </Section>
+      <Section title="Answering">
+        <P text="The answer takes the question word’s place; これ and それ turn round." />
+        <Examples rows={[['それは なんですか', 'What is that?', 'you ask'], ['これは とけいです', 'This is a watch.', 'they answer']]} />
+        <P text="Before ですか it is なん; with verbs you will meet なに (なにを たべますか)." />
+      </Section>
+    </>
+  ),
+  'things-ikura': () => (
+    <>
+      <Section title="いくらですか">
+        <Examples rows={[['この かさは [いくら]ですか', 'How much is this umbrella?'], ['はっぴゃくえん[です]', 'It’s ¥800.']]} />
+      </Section>
+      <Section title="Hundreds and thousands">
+        <P text="ひゃく 100 · にひゃく 200 · さんびゃく 300 · よんひゃく 400 · ごひゃく 500 · ろっぴゃく 600 · ななひゃく 700 · はっぴゃく 800 · きゅうひゃく 900" />
+        <P text="せん 1,000 · にせん 2,000 · さんぜん 3,000 · よんせん 4,000 · ごせん 5,000 · ろくせん 6,000 · ななせん 7,000 · はっせん 8,000 · きゅうせん 9,000" />
+        <P text="ひゃく and せん alone, without いち. The larger part first: せんごひゃくえん, ¥1,500; さんぜんはっぴゃくえん, ¥3,800." />
       </Section>
     </>
   ),

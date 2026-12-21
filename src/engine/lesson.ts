@@ -19,13 +19,22 @@ import { toRomaji } from './romaji.ts';
  */
 export type Marked = string;
 
-/** What goes in a gap or on a small tile: a particle ('' for none), or an ending such as です. */
+/**
+ * What goes in a gap or on a small tile: a particle ('' for none), an ending
+ * such as です, or a word that stands in a gap of its own (これ, この, なん):
+ * `[これ|それ]は`, a gap with nothing before it, whatever follows it shown as is.
+ */
 export type Piece = string;
+
+/** Where something pointed at is, as the learner sees it: near me, near you (the one I'm talking to), or over there. */
+export type Where = 'near' | 'you' | 'far';
 
 /** How much help a question gives: a hint shown from the start, hints on request, or none offered. */
 export type Support = 'guided' | 'hint' | 'own';
 
 interface Asked {
+  /** Where the thing (or person) the sentence points at is, drawn above the question; `person` draws a person. */
+  where?: { at: Where; person?: boolean };
   support: Support;
   /** What to do, above the question. */
   ask: string;
@@ -85,7 +94,7 @@ export type LessonQuestion =
 
 export type LessonBeat =
   | { kind: 'say'; text: string }
-  | { kind: 'example'; ja: Marked; en: string; note?: string }
+  | { kind: 'example'; ja: Marked; en: string; note?: string; where?: { at: Where; person?: boolean } }
   | { kind: 'compare'; intro?: string; rows: readonly { ja: Marked; en: string; note?: string }[] }
   | { kind: 'words'; intro?: string; items: readonly { ja: string; en: string }[] }
   | LessonQuestion;
@@ -122,7 +131,7 @@ export interface MarkedWord {
   kana: string;
   /** The particles that are right after it; undefined where the text marks none. */
   answers?: readonly Piece[];
-  /** Punctuation after its particle (`たなか[です]。`). */
+  /** What follows its gap as is: punctuation (`たなか[です]。`), or after a word's own gap, the rest (`[これ]は`, `[なん]ですか`). */
   tail?: string;
 }
 
@@ -132,7 +141,7 @@ export function parseMarked(text: Marked): MarkedWord[] {
     .trim()
     .split(/\s+/)
     .map((part) => {
-      const m = /^(.*?)\[(.*)\]([。、？！]*)$/.exec(part);
+      const m = /^([^[\]]*)\[([^\]]*)\]([^[\]]*)$/.exec(part);
       if (!m) return { kana: part };
       const answers = m[2]!.split('|').map((p) => (p === '-' ? '' : p));
       return m[3] ? { kana: m[1]!, answers, tail: m[3] } : { kana: m[1]!, answers };
@@ -202,6 +211,8 @@ export interface BuildGrade {
   verbNotLast: boolean;
   /** A particle was put before any word. */
   leadingParticle: boolean;
+  /** Words that belong right before the next one (わたしの ほん, この かさ) but were put elsewhere. */
+  loose: { word: string; next: string }[];
 }
 
 /**
@@ -230,7 +241,14 @@ export function gradeBuild(text: Marked, built: readonly { text: string; kind: '
   const last = phrases.at(-1);
   const verbNotLast = !last || last.word !== verb || (words.at(-1)!.answers === undefined && last.particles.length > 0);
   const allWords = words.every((w) => phrases.some((p) => p.word === w.kana));
-  return { correct: allWords && !leadingParticle && !verbNotLast && graded.every((p) => p.correct), phrases: graded, verbNotLast, leadingParticle };
+  // A word with の, and この, その, あの, belongs right before the word after it in the text: わたしの ほん, この かさ.
+  const loose = words.flatMap((w, i) => {
+    const next = words[i + 1];
+    if (!next || !(w.answers?.includes('の') || NOUN_DEMONSTRATIVES.has(w.kana))) return [];
+    const at = phrases.findIndex((p) => p.word === w.kana);
+    return at >= 0 && phrases[at + 1]?.word !== next.kana ? [{ word: w.kana, next: next.kana }] : [];
+  });
+  return { correct: allWords && !leadingParticle && !verbNotLast && loose.length === 0 && graded.every((p) => p.correct), phrases: graded, verbNotLast, leadingParticle, loose };
 }
 
 /**
@@ -245,9 +263,50 @@ export function alsoRight(word: string, picked: Piece, answers: readonly Piece[]
 
 // ---- Why it is wrong, where a lesson doesn't say ----
 
+/** これ, それ, あれ (on their own) and この, その, あの (before a noun), by where the thing is. */
+const DEMONSTRATIVES: Readonly<Record<string, { at: Where; noun: boolean }>> = {
+  これ: { at: 'near', noun: false },
+  それ: { at: 'you', noun: false },
+  あれ: { at: 'far', noun: false },
+  この: { at: 'near', noun: true },
+  その: { at: 'you', noun: true },
+  あの: { at: 'far', noun: true },
+};
+export const NOUN_DEMONSTRATIVES: ReadonlySet<string> = new Set(['この', 'その', 'あの', 'どの']);
+export const WHERE_LABEL: Record<Where, string> = { near: 'near me', you: 'near you', far: 'over there, away from us both' };
+const QUESTION_WORDS: Readonly<Record<string, string>> = { なん: 'なん asks what a thing is', だれ: 'だれ asks who someone is' };
+
+/**
+ * Why one pointing word (or question word) is wrong where another goes: これ
+ * for この (or the other way round), a place mixed up, なん for だれ. Null for
+ * words that aren't such pairs.
+ */
+export function demonstrativeWhy(picked: string, right: string): string | null {
+  const p = DEMONSTRATIVES[picked];
+  const r = DEMONSTRATIVES[right];
+  if (p && r) {
+    if (p.at === r.at) return r.noun ? `${picked} stands on its own. Before a noun it is ${right}: ${right} ほん.` : `${picked} needs a noun after it (${picked} ほん). On its own it is ${right}.`;
+    return `${picked} is for something ${WHERE_LABEL[p.at]}. This one is ${WHERE_LABEL[r.at]}: ${right}.`;
+  }
+  if (QUESTION_WORDS[picked] && QUESTION_WORDS[right]) return `${QUESTION_WORDS[picked]}. Here it is ${right}: ${QUESTION_WORDS[right]}.`;
+  return null;
+}
+
+/** Why a word tile that isn't in the sentence is wrong: the pointing word or question word it was taken for, else that it doesn't belong. */
+export function extraWordWhy(text: Marked, word: string): string {
+  for (const w of parseMarked(text)) {
+    const why = demonstrativeWhy(word, w.kana) ?? (w.kana === '' ? demonstrativeWhy(word, w.answers?.[0] ?? '') : null);
+    if (why) return why;
+  }
+  return `${word} isn’t in this sentence.`;
+}
+
 /** A line for a wrong particle in a gap whose right ones are `answers`: what the particle does, and what goes here. */
 export function generalWhy(picked: string, answers: readonly Piece[]): string {
   const right = answers[0] === '' ? 'no particle' : answers[0]!;
+  const pointing = demonstrativeWhy(picked, right);
+  if (pointing) return pointing;
+  if (DEMONSTRATIVES[right] || QUESTION_WORDS[right]) return `Here it is ${right}.`;
   const ending = ENDING_WHY[answers[0]!];
   if (ending) return ENDING_WHY[picked] ? `${ENDING_WHY[picked]} ${ending}` : ending;
   if (picked === '') return `This word needs a particle here: ${right}.`;

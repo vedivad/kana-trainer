@@ -81,7 +81,8 @@ describe('scope', () => {
   it('grows point by point, and never reaches past the point', () => {
     expect(scopeParticles(scopeOf('intro-wa-desu'))).toEqual(['は', 'です']);
     expect(scopeParticles(scopeOf('intro-mo'))).toEqual(['は', 'も', 'です', 'じゃないです', 'ですか']);
-    expect(scopeParticles(scopeOf('go-ni-he'))).toEqual(['は', 'も', 'を', 'で', 'に', 'へ', '', 'です', 'じゃないです', 'ですか']);
+    expect(scopeParticles(scopeOf('things-kore'))).toEqual(['これ', 'それ', 'あれ', 'は', 'も', 'です', 'じゃないです', 'ですか']);
+    expect(scopeParticles(scopeOf('go-ni-he'))).toEqual(['これ', 'それ', 'あれ', 'この', 'その', 'あの', 'なん', 'だれ', 'は', 'も', 'の', 'を', 'で', 'に', 'へ', '', 'です', 'じゃないです', 'ですか']);
     expect(scopeParticles(scopeOf('go-to-with'))).toContain('と');
     for (const point of POINTS) {
       const scope = scopeOf(point);
@@ -90,7 +91,7 @@ describe('scope', () => {
           for (const c of frameConcepts(q.frame)) expect(scope.concepts.has(c), `${point}: ${c} in ${frameText(q.frame)}`).toBe(true);
           if (q.kind === 'fill') expect(q.choices).toEqual(scopeParticles(scope, q.frame));
           // A です sentence offers は, も and its endings; a verb sentence no endings.
-          if (q.kind === 'fill' && !q.frame.be) expect(q.choices).not.toContain('です');
+          if (q.kind === 'fill' && !q.frame.be && !q.frame.thing) expect(q.choices).not.toContain('です');
         }
       }
     }
@@ -263,7 +264,22 @@ describe('chapter 1', () => {
 });
 
 describe('rounds', () => {
-  const NEW: Record<CoursePointId, Concept> = { 'intro-wa-desu': 'desu:is', 'intro-ja-nai': 'desu:not', 'intro-ka': 'ka:question', 'intro-mo': 'mo:also', 'intro-numbers': 'age:say', 'go-ni-he': 'ni:destination', 'go-ni-de': 'ni:verb', 'go-de-means': 'de:means', 'go-to-with': 'to:with' };
+  const NEW: Record<CoursePointId, readonly Concept[]> = {
+    'intro-wa-desu': ['desu:is'],
+    'intro-ja-nai': ['desu:not'],
+    'intro-ka': ['ka:question'],
+    'intro-mo': ['mo:also'],
+    'intro-numbers': ['age:say'],
+    'things-kore': ['ko:near', 'so:yours', 'a:far'],
+    'things-no': ['no:of'],
+    'things-kono': ['kono:near', 'sono:yours', 'ano:far'],
+    'things-nan-dare': ['nan:what', 'dare:who'],
+    'things-ikura': ['price:say'],
+    'go-ni-he': ['ni:destination'],
+    'go-ni-de': ['ni:verb'],
+    'go-de-means': ['de:means'],
+    'go-to-with': ['to:with'],
+  };
 
   it('have ten different sentences, mostly the point’s own, in all three kinds', () => {
     for (const point of POINTS) {
@@ -271,8 +287,8 @@ describe('rounds', () => {
         const round = buildCourseRound({ point, rng: mulberry32(seed) });
         expect(round).toHaveLength(COURSE_PRACTICE.roundSize);
         expect(new Set(round.map((q) => frameKey(q.frame))).size, `${point} ${seed}`).toBe(round.length);
-        expect(round.filter((q) => frameConcepts(q.frame).includes(NEW[point])).length, `${point} ${seed}`).toBeGreaterThanOrEqual(point === 'go-ni-de' ? 2 : 6);
-        if (point === 'intro-numbers') continue;
+        expect(round.filter((q) => frameConcepts(q.frame).some((c) => NEW[point].includes(c))).length, `${point} ${seed}`).toBeGreaterThanOrEqual(point === 'go-ni-de' ? 2 : 6);
+        if (point === 'intro-numbers' || point === 'things-ikura') continue;
         expect(round.some((q) => q.kind === 'build')).toBe(true);
         expect(round.some((q) => q.kind === 'fill')).toBe(true);
       }

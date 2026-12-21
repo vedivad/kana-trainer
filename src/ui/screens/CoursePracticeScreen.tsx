@@ -1,4 +1,4 @@
-// A practice round of a point taught the new way (a prototype on chapters 1
+// A practice round of a point taught the new way (chapters 1, 2
 // and 5): ten generated questions (fill the gaps, build the sentence, pick
 // what it means; for です sentences also type the ending and answer a
 // question), only with grammar met so far and preferring words learned in
@@ -11,13 +11,28 @@ import { VOCABULARY_BY_ID } from '../../data/vocabulary.ts';
 import { db } from '../../db/instance.ts';
 import { addParticleAttempt, getParticleAttempts, getSettings, getVocabCards } from '../../db/repo.ts';
 import { COURSE_PRACTICE } from '../../engine/config.ts';
-import { type CoursePointId, type CourseQuestion, MIXED_LEVEL, buildCourseRound, frameConcepts, frameEnglish, frameMarked, frameText, gapConcepts, mixWeights, whyNot } from '../../engine/coursePractice.ts';
+import {
+  type CoursePointId,
+  type CourseQuestion,
+  MIXED_LEVEL,
+  askedConcept,
+  buildCourseRound,
+  frameConcepts,
+  frameEnglish,
+  frameMarked,
+  frameText,
+  gapConcepts,
+  mixWeights,
+  shownWhere,
+  whyNot,
+} from '../../engine/coursePractice.ts';
 import { pointById } from '../../engine/grammar.ts';
 import { rngFromTime } from '../../engine/rng.ts';
 import { NEW_COURSE } from '../../data/newCourse.ts';
 import { Button, KeyHint } from '../components/Button.tsx';
 import { BuildQuestion, GapsQuestion, MarkedText, MeaningQuestion, type Outcome, PickQuestion, TypeQuestion } from '../components/CourseQuestions.tsx';
 import { DrillHeader, Ja } from '../components/Drill.tsx';
+import { WhereStrip } from '../components/WhereStrip.tsx';
 import { PROMPT } from '../drill.ts';
 import { learnedPoints, loadCourseProgress } from '../grammarProgress.ts';
 import { useStepKeys } from '../keys.ts';
@@ -78,12 +93,22 @@ interface Result {
 
 const ASK: Record<CourseQuestion['kind'], string> = { fill: 'Fill the gaps', build: 'Build the sentence', meaning: 'What does it mean?', type: 'Type the end of the sentence', answer: 'Answer the question' };
 
+/** What a question asks for; a typed question about an age, a price or the word pointing at something says so. */
+function promptOf(q: CourseQuestion): string {
+  if (q.kind !== 'type') return ASK[q.kind];
+  if (q.frame.be?.noun.age !== undefined) return 'Say the age';
+  if (q.frame.thing?.price !== undefined) return 'Say the price';
+  if (q.frame.thing) return 'Type the word that points at it';
+  return ASK.type;
+}
+
 function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point: CoursePointId; title: string; loaded: Loaded; mixed?: boolean; onExit: () => void; onAgain: () => void }) {
   const questions = useMemo(() => buildCourseRound({ point, rng: rngFromTime(new Date()), familiar: loaded.familiar, weights: loaded.weights }), [point, loaded.familiar, loaded.weights]);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Result[]>([]);
   const question = questions[index];
   const answered = results.length > index;
+  const where = question ? shownWhere(question) : null;
 
   const done = useCallback(
     (outcome: Outcome) => {
@@ -91,9 +116,9 @@ function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point
       setResults((r) => [...r, { question: q, outcome }]);
       const concepts = gapConcepts(q.frame);
       const variant = q.kind === 'meaning' ? q.options.find((o) => o.en === outcome.answer)?.variant : undefined;
-      // A typed ending or an answer is about the sentence's ending, or its age (the last concept).
+      // A typed ending or an answer is about the sentence's ending, its age or price, or the word pointing at something.
       const missed =
-        q.kind === 'meaning' ? (variant?.concept ? [variant.concept] : []) : q.kind === 'type' || q.kind === 'answer' ? (outcome.correct ? [] : [frameConcepts(q.frame).at(-1)!]) : [...new Set(outcome.missed.map((i) => concepts[i]!))];
+        q.kind === 'meaning' ? (variant?.concept ? [variant.concept] : []) : q.kind === 'type' || q.kind === 'answer' ? (outcome.correct ? [] : [askedConcept(q)]) : [...new Set(outcome.missed.map((i) => concepts[i]!))];
       void addParticleAttempt(
         db,
         { sentence: frameText(q.frame), level: mixed ? MIXED_LEVEL : `course:${point}`, correct: outcome.correct, answer: outcome.answer, keys: [...new Set(frameConcepts(q.frame))], missed },
@@ -119,7 +144,8 @@ function Round({ point, title, loaded, mixed = false, onExit, onAgain }: { point
     <>
       <DrillHeader title="Practice" onExit={onExit} levelName={title} progress={{ value: index, max: questions.length }} />
       <div className="flex flex-1 flex-col items-center gap-3 pt-4">
-        <p className={PROMPT}>{question.kind === 'type' && question.frame.be?.noun.age !== undefined ? 'Say the age' : ASK[question.kind]}</p>
+        <p className={PROMPT}>{promptOf(question)}</p>
+        {where && <WhereStrip at={where.at} person={where.person} />}
         <Question key={index} question={question} effects={loaded.effects} onDone={done} />
         {answered && (
           <Button onClick={next} className="mt-2 w-full" autoFocus>

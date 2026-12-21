@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { GRAMMAR_COURSE } from '../../data/grammarCourse.ts';
+import { MORE_LESSONS } from '../../data/grammarCourse.ts';
 import { db } from '../../db/instance.ts';
 import { type GrammarPoint, type PointProgress, type PointStatus, NO_PROGRESS, nextPoint, pointStatus } from '../../engine/grammar.ts';
 import { loadCourseProgress } from '../grammarProgress.ts';
@@ -70,14 +70,14 @@ export function GrammarCourse() {
   const [shownAll, setShownAll] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    loadCourseProgress(db, GRAMMAR_COURSE).then((p) => !cancelled && setProgress(p), console.error);
+    loadCourseProgress(db, MORE_LESSONS).then((p) => !cancelled && setProgress(p), console.error);
     return () => {
       cancelled = true;
     };
   }, []);
 
   const statusOf = (point: GrammarPoint) => pointStatus(point, progress?.get(point.id) ?? NO_PROGRESS);
-  const next = progress && nextPoint(GRAMMAR_COURSE, (p) => progress.get(p.id) ?? NO_PROGRESS);
+  const next = progress && nextPoint(MORE_LESSONS, (p) => progress.get(p.id) ?? NO_PROGRESS);
   const shown = openId;
   const toggle = (id: string) => setOpenId(shown === id ? null : id);
   return (
@@ -93,7 +93,7 @@ export function GrammarCourse() {
       </button>
       {progress && shownAll && (
         <ol className="flex flex-col rounded-3xl bg-white p-2 ring-1 ring-stone-200 sm:p-3 dark:bg-stone-800/60 dark:ring-stone-700">
-          {GRAMMAR_COURSE.map((chapter) => {
+          {MORE_LESSONS.map((chapter) => {
             const current = next !== null && chapter.points.includes(next);
             const open = chapter.id === shown;
             const solid = chapter.points.filter((p) => statusOf(p) === 'solid').length;
